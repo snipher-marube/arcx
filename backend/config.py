@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "qwen2.5:1.5b"
     # Max seconds to wait for a full model reply before giving up (returns 504).
     OLLAMA_TIMEOUT: float = Field(default=120.0, gt=0)
+    # Max length of a model reply, in tokens (about 3/4 of a word each). Keeps
+    # answers short for young children and stops rambling past OLLAMA_TIMEOUT.
+    OLLAMA_MAX_REPLY_TOKENS: int = Field(default=200, gt=0)
     # Default grade when a request doesn't send one (Lower Primary: 1-3).
     GRADE_LEVEL: int = Field(default=2, ge=1, le=3)
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]

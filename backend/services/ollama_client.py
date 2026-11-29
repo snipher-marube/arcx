@@ -28,6 +28,7 @@ async def generate_tutor_response(question: str, grade: int = 2) -> str:
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": question},
                 ],
+                options={"num_predict": settings.OLLAMA_MAX_REPLY_TOKENS},
             )
     except TimeoutError as e:
         raise TutorTimeoutError(

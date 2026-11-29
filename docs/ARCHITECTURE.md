@@ -113,6 +113,6 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 - The lesson screen has no Kiswahili or rewards yet. Read-aloud needs an English voice installed on the device.
 - The verifier only checks questions written with symbols ("What is 14 + 5?"), not word problems.
 - Free questions have no conversation memory. Each question stands alone.
-- Free questions are not yet kept on maths. Tested on `qwen2.5:1.5b`, the model doesn't reliably follow prompt rules about staying on topic or not asking personal questions, and stricter wording made it refuse real maths. A check in code, before the model is called, is planned.
+- Free questions are only roughly kept on maths. A question with no numbers gets a fixed reply in code and never reaches the model, but a question with a number can still be off topic ("I am 7, what is your name?"). Those rely on the prompt, which small models don't follow reliably. Number words are checked in English only.
 
 These are tracked in [ROADMAP.md](ROADMAP.md).

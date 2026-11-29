@@ -199,6 +199,18 @@ curl -X POST http://localhost:8000/api/tutor/ask \
 { "explanation": "Let's count on from 14: 15, 16, 17, 18, 19. ... = 19" }
 ```
 
+**No numbers in the question:** the model is not called. The reply is fixed text from `backend/prompts/off_topic_reply.txt`, still with status `200`:
+```json
+{
+  "explanation": "I'm your maths helper! Ask me a question with numbers in it, like \"What is 7 + 5?\" ...",
+  "model_answer": null,
+  "correct_answer": null,
+  "is_correct": null,
+  "verification_note": "No numbers in the question, so the model was not asked"
+}
+```
+Digits and English number words ("five", "twenty", "half") count as numbers.
+
 **Errors**
 - `422`: the body is invalid: `question` is missing, empty, only spaces, or over 500 characters, or `grade` is outside 1–3. The model isn't called.
 - `503`: the local model can't be used. The `detail` field says why and how to fix it:
@@ -222,6 +234,7 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Where Ollama is listening |
 | `OLLAMA_MODEL` | `qwen2.5:1.5b` | Model tag passed to Ollama |
 | `OLLAMA_TIMEOUT` | `120` | Max seconds to wait for a model reply before returning `504` |
+| `OLLAMA_MAX_REPLY_TOKENS` | `200` | Longest model reply, in tokens (about ¾ of a word each). Keeps answers short |
 | `GRADE_LEVEL` | `2` | Grade used when a request doesn't send one. Must be 1–3 |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
 | `DATABASE_PATH` | `backend/data/math_tutor.db` | Local SQLite file for learners and progress. Never commit it |

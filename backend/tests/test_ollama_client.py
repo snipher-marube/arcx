@@ -32,6 +32,7 @@ class _FakeAsyncClient:
 
     async def chat(self, **kwargs):
         self.messages = kwargs["messages"]
+        self.options = kwargs.get("options")
         if self._error:
             raise self._error
         await asyncio.sleep(self._delay)
@@ -128,3 +129,10 @@ def test_sends_the_prompt_file_for_the_learners_grade(monkeypatch):
     system, user = _FakeAsyncClient.instances[0].messages
     assert system["role"] == "system" and "Grade 3" in system["content"]
     assert user == {"role": "user", "content": "What is 1 + 1?"}
+
+
+def test_caps_reply_length(monkeypatch):
+    _use_fake_client(monkeypatch)
+    monkeypatch.setattr(settings, "OLLAMA_MAX_REPLY_TOKENS", 42)
+    _generate()
+    assert _FakeAsyncClient.instances[0].options == {"num_predict": 42}
