@@ -8,7 +8,14 @@ import pytest
 import services.word_problems as word_problems
 from services import ollama_client
 from services.problems import Problem
-from services.word_problems import build_prompt, can_write_story, check_story, write_word_problem
+from services.word_problems import (
+    Cast,
+    build_prompt,
+    can_write_story,
+    check_story,
+    pick_cast,
+    write_word_problem,
+)
 
 ADD = Problem("add-within-10", "add", "5 + 3 = ?", (5, 3), 8)
 SUBTRACT = Problem("subtract-within-10", "subtract", "9 − 4 = ?", (9, 4), 5)
@@ -45,7 +52,14 @@ def test_good_stories_pass(problem, story):
         ("Wanjiru has 5 mangoes and gets 3 more.", "question"),
         ("How many? Wanjiru has 5 mangoes and gets 3 more.", "question"),
         ("Wanjiru has 5 mangoes. Is that a lot? She gets 3 more. How many?", "question"),
-        ("Wanjiru has 5 mangoes and gets 3 more. How many are left?", "left"),
+        ("Wanjiru has 5 mangoes and gets 3 more. How many are left?", "difference"),
+        # Real qwen2.5:1.5b story for 8 + 6 that is really 8 - 6:
+        (
+            "Wanjiru needed to make 5 chapatis. She had already made 3 chapatis. "
+            "How many more chapatis does Wanjiru need to make?",
+            "difference",
+        ),
+        ("Wanjiru has 5 mangoes and Amina has 3. How many fewer does Amina have?", "difference"),
         ("Wanjiru has 5 mangoes and gets 3 more. What is your name?", "personal"),
         ("Wanjiru has 5 mangoes and gets 3 more. " + "Very nice. " * 30 + "How many?", "Longer"),
     ],
@@ -67,17 +81,42 @@ def test_only_two_number_sums_get_stories():
 
 
 def test_prompt_has_the_sum_and_grade():
-    prompt = build_prompt(SUBTRACT, grade=1)
+    prompt = build_prompt(SUBTRACT, grade=1, cast=Cast("Amina", "mandazi"))
     assert "9 - 4" in prompt and "Grade 1" in prompt and "taking away" in prompt
+    assert "Amina" in prompt and "she and her" in prompt and "mandazi" in prompt
     assert "{" not in prompt
 
 
-def test_prompt_names_and_things_vary():
+def test_names_and_things_vary():
     rng = random.Random(1)
-    prompts = {build_prompt(ADD, grade=1, rng=rng) for _ in range(20)}
-    assert len(prompts) > 5
-    assert any(name in p for p in prompts for name in word_problems.NAMES)
-    assert any(thing in p for p in prompts for thing in word_problems.THINGS)
+    casts = {pick_cast(rng) for _ in range(30)}
+    assert len({c.child for c in casts}) > 5 and len({c.things for c in casts}) > 5
+
+
+def test_every_name_has_pronouns():
+    assert {Cast(name, "eggs").pronouns for name in word_problems.NAMES} == {
+        "she and her",
+        "he and his",
+    }
+
+
+WANJIRU = Cast("Wanjiru", "mangoes")
+OTIENO = Cast("Otieno", "mangoes")
+
+
+def test_story_must_use_the_picked_name():
+    story = "Amina has 5 mangoes and gets 3 more. How many mangoes does she have?"
+    assert any("name Wanjiru" in r for r in check_story(story, ADD, WANJIRU))
+
+
+def test_story_must_use_the_right_pronoun():
+    girl = "Wanjiru has 5 mangoes and gets 3 more. How many mangoes does she have?"
+    boy = "Otieno has 5 mangoes and gets 3 more. How many mangoes does he have?"
+    assert check_story(girl, ADD, WANJIRU) == []
+    assert check_story(boy, ADD, OTIENO) == []
+    wrong = "Wanjiru has 5 mangoes and gets 3 more. How many mangoes does he have?"
+    assert any("pronoun" in r for r in check_story(wrong, ADD, WANJIRU))
+    assert any("pronoun" in r for r in check_story(girl.replace("Wanjiru", "Otieno"), ADD, OTIENO))
 
 
 # --- write_word_problem -----------------------------------------------------------
@@ -96,6 +135,7 @@ def _fake_replies(monkeypatch, *replies):
         return reply
 
     monkeypatch.setattr(ollama_client, "chat", fake_chat)
+    monkeypatch.setattr(word_problems, "pick_cast", lambda rng=None: WANJIRU)
     return calls
 
 

@@ -8,6 +8,7 @@
 #   {a} {b}  the two numbers in the sum
 #   {action} "joining" (adding) or "taking away" (subtracting)
 #   {child}  a Kenyan name, picked at random by the app
+#   {pronouns} "she and her" or "he and his", to match the name
 #   {things} what the story is about, like mangoes or shillings, picked at random
 #
 # The app checks every story in code before a child sees it: it must use the
@@ -20,6 +21,6 @@ Write one word problem for a Kenyan Grade {grade} child, for the sum {sum}.
 It is about {action}.
 Use the numbers {a} and {b} written as digits, and no other numbers.
 Do not give the answer.
-The child in the story is called {child}, and the story is about {things}.
+The child in the story is called {child}. Use {pronouns} for {child}. The story is about {things}.
 Use at most 2 short sentences, and end with one question.
 Reply with the word problem only.
