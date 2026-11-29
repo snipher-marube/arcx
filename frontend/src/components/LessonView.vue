@@ -17,7 +17,7 @@ const emit = defineEmits(['change-learner'])
 
 const skill = ref(null) // { skill_id, name, grade, status, review, reason }
 const learningSkill = ref(null) // the skill being learned, not counting reviews
-const problem = ref(null) // { id, kind, question, operands }
+const problem = ref(null) // { id, kind, question, operands, story }
 const answer = ref('')
 const result = ref(null) // last answer result from the backend
 const feedback = ref('') // what the live region announces
@@ -136,7 +136,11 @@ onBeforeUnmount(stop)
       </p>
 
       <div class="question-row">
-        <h1 class="question" :aria-label="`Question: ${toSpeech(question)}`">
+        <h1
+          class="question"
+          :class="{ story: problem.story }"
+          :aria-label="`Question: ${toSpeech(question)}`"
+        >
           {{ question }}
         </h1>
         <button
@@ -266,6 +270,15 @@ onBeforeUnmount(stop)
   margin: 0;
   text-align: center;
   font-size: clamp(2.2rem, 9vw, 3.6rem);
+}
+
+/* A word problem is a few sentences, not a short sum: smaller, easy-to-read lines. */
+.question.story {
+  max-inline-size: 30ch;
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .answer {

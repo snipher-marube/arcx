@@ -38,9 +38,16 @@ curl -X POST http://localhost:8000/api/lesson/problems \
 `learner_id` is optional. Without it, the problem is anonymous practice.
 ```json
 { "id": "4f70c7f0c8c4fe84", "skill_id": "add-within-100-with-regrouping",
-  "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12] }
+  "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "story": false }
 ```
 `operands` are the numbers the screen shows, for drawing visuals. For counting problems (`kind: "count"`), the operand is the number of objects to draw, which the child then counts.
+
+For adding and take-away skills, some problems (`STORY_SHARE`, 30% by default) are word problems that the AI wrote earlier in the background. Then `story` is `true` and `question` is the story. `kind`, `operands` and the answer are still the generated sum's, and the first hint starts by turning the story into that sum ("The story is the sum 60 + 20."). When a skill has no saved stories yet, it gets a plain sum.
+```json
+{ "id": "9b1e4c2d7a3f8e05", "skill_id": "add-tens", "kind": "add",
+  "question": "Kamau had 20 eggs. His mother gave him 30 more eggs. How many eggs does Kamau have now?",
+  "operands": [20, 30], "story": true }
+```
 
 Errors: `404` for an unknown skill or learner, or a skill with no problems yet.
 
@@ -237,6 +244,7 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `OLLAMA_MAX_REPLY_TOKENS` | `200` | Longest model reply, in tokens (about ¾ of a word each). Keeps answers short |
 | `OLLAMA_NUM_GPU` | unset | Model layers Ollama puts on the GPU. Unset lets Ollama decide. `0` uses only the CPU, which is much faster on laptops with a small GPU |
 | `STORY_TARGET_PER_SKILL` | `20` | Word problems the AI writes ahead of time for each adding and take-away skill, in the background while the app runs. `0` turns this off |
+| `STORY_SHARE` | `0.3` | How often a lesson problem is a saved word problem instead of a plain sum, when the skill has stories. `0` = never, `1` = always |
 | `GRADE_LEVEL` | `2` | Grade used when a request doesn't send one. Must be 1–3 |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
 | `DATABASE_PATH` | `backend/data/math_tutor.db` | Local SQLite file for learners and progress. Never commit it |

@@ -15,7 +15,7 @@ import random
 from dataclasses import dataclass, field
 
 from services.answer_checker import HintStep
-from services.problems import Problem, generate_problem
+from services.problems import Problem, generate_problem, is_story, sum_text
 from services.skill_map import Skill
 
 STEPS: tuple[HintStep, ...] = ("nudge", "picture", "worked-example")
@@ -64,11 +64,16 @@ def hint_ladder(
     """
     rng = rng or random.Random()
     builders = {
-        "nudge": lambda: Hint("nudge", _nudge(problem)),
+        "nudge": lambda: Hint("nudge", _story_nudge(problem) + _nudge(problem)),
         "picture": lambda: Hint("picture", _picture_text(problem), visual=_visual(problem)),
         "worked-example": lambda: _worked_example_hint(problem, skill, rng),
     }
     return [builders[step]() for step in STEPS[STEPS.index(start) :]]
+
+
+def _story_nudge(p: Problem) -> str:
+    """For a word problem, first help the child turn the story into a sum."""
+    return f"The story is the sum {sum_text(p)}. " if is_story(p) else ""
 
 
 # --- Which strategy fits an addition problem --------------------------------------

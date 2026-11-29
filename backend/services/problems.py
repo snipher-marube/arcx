@@ -60,12 +60,32 @@ def skills_without_generators(skill_map: SkillMap) -> list[str]:
     return [s.id for s in skill_map if not has_generator(s.id)]
 
 
+# "−" is the real minus sign; read-aloud says "minus".
+_SIGNS = {"add": "+", "subtract": "−"}
+
+
+def sum_text(problem: Problem) -> str | None:
+    """An adding or take-away problem written as a sum, like "5 + 3". None for other kinds."""
+    sign = _SIGNS.get(problem.kind)
+    if sign is None or len(problem.operands) != 2:
+        return None
+    a, b = problem.operands
+    return f"{a} {sign} {b}"
+
+
+def is_story(problem: Problem) -> bool:
+    """True for a word problem: an adding or take-away sum told as a story.
+
+    Plain sums ("5 + 3 = ?") never have letters in them; stories always do.
+    """
+    return sum_text(problem) is not None and any(c.isalpha() for c in problem.question)
+
+
 def _add(skill: Skill, a: int, b: int) -> Problem:
     return Problem(skill.id, "add", f"{a} + {b} = ?", (a, b), a + b)
 
 
 def _subtract(skill: Skill, a: int, b: int) -> Problem:
-    # "−" is the real minus sign; read-aloud says "minus".
     return Problem(skill.id, "subtract", f"{a} − {b} = ?", (a, b), a - b)
 
 

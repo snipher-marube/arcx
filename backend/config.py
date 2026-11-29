@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Word problems the AI writes ahead of time, per skill, while the app runs.
     # 0 turns the background writer off. See services/story_writer.py.
     STORY_TARGET_PER_SKILL: int = Field(default=20, ge=0)
+    # How often a lesson problem is a saved word problem instead of a plain sum,
+    # when the skill has stories (0 = never, 1 = always).
+    STORY_SHARE: float = Field(default=0.3, ge=0, le=1)
     # Default grade when a request doesn't send one (Lower Primary: 1-3).
     GRADE_LEVEL: int = Field(default=2, ge=1, le=3)
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]

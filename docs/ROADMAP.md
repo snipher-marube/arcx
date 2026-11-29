@@ -42,10 +42,10 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [ ] 🟢 "Ask a question" screen that uses `POST /api/tutor/ask`, with a loading state
 
 ## v0.5: AI language layer and reach
-- [ ] AI writes Kenyan word problems from generated sums. Code checks the numbers
+- [x] AI writes Kenyan word problems from generated sums. Code checks the numbers
   - [x] Story writer and checks in code (`services/word_problems.py`), tried with `python -m services.word_problems`
   - [x] Write stories ahead of time in the background and save them, because the model is too slow to wait for in a lesson
-  - [ ] Show saved stories in lessons, read aloud
+  - [x] Show saved stories in lessons, read aloud
 - [ ] AI re-explains in simpler words. Varied, warm feedback
 - [ ] Kiswahili prompts, audio and UI
 - [ ] Teacher and parent view: progress per skill, suggested groups
