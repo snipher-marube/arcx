@@ -162,7 +162,7 @@ A simple per-skill view, for example "Amina has mastered *add within 10* and is 
 The model adds value where language matters:
 
 - **Word problems:** turning a known sum (from the generator) into a short Kenyan story. Code checks that the story uses the right numbers.
-- **Re-explaining** in simpler words, or in Kiswahili.
+- **Re-explaining** in simpler words, or in Kiswahili. Tried on `qwen2.5:1.5b` for "Explain it another way": it nearly always worked out the answer ("So 9 + 3 = 12") even when told not to, and some explanations had wrong maths ("70 + 20 … 150"). Checks in code caught most, but not a wrong step built from the right numbers. So "Explain it another way" is written in code: the same problem taught with a second method. Re-explaining with the AI needs a stronger model.
 - **Varied, warm feedback**, so the app doesn't feel robotic.
 - **"Ask me a maths question" mode:** the existing free-question chat (`/api/tutor/ask`). This stays as a secondary mode, kept on maths topics. The AI turns the question into a sum and explains it, and code calculates and checks the answer where possible (see the [FAQ](#what-happens-if-a-child-asks-a-question-the-system-doesnt-know)).
 

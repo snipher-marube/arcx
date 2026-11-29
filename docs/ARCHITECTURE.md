@@ -86,6 +86,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/problems.py` | One problem generator per skill. Answers are computed in code |
 | `services/answer_checker.py` | Marks an answer and names the likely mistake, with child feedback and a hint step |
 | `services/hints.py` | Builds the hint ladder for a problem: nudge, picture (a visual for the frontend) and worked example |
+| `services/explanations.py` | "Explain it another way": the same adding or take-away problem taught with a second method, different from the first hint (count on, count up, jump in tens then ones). Written in code; only the problem's own numbers, never a result |
 | `services/db.py` | The local SQLite database: one file, created on first start. Tables: `learners`, `problems`, `attempts`, `placements`, `placement_problems` |
 | `services/problem_store.py` | Saves problems handed out and every answer, so answers are checked on the server |
 | `services/learners.py` | Learners (nickname and avatar only) and per-skill progress, with reset and delete |

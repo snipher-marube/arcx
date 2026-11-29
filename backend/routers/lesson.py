@@ -28,6 +28,7 @@ from dependencies import (
     StoryStoreDep,
 )
 from services.answer_checker import HintStep, check_answer
+from services.explanations import can_explain, explanation
 from services.hints import hint_ladder
 from services.problem_store import ProblemStore, StoredProblem
 from services.problems import Problem, generate_problem, has_generator, is_story
@@ -67,6 +68,16 @@ class ProblemOut(BaseModel):
     )
     story: bool = Field(
         default=False, description="True when `question` is a word problem, not a plain sum"
+    )
+    can_explain: bool = Field(
+        default=False, description='True when "Explain it another way" can be offered'
+    )
+
+
+class ExplanationOut(BaseModel):
+    text: str | None = Field(
+        description="The problem taught a second way, different from the first hint. Never "
+        "the answer. None for problems that can't be explained this way: show the hints."
     )
 
 
@@ -157,6 +168,7 @@ def new_problem(
         question=p.question,
         operands=list(p.operands),
         story=is_story(p),
+        can_explain=can_explain(p),
     )
 
 
@@ -241,6 +253,20 @@ def get_hints(
         )
         for h in ladder
     ]
+
+
+@router.post(
+    "/problems/{problem_id}/explain",
+    response_model=ExplanationOut,
+    responses={404: {"description": "Problem not found"}},
+)
+def explain_problem(problem_id: str, store: ProblemStoreDep) -> ExplanationOut:
+    """The problem taught a second way, for a child who is still stuck. Written in code.
+
+    Only the problem's own numbers and their tens and ones, so never the answer.
+    """
+    stored = _get_or_404(store, problem_id)
+    return ExplanationOut(text=explanation(stored.problem))
 
 
 def _get_or_404(store: ProblemStore, problem_id: str) -> StoredProblem:
