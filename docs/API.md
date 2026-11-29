@@ -194,6 +194,25 @@ Errors: `404` if the check doesn't exist, `409` if it is already finished or `pr
 ### `GET /api/learners/{id}/placement`
 The learner's latest finished check (the `result` object above). Re-running the check replaces it. `404` if there is none yet.
 
+## Class overview
+
+### `GET /api/overview`
+Every learner's progress on one page, for teachers and parents, and suggested groups: learners working on the same skill, so a teacher can teach them together. It uses the same mastery and next-skill rules as lessons.
+```json
+{ "skills": [{ "id": "count-to-20", "name": "Count objects to 20", "grade": 1 }, ...],
+  "learners": [
+    { "id": 2, "nickname": "Amina", "avatar": "giraffe", "working_on": "make-10", "mastered": 2,
+      "statuses": { "count-to-20": "mastered", "add-within-10": "mastered", "make-10": "not-started", ... },
+      "last_practised": "2026-11-29T10:12:00+00:00" }
+  ],
+  "groups": [
+    { "skill_id": "make-10", "name": "Make 10", "grade": 1, "learner_ids": [2, 3] }
+  ] }
+```
+- `skills` are in teaching order. `learners` are sorted by nickname, and `statuses` has every skill.
+- `working_on` is the skill the learner is learning now, not counting quick reviews. It is `null` when every skill is mastered.
+- `groups` are in teaching order and only include skills someone is working on. Learners who have mastered everything are in a last group with `skill_id: null` ("Mastered every skill").
+
 ## `POST /api/tutor/ask`
 Ask the tutor a free maths question. This is the secondary "ask a question" mode. The main lesson API is planned (see [ROADMAP.md](ROADMAP.md)).
 

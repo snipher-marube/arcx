@@ -38,6 +38,7 @@ export const api = {
   startPlacement: (learnerId) => request('POST', `/learners/${learnerId}/placement`),
   answerPlacement: (placementId, problemId, answer) =>
     request('POST', `/placement/${placementId}/answer`, { problem_id: problemId, answer }),
+  overview: () => request('GET', '/overview'),
   latestPlacement: (learnerId) => request('GET', `/learners/${learnerId}/placement`),
   explain: (problemId) => request('POST', `/lesson/problems/${problemId}/explain`),
   hints: (problemId, start) =>

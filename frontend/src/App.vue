@@ -1,7 +1,9 @@
 <script setup>
 // The app's screens: choose a learner, then (for a new learner) the placement
-// check, then the lesson. Teachers can re-run the check from the learner screen.
+// check, then the lesson. From the learner screen, teachers and parents can re-run
+// the check or see the whole class's progress.
 import { ref } from 'vue'
+import ClassView from './components/ClassView.vue'
 import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
 import PlacementView from './components/PlacementView.vue'
@@ -9,7 +11,7 @@ import { api } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
 
 const learner = ref(null)
-const screen = ref('pick') // 'pick' | 'placement' | 'lesson'
+const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class'
 const error = ref('')
 
 async function choose(chosen) {
@@ -51,7 +53,13 @@ function changeLearner() {
       :learner="learner"
       @change-learner="changeLearner"
     />
-    <LearnerPicker v-else @chosen="choose" @check-level="checkLevel" />
+    <ClassView v-else-if="screen === 'class'" @back="screen = 'pick'" />
+    <LearnerPicker
+      v-else
+      @chosen="choose"
+      @check-level="checkLevel"
+      @class-progress="screen = 'class'"
+    />
   </main>
 </template>
 
