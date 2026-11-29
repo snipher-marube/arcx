@@ -10,6 +10,7 @@ from services.ollama_client import (
     TutorUnavailableError,
     generate_tutor_response,
 )
+from services.topic_guard import has_numbers, off_topic_reply
 
 router = APIRouter(prefix="/api/tutor", tags=["tutor"])
 
@@ -53,6 +54,15 @@ class TutorResponse(BaseModel):
     },
 )
 async def ask_tutor(req: TutorRequest):
+    # Child safety: a question with no numbers isn't sent to the model at all.
+    if not has_numbers(req.question):
+        return TutorResponse(
+            explanation=off_topic_reply(),
+            model_answer=None,
+            correct_answer=None,
+            is_correct=None,
+            verification_note="No numbers in the question, so the model was not asked",
+        )
     try:
         explanation = await generate_tutor_response(req.question, req.grade)
     except TutorUnavailableError as e:

@@ -40,7 +40,9 @@ def test_rejects_too_long_question(received):
 
 
 def test_accepts_question_at_max_length(received):
-    assert _ask(question="a" * MAX_QUESTION_LENGTH).status_code == 200
+    question = "1 + " + "a" * (MAX_QUESTION_LENGTH - 4)
+    assert _ask(question=question).status_code == 200
+    assert received[0][0] == question
 
 
 def test_trims_surrounding_whitespace(received):
