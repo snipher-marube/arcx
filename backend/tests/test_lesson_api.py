@@ -45,7 +45,7 @@ def test_new_problem_never_includes_the_answer(client, store):
     res = client.post("/api/lesson/problems", json={"skill_id": "add-within-10"})
     assert res.status_code == 201
     body = res.json()
-    assert set(body) == {"id", "skill_id", "kind", "question", "operands"}
+    assert set(body) == {"id", "skill_id", "kind", "question", "operands", "story"}
     assert body["skill_id"] == "add-within-10"
     assert body["kind"] == "add"
     assert store.get(body["id"]) is not None

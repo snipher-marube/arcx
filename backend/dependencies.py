@@ -11,6 +11,7 @@ from services.learners import LearnerStore
 from services.placement_store import PlacementStore
 from services.problem_store import ProblemStore
 from services.skill_map import SkillMap, load_skill_map
+from services.story_store import StoryStore
 
 
 @lru_cache
@@ -37,7 +38,12 @@ def get_placement_store(db: Annotated[Database, Depends(get_db)]) -> PlacementSt
     return PlacementStore(db)
 
 
+def get_story_store(db: Annotated[Database, Depends(get_db)]) -> StoryStore:
+    return StoryStore(db)
+
+
 SkillMapDep = Annotated[SkillMap, Depends(get_skill_map)]
 ProblemStoreDep = Annotated[ProblemStore, Depends(get_problem_store)]
 LearnerStoreDep = Annotated[LearnerStore, Depends(get_learner_store)]
 PlacementStoreDep = Annotated[PlacementStore, Depends(get_placement_store)]
+StoryStoreDep = Annotated[StoryStore, Depends(get_story_store)]

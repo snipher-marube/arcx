@@ -74,6 +74,21 @@ describe('LessonView', () => {
     expect(w.findAll('button.thing')).toHaveLength(6)
   })
 
+  it('shows a word problem as a story, and reads it as written', async () => {
+    const story = 'Amina has 3 mangoes and gets 4 more. How many mangoes does she have?'
+    api.newProblem.mockResolvedValue({ ...problem('p3', story), story: true })
+    const w = await lesson()
+    const h1 = w.find('h1.question')
+    expect(h1.text()).toBe(story)
+    expect(h1.classes()).toContain('story')
+    expect(h1.attributes('aria-label')).toBe(`Question: ${story}`)
+  })
+
+  it('shows a plain sum without the story style', async () => {
+    const w = await lesson()
+    expect(w.find('h1.question').classes()).not.toContain('story')
+  })
+
   it('shows "Quick review" for a review, and no "New skill!" when coming back', async () => {
     api.nextSkill
       .mockResolvedValueOnce(skill('add-within-10', 'Add within 10'))

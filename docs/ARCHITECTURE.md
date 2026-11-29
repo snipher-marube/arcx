@@ -40,7 +40,7 @@ A teaching engine written in code drives learning. The small AI model is a helpe
 | Hint ladder | Nudge, then picture, then worked example, then a new try | Built: `services/hints.py` |
 | Learner progress | Mastery per skill and review schedule, stored locally in SQLite | Built: `services/db.py`, `services/learners.py`, `services/mastery.py`, `services/review.py` |
 | Lesson API | Next problem, submit answer, get hint | Built: `routers/lesson.py` ([API.md](API.md#lesson-api)) |
-| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py`, `services/word_problems.py`, `services/story_writer.py` (stories are written and saved, not shown in lessons yet) |
+| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py`, `services/word_problems.py`, `services/story_writer.py` (word problems in lessons) |
 | Free-question mode | `POST /api/tutor/ask`: a secondary "ask a question" mode | Built |
 
 See [ROADMAP.md](ROADMAP.md) for the order of work.

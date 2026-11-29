@@ -6,7 +6,9 @@ Flow for one problem:
   3. GET  /api/lesson/problems/{id}/hints?start=...          -> the hint ladder
 
 Pass a `learner_id` when asking for a problem to record the answers in that learner's
-progress. Without it, the problem is anonymous practice. No AI is used.
+progress. Without it, the problem is anonymous practice. No AI runs here: some adding and
+take-away problems are word problems the AI wrote earlier (services/story_writer.py),
+but their sums and answers come from the problem generator.
 See docs/PEDAGOGY.md and docs/API.md.
 """
 
@@ -17,11 +19,13 @@ import random
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from dependencies import LearnerStoreDep, ProblemStoreDep, SkillMapDep
+from config import settings
+from dependencies import LearnerStoreDep, ProblemStoreDep, SkillMapDep, StoryStoreDep
 from services.answer_checker import HintStep, check_answer
 from services.hints import hint_ladder
 from services.problem_store import ProblemStore, StoredProblem
-from services.problems import generate_problem, has_generator
+from services.problems import Problem, generate_problem, has_generator, is_story
+from services.story_store import StoryStore
 
 router = APIRouter(prefix="/api/lesson", tags=["lesson"])
 
@@ -54,6 +58,9 @@ class ProblemOut(BaseModel):
     question: str
     operands: list[int] = Field(
         description="The numbers the screen shows (for visuals). The answer is never included."
+    )
+    story: bool = Field(
+        default=False, description="True when `question` is a word problem, not a plain sum"
     )
 
 
@@ -131,6 +138,7 @@ def new_problem(
     skill_map: SkillMapDep,
     store: ProblemStoreDep,
     learners: LearnerStoreDep,
+    stories: StoryStoreDep,
 ) -> ProblemOut:
     """A new problem for a skill. The answer stays on the server."""
     if body.skill_id not in skill_map:
@@ -140,7 +148,7 @@ def new_problem(
     if body.learner_id is not None and learners.get(body.learner_id) is None:
         raise HTTPException(404, f"Unknown learner: {body.learner_id}")
 
-    problem = generate_problem(skill_map.get(body.skill_id))
+    problem = _pick_problem(body.skill_id, skill_map, stories)
     stored = store.add(problem, learner_id=body.learner_id)
     p = stored.problem
     return ProblemOut(
@@ -149,7 +157,20 @@ def new_problem(
         kind=p.kind,
         question=p.question,
         operands=list(p.operands),
+        story=is_story(p),
     )
+
+
+_rng = random.Random()
+
+
+def _pick_problem(skill_id: str, skill_map, stories: StoryStore) -> Problem:
+    """Sometimes a saved word problem (STORY_SHARE of the time), otherwise a new sum."""
+    if _rng.random() < settings.STORY_SHARE:
+        story = stories.take(skill_id)
+        if story is not None:
+            return story.problem
+    return generate_problem(skill_map.get(skill_id))
 
 
 @router.post(
