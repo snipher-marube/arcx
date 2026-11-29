@@ -1,6 +1,6 @@
 """Word problems the AI model wrote ahead of time, saved in the local database.
 
-The background writer (services/story_writer.py) adds stories; lessons take them.
+The background writer (services/background_writer.py) adds stories; lessons take them.
 Each story keeps the sum it was written from, so the answer is still the one
 computed in code.
 """

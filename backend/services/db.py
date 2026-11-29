@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS learners (
@@ -82,6 +82,18 @@ CREATE TABLE IF NOT EXISTS stories (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS stories_skill ON stories(skill_id);
+
+-- Short feedback lines written ahead of time by the AI model (added in schema version 4),
+-- checked in services/feedback_lines.py. `situation` is first-try, after-trying or not-yet.
+CREATE TABLE IF NOT EXISTS feedback_lines (
+    id          INTEGER PRIMARY KEY,
+    situation   TEXT NOT NULL,
+    line        TEXT NOT NULL,
+    model       TEXT NOT NULL,
+    times_used  INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    UNIQUE (situation, line)
+);
 """
 
 

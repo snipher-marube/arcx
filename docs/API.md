@@ -67,7 +67,7 @@ Correct, after trying again:
 { "correct": true, "feedback": "You kept trying and you got it. Well done!",
   "misconception": null, "next_hint": null, "attempts": 2 }
 ```
-- `feedback` is what to show and read aloud to the child.
+- `feedback` is what to show and read aloud to the child. Praise, and "not yet" when no specific mistake is recognised, are varied lines the AI wrote earlier in the background (checked in code: short, no numbers, praise effort not ability or speed, nothing shaming). Until there are some, fixed lines are used. A recognised mistake always gets its own fixed feedback, which names the mistake.
 - `misconception` is for teachers. Don't show the id to the child.
 - `next_hint` is the hint-ladder step to offer next: the checker's suggestion for a recognised mistake, otherwise `"nudge"`.
 
@@ -244,6 +244,7 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `OLLAMA_MAX_REPLY_TOKENS` | `200` | Longest model reply, in tokens (about ¾ of a word each). Keeps answers short |
 | `OLLAMA_NUM_GPU` | unset | Model layers Ollama puts on the GPU. Unset lets Ollama decide. `0` uses only the CPU, which is much faster on laptops with a small GPU |
 | `STORY_TARGET_PER_SKILL` | `20` | Word problems the AI writes ahead of time for each adding and take-away skill, in the background while the app runs. `0` turns this off |
+| `FEEDBACK_TARGET_PER_SITUATION` | `30` | Feedback lines the AI writes ahead of time for each situation (right first time, right after trying, not yet), in the background. `0` turns this off |
 | `STORY_SHARE` | `0.3` | How often a lesson problem is a saved word problem instead of a plain sum, when the skill has stories. `0` = never, `1` = always |
 | `GRADE_LEVEL` | `2` | Grade used when a request doesn't send one. Must be 1–3 |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |

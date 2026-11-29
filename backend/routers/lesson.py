@@ -7,7 +7,7 @@ Flow for one problem:
 
 Pass a `learner_id` when asking for a problem to record the answers in that learner's
 progress. Without it, the problem is anonymous practice. No AI runs here: some adding and
-take-away problems are word problems the AI wrote earlier (services/story_writer.py),
+take-away problems are word problems the AI wrote earlier (services/background_writer.py),
 but their sums and answers come from the problem generator.
 See docs/PEDAGOGY.md and docs/API.md.
 """
@@ -20,7 +20,13 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from config import settings
-from dependencies import LearnerStoreDep, ProblemStoreDep, SkillMapDep, StoryStoreDep
+from dependencies import (
+    FeedbackStoreDep,
+    LearnerStoreDep,
+    ProblemStoreDep,
+    SkillMapDep,
+    StoryStoreDep,
+)
 from services.answer_checker import HintStep, check_answer
 from services.hints import hint_ladder
 from services.problem_store import ProblemStore, StoredProblem
@@ -99,13 +105,6 @@ class HintOut(BaseModel):
     example: WorkedExampleOut | None
 
 
-# --- Feedback when no specific mistake is recognised -------------------------------
-
-PRAISE_FIRST_TRY = "Well done! You worked it out."
-PRAISE_AFTER_TRYING = "You kept trying and you got it. Well done!"
-NOT_YET = "Not quite yet. Let's look at a hint together."
-
-
 # --- Routes -----------------------------------------------------------------------
 
 
@@ -178,8 +177,15 @@ def _pick_problem(skill_id: str, skill_map, stories: StoryStore) -> Problem:
     response_model=AnswerOut,
     responses={404: {"description": "Problem not found"}},
 )
-def answer_problem(problem_id: str, body: AnswerIn, store: ProblemStoreDep) -> AnswerOut:
-    """Check the child's answer. Wrong answers get kind feedback and a hint step."""
+def answer_problem(
+    problem_id: str, body: AnswerIn, store: ProblemStoreDep, feedback: FeedbackStoreDep
+) -> AnswerOut:
+    """Check the child's answer. Wrong answers get kind feedback and a hint step.
+
+    Praise, and "not yet" when no specific mistake is recognised, are varied lines the
+    AI wrote earlier (services/feedback_lines.py), or fixed lines until there are some.
+    A recognised mistake always gets its own fixed feedback, which names the mistake.
+    """
     stored = _get_or_404(store, problem_id)
     result = check_answer(stored.problem, body.answer)
     m = result.misconception
@@ -188,14 +194,14 @@ def answer_problem(problem_id: str, body: AnswerIn, store: ProblemStoreDep) -> A
     if result.correct:
         return AnswerOut(
             correct=True,
-            feedback=PRAISE_FIRST_TRY if attempts == 1 else PRAISE_AFTER_TRYING,
+            feedback=feedback.take("first-try" if attempts == 1 else "after-trying"),
             misconception=None,
             next_hint=None,
             attempts=attempts,
         )
     return AnswerOut(
         correct=False,
-        feedback=m.feedback if m else NOT_YET,
+        feedback=m.feedback if m else feedback.take("not-yet"),
         misconception=m.id if m else None,
         next_hint=m.hint if m else "nudge",
         attempts=attempts,

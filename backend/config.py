@@ -21,8 +21,11 @@ class Settings(BaseSettings):
     # to use only the CPU, which is much faster on laptops with a small GPU.
     OLLAMA_NUM_GPU: int | None = Field(default=None, ge=0)
     # Word problems the AI writes ahead of time, per skill, while the app runs.
-    # 0 turns the background writer off. See services/story_writer.py.
+    # 0 turns the background writer off. See services/background_writer.py.
     STORY_TARGET_PER_SKILL: int = Field(default=20, ge=0)
+    # Feedback lines the AI writes ahead of time for each situation (right first
+    # time, right after trying, not yet). 0 turns this off. See services/feedback_lines.py.
+    FEEDBACK_TARGET_PER_SITUATION: int = Field(default=30, ge=0)
     # How often a lesson problem is a saved word problem instead of a plain sum,
     # when the skill has stories (0 = never, 1 = always).
     STORY_SHARE: float = Field(default=0.3, ge=0, le=1)

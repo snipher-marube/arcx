@@ -12,20 +12,24 @@ from routers.learners import router as learners_router
 from routers.lesson import router as lesson_router
 from routers.placement import router as placement_router
 from routers.tutor import router as tutor_router
-from services import story_writer
+from services import background_writer
+from services.feedback_store import FeedbackStore
 from services.story_store import StoryStore
 
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # Write word problems in the background while the app runs.
+    # Write word problems and feedback lines in the background while the app runs.
     task = None
-    if settings.STORY_TARGET_PER_SKILL > 0:
+    story_target = settings.STORY_TARGET_PER_SKILL
+    feedback_target = settings.FEEDBACK_TARGET_PER_SITUATION
+    if story_target > 0 or feedback_target > 0:
         # Respect test overrides, so tests never open the real learner database.
         db = app.dependency_overrides.get(get_db, get_db)()
-        store = StoryStore(db)
         task = asyncio.create_task(
-            story_writer.run(store, get_skill_map(), settings.STORY_TARGET_PER_SKILL)
+            background_writer.run(
+                StoryStore(db), FeedbackStore(db), get_skill_map(), story_target, feedback_target
+            )
         )
     yield
     if task is not None:

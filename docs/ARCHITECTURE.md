@@ -40,7 +40,7 @@ A teaching engine written in code drives learning. The small AI model is a helpe
 | Hint ladder | Nudge, then picture, then worked example, then a new try | Built: `services/hints.py` |
 | Learner progress | Mastery per skill and review schedule, stored locally in SQLite | Built: `services/db.py`, `services/learners.py`, `services/mastery.py`, `services/review.py` |
 | Lesson API | Next problem, submit answer, get hint | Built: `routers/lesson.py` ([API.md](API.md#lesson-api)) |
-| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py`, `services/word_problems.py`, `services/story_writer.py` (word problems in lessons) |
+| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py`, `services/word_problems.py`, `services/background_writer.py`, `services/feedback_lines.py` (word problems and varied feedback in lessons) |
 | Free-question mode | `POST /api/tutor/ask`: a secondary "ask a question" mode | Built |
 
 See [ROADMAP.md](ROADMAP.md) for the order of work.
@@ -76,7 +76,10 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `prompts/tutor_system.txt` | The tutor's instructions to the model. Plain text that teachers can edit |
 | `services/word_problems.py` | Asks the model for a short Kenyan story around a generated sum, then checks it in code: exactly the sum's numbers as digits, no answer given, one question at the end, short, a take-away word for take-away sums, the name code picked with the right pronouns, nothing personal. Failed stories are thrown away |
 | `prompts/word_problem.txt` | The model's instructions for writing a word problem |
-| `services/story_writer.py` | Background task started with the app: writes one story at a time for the skill with the fewest, until each has `STORY_TARGET_PER_SKILL`, then rests. Waits and retries when Ollama isn't running. `python -m services.story_writer` shows the counts |
+| `services/background_writer.py` | Background task started with the app. Takes turns between two jobs: a story for the skill with the fewest (up to `STORY_TARGET_PER_SKILL`) and a feedback line for the situation with the fewest (up to `FEEDBACK_TARGET_PER_SITUATION`). Rests when both are full, or after 10 rounds in a row save nothing new. Waits and retries when Ollama isn't running. `python -m services.background_writer` shows the counts |
+| `services/feedback_lines.py` | Asks the model for one short feedback line for a situation, with an effort or strategy to praise picked by code, then checks it: short, no numbers, no questions, no ability or speed praise, nothing shaming or personal; praise never sounds like "not yet", and "not yet" never sounds like the answer is right |
+| `services/feedback_store.py` | Saved feedback lines in the `feedback_lines` table, without repeats. Re-checks each line when handing it out and deletes any that fail newer checks; falls back to the fixed lines |
+| `prompts/feedback_line.txt` | The model's instructions for writing a feedback line |
 | `services/story_store.py` | Saved stories in the `stories` table, each with the sum and answer it was written from. Hands out the least-used story first |
 | `services/math_verifier.py` | Works out the answer to simple arithmetic questions in code and checks the model's answer |
 | `services/skill_map.py` | Loads and checks the skill map in `skills/*.yaml` |
