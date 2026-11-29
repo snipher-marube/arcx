@@ -136,3 +136,14 @@ def test_caps_reply_length(monkeypatch):
     monkeypatch.setattr(settings, "OLLAMA_MAX_REPLY_TOKENS", 42)
     _generate()
     assert _FakeAsyncClient.instances[0].options == {"num_predict": 42}
+
+
+def test_gpu_layers_are_sent_only_when_set(monkeypatch):
+    _use_fake_client(monkeypatch)
+    monkeypatch.setattr(settings, "OLLAMA_MAX_REPLY_TOKENS", 42)
+    monkeypatch.setattr(settings, "OLLAMA_NUM_GPU", None)
+    _generate()
+    assert "num_gpu" not in _FakeAsyncClient.instances[-1].options
+    monkeypatch.setattr(settings, "OLLAMA_NUM_GPU", 0)
+    _generate()
+    assert _FakeAsyncClient.instances[-1].options == {"num_predict": 42, "num_gpu": 0}

@@ -44,7 +44,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 ## v0.5: AI language layer and reach
 - [ ] AI writes Kenyan word problems from generated sums. Code checks the numbers
   - [x] Story writer and checks in code (`services/word_problems.py`), tried with `python -m services.word_problems`
-  - [ ] Write stories ahead of time in the background and save them, because the model is too slow to wait for in a lesson
+  - [x] Write stories ahead of time in the background and save them, because the model is too slow to wait for in a lesson
   - [ ] Show saved stories in lessons, read aloud
 - [ ] AI re-explains in simpler words. Varied, warm feedback
 - [ ] Kiswahili prompts, audio and UI

@@ -8,6 +8,8 @@ import os
 
 # Tests never serve a local frontend build, so `/` behaves the same everywhere.
 os.environ["FRONTEND_DIST"] = "/nonexistent-frontend-build"
+# Tests never write word problems in the background.
+os.environ["STORY_TARGET_PER_SKILL"] = "0"
 
 import pytest
 

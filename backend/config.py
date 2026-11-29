@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     # Max length of a model reply, in tokens (about 3/4 of a word each). Keeps
     # answers short for young children and stops rambling past OLLAMA_TIMEOUT.
     OLLAMA_MAX_REPLY_TOKENS: int = Field(default=200, gt=0)
+    # How many model layers Ollama puts on the GPU. Unset lets Ollama decide. Set 0
+    # to use only the CPU, which is much faster on laptops with a small GPU.
+    OLLAMA_NUM_GPU: int | None = Field(default=None, ge=0)
+    # Word problems the AI writes ahead of time, per skill, while the app runs.
+    # 0 turns the background writer off. See services/story_writer.py.
+    STORY_TARGET_PER_SKILL: int = Field(default=20, ge=0)
     # Default grade when a request doesn't send one (Lower Primary: 1-3).
     GRADE_LEVEL: int = Field(default=2, ge=1, le=3)
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]

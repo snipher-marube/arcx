@@ -19,6 +19,13 @@ async def generate_tutor_response(question: str, grade: int = 2) -> str:
     return await chat(load_prompt("tutor_system", grade=grade), question)
 
 
+def _options() -> dict[str, int]:
+    options = {"num_predict": settings.OLLAMA_MAX_REPLY_TOKENS}
+    if settings.OLLAMA_NUM_GPU is not None:
+        options["num_gpu"] = settings.OLLAMA_NUM_GPU
+    return options
+
+
 async def chat(system_prompt: str, user_message: str) -> str:
     """One model reply, capped at OLLAMA_MAX_REPLY_TOKENS and OLLAMA_TIMEOUT seconds."""
     # Async client so a slow model reply doesn't block other requests.
@@ -31,7 +38,7 @@ async def chat(system_prompt: str, user_message: str) -> str:
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_message},
                 ],
-                options={"num_predict": settings.OLLAMA_MAX_REPLY_TOKENS},
+                options=_options(),
             )
     except TimeoutError as e:
         raise TutorTimeoutError(

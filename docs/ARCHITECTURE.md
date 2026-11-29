@@ -40,7 +40,7 @@ A teaching engine written in code drives learning. The small AI model is a helpe
 | Hint ladder | Nudge, then picture, then worked example, then a new try | Built: `services/hints.py` |
 | Learner progress | Mastery per skill and review schedule, stored locally in SQLite | Built: `services/db.py`, `services/learners.py`, `services/mastery.py`, `services/review.py` |
 | Lesson API | Next problem, submit answer, get hint | Built: `routers/lesson.py` ([API.md](API.md#lesson-api)) |
-| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py`, `services/word_problems.py` (not used in lessons yet) |
+| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py`, `services/word_problems.py`, `services/story_writer.py` (stories are written and saved, not shown in lessons yet) |
 | Free-question mode | `POST /api/tutor/ask`: a secondary "ask a question" mode | Built |
 
 See [ROADMAP.md](ROADMAP.md) for the order of work.
@@ -76,6 +76,8 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `prompts/tutor_system.txt` | The tutor's instructions to the model. Plain text that teachers can edit |
 | `services/word_problems.py` | Asks the model for a short Kenyan story around a generated sum, then checks it in code: exactly the sum's numbers as digits, no answer given, one question at the end, short, a take-away word for take-away sums, the name code picked with the right pronouns, nothing personal. Failed stories are thrown away |
 | `prompts/word_problem.txt` | The model's instructions for writing a word problem |
+| `services/story_writer.py` | Background task started with the app: writes one story at a time for the skill with the fewest, until each has `STORY_TARGET_PER_SKILL`, then rests. Waits and retries when Ollama isn't running. `python -m services.story_writer` shows the counts |
+| `services/story_store.py` | Saved stories in the `stories` table, each with the sum and answer it was written from. Hands out the least-used story first |
 | `services/math_verifier.py` | Works out the answer to simple arithmetic questions in code and checks the model's answer |
 | `services/skill_map.py` | Loads and checks the skill map in `skills/*.yaml` |
 | `services/problems.py` | One problem generator per skill. Answers are computed in code |
@@ -115,6 +117,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 - The lesson screen has no Kiswahili or rewards yet. Read-aloud needs an English voice installed on the device.
 - The verifier only checks questions written with symbols ("What is 14 + 5?"), not word problems.
 - Free questions have no conversation memory. Each question stands alone.
+- The background story writer and free questions share one model. While a story is being written, a free question waits for it to finish (a few seconds on CPU, longer on a slow machine).
 - Free questions are only roughly kept on maths. A question with no numbers gets a fixed reply in code and never reaches the model, but a question with a number can still be off topic ("I am 7, what is your name?"). Those rely on the prompt, which small models don't follow reliably. Number words are checked in English only.
 
 These are tracked in [ROADMAP.md](ROADMAP.md).

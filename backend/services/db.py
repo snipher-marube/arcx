@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS learners (
@@ -65,6 +65,23 @@ CREATE TABLE IF NOT EXISTS placement_problems (
     position      INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS placement_problems_placement ON placement_problems(placement_id);
+
+-- Word problems written ahead of time by the AI model (added in schema version 3).
+-- The sum and answer come from the problem generator; the story passed the checks in
+-- services/word_problems.py. Written in the background, because the model is too slow
+-- for a child to wait for.
+CREATE TABLE IF NOT EXISTS stories (
+    id          INTEGER PRIMARY KEY,
+    skill_id    TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    operands    TEXT NOT NULL,   -- JSON list of integers
+    answer      INTEGER NOT NULL,
+    story       TEXT NOT NULL,
+    model       TEXT NOT NULL,   -- which model wrote it
+    times_used  INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS stories_skill ON stories(skill_id);
 """
 
 
