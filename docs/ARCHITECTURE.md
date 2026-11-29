@@ -74,7 +74,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/ollama_client.py` | Calls the local model through Ollama with the system prompt, with timeout and error handling |
 | `services/prompts.py` | Loads prompt files from `prompts/`: drops `#` note lines, fills `{grade}`, and rejects unknown placeholders |
 | `prompts/tutor_system.txt` | The tutor's instructions to the model. Plain text that teachers can edit |
-| `services/word_problems.py` | Asks the model for a short Kenyan story around a generated sum, then checks it in code: exactly the sum's numbers as digits, no answer given, one question at the end, short, a take-away word for take-away sums, nothing personal. Failed stories are thrown away |
+| `services/word_problems.py` | Asks the model for a short Kenyan story around a generated sum, then checks it in code: exactly the sum's numbers as digits, no answer given, one question at the end, short, a take-away word for take-away sums, the name code picked with the right pronouns, nothing personal. Failed stories are thrown away |
 | `prompts/word_problem.txt` | The model's instructions for writing a word problem |
 | `services/math_verifier.py` | Works out the answer to simple arithmetic questions in code and checks the model's answer |
 | `services/skill_map.py` | Loads and checks the skill map in `skills/*.yaml` |
