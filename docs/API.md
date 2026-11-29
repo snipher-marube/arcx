@@ -235,6 +235,8 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `OLLAMA_MODEL` | `qwen2.5:1.5b` | Model tag passed to Ollama |
 | `OLLAMA_TIMEOUT` | `120` | Max seconds to wait for a model reply before returning `504` |
 | `OLLAMA_MAX_REPLY_TOKENS` | `200` | Longest model reply, in tokens (about ¾ of a word each). Keeps answers short |
+| `OLLAMA_NUM_GPU` | unset | Model layers Ollama puts on the GPU. Unset lets Ollama decide. `0` uses only the CPU, which is much faster on laptops with a small GPU |
+| `STORY_TARGET_PER_SKILL` | `20` | Word problems the AI writes ahead of time for each adding and take-away skill, in the background while the app runs. `0` turns this off |
 | `GRADE_LEVEL` | `2` | Grade used when a request doesn't send one. Must be 1–3 |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
 | `DATABASE_PATH` | `backend/data/math_tutor.db` | Local SQLite file for learners and progress. Never commit it |
