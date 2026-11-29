@@ -7,6 +7,7 @@ from fastapi import Depends
 
 from config import settings
 from services.db import Database
+from services.feedback_store import FeedbackStore
 from services.learners import LearnerStore
 from services.placement_store import PlacementStore
 from services.problem_store import ProblemStore
@@ -38,6 +39,10 @@ def get_placement_store(db: Annotated[Database, Depends(get_db)]) -> PlacementSt
     return PlacementStore(db)
 
 
+def get_feedback_store(db: Annotated[Database, Depends(get_db)]) -> FeedbackStore:
+    return FeedbackStore(db)
+
+
 def get_story_store(db: Annotated[Database, Depends(get_db)]) -> StoryStore:
     return StoryStore(db)
 
@@ -47,3 +52,4 @@ ProblemStoreDep = Annotated[ProblemStore, Depends(get_problem_store)]
 LearnerStoreDep = Annotated[LearnerStore, Depends(get_learner_store)]
 PlacementStoreDep = Annotated[PlacementStore, Depends(get_placement_store)]
 StoryStoreDep = Annotated[StoryStore, Depends(get_story_store)]
+FeedbackStoreDep = Annotated[FeedbackStore, Depends(get_feedback_store)]

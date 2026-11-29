@@ -1,0 +1,25 @@
+# Instructions for the AI model when it writes one short feedback line.
+#
+# Teachers and parents can edit this file. Lines starting with # are notes for
+# editors and are never sent to the model. The placeholders are filled in by
+# the app:
+#   {situation}  what just happened, for example "got the answer right on
+#                the first try"
+#   {focus}      what to praise or say, like "counting carefully" or "not
+#                giving up", picked at random by the app so lines vary
+#   {example}    one line we already use for that situation
+#   {avoid}      some lines already written, so the model writes new ones
+#
+# The app checks every line in code before a child hears it: short, no
+# numbers, nothing personal, no "smart" or "clever" (praise effort, not
+# ability), nothing shaming, and praise lines never say "try again". Lines that
+# fail are thrown away. See docs/PEDAGOGY.md and docs/CHILD_SAFETY.md.
+
+Write one short, warm sentence to say to a Kenyan child aged 6 to 9 who {situation}.
+Use simple English a young child understands.
+Talk about {focus}.
+Praise effort and good thinking, not being smart, clever or fast.
+Use no numbers, no names and no questions.
+Here is an example: {example}
+Do not repeat any of these: {avoid}
+Reply with the sentence only.

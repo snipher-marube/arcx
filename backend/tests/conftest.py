@@ -10,6 +10,7 @@ import os
 os.environ["FRONTEND_DIST"] = "/nonexistent-frontend-build"
 # Tests never write word problems in the background.
 os.environ["STORY_TARGET_PER_SKILL"] = "0"
+os.environ["FEEDBACK_TARGET_PER_SITUATION"] = "0"
 
 import pytest
 
