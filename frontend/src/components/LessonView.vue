@@ -9,6 +9,7 @@ import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from 
 import HintPanel from './HintPanel.vue'
 import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
+import TenFrameVisual from './TenFrameVisual.vue' // <-- ADDED IMPORT
 
 const props = defineProps({
   learner: { type: Object, required: true },
@@ -32,11 +33,21 @@ const solved = computed(() => result.value?.correct === true)
 // Counting problems need the objects on screen; the child counts them.
 const question = computed(() => questionText(problem.value))
 
-const problemVisual = computed(() =>
-  problem.value?.kind === 'count'
-    ? { type: 'objects', params: { count: problem.value.operands[0] } }
-    : null,
-)
+// --- ADDED LOGIC: Support both 'count' and 'add' problem types ---
+const problemVisual = computed(() => {
+  if (problem.value?.kind === 'count') {
+    return { type: 'objects', params: { count: problem.value.operands[0] } }
+  }
+  if (problem.value?.kind === 'add') {
+    return { 
+      type: 'ten-frame', 
+      a: problem.value.operands[0], 
+      b: problem.value.operands[1] 
+    }
+  }
+  return null
+})
+// ------------------------------------------------------------------
 
 async function nextProblem() {
   busy.value = true
@@ -150,12 +161,22 @@ onBeforeUnmount(stop)
         </button>
       </div>
 
+      <!-- Existing Count Visual -->
       <ProblemVisual
-        v-if="problemVisual"
+        v-if="problemVisual && problemVisual.type === 'objects'"
         :key="problem.id"
         :visual="problemVisual"
         :seed="problem.id"
       />
+
+      <!-- ADDED: New Ten-Frame Visual for Addition -->
+      <TenFrameVisual 
+        v-if="problemVisual?.type === 'ten-frame'" 
+        :key="problem.id"
+        :a="problemVisual.a" 
+        :b="problemVisual.b" 
+      />
+      <!-- ---------------------------------------------->
 
       <output class="answer" :class="{ empty: !answer && !solved, solved }" aria-label="Your answer">
         {{ answer || '?' }}<span v-if="solved" aria-label="correct"> ✓</span>
