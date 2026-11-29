@@ -5,7 +5,7 @@ import LessonView from './LessonView.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { nextSkill: vi.fn(), newProblem: vi.fn(), answer: vi.fn(), hints: vi.fn() },
+  api: { nextSkill: vi.fn(), newProblem: vi.fn(), answer: vi.fn(), hints: vi.fn(), explain: vi.fn() },
 }))
 
 const LEARNER = { id: 1, nickname: 'Amani', avatar: 'zebra' }
@@ -87,6 +87,69 @@ describe('LessonView', () => {
   it('shows a plain sum without the story style', async () => {
     const w = await lesson()
     expect(w.find('h1.question').classes()).not.toContain('story')
+  })
+
+  describe('Explain it another way', () => {
+    const WRONG = { correct: false, feedback: 'Not quite yet.', misconception: null, next_hint: 'nudge', attempts: 1 }
+    async function wrongAnswer(extra = { can_explain: true }) {
+      api.newProblem.mockResolvedValue({ ...problem('p1', '3 + 4 = ?'), ...extra })
+      api.answer.mockResolvedValue(WRONG)
+      const w = await lesson()
+      await pressDigits(w, '9')
+      await button(w, 'Check').trigger('click')
+      await flushPromises()
+      return w
+    }
+
+    it('is offered after a wrong answer, not before', async () => {
+      api.newProblem.mockResolvedValue({ ...problem('p1', '3 + 4 = ?'), can_explain: true })
+      const w = await lesson()
+      expect(button(w, 'Explain it another way')).toBeUndefined()
+      const after = await wrongAnswer()
+      expect(button(after, 'Explain it another way')).toBeDefined()
+    })
+
+    it('is not offered when the problem cannot be explained', async () => {
+      const w = await wrongAnswer({ can_explain: false })
+      expect(button(w, 'Explain it another way')).toBeUndefined()
+    })
+
+    it('shows a waiting state, then the explanation, once per problem', async () => {
+      const scrolled = vi.fn()
+      window.HTMLElement.prototype.scrollIntoView = scrolled
+      let resolve
+      api.explain.mockReturnValue(new Promise((r) => (resolve = r)))
+      const w = await wrongAnswer()
+      await button(w, 'Explain it another way').trigger('click')
+      const waiting = button(w, 'Thinking of another way')
+      expect(waiting.attributes('disabled')).toBeDefined()
+      expect(waiting.attributes('aria-busy')).toBe('true')
+
+      resolve({ text: 'Hold 4 in your head and count on 3 more.' })
+      await flushPromises()
+      expect(api.explain).toHaveBeenCalledWith('p1')
+      expect(w.find('.explanation p').text()).toBe('Hold 4 in your head and count on 3 more.')
+      expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' })
+      expect(button(w, 'Explain it another way')).toBeUndefined()
+    })
+
+    it('opens the hints when there is no explanation', async () => {
+      api.explain.mockResolvedValue({ text: null })
+      const w = await wrongAnswer()
+      await button(w, 'Explain it another way').trigger('click')
+      await flushPromises()
+      expect(w.find('.explanation').exists()).toBe(false)
+      expect(api.hints).toHaveBeenCalledWith('p1', 'nudge')
+      expect(w.find('[aria-live]').text()).toBe("Let's use the hints instead.")
+    })
+
+    it('opens the hints when the request fails', async () => {
+      api.explain.mockRejectedValue(new Error('offline'))
+      const w = await wrongAnswer()
+      await button(w, 'Explain it another way').trigger('click')
+      await flushPromises()
+      expect(api.hints).toHaveBeenCalledWith('p1', 'nudge')
+    })
   })
 
   it('shows "Quick review" for a review, and no "New skill!" when coming back', async () => {

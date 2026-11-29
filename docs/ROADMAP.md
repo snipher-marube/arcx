@@ -46,7 +46,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Story writer and checks in code (`services/word_problems.py`), tried with `python -m services.word_problems`
   - [x] Write stories ahead of time in the background and save them, because the model is too slow to wait for in a lesson
   - [x] Show saved stories in lessons, read aloud
-- [ ] AI re-explains in simpler words
+- [x] "Explain it another way": a second method for a stuck child, written in code. Tried with the AI first: on `qwen2.5:1.5b` it nearly always worked out the answer, and some explanations had wrong maths
 - [x] Varied, warm feedback: AI-written lines for praise and "not yet", checked in code
 - [ ] Kiswahili prompts, audio and UI
 - [ ] Teacher and parent view: progress per skill, suggested groups

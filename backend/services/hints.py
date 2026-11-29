@@ -71,6 +71,11 @@ def hint_ladder(
     return [builders[step]() for step in STEPS[STEPS.index(start) :]]
 
 
+def strategy(problem: Problem) -> str | None:
+    """The method the hints teach for this problem, like "make-10" or "regroup"."""
+    return _strategy(problem)
+
+
 def _story_nudge(p: Problem) -> str:
     """For a word problem, first help the child turn the story into a sum."""
     return f"The story is the sum {sum_text(p)}. " if is_story(p) else ""

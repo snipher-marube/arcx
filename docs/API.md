@@ -38,7 +38,8 @@ curl -X POST http://localhost:8000/api/lesson/problems \
 `learner_id` is optional. Without it, the problem is anonymous practice.
 ```json
 { "id": "4f70c7f0c8c4fe84", "skill_id": "add-within-100-with-regrouping",
-  "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "story": false }
+  "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "story": false,
+  "can_explain": true }
 ```
 `operands` are the numbers the screen shows, for drawing visuals. For counting problems (`kind: "count"`), the operand is the number of objects to draw, which the child then counts.
 
@@ -46,7 +47,7 @@ For adding and take-away skills, some problems (`STORY_SHARE`, 30% by default) a
 ```json
 { "id": "9b1e4c2d7a3f8e05", "skill_id": "add-tens", "kind": "add",
   "question": "Kamau had 20 eggs. His mother gave him 30 more eggs. How many eggs does Kamau have now?",
-  "operands": [20, 30], "story": true }
+  "operands": [20, 30], "story": true, "can_explain": true }
 ```
 
 Errors: `404` for an unknown skill or learner, or a skill with no problems yet.
@@ -93,6 +94,14 @@ Errors: `404` if the problem isn't known, `422` for an invalid `start`.
 ## Learners
 
 Learners and their progress are stored **only on this device**, in a local SQLite file (`DATABASE_PATH`). There are no accounts or passwords: anyone using the device can view or reset progress. See [CHILD_SAFETY.md](CHILD_SAFETY.md#data-and-privacy).
+
+
+### `POST /api/lesson/problems/{id}/explain`
+"Explain it another way" for a child who is still stuck: the same problem taught with a second method, different from the first hint. For example, for 9 + 3 the hint says "make 10 first", and this says "Start at 9. Count on 3 more, one jump at a time." For 13 − 9 it says "Start at 9. Count up to 13. How many jumps did you make?"
+```json
+{ "text": "Here's another way. Start at 9. Count on 3 more, one jump at a time." }
+```
+Written in code, not by the AI model, so it is instant and works without a model. It only shows the problem's own numbers and their tens and ones, never a worked-out result, so it never gives the answer. `text` is `null` for problems that can't be explained this way (only adding and take-away sums can): show the hints instead. New problems have `can_explain` so the screen knows when to offer it. `404` if the problem isn't known.
 
 ### `POST /api/learners`
 Create a learner. Returns `201`.

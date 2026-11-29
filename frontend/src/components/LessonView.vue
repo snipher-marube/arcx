@@ -1,7 +1,7 @@
 <script setup>
 // One problem at a time: answer with the number pad, get kind feedback,
 // ask for hints, and move on. The answer is checked by the backend.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
 import { questionText } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
@@ -17,17 +17,25 @@ const emit = defineEmits(['change-learner'])
 
 const skill = ref(null) // { skill_id, name, grade, status, review, reason }
 const learningSkill = ref(null) // the skill being learned, not counting reviews
-const problem = ref(null) // { id, kind, question, operands, story }
+const problem = ref(null) // { id, kind, question, operands, story, can_explain }
 const answer = ref('')
 const result = ref(null) // last answer result from the backend
 const feedback = ref('') // what the live region announces
 const hintStart = ref(null) // set when hints are open
+const explanation = ref('') // "Explain it another way", once it has arrived
+const explaining = ref(false) // waiting for the explanation
+const explainTried = ref(false) // one explanation per problem
+const explanationBox = ref(null)
 const newSkill = ref('')
 const allDone = ref(false)
 const error = ref('')
 const busy = ref(false)
 
 const solved = computed(() => result.value?.correct === true)
+// Offered once the child has tried and got it wrong, for adding and take-away sums.
+const canExplain = computed(
+  () => problem.value?.can_explain && result.value && !result.value.correct && !explainTried.value,
+)
 
 // Counting problems need the objects on screen; the child counts them.
 const question = computed(() => questionText(problem.value))
@@ -57,6 +65,8 @@ async function nextProblem() {
     answer.value = ''
     result.value = null
     hintStart.value = null
+    explanation.value = ''
+    explainTried.value = false
     const badge = next.review ? 'Quick review!' : newSkill.value ? 'New skill!' : ''
     feedback.value = badge ? `${badge} ${next.name}` : ''
     speak(badge ? `${badge} ${question.value}` : question.value)
@@ -85,6 +95,33 @@ async function check() {
 
 function showHints() {
   hintStart.value = result.value?.next_hint ?? 'nudge'
+}
+
+// The AI explains the method in simpler words, while the child waits. If it can't
+// (slow, not running, or its words failed the checks), show the normal hints.
+async function explainAnotherWay() {
+  explainTried.value = true
+  explaining.value = true
+  feedback.value = 'Thinking of another way to explain it…'
+  try {
+    const { text } = await api.explain(problem.value.id)
+    if (text) {
+      explanation.value = text
+      feedback.value = text
+      speak(text)
+      // On a phone it lands below the number pad: bring it into view.
+      await nextTick()
+      explanationBox.value?.scrollIntoView?.({ block: 'nearest' })
+      return
+    }
+  } catch {
+    // Fall through to the hints.
+  } finally {
+    explaining.value = false
+  }
+  feedback.value = "Let's use the hints instead."
+  speak(feedback.value)
+  showHints()
 }
 
 function sayQuestion() {
@@ -182,10 +219,36 @@ onBeforeUnmount(stop)
 
       <template v-else>
         <NumberPad v-model="answer" :disabled="busy" @submit="check" />
-        <button v-if="!hintStart" type="button" class="hint-button" @click="showHints">
-          💡 I need a hint
-        </button>
-        <HintPanel v-else :problem-id="problem.id" :start="hintStart" />
+        <div class="help-buttons">
+          <button v-if="!hintStart" type="button" class="hint-button" @click="showHints">
+            💡 I need a hint
+          </button>
+          <button
+            v-if="canExplain || explaining"
+            type="button"
+            class="explain-button"
+            :disabled="explaining"
+            :aria-busy="explaining ? 'true' : 'false'"
+            @click="explainAnotherWay"
+          >
+            <span aria-hidden="true">🗣️</span>
+            {{ explaining ? 'Thinking of another way…' : 'Explain it another way' }}
+          </button>
+        </div>
+        <div v-if="explanation" ref="explanationBox" class="explanation pop">
+          <!-- Announced through the live region; hidden here so it isn't read twice. -->
+          <p aria-hidden="true">{{ explanation }}</p>
+          <button
+            v-if="speechAvailable"
+            type="button"
+            class="say"
+            aria-label="Read the explanation aloud"
+            @click="speak(explanation, { force: true }), releaseFocusAfterPointer($event)"
+          >
+            🔊
+          </button>
+        </div>
+        <HintPanel v-if="hintStart" :problem-id="problem.id" :start="hintStart" />
       </template>
     </template>
   </section>
@@ -266,6 +329,29 @@ onBeforeUnmount(stop)
   color: var(--brand);
 }
 
+.help-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.explanation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  border-radius: 16px;
+  background: var(--brand-soft);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.explanation p {
+  margin: 0;
+  flex: 1;
+}
+
 .question {
   margin: 0;
   text-align: center;
@@ -327,7 +413,8 @@ onBeforeUnmount(stop)
 }
 
 .next,
-.hint-button {
+.hint-button,
+.explain-button {
   justify-self: center;
   min-inline-size: 14rem;
 }
