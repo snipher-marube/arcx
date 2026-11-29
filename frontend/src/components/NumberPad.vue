@@ -78,11 +78,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 .pad button {
   min-block-size: 4rem;
+  padding-inline: 0.25rem; /* narrow phones: leave room for "Check" */
   font-size: 1.8rem;
   font-weight: 700;
 }
 
 .pad .check {
   font-size: 1.2rem;
+  white-space: nowrap;
 }
 </style>
