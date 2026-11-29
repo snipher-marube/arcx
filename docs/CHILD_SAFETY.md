@@ -15,6 +15,7 @@ Our users are Lower Primary learners (Grades 1–3), about **6–9 years old**. 
 
 - The tutor must stay **on maths topics**. Small models don't follow prompt rules reliably, so this is enforced in code first: a free question with no numbers gets a fixed, friendly reply (`backend/prompts/off_topic_reply.txt`) and never reaches the model. The system prompt (`backend/prompts/tutor_system.txt`) also asks the model to stay on maths, and model replies are capped in length (`OLLAMA_MAX_REPLY_TOKENS`).
 - The tutor must never ask for personal information (full name, school, location, phone number).
+- AI-written word problems are checked in code before a child sees them (`services/word_problems.py`): the numbers must match the sum, the answer must not be given, and stories that ask personal questions or contain links are thrown away.
 - Treat model output as untrusted. Before shipping, check new prompts against tricky inputs: off-topic questions, rude messages, and attempts to make the tutor ignore its instructions.
 - Correctness matters. A confidently wrong answer teaches the wrong thing. Correct answers must be computed in code, and the model never decides whether a child's answer is right (see [PEDAGOGY.md](PEDAGOGY.md)).
 

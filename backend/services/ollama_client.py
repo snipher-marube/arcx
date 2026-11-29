@@ -16,8 +16,11 @@ class TutorTimeoutError(Exception):
 
 async def generate_tutor_response(question: str, grade: int = 2) -> str:
     # Teachers can edit the wording in backend/prompts/tutor_system.txt.
-    system_prompt = load_prompt("tutor_system", grade=grade)
+    return await chat(load_prompt("tutor_system", grade=grade), question)
 
+
+async def chat(system_prompt: str, user_message: str) -> str:
+    """One model reply, capped at OLLAMA_MAX_REPLY_TOKENS and OLLAMA_TIMEOUT seconds."""
     # Async client so a slow model reply doesn't block other requests.
     client = AsyncClient(host=settings.OLLAMA_BASE_URL)
     try:
@@ -26,7 +29,7 @@ async def generate_tutor_response(question: str, grade: int = 2) -> str:
                 model=settings.OLLAMA_MODEL,
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": question},
+                    {"role": "user", "content": user_message},
                 ],
                 options={"num_predict": settings.OLLAMA_MAX_REPLY_TOKENS},
             )

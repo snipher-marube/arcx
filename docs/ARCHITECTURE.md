@@ -40,7 +40,7 @@ A teaching engine written in code drives learning. The small AI model is a helpe
 | Hint ladder | Nudge, then picture, then worked example, then a new try | Built: `services/hints.py` |
 | Learner progress | Mastery per skill and review schedule, stored locally in SQLite | Built: `services/db.py`, `services/learners.py`, `services/mastery.py`, `services/review.py` |
 | Lesson API | Next problem, submit answer, get hint | Built: `routers/lesson.py` ([API.md](API.md#lesson-api)) |
-| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py` |
+| Language layer | The AI model writes word problems, re-explains, and encourages. It never decides correctness | Partly built: `services/ollama_client.py`, `services/word_problems.py` (not used in lessons yet) |
 | Free-question mode | `POST /api/tutor/ask`: a secondary "ask a question" mode | Built |
 
 See [ROADMAP.md](ROADMAP.md) for the order of work.
@@ -74,6 +74,8 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/ollama_client.py` | Calls the local model through Ollama with the system prompt, with timeout and error handling |
 | `services/prompts.py` | Loads prompt files from `prompts/`: drops `#` note lines, fills `{grade}`, and rejects unknown placeholders |
 | `prompts/tutor_system.txt` | The tutor's instructions to the model. Plain text that teachers can edit |
+| `services/word_problems.py` | Asks the model for a short Kenyan story around a generated sum, then checks it in code: exactly the sum's numbers as digits, no answer given, one question at the end, short, a take-away word for take-away sums, nothing personal. Failed stories are thrown away |
+| `prompts/word_problem.txt` | The model's instructions for writing a word problem |
 | `services/math_verifier.py` | Works out the answer to simple arithmetic questions in code and checks the model's answer |
 | `services/skill_map.py` | Loads and checks the skill map in `skills/*.yaml` |
 | `services/problems.py` | One problem generator per skill. Answers are computed in code |
