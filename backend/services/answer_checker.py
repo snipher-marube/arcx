@@ -88,7 +88,10 @@ WROTE_ONES_SUM = Misconception(
     id="wrote-ones-sum",
     feedback="The ones add up to more than 9. Let's swap 10 ones for 1 ten first.",
     hint="picture",
-    teacher_note="Writes the ones total without regrouping (27 + 15 = 312).",
+    teacher_note=(
+        "Writes the ones total without regrouping (27 + 15 = 312). With base-ten blocks, swap "
+        "10 ones for 1 ten."
+    ),
 )
 ADDED_ALL_DIGITS = Misconception(
     id="added-all-digits",
@@ -103,8 +106,8 @@ REVERSED_DIGITS = Misconception(
     feedback="You found the right digits! Check which one is the tens and which is the ones.",
     hint="nudge",
     teacher_note=(
-        "Writes the digits of the answer backwards (37 written as 73). "
-        "Common when learning to write numbers."
+        "Writes the digits of the answer backwards (23 + 14 = 73). Common when learning to "
+        "write numbers: point to the tens place and the ones place as they write."
     ),
 )
 COUNTED_START = Misconception(
@@ -120,7 +123,10 @@ COUNTED_EXTRA = Misconception(
     id="counted-extra",
     feedback="So close! Let's count again carefully, touching each one only once.",
     hint="picture",
-    teacher_note="One more than the answer: counts an object or jump twice.",
+    teacher_note=(
+        "One more than the answer: counts an object or jump twice (6 + 3 = 10). Have them "
+        "touch or move each object as they count it."
+    ),
 )
 MISSING_ADDED_INSTEAD = Misconception(
     id="missing-added-instead",
@@ -134,43 +140,64 @@ MISSING_GAVE_TOTAL = Misconception(
     id="missing-gave-total",
     feedback="That's the total. We need the missing part. How many more do we need?",
     hint="picture",
-    teacher_note="Gives the total instead of the missing part (4 + ? = 10 answered 10).",
+    teacher_note=(
+        "Gives the total instead of the missing part (4 + ? = 10 answered 10). Use a ten-"
+        "frame: fill 4, then count the empty spaces."
+    ),
 )
 MISSING_GAVE_PART = Misconception(
     id="missing-gave-part",
     feedback="That's the number we already have. How many more make the total?",
     hint="picture",
-    teacher_note="Repeats the known part (4 + ? = 10 answered 4).",
+    teacher_note=(
+        "Repeats the known part (4 + ? = 10 answered 4). Use a ten-frame: fill 4, then count "
+        "the empty spaces."
+    ),
 )
 MISCOUNTED = Misconception(
     id="miscounted",
     feedback="Nearly! Let's count again, touching each one as you say its number.",
     hint="picture",
-    teacher_note="Off by one when counting objects: skipped one or counted one twice.",
+    teacher_note=(
+        "Off by one when counting objects: skips one or counts one twice (7 bottle tops "
+        "counted as 6 or 8). Have them move each object aside as they say its number."
+    ),
 )
 WRONG_DIRECTION = Misconception(
     id="wrong-direction",
     feedback="Look again: do we need the number just before, or just after?",
     hint="picture",
-    teacher_note="Confuses 'before' and 'after' on the number line.",
+    teacher_note=(
+        "Confuses 'before' and 'after' (the number after 15 answered 14). On a number line, "
+        "show that 'after' is one step to the right."
+    ),
 )
 REPEATED_NUMBER = Misconception(
     id="repeated-number",
     feedback="That's the number we started with. Which number comes next to it?",
     hint="picture",
-    teacher_note="Repeats the given number instead of the one before or after.",
+    teacher_note=(
+        "Repeats the given number instead of the one before or after (the number after 15 "
+        "answered 15). Count aloud along a number line and stop on the next number."
+    ),
 )
 SWAPPED_TENS_ONES = Misconception(
     id="swapped-tens-ones",
     feedback="Check again: the tens digit is on the left, the ones digit is on the right.",
     hint="picture",
-    teacher_note="Swaps the tens and ones digits when naming place value.",
+    teacher_note=(
+        "Swaps the tens and ones digits when naming place value (tens in 47 answered 7). Use a"
+        " tens-and-ones chart: tens on the left, ones on the right."
+    ),
 )
 GAVE_WHOLE_NUMBER = Misconception(
     id="gave-whole-number",
     feedback="That's the whole number. Let's find just the tens or just the ones.",
     hint="picture",
-    teacher_note="Gives the whole number when asked for one digit's value.",
+    teacher_note=(
+        "Gives the whole number when asked for one digit's value (tens in 47 answered 47). "
+        "Build it with bundles of ten sticks and loose sticks, then count only the bundles."
+    ),
 )
 ADDED_TENS_AND_ONES = Misconception(
     id="added-tens-and-ones",
@@ -217,13 +244,19 @@ COUNTED_BACK_EXTRA = Misconception(
     id="counted-back-extra",
     feedback="So close! Let's count back again carefully, one jump for each one we take.",
     hint="picture",
-    teacher_note="One less than the answer: takes away one too many when counting back.",
+    teacher_note=(
+        "One less than the answer: takes away one too many when counting back (7 − 3 = 3). On "
+        "a number line, count the jumps, not the numbers."
+    ),
 )
 GAVE_AMOUNT_TAKEN = Misconception(
     id="gave-amount-taken",
     feedback="That's how many we took away. How many are left?",
     hint="picture",
-    teacher_note="Gives the number taken away instead of what is left (8 − 3 answered 3).",
+    teacher_note=(
+        "Gives the number taken away instead of what is left (8 − 3 answered 3). Cross out the"
+        " 3 taken away, then count the ones left."
+    ),
 )
 
 
