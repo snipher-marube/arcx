@@ -49,7 +49,11 @@ Full details: **[docs/PEDAGOGY.md](docs/PEDAGOGY.md)**.
 
 The teaching engine is planned (see the [Roadmap](docs/ROADMAP.md)). [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows the current system and the target design.
 
-## Quick start
+## Install
+
+**Just want to use it?** Download the Windows or Linux installer from the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest) and follow **[docs/INSTALL.md](docs/INSTALL.md)**. No programming needed.
+
+## Quick start (for developers)
 
 **You need:** [Python 3.12+](https://www.python.org/), [uv](https://docs.astral.sh/uv/), [Node.js 20+](https://nodejs.org/), [Ollama](https://ollama.com/download), and `make` (optional, but it makes things easier).
 
@@ -136,6 +140,7 @@ math-tutor-ai/
 | --- | --- |
 | [docs/PEDAGOGY.md](docs/PEDAGOGY.md) | **Start here.** How the tutor teaches, and why, plus an FAQ |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute: workflow, branches, commits, PRs |
+| [docs/INSTALL.md](docs/INSTALL.md) | Install the tutor on Windows or Linux (for parents, teachers and schools) |
 | [docs/SETUP.md](docs/SETUP.md) | Detailed dev setup on Linux, macOS and Windows, plus troubleshooting |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Current system, target design, and design principles |
 | [docs/API.md](docs/API.md) | Backend endpoints and configuration |
@@ -143,6 +148,7 @@ math-tutor-ai/
 | [docs/SKILLS.md](docs/SKILLS.md) | How to read, add and check skills (for teachers, no coding needed) |
 | [docs/CHILD_SAFETY.md](docs/CHILD_SAFETY.md) | Rules for content, prompts and learner data |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What's planned, plus good first issues |
+| [docs/RELEASING.md](docs/RELEASING.md) | How maintainers build the installers and publish a release |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
 | [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
 
