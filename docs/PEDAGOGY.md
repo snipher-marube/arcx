@@ -155,7 +155,7 @@ The built rules, with their feedback, are in `backend/services/answer_checker.py
 Use names like Wanjiru, Otieno, Kiprop and Amina. Use shillings (KSh), mandazi, sukuma wiki, matatus, the market, and school items. Children understand faster when the story is familiar.
 
 ### 9. Visible progress for teachers and parents
-A simple per-skill view, for example "Amina has mastered *add within 10* and is working on *make 10*," so a teacher can group learners and plan lessons. Built: **See class progress**, in the teachers' and parents' section of the learner screen, shows each learner's skills and suggests groups of learners working on the same skill.
+A simple per-skill view, for example "Amina has mastered *add within 10* and is working on *make 10*," so a teacher can group learners and plan lessons. Built: **See class progress**, in the teachers' and parents' section of the learner screen, shows each learner's skills, the mistakes each learner keeps making (with a note on what helps), and suggests groups of learners working on the same skill.
 
 ## Where the AI model fits
 

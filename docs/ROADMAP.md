@@ -49,7 +49,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] "Explain it another way": a second method for a stuck child, written in code. Tried with the AI first: on `qwen2.5:1.5b` it nearly always worked out the answer, and some explanations had wrong maths
 - [x] Varied, warm feedback: AI-written lines for praise and "not yet", checked in code
 - [ ] Kiswahili prompts, audio and UI
-- [x] Teacher and parent view: progress per skill, suggested groups ("See class progress" in the teachers' and parents' section)
+- [x] Teacher and parent view: progress per skill, suggested groups, mistakes each learner keeps making ("See class progress" in the teachers' and parents' section)
 - [ ] Evaluation set: 100+ problems with answers across all strands and grades (`backend/eval/`)
 - [ ] 🟢 Script to run the eval set against a model and report how well it follows the rules
 - [ ] "Ask a question" mode: AI turns word problems into a sum, code calculates and checks the answer

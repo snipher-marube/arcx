@@ -21,6 +21,7 @@ const learner = (id, nickname, working_on, statuses, extra = {}) => ({
   mastered: Object.values(statuses).filter((s) => s === 'mastered').length,
   statuses,
   last_practised: null,
+  mistakes: [],
   ...extra,
 })
 const OVERVIEW = {
@@ -89,6 +90,25 @@ describe('ClassView', () => {
       'Add within 10: practising',
       'Subtract within 10: not started',
     ])
+  })
+
+  it('shows the mistakes a learner keeps making, and nothing for the others', async () => {
+    const mistakes = [
+      { id: 'joined-digits', note: 'Writes the two numbers next to each other.', problems: 3 },
+      { id: 'counted-start', note: 'One less than the answer.', problems: 2 },
+    ]
+    api.overview.mockResolvedValue({
+      ...OVERVIEW,
+      learners: [{ ...OVERVIEW.learners[0], mistakes }, ...OVERVIEW.learners.slice(1)],
+    })
+    const w = await view()
+    const [amani, baraka] = w.findAll('.learner')
+    expect(amani.find('.mistakes h4').text()).toBe('Keeps making these mistakes')
+    expect(amani.findAll('.mistakes li').map((li) => li.text().replace(/\s+/g, ' '))).toEqual([
+      'Writes the two numbers next to each other. (3 problems recently)',
+      'One less than the answer. (2 problems recently)',
+    ])
+    expect(baraka.find('.mistakes').exists()).toBe(false)
   })
 
   it('says when there are no learners yet', async () => {

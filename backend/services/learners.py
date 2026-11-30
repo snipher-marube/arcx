@@ -24,6 +24,19 @@ FIRST_ANSWERS_SQL = f"""
     WHERE p.learner_id = ? AND {NOT_PLACEMENT}
 """
 
+# The mistakes recognised in a learner's latest practice answers. Each problem counts
+# once per mistake, so retrying the same problem with the same mistake isn't counted twice.
+RECENT_MISTAKES_SQL = f"""
+    SELECT misconception, COUNT(DISTINCT problem_id) AS problems
+    FROM (SELECT a.misconception, a.problem_id
+          FROM attempts a JOIN problems p ON p.id = a.problem_id
+          WHERE p.learner_id = ? AND {NOT_PLACEMENT}
+          ORDER BY a.id DESC
+          LIMIT ?)
+    WHERE misconception IS NOT NULL
+    GROUP BY misconception
+"""
+
 AVATARS = ("lion", "elephant", "giraffe", "zebra", "cheetah", "rhino", "hippo", "monkey")
 
 
@@ -115,6 +128,13 @@ class LearnerStore:
                     FirstAnswer(bool(row["correct"]), row["created_at"])
                 )
         return by_skill
+
+    def recent_mistakes(self, learner_id: int, answers: int) -> dict[str, int]:
+        """Mistake id -> how many problems it was made on, in the learner's last `answers`
+        practice answers (not placement checks)."""
+        with self._db.connect() as conn:
+            rows = conn.execute(RECENT_MISTAKES_SQL, (learner_id, answers))
+            return {r["misconception"]: r["problems"] for r in rows}
 
 
 def _learner(row: sqlite3.Row) -> Learner:
