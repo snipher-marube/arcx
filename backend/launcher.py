@@ -9,6 +9,9 @@ after `npm run build` in `frontend/`.
 - Opening the app again while it runs just opens the browser again, instead of
   starting a second server on the same database.
 - The server only listens on this computer (127.0.0.1), never the network.
+- If Ollama is installed but the AI model isn't, the model is downloaded in the
+  background (about 1 GB, once). Lessons work meanwhile: only the AI extras
+  (word problems, varied feedback, "Ask me a maths question") wait for it.
 """
 
 from __future__ import annotations
@@ -92,6 +95,49 @@ def saved_port() -> int | None:
         return None
 
 
+def _model_names(names: list[str]) -> set[str]:
+    """Ollama lists `llama3` as `llama3:latest`: accept both spellings."""
+    return set(names) | {n.removesuffix(":latest") for n in names}
+
+
+def ensure_model(host: str, model: str, say=print) -> None:
+    """Download the AI model if Ollama is running and doesn't have it yet.
+
+    Never raises: the tutor works without the AI, so problems are only reported.
+    """
+    import httpx
+    from ollama import Client, ResponseError
+
+    client = Client(host=host)
+    try:
+        installed = _model_names([m.model for m in client.list().models if m.model])
+    except (ConnectionError, ResponseError, httpx.HTTPError):
+        say(
+            "The AI helper (Ollama) isn't running, so word problems and 'Ask me a maths "
+            "question' are off. Lessons work as normal. See docs/INSTALL.md to switch it on."
+        )
+        return
+    if model in installed:
+        return
+
+    say(
+        f"Downloading the AI model ({model}). This happens only once and can take a while. "
+        "Lessons work while it downloads."
+    )
+    shown = -1
+    try:
+        for progress in client.pull(model, stream=True):
+            if progress.total and progress.completed is not None:
+                percent = progress.completed * 100 // progress.total
+                if percent // 10 > shown // 10:  # every 10%
+                    say(f"  AI model: {percent}%")
+                    shown = percent
+    except (ConnectionError, ResponseError, httpx.HTTPError) as e:
+        say(f"Couldn't download the AI model ({e}). It will try again next time.")
+        return
+    say("The AI model is ready.")
+
+
 def open_when_ready(port: int, wait: float = 60.0) -> None:
     """Open the browser once the server answers, so the child never sees an error page."""
     deadline = time.monotonic() + wait
@@ -125,6 +171,14 @@ def main() -> None:
     print(f"Math Tutor is running at http://{HOST}:{port}/", flush=True)
     print("Keep this window open while learners use the tutor. Close it to stop.", flush=True)
     threading.Thread(target=open_when_ready, args=(port,), daemon=True).start()
+    from config import settings
+
+    threading.Thread(
+        target=ensure_model,
+        args=(settings.OLLAMA_BASE_URL, settings.OLLAMA_MODEL),
+        kwargs={"say": lambda line: print(line, flush=True)},
+        daemon=True,
+    ).start()
     uvicorn.run(app, host=HOST, port=port, log_level="warning")
 
 
