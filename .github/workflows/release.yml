@@ -50,6 +50,7 @@ jobs:
     # The oldest supported runner, so the .deb also runs on older Ubuntu and Debian
     # (a program built on a newer system needs that system's newer C library).
     runs-on: ubuntu-22.04
+    timeout-minutes: 20
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -93,6 +94,7 @@ jobs:
   windows:
     needs: version
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       VERSION: ${{ needs.version.outputs.version }}
     defaults:
@@ -125,8 +127,12 @@ jobs:
       - name: Install it (with Ollama) and check the tutor starts
         run: |
           $setup = Get-ChildItem dist\MathTutorSetup-*.exe | Select-Object -First 1
-          Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=install.log' -Wait
-          Get-Content install.log -Tail 30
+          # Wait for the installer only: `Start-Process -Wait` would also wait for the
+          # Ollama app it starts, which keeps running.
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=install.log' -PassThru
+          if (-not $p.WaitForExit(15 * 60 * 1000)) { throw "The installer took more than 15 minutes" }
+          Get-Content install.log -Tail 40
+          if ($p.ExitCode -ne 0) { throw "The installer failed (exit code $($p.ExitCode))" }
           $app = "$env:LOCALAPPDATA\Programs\Math Tutor\math-tutor.exe"
           if (-not (Test-Path $app)) { throw "Math Tutor wasn't installed at $app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe")) { throw "Ollama wasn't installed" }
@@ -143,6 +149,15 @@ jobs:
           if (-not $ok) { throw "The tutor didn't start" }
           if ((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).Content -notmatch '<title>Math Tutor') { throw "No web app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\MathTutor\math_tutor.db")) { throw "No learner database" }
+      - name: Keep the logs if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-logs
+          path: |
+            install.log
+            tutor.log
+            tutor.err
       - uses: actions/upload-artifact@v4
         with:
           name: windows
