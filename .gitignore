@@ -23,3 +23,5 @@ dist/
 
 # OS
 .DS_Store
+# Desktop packages (make package-linux)
+/build/
