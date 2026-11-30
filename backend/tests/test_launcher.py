@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
+from ollama import ListResponse, ProgressResponse, ResponseError
 
 import launcher
 
@@ -117,6 +118,7 @@ def test_a_taken_port_falls_back_and_is_saved(monkeypatch):
     started = {}
     monkeypatch.setenv("MATH_TUTOR_PORT", str(other.server_port))
     monkeypatch.setattr(launcher, "open_when_ready", lambda port: None)
+    monkeypatch.setattr(launcher, "ensure_model", lambda *a, **k: None)  # not the real Ollama
     monkeypatch.setattr("uvicorn.run", lambda app, host, port, **k: started.update(port=port))
     try:
         launcher.main()
@@ -136,3 +138,70 @@ def test_free_port_is_bindable():
     port = launcher.free_port()
     with socket.socket() as s:
         s.bind((launcher.HOST, port))
+
+
+# --- The AI model ------------------------------------------------------------------
+
+
+class FakeOllama:
+    """Stands in for ollama.Client: `models` installed, `pull` yields `progress`."""
+
+    def __init__(self, models=(), progress=(), down=False, pull_error=None):
+        self.models, self.progress, self.down, self.pull_error = models, progress, down, pull_error
+        self.pulled = []
+
+    def __call__(self, host):
+        return self
+
+    def list(self):
+        if self.down:
+            raise ConnectionError("Failed to connect to Ollama")
+        return ListResponse(models=[ListResponse.Model(model=m) for m in self.models])
+
+    def pull(self, model, stream):
+        self.pulled.append(model)
+        yield from self.progress
+        if self.pull_error:
+            raise self.pull_error
+
+
+def _ensure(monkeypatch, fake, model="qwen2.5:1.5b"):
+    monkeypatch.setattr("ollama.Client", fake)
+    said = []
+    launcher.ensure_model("http://localhost:11434", model, say=said.append)
+    return said
+
+
+def test_an_installed_model_is_not_downloaded(monkeypatch):
+    fake = FakeOllama(models=["qwen2.5:1.5b"])
+    assert _ensure(monkeypatch, fake) == []
+    assert fake.pulled == []
+
+
+def test_a_model_listed_as_latest_counts_as_installed(monkeypatch):
+    fake = FakeOllama(models=["llama3:latest"])
+    assert _ensure(monkeypatch, fake, model="llama3") == []
+
+
+def test_a_missing_model_is_downloaded_showing_progress_every_ten_percent(monkeypatch):
+    steps = [ProgressResponse(status="pulling manifest")] + [
+        ProgressResponse(status="pulling", total=1000, completed=c) for c in range(0, 1001, 25)
+    ]
+    fake = FakeOllama(progress=steps)
+    said = _ensure(monkeypatch, fake)
+    assert fake.pulled == ["qwen2.5:1.5b"]
+    assert said[0].startswith("Downloading the AI model (qwen2.5:1.5b")
+    assert said[1:-1] == [f"  AI model: {p}%" for p in range(0, 101, 10)]
+    assert said[-1] == "The AI model is ready."
+
+
+def test_without_ollama_lessons_still_work(monkeypatch):
+    (line,) = _ensure(monkeypatch, FakeOllama(down=True))
+    assert "isn't running" in line and "Lessons work as normal" in line
+
+
+def test_a_failed_download_is_reported_not_raised(monkeypatch):
+    fake = FakeOllama(pull_error=ResponseError("pull model manifest: file does not exist"))
+    said = _ensure(monkeypatch, fake)
+    assert said[-1].startswith("Couldn't download the AI model")
+    assert "try again next time" in said[-1]
