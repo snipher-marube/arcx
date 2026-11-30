@@ -1,6 +1,7 @@
 """Tests for the answer checker and its misconception rules."""
 
 import random
+import re
 
 import pytest
 
@@ -135,6 +136,13 @@ ALL_MISCONCEPTIONS = {m.id: m for rules in RULES.values() for m, _ in rules}
 def test_feedback_is_short_and_kind(m):
     words = m.feedback.split()
     assert len(words) <= 20, "a 6-9 year old should hear one or two short sentences"
-    assert m.teacher_note
     for harsh in ("wrong", "no!", "bad", "silly", "careless"):
         assert harsh not in m.feedback.lower()
+
+
+@pytest.mark.parametrize("m", ALL_MISCONCEPTIONS.values(), ids=lambda m: m.id)
+def test_teacher_note_shows_the_mistake_and_what_helps(m):
+    """The class view shows this note: an example in brackets, then what to do about it."""
+    assert re.search(r"\(.*\d.*\)", m.teacher_note), "give an example, like (7 + 5 = 75)"
+    after_example = m.teacher_note.rsplit(")", 1)[1]
+    assert re.search(r"[A-Z][^.]*\.$", after_example), "end with a sentence saying what helps"
