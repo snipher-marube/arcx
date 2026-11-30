@@ -64,7 +64,8 @@ app.include_router(tutor_router)
 
 @app.get("/health")
 async def health_check():
-    return {"status": "ok"}
+    # `app` lets the desktop launcher tell this tutor apart from other programs on the port.
+    return {"status": "ok", "app": "math-tutor"}
 
 
 if not has_build(settings.FRONTEND_DIST):

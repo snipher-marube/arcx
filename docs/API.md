@@ -11,9 +11,9 @@ Without a build, a liveness message:
 ```
 
 ## `GET /health`
-Health check for scripts and monitoring.
+Health check for scripts and monitoring. `app` lets the desktop launcher tell the tutor apart from another program on the same port.
 ```json
-{ "status": "ok" }
+{ "status": "ok", "app": "math-tutor" }
 ```
 
 ## Lesson API
