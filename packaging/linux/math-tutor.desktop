@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Math Tutor
+GenericName=Maths tutor for Grades 1-3
+Comment=Learn maths step by step, offline
+Exec=math-tutor
+Icon=math-tutor
+# The window shows the tutor is running; closing it stops the tutor.
+Terminal=true
+Categories=Education;Math;
+Keywords=maths;math;tutor;school;

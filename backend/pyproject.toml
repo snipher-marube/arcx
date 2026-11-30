@@ -17,6 +17,10 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+# Builds the desktop app (`make package-linux`). See docs/RELEASING.md.
+packaging = [
+    "pyinstaller>=6.22.3",
+]
 
 [tool.ruff]
 line-length = 100

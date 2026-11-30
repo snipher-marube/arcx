@@ -1,5 +1,5 @@
 # Common developer tasks. Run `make help` to list them.
-.PHONY: help setup model backend frontend start test lint format build skills problems
+.PHONY: help setup model backend frontend start test lint format build skills problems package-linux
 
 OLLAMA_MODEL ?= qwen2.5:1.5b
 
@@ -41,3 +41,11 @@ build: ## Build the frontend for production
 
 start: build ## Build the app and run everything on http://localhost:8000 (one process)
 	cd backend && uv run fastapi run main.py --host 127.0.0.1 --port 8000
+
+# Version for packages: VERSION=0.5.0 make package-linux. Defaults to backend/pyproject.toml.
+VERSION ?= $(shell sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml)
+
+package-linux: build ## Build the Linux .deb in dist/ (see docs/RELEASING.md)
+	cd backend && uv run --group packaging pyinstaller ../packaging/math-tutor.spec \
+		--distpath ../dist --workpath ../build --noconfirm
+	packaging/linux/build-deb.sh $(VERSION)
