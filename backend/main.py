@@ -10,6 +10,7 @@ from dependencies import get_db, get_skill_map
 from frontend import has_build, serve_frontend
 from routers.learners import router as learners_router
 from routers.lesson import router as lesson_router
+from routers.overview import router as overview_router
 from routers.placement import router as placement_router
 from routers.tutor import router as tutor_router
 from services import background_writer
@@ -55,6 +56,7 @@ app.add_middleware(
 )
 
 app.include_router(learners_router)
+app.include_router(overview_router)
 app.include_router(lesson_router)
 app.include_router(placement_router)
 app.include_router(tutor_router)

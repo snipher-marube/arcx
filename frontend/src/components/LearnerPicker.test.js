@@ -45,10 +45,17 @@ describe('LearnerPicker', () => {
     const section = w.find('details.grown-ups')
     expect(section.attributes('open')).toBeUndefined()
     expect(section.find('summary').text()).toBe('For teachers and parents')
-    const check = section.find('button')
+    const check = section.findAll('button').find((b) => b.text().includes('Check level'))
     expect(check.text()).toContain('Check level for Amani')
     await check.trigger('click')
     expect(w.emitted('check-level')[0]).toEqual([AMANI])
+  })
+
+  it('opens class progress from the teachers and parents section', async () => {
+    const w = await picker()
+    const button = w.find('details.grown-ups').findAll('button').find((b) => b.text() === 'See class progress')
+    await button.trigger('click')
+    expect(w.emitted('class-progress')).toHaveLength(1)
   })
 
   it('creates a learner card with a nickname and an animal', async () => {

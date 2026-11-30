@@ -68,6 +68,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `config.py` | `Settings` class (pydantic-settings). Reads env vars and `.env` |
 | `routers/lesson.py` | HTTP layer for the teaching engine: `/api/lesson/*` (skills, problems, answers, hints) |
 | `routers/learners.py` | HTTP layer for learners: `/api/learners/*` (create, list, progress, next skill, reviews, reset, delete) |
+| `routers/overview.py` | HTTP layer for the class overview: `/api/overview`, every learner's progress and suggested groups for teachers and parents |
 | `routers/placement.py` | HTTP layer for the placement check: start, answer, latest result |
 | `dependencies.py` | Shared FastAPI dependencies (database, stores). Tests swap in a temporary database |
 | `routers/tutor.py` | HTTP layer for free questions: request validation, response models, and `/api/tutor/*` |

@@ -1,0 +1,244 @@
+<script setup>
+// Class progress, for teachers and parents: suggested groups (learners working on
+// the same skill) and each learner's progress across every skill.
+import { computed, onMounted, ref } from 'vue'
+import { AVATARS, api } from '../lib/api.js'
+import { lastPractised } from '../lib/dates.js'
+
+const emit = defineEmits(['back'])
+
+const overview = ref(null)
+const error = ref('')
+
+const skillNames = computed(() =>
+  Object.fromEntries((overview.value?.skills ?? []).map((s) => [s.id, s.name])),
+)
+const learnersById = computed(() =>
+  Object.fromEntries((overview.value?.learners ?? []).map((l) => [l.id, l])),
+)
+
+// Filled, half-filled and empty circles (drawn in CSS), so status doesn't rely on colour.
+const STATUS = {
+  mastered: { label: 'mastered' },
+  practising: { label: 'practising' },
+  'not-started': { label: 'not started' },
+}
+
+async function load() {
+  error.value = ''
+  try {
+    overview.value = await api.overview()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+onMounted(load)
+</script>
+
+<template>
+  <section class="class-view">
+    <header class="top">
+      <h1>Class progress</h1>
+      <button type="button" @click="emit('back')">← Back</button>
+    </header>
+
+    <p v-if="error" role="alert" class="error">
+      {{ error }}
+      <button type="button" @click="load">Try again</button>
+    </p>
+
+    <template v-if="overview">
+      <p v-if="!overview.learners.length">No learners yet.</p>
+
+      <template v-else>
+        <h2>Teach together</h2>
+        <p class="hint">Learners working on the same skill, in teaching order.</p>
+        <ul class="groups">
+          <li v-for="group in overview.groups" :key="group.skill_id ?? 'done'" class="group">
+            <h3>
+              {{ group.name }}
+              <span v-if="group.grade" class="grade">Grade {{ group.grade }}</span>
+            </h3>
+            <ul class="names">
+              <li v-for="id in group.learner_ids" :key="id">
+                <span aria-hidden="true">{{ AVATARS[learnersById[id].avatar] ?? '🙂' }}</span>
+                {{ learnersById[id].nickname }}
+              </li>
+            </ul>
+          </li>
+        </ul>
+
+        <h2>Each learner</h2>
+        <p class="legend" aria-hidden="true">
+          <span v-for="(s, key) in STATUS" :key="key">
+            <span :class="['mark', key]"></span> {{ s.label }}
+          </span>
+        </p>
+        <ul class="learners">
+          <li v-for="learner in overview.learners" :key="learner.id" class="learner">
+            <h3>
+              <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
+              {{ learner.nickname }}
+            </h3>
+            <p class="summary">
+              Mastered {{ learner.mastered }} of {{ overview.skills.length }} skills.
+              <template v-if="learner.working_on">
+                Working on <strong>{{ skillNames[learner.working_on] }}</strong>.
+              </template>
+              {{ lastPractised(learner.last_practised) }}
+            </p>
+            <!-- At a glance; the list below names each skill. -->
+            <p class="dots" aria-hidden="true">
+              <span
+                v-for="skill in overview.skills"
+                :key="skill.id"
+                :class="['mark', learner.statuses[skill.id]]"
+                :title="`${skill.name}: ${STATUS[learner.statuses[skill.id]].label}`"
+              ></span>
+            </p>
+            <details class="skills">
+              <summary>
+                See each skill<span class="visually-hidden"> for {{ learner.nickname }}</span>
+              </summary>
+              <ol>
+                <li v-for="skill in overview.skills" :key="skill.id">
+                  <span :class="['mark', learner.statuses[skill.id]]" aria-hidden="true"></span>
+                  {{ skill.name }}:
+                  <span class="status">{{ STATUS[learner.statuses[skill.id]].label }}</span>
+                </li>
+              </ol>
+            </details>
+          </li>
+        </ul>
+      </template>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.class-view {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.top h1 {
+  margin: 0;
+}
+
+h2 {
+  margin: 0.8rem 0 0;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.hint,
+.legend {
+  margin: 0;
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.groups,
+.learners,
+.names,
+.skills ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.groups,
+.learners {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.group,
+.learner {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.grade {
+  margin-inline-start: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+.summary {
+  margin: 0;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.mark {
+  display: inline-block;
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+}
+
+.mark.mastered {
+  color: var(--good);
+  background: currentColor;
+}
+
+.mark.practising {
+  color: var(--accent);
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.mark.not-started {
+  color: var(--muted);
+}
+
+.skills summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.skills ol {
+  margin-block-start: 0.4rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.status {
+  color: var(--muted);
+}
+</style>

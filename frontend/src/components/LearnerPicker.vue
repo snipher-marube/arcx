@@ -4,7 +4,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
 
-const emit = defineEmits(['chosen', 'check-level'])
+const emit = defineEmits(['chosen', 'check-level', 'class-progress'])
 
 const learners = ref([])
 const loadError = ref('')
@@ -79,6 +79,9 @@ onMounted(load)
     <!-- Kept closed and out of the lesson, so children don't open it by accident. -->
     <details v-if="learners.length" class="grown-ups">
       <summary>For teachers and parents</summary>
+      <button type="button" class="primary" @click="emit('class-progress')">
+        See class progress
+      </button>
       <p class="hint">
         Run the placement check again to find where a learner should start. The new result
         replaces the old one.
