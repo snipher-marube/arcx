@@ -1,6 +1,6 @@
 # Development setup
 
-This guide takes you from a fresh machine to a running tutor. If you have `make`, the [Quick start in the README](../README.md#quick-start) is shorter.
+This guide takes you from a fresh machine to a running tutor, for working on the code. To just use the tutor, see [INSTALL.md](INSTALL.md). If you have `make`, the [Quick start in the README](../README.md#quick-start-for-developers) is shorter.
 
 ## 1. Prerequisites
 

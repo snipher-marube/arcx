@@ -28,7 +28,7 @@ Read [docs/PEDAGOGY.md](docs/PEDAGOGY.md) first. It explains how the tutor teach
 
 ## Getting set up
 
-Follow the [Quick start](README.md#quick-start) or the detailed [docs/SETUP.md](docs/SETUP.md). You don't need the model to run the tests, because Ollama is mocked.
+Follow the [Quick start](README.md#quick-start-for-developers) or the detailed [docs/SETUP.md](docs/SETUP.md). You don't need the model to run the tests, because Ollama is mocked.
 
 ## Workflow
 
