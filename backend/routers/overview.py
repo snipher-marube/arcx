@@ -13,6 +13,8 @@ from pydantic import BaseModel, Field
 
 from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep
 from routers.learners import MASTERY_RULE, learner_statuses
+from services.answer_checker import MISCONCEPTIONS
+from services.learners import LearnerStore
 from services.mastery import Status, next_skill
 from services.problems import has_generator
 
@@ -23,6 +25,18 @@ class SkillOut(BaseModel):
     id: str
     name: str
     grade: int
+
+
+# Mistakes are looked for in this many of a learner's latest answers, and shown when
+# made on at least this many problems: a pattern to teach, not a one-off slip.
+RECENT_ANSWERS = 40
+MISTAKE_MIN_PROBLEMS = 2
+
+
+class MistakeOut(BaseModel):
+    id: str
+    note: str = Field(description="What the mistake looks like and what helps, for the teacher")
+    problems: int = Field(description="How many recent problems it was made on")
 
 
 class LearnerOverviewOut(BaseModel):
@@ -36,6 +50,10 @@ class LearnerOverviewOut(BaseModel):
     mastered: int = Field(description="How many skills are mastered")
     statuses: dict[str, Status] = Field(description=f"Every skill's status. {MASTERY_RULE}")
     last_practised: str | None = Field(description="When the learner last answered a problem")
+    mistakes: list[MistakeOut] = Field(
+        description=f"Mistakes made on at least {MISTAKE_MIN_PROBLEMS} problems in the last "
+        f"{RECENT_ANSWERS} answers, most often first"
+    )
 
 
 class GroupOut(BaseModel):
@@ -77,6 +95,7 @@ def get_overview(
                 mastered=sum(statuses.get(s.id) == "mastered" for s in skills),
                 statuses={s.id: statuses.get(s.id, "not-started") for s in skills},
                 last_practised=progress[0].last_practised if progress else None,
+                mistakes=_mistakes(store, learner.id),
             )
         )
 
@@ -99,3 +118,14 @@ def get_overview(
         learners=learners,
         groups=groups,
     )
+
+
+def _mistakes(store: LearnerStore, learner_id: int) -> list[MistakeOut]:
+    counts = store.recent_mistakes(learner_id, RECENT_ANSWERS)
+    mistakes = [
+        MistakeOut(id=mid, note=MISCONCEPTIONS[mid].teacher_note, problems=n)
+        for mid, n in counts.items()
+        # Skip ids no longer in the rules (renamed or removed since the answer was stored).
+        if n >= MISTAKE_MIN_PROBLEMS and mid in MISCONCEPTIONS
+    ]
+    return sorted(mistakes, key=lambda m: (-m.problems, m.id))

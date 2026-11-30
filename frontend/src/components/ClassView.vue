@@ -1,6 +1,7 @@
 <script setup>
 // Class progress, for teachers and parents: suggested groups (learners working on
-// the same skill) and each learner's progress across every skill.
+// the same skill), each learner's progress across every skill, and the mistakes
+// each learner keeps making.
 import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
 import { lastPractised } from '../lib/dates.js'
@@ -97,6 +98,15 @@ onMounted(load)
                 :title="`${skill.name}: ${STATUS[learner.statuses[skill.id]].label}`"
               ></span>
             </p>
+            <div v-if="learner.mistakes.length" class="mistakes">
+              <h4>Keeps making these mistakes</h4>
+              <ul>
+                <li v-for="m in learner.mistakes" :key="m.id">
+                  {{ m.note }}
+                  <span class="count">({{ m.problems }} problems recently)</span>
+                </li>
+              </ul>
+            </div>
             <details class="skills">
               <summary>
                 See each skill<span class="visually-hidden"> for {{ learner.nickname }}</span>
@@ -238,7 +248,22 @@ h3 {
   gap: 0.2rem;
 }
 
-.status {
+.status,
+.count {
   color: var(--muted);
+}
+
+.mistakes h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.mistakes ul {
+  /* Solid bullets: a hollow circle would look like the "not started" mark. */
+  list-style: disc;
+  margin: 0.2rem 0 0;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: 0.2rem;
 }
 </style>

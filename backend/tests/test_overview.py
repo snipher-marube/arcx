@@ -103,3 +103,72 @@ def test_learners_who_mastered_everything_get_their_own_group(db):
         "grade": None,
         "learner_ids": [lid],
     }
+
+
+def _mistake(db, learner_id, problem, answer, misconception):
+    store = ProblemStore(db)
+    stored = store.add(problem, learner_id=learner_id)
+    store.record_attempt(stored.id, answer, False, misconception)
+    return stored.id
+
+
+ADD_7_5 = Problem("add-within-10", "add", "7 + 5", (7, 5), 12)
+
+
+def test_a_mistake_made_on_two_problems_is_shown_with_the_teacher_note(db):
+    lid = _learner(db, "Simba")
+    _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    (learner,) = _overview()["learners"]
+    (mistake,) = learner["mistakes"]
+    assert mistake["id"] == "joined-digits" and mistake["problems"] == 2
+    assert mistake["note"].startswith("Writes the two numbers next to each other")
+
+
+def test_a_one_off_slip_is_not_shown(db):
+    lid = _learner(db, "Simba")
+    _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    assert _overview()["learners"][0]["mistakes"] == []
+
+
+def test_retrying_one_problem_with_the_same_mistake_counts_once(db):
+    lid = _learner(db, "Simba")
+    pid = _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    ProblemStore(db).record_attempt(pid, 75, False, "joined-digits")
+    assert _overview()["learners"][0]["mistakes"] == []
+
+
+def test_mistakes_are_most_often_first_and_unknown_ids_are_skipped(db):
+    lid = _learner(db, "Simba")
+    for _ in range(2):
+        _mistake(db, lid, ADD_7_5, 11, "counted-start")
+        _mistake(db, lid, ADD_7_5, 1, "an-old-rule")
+    for _ in range(3):
+        _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    ids = [m["id"] for m in _overview()["learners"][0]["mistakes"]]
+    assert ids == ["joined-digits", "counted-start"]
+
+
+def test_only_recent_answers_count(db):
+    lid = _learner(db, "Simba")
+    for _ in range(2):
+        _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    for _ in range(40):  # RECENT_ANSWERS correct answers since
+        _practise(db, lid, ADD_7_5, 12)
+    assert _overview()["learners"][0]["mistakes"] == []
+
+
+def test_placement_answers_do_not_count(db):
+    lid = _learner(db, "Simba")
+    for _ in range(2):
+        pid = _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+        with db.connect() as conn:
+            conn.execute(
+                "INSERT INTO placements (learner_id, started_at) VALUES (?, '2026-11-01')", (lid,)
+            )
+            conn.execute(
+                "INSERT INTO placement_problems (placement_id, problem_id, position) "
+                "VALUES (last_insert_rowid(), ?, 1)",
+                (pid,),
+            )
+    assert _overview()["learners"][0]["mistakes"] == []

@@ -22,7 +22,7 @@ class Misconception:
     id: str
     feedback: str  # said to the child: short, kind, never shaming
     hint: HintStep  # which hint-ladder step to show next
-    teacher_note: str  # what the mistake means, for the teacher view later
+    teacher_note: str  # what the mistake means and what helps, for the class view
 
 
 @dataclass(frozen=True)
@@ -331,3 +331,7 @@ RULES: dict[str, list[Rule]] = {
         (REVERSED_DIGITS, lambda p, g: g == _reversed_digits(p.answer)),
     ],
 }
+
+
+# Every mistake by id, for looking up stored answers (the class view).
+MISCONCEPTIONS: dict[str, Misconception] = {m.id: m for rules in RULES.values() for m, _ in rules}

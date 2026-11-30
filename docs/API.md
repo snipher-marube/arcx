@@ -203,7 +203,11 @@ Every learner's progress on one page, for teachers and parents, and suggested gr
   "learners": [
     { "id": 2, "nickname": "Amina", "avatar": "giraffe", "working_on": "make-10", "mastered": 2,
       "statuses": { "count-to-20": "mastered", "add-within-10": "mastered", "make-10": "not-started", ... },
-      "last_practised": "2026-11-29T10:12:00+00:00" }
+      "last_practised": "2026-11-29T10:12:00+00:00",
+      "mistakes": [
+        { "id": "joined-digits", "problems": 3,
+          "note": "Writes the two numbers next to each other (7 + 5 = 75). Revisit what '+' means." }
+      ] }
   ],
   "groups": [
     { "skill_id": "make-10", "name": "Make 10", "grade": 1, "learner_ids": [2, 3] }
@@ -211,6 +215,7 @@ Every learner's progress on one page, for teachers and parents, and suggested gr
 ```
 - `skills` are in teaching order. `learners` are sorted by nickname, and `statuses` has every skill.
 - `working_on` is the skill the learner is learning now, not counting quick reviews. It is `null` when every skill is mastered.
+- `mistakes` are the recognised mistakes the learner keeps making: made on at least 2 problems in their last 40 answers (not counting placement checks), most often first. `problems` counts each problem once, however many times it was retried. `note` says what the mistake looks like and what helps, for the teacher.
 - `groups` are in teaching order and only include skills someone is working on. Learners who have mastered everything are in a last group with `skill_id: null` ("Mastered every skill").
 
 ## `POST /api/tutor/ask`
