@@ -67,7 +67,7 @@ function changeLearner() {
 .app {
   inline-size: min(100% - 2rem, 40rem);
   margin-inline: auto;
-  padding-block: 1.5rem 3rem;
+  padding-block: 1.6rem 3.2rem;
 }
 
 .error {

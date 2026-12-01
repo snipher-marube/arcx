@@ -114,7 +114,7 @@ describe('ClassView', () => {
   it('says when there are no learners yet', async () => {
     api.overview.mockResolvedValue({ skills: SKILLS, learners: [], groups: [] })
     const w = await view()
-    expect(w.text()).toContain('No learners yet.')
+    expect(w.text()).toContain('No learners yet')
     expect(w.find('.group').exists()).toBe(false)
   })
 

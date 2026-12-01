@@ -182,7 +182,9 @@ onBeforeUnmount(stop)
       <p class="big" aria-hidden="true">🎉</p>
       <h1>All done, {{ learner.nickname }}!</h1>
       <p class="lead">{{ doneMessage }}</p>
-      <button type="button" class="primary wide" @click="emit('done')">Start learning →</button>
+      <button type="button" class="primary wide" @click="emit('done')">
+        Start learning →
+      </button>
     </div>
   </section>
 </template>
@@ -213,7 +215,7 @@ onBeforeUnmount(stop)
 }
 
 .who {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.1rem;
 }
 
@@ -269,14 +271,18 @@ onBeforeUnmount(stop)
   font-weight: 600;
 }
 
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
 .dots {
   display: inline-flex;
-  gap: 0.3rem;
+  gap: 0.4rem;
 }
 
 .dot {
-  inline-size: 0.7rem;
-  block-size: 0.7rem;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
   border-radius: 50%;
   background: var(--brand-soft);
   border: 2px solid var(--brand);
@@ -289,7 +295,7 @@ onBeforeUnmount(stop)
 .thanks {
   margin: 0;
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--brand);
 }
 
@@ -305,9 +311,11 @@ onBeforeUnmount(stop)
   margin: 0;
   text-align: center;
   font-size: clamp(2.2rem, 9vw, 3.6rem);
+  font-variant-numeric: tabular-nums;
 }
 
 .say {
+  flex: none;
   font-size: 1.6rem;
   border-radius: 50%;
   padding: 0;
@@ -321,13 +329,14 @@ onBeforeUnmount(stop)
   align-items: center;
   justify-content: center;
   min-inline-size: 7rem;
-  min-block-size: 4.5rem;
+  min-block-size: 4.4rem;
   padding: 0 1rem;
-  border: 3px solid var(--brand);
+  border: 2px solid var(--rule);
   border-radius: 16px;
   background: var(--surface);
   font-size: 2.6rem;
-  font-weight: 800;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .answer.empty {
