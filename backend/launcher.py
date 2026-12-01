@@ -12,6 +12,9 @@ after `npm run build` in `frontend/`.
 - If Ollama is installed but the AI model isn't, the model is downloaded in the
   background (about 1 GB, once). Lessons work meanwhile: only the AI extras
   (word problems, varied feedback, "Ask me a maths question") wait for it.
+- The installed app checks once whether a newer version is out (one request to
+  GitHub, no learner data; MATH_TUTOR_UPDATE_CHECK=0 turns it off), says so here,
+  and tells teachers and parents in the web app. See services/updates.py.
 - `--install-ai` installs Ollama later, for when the installer couldn't (no internet,
   or it was closed part way). The download picks up where it stopped. On Windows the
   Start Menu has an "Install the AI helper" shortcut for this. See `install_ai()`.
@@ -287,6 +290,18 @@ def _install_ai_command() -> None:
         input("Press Enter to close this window.")
 
 
+def check_for_update(say=print) -> None:
+    """Look for a newer version, and say so in this window. Never raises."""
+    from services import updates
+
+    found = updates.check()
+    if found:
+        say(
+            f"Math Tutor {found.version} is available (this is {updates.VERSION}). "
+            f"Teachers and parents can see how to update in 'For teachers and parents'."
+        )
+
+
 def open_when_ready(port: int, wait: float = 60.0) -> None:
     """Open the browser once the server answers, so the child never sees an error page."""
     deadline = time.monotonic() + wait
@@ -331,6 +346,13 @@ def main() -> None:
         kwargs={"say": lambda line: print(line, flush=True)},
         daemon=True,
     ).start()
+    # Only the installed app: a checkout updates with git.
+    if getattr(sys, "frozen", False) and settings.MATH_TUTOR_UPDATE_CHECK:
+        threading.Thread(
+            target=check_for_update,
+            kwargs={"say": lambda line: print(line, flush=True)},
+            daemon=True,
+        ).start()
     uvicorn.run(app, host=HOST, port=port, log_level="warning")
 
 

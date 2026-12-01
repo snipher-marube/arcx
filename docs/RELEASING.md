@@ -20,7 +20,7 @@ Both contain the same thing: a PyInstaller bundle ([`packaging/math-tutor.spec`]
 
 1. **Check `main` is green** and has everything you want in the release.
 2. **Pick the version.** We use [semantic versioning](https://semver.org): `0.x.y` while the project is young. Bump the minor number (`0.2.0`) for new features and the patch number (`0.1.1`) for fixes only.
-3. **Bump it** in `backend/pyproject.toml` (`version = "..."`) and run `cd backend && uv lock` so `uv.lock` matches. Open a small PR (`chore: release 0.2.0`) and merge it. This PR also runs the Release workflow's build-and-install checks, without publishing.
+3. **Bump it** in `backend/pyproject.toml` (`version = "..."`) and `backend/version.py` (a test checks they match), and run `cd backend && uv lock` so `uv.lock` matches. Open a small PR (`chore: release 0.2.0`) and merge it. This PR also runs the Release workflow's build-and-install checks, without publishing.
 4. **Tag the merge commit** and push the tag:
 
    ```bash

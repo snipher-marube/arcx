@@ -13,9 +13,11 @@ from routers.lesson import router as lesson_router
 from routers.overview import router as overview_router
 from routers.placement import router as placement_router
 from routers.tutor import router as tutor_router
+from routers.updates import router as updates_router
 from services import background_writer
 from services.feedback_store import FeedbackStore
 from services.story_store import StoryStore
+from version import VERSION
 
 
 @contextlib.asynccontextmanager
@@ -42,7 +44,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Kenya Math Tutor API",
     description="Offline math tutor for Kenyan Lower Primary, Grades 1-3 (CBE aligned)",
-    version="0.1.1",
+    version=VERSION,
     lifespan=lifespan,
 )
 
@@ -60,6 +62,7 @@ app.include_router(overview_router)
 app.include_router(lesson_router)
 app.include_router(placement_router)
 app.include_router(tutor_router)
+app.include_router(updates_router)
 
 
 @app.get("/health")

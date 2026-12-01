@@ -218,6 +218,23 @@ Every learner's progress on one page, for teachers and parents, and suggested gr
 - `mistakes` are the recognised mistakes the learner keeps making: made on at least 2 problems in their last 40 answers (not counting placement checks), most often first. `problems` counts each problem once, however many times it was retried. `note` says what the mistake looks like and what helps, for the teacher.
 - `groups` are in teaching order and only include skills someone is working on. Learners who have mastered everything are in a last group with `skill_id: null` ("Mastered every skill").
 
+## `GET /api/update`
+
+Whether a newer version is out, for the "For teachers and parents" section. Only the installed app checks, once when it starts (see `backend/services/updates.py`); otherwise `available` is `null`.
+
+```json
+{
+  "current": "0.1.1",
+  "available": {
+    "version": "0.2.0",
+    "page_url": "https://github.com/snipher-marube/math-tutor-ai/releases/tag/v0.2.0",
+    "download_url": "https://github.com/snipher-marube/math-tutor-ai/releases/download/v0.2.0/MathTutorSetup-0.2.0.exe"
+  }
+}
+```
+
+`download_url` is the installer for the computer's system (`.exe` on Windows, `.deb` on Linux).
+
 ## `POST /api/tutor/ask`
 Ask the tutor a free maths question. This is the secondary "ask a question" mode. The main lesson API is planned (see [ROADMAP.md](ROADMAP.md)).
 
@@ -283,4 +300,5 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
 | `DATABASE_PATH` | `backend/data/math_tutor.db` | Local SQLite file for learners and progress. Never commit it |
 | `FRONTEND_DIST` | `frontend/dist` | The built web app. Served at `/` when it contains `index.html` |
+| `MATH_TUTOR_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
