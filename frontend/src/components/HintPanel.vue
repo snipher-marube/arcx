@@ -93,7 +93,7 @@ watch(shown, (n) => {
 .example-question {
   margin: 0;
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .example ol {

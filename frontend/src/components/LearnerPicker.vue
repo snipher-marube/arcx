@@ -176,7 +176,7 @@ onMounted(() => {
   min-inline-size: 8rem;
   padding: 0.8rem 1rem;
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .avatar {
@@ -202,11 +202,11 @@ onMounted(() => {
 
 .field {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.4rem;
 }
 
 .field label {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hint {
@@ -231,9 +231,10 @@ onMounted(() => {
   font-weight: 600;
 }
 
+/* Four across, so the eight animals sit in two even rows. */
 .avatars {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 3.6rem);
   gap: 0.4rem;
   border: none;
   padding: 0;
@@ -241,7 +242,7 @@ onMounted(() => {
 }
 
 .avatars legend {
-  font-weight: 700;
+  font-weight: 600;
   margin-block-end: 0.4rem;
 }
 

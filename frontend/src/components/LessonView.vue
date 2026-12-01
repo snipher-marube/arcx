@@ -288,6 +288,7 @@ onBeforeUnmount(stop)
 }
 
 .say {
+  flex: none;
   font-size: 1.6rem;
   border-radius: 50%;
   padding: 0;
@@ -296,7 +297,7 @@ onBeforeUnmount(stop)
 }
 
 .who {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.1rem;
 }
 
@@ -311,21 +312,22 @@ onBeforeUnmount(stop)
   font-weight: 600;
 }
 
-.new-skill {
+.new-skill,
+.review-badge {
   display: inline-block;
   margin-inline-end: 0.4rem;
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.new-skill {
   background: var(--brand);
   color: var(--brand-text);
 }
 
 .review-badge {
-  display: inline-block;
-  margin-inline-end: 0.4rem;
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  border: 2px solid var(--brand);
+  box-shadow: inset 0 0 0 2px var(--brand);
   color: var(--brand);
 }
 
@@ -356,6 +358,7 @@ onBeforeUnmount(stop)
   margin: 0;
   text-align: center;
   font-size: clamp(2.2rem, 9vw, 3.6rem);
+  font-variant-numeric: tabular-nums;
 }
 
 /* A word problem is a few sentences, not a short sum: smaller, easy-to-read lines. */
@@ -372,33 +375,35 @@ onBeforeUnmount(stop)
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3em;
+  gap: 0.2em;
   min-inline-size: 7rem;
-  min-block-size: 4.5rem;
+  min-block-size: 4.4rem;
   padding: 0 1rem;
-  border: 3px solid var(--brand);
+  border: 2px solid var(--rule);
   border-radius: 16px;
   background: var(--surface);
   font-size: 2.6rem;
-  font-weight: 800;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.answer.solved {
-  border-style: solid;
-  background: var(--good-soft);
-  color: var(--good);
-}
-
+/* The signature: an empty ruled box that fills in green with a tick when right. */
 .answer.empty {
   color: var(--muted);
   border-style: dashed;
+}
+
+.answer.solved {
+  border-color: var(--good);
+  background: var(--good-soft);
+  color: var(--good);
 }
 
 .feedback {
   padding: 0.8rem 1rem;
   border-radius: 16px;
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.15rem;
 }
 

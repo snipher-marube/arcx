@@ -50,7 +50,7 @@ onMounted(load)
     </p>
 
     <template v-if="overview">
-      <p v-if="!overview.learners.length">No learners yet.</p>
+      <p v-if="!overview.learners.length">No learners yet</p>
 
       <template v-else>
         <h2>Teach together</h2>
@@ -144,8 +144,9 @@ onMounted(load)
   margin: 0;
 }
 
+/* More room above a section than inside it. */
 h2 {
-  margin: 0.8rem 0 0;
+  margin: 1.2rem 0 0;
 }
 
 h3 {
@@ -185,7 +186,7 @@ h3 {
   display: grid;
   gap: 0.4rem;
   padding: 0.8rem 1rem;
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
 }
@@ -193,7 +194,7 @@ h3 {
 .grade {
   margin-inline-start: 0.4rem;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -210,7 +211,7 @@ h3 {
 .dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.4rem;
   margin: 0;
 }
 
@@ -229,7 +230,7 @@ h3 {
 }
 
 .mark.practising {
-  color: var(--accent);
+  color: var(--try);
   background: linear-gradient(90deg, currentColor 50%, transparent 50%);
 }
 
