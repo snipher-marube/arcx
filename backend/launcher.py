@@ -15,6 +15,9 @@ after `npm run build` in `frontend/`.
 - The installed app checks once whether a newer version is out (one request to
   GitHub, no learner data; MATH_TUTOR_UPDATE_CHECK=0 turns it off), says so here,
   and tells teachers and parents in the web app. See services/updates.py.
+- `--after-update` is how the Windows installer starts the new version after
+  "Update now": it waits for the old version to close and doesn't open another
+  browser tab, because the old tab reloads itself. See services/update_installer.py.
 - `--install-ai` installs Ollama later, for when the installer couldn't (no internet,
   or it was closed part way). The download picks up where it stopped. On Windows the
   Start Menu has an "Install the AI helper" shortcut for this. See `install_ai()`.
@@ -34,6 +37,8 @@ import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
+
+from services.downloads import download
 
 APP_ID = "math-tutor"
 HOST = "127.0.0.1"
@@ -182,51 +187,6 @@ def ollama_installed() -> bool:
     return shutil.which("ollama") is not None
 
 
-def download(url: str, dest: Path, say=print, attempts: int = 5, wait: float = 5.0) -> bool:
-    """Download `url` to `dest`, carrying on from where an earlier try stopped.
-
-    The part already downloaded is kept in `dest` + ".part", so a lost connection or a
-    closed window only loses the last few seconds. Returns False if every try failed.
-    """
-    part = dest.with_name(dest.name + ".part")
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    for attempt in range(1, attempts + 1):
-        have = part.stat().st_size if part.exists() else 0
-        request = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
-        try:
-            with urllib.request.urlopen(request, timeout=30) as res:
-                if res.status == 206:  # the server carries on from `have`
-                    total = have + int(res.headers.get("Content-Length") or 0)
-                    mode = "ab"
-                else:  # a full download: start again
-                    have, mode = 0, "wb"
-                    total = int(res.headers.get("Content-Length") or 0)
-                shown = -1
-                with open(part, mode) as out:
-                    while chunk := res.read(1 << 20):
-                        out.write(chunk)
-                        have += len(chunk)
-                        if total:
-                            percent = have * 100 // total
-                            if percent // 10 > shown // 10:  # every 10%
-                                say(f"  Downloaded {percent}%")
-                                shown = percent
-            if total and have < total:
-                raise OSError("the download stopped early")
-            part.replace(dest)
-            return True
-        except urllib.error.HTTPError as e:
-            if e.code == 416:  # what was kept can't be continued: start again
-                part.unlink(missing_ok=True)
-            say(f"  The download failed ({e}).")
-        except OSError as e:
-            say(f"  The download stopped ({e}).")
-        if attempt < attempts:
-            say(f"  Trying again in {wait * attempt:.0f} seconds...")
-            time.sleep(wait * attempt)
-    return False
-
-
 def ollama_running(host: str) -> bool:
     try:
         with urllib.request.urlopen(f"{host.rstrip('/')}/api/version", timeout=2):
@@ -312,12 +272,23 @@ def open_when_ready(port: int, wait: float = 60.0) -> None:
         time.sleep(0.3)
 
 
+def wait_until_closed(ports: list[int], wait: float = 30.0) -> None:
+    """Give the old version a moment to close after starting the update."""
+    deadline = time.monotonic() + wait
+    while any(is_tutor_running(p) for p in ports) and time.monotonic() < deadline:
+        time.sleep(0.5)
+
+
 def main() -> None:
     if "--install-ai" in sys.argv[1:]:
         _install_ai_command()
         return
+    after_update = "--after-update" in sys.argv[1:]
     port = int(os.environ.get("MATH_TUTOR_PORT", DEFAULT_PORT))
-    for running in dict.fromkeys(p for p in (saved_port(), port) if p):
+    ports = list(dict.fromkeys(p for p in (saved_port(), port) if p))
+    if after_update:
+        wait_until_closed(ports)
+    for running in ports:
         if is_tutor_running(running):
             webbrowser.open(f"http://{HOST}:{running}/")
             return
@@ -337,7 +308,8 @@ def main() -> None:
 
     print(f"Math Tutor is running at http://{HOST}:{port}/", flush=True)
     print("Keep this window open while learners use the tutor. Close it to stop.", flush=True)
-    threading.Thread(target=open_when_ready, args=(port,), daemon=True).start()
+    if not after_update:  # after an update, the open tab reloads itself
+        threading.Thread(target=open_when_ready, args=(port,), daemon=True).start()
     from config import settings
 
     threading.Thread(

@@ -153,6 +153,27 @@ jobs:
           if (-not $ok) { throw "The tutor didn't start" }
           if ((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).Content -notmatch '<title>Math Tutor') { throw "No web app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\MathTutor\math_tutor.db")) { throw "No learner database" }
+      - name: Update over it the way "Update now" does, and check the tutor comes back
+        run: |
+          # The app closes itself, then the installer runs with these switches and
+          # starts the new version with --after-update.
+          Get-Process math-tutor -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 2
+          $setup = Get-ChildItem dist\MathTutorSetup-*.exe | Select-Object -First 1
+          $env:BROWSER = 'cmd /c exit'
+          $p = Start-Process $setup.FullName -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/SKIPOLLAMA=1', '/RESTARTAFTERUPDATE=1', '/LOG=update.log' -PassThru
+          if (-not $p.WaitForExit(10 * 60 * 1000)) { throw "The update took more than 10 minutes" }
+          Get-Content update.log -Tail 20
+          if ($p.ExitCode -ne 0) { throw "The update failed (exit code $($p.ExitCode))" }
+          $ok = $false
+          foreach ($i in 1..60) {
+            try {
+              $health = Invoke-RestMethod http://127.0.0.1:8765/health
+              if ($health.app -eq 'math-tutor') { $ok = $true; break }
+            } catch { Start-Sleep 1 }
+          }
+          if (-not $ok) { throw "The tutor didn't start again after the update" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\MathTutor\math_tutor.db")) { throw "The update lost the learner database" }
       - name: Keep the logs if something failed
         if: failure()
         uses: actions/upload-artifact@v4
@@ -160,6 +181,7 @@ jobs:
           name: windows-logs
           path: |
             install.log
+            update.log
             tutor.log
             tutor.err
       - uses: actions/upload-artifact@v4
@@ -183,6 +205,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # "Update now" in the app only runs an installer that matches this file.
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "Math Tutor $GITHUB_REF_NAME" \

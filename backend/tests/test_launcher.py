@@ -437,3 +437,35 @@ def test_the_install_ai_switch_installs_instead_of_starting_the_tutor(monkeypatc
     monkeypatch.setattr(launcher, "is_tutor_running", lambda port: pytest.fail("started the tutor"))
     launcher.main()
     assert called == [True]
+
+
+# --- Starting again after "Update now" ----------------------------------------------
+
+
+def test_after_an_update_it_waits_for_the_old_version_and_opens_no_new_tab(monkeypatch):
+    port = launcher.free_port()
+    waited, started, opened = [], {}, []
+    monkeypatch.setattr(launcher.sys, "argv", ["math-tutor", "--after-update"])
+    monkeypatch.setenv("MATH_TUTOR_PORT", str(port))
+    monkeypatch.setattr(launcher, "wait_until_closed", waited.append)
+    monkeypatch.setattr(launcher, "open_when_ready", lambda port: opened.append(port))
+    monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
+    monkeypatch.setattr(launcher, "ensure_model", lambda *a, **k: None)
+    monkeypatch.setattr("uvicorn.run", lambda app, host, port, **k: started.update(port=port))
+    launcher.main()
+    assert waited == [[port]]
+    assert started["port"] == port
+    assert opened == []  # the old tab reloads itself
+
+
+def test_waiting_for_the_old_version_stops_once_it_has_closed(monkeypatch):
+    answers = iter([True, True, False])
+    monkeypatch.setattr(launcher, "is_tutor_running", lambda port: next(answers))
+    monkeypatch.setattr(launcher.time, "sleep", lambda s: None)
+    launcher.wait_until_closed([8765])
+    assert next(answers, "used up") == "used up"
+
+
+def test_waiting_for_the_old_version_gives_up_in_the_end(monkeypatch):
+    monkeypatch.setattr(launcher, "is_tutor_running", lambda port: True)
+    launcher.wait_until_closed([8765], wait=0.2)  # returns instead of hanging

@@ -127,7 +127,8 @@ class socket_closed:
 
 
 def test_the_api_says_up_to_date_when_nothing_was_found():
-    assert client.get("/api/update").json() == {"current": VERSION, "available": None}
+    body = client.get("/api/update").json()
+    assert body["current"] == VERSION and body["available"] is None
 
 
 def test_the_api_shows_a_found_update():

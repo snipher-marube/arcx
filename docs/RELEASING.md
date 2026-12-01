@@ -16,6 +16,8 @@ Both contain the same thing: a PyInstaller bundle ([`packaging/math-tutor.spec`]
 - The installer installs **Ollama** if it's missing (Windows: downloads `OllamaSetup.exe`; Linux: the `postinst` script runs Ollama's `install.sh`). A failure doesn't stop the install.
 - The launcher downloads the **model** (`OLLAMA_MODEL`) on first start, in the background.
 
+The release also has a **`SHA256SUMS`** file with both installers' checksums. "Update now" in the Windows app (see INSTALL.md, "Updating") only runs an installer that matches it, so never edit a release's files by hand: publish a new version instead.
+
 ## Making a release
 
 1. **Check `main` is green** and has everything you want in the release.

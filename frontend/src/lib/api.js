@@ -40,6 +40,7 @@ export const api = {
     request('POST', `/placement/${placementId}/answer`, { problem_id: problemId, answer }),
   overview: () => request('GET', '/overview'),
   updateStatus: () => request('GET', '/update'),
+  installUpdate: () => request('POST', '/update/install'),
   latestPlacement: (learnerId) => request('GET', `/learners/${learnerId}/placement`),
   explain: (problemId) => request('POST', `/lesson/problems/${problemId}/explain`),
   hints: (problemId, start) =>

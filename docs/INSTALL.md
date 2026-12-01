@@ -69,9 +69,12 @@ Progress is saved per computer user, in one file called `math_tutor.db`:
 
 ## Updating
 
-When Math Tutor starts on a computer with internet, it checks whether a newer version is out. If there is one, the black window says so, and **For teachers and parents** (below the learners) shows **update available** with a download link. Children don't see it during lessons.
+When Math Tutor starts on a computer with internet, it checks whether a newer version is out. If there is one, the black window says so, and **For teachers and parents** (below the learners) shows **update available**. Children don't see it during lessons. Progress is always kept.
 
-To update, download the new installer and install it over the old one, the same way as above. Close Math Tutor first. Progress is kept. You can also get it from the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest).
+- **Windows:** click **Update now**. The tutor downloads the new version, checks the file is genuine and undamaged, then closes and opens again by itself in a minute or two. Keep the browser page open: it reloads when the new version is ready. Learners should stop for that minute. If the internet drops, click **Update now** again: the download carries on from where it stopped.
+- **Linux:** download the new `.deb` from the link and run the `sudo apt install` command shown.
+
+You can also update by hand: download the new installer from the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest) and install it over the old one, the same way as above. Close Math Tutor first.
 
 The check sends nothing about learners: it only asks GitHub for the latest version. To turn it off, set `MATH_TUTOR_UPDATE_CHECK` to `0` (Windows: `setx MATH_TUTOR_UPDATE_CHECK 0` in PowerShell; Linux: start it with `MATH_TUTOR_UPDATE_CHECK=0 math-tutor`).
 
