@@ -5,7 +5,7 @@ import LearnerPicker from './LearnerPicker.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), createLearner: vi.fn() },
+  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn() },
 }))
 
 const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra', created_at: '' }
@@ -27,7 +27,49 @@ function browserAcceptsNickname() {
   vi.spyOn(HTMLFormElement.prototype, 'checkValidity').mockReturnValue(true)
 }
 
+const NEWER = (file) => ({
+  current: '0.1.1',
+  available: {
+    version: '0.2.0',
+    page_url: 'https://github.com/o/r/releases/tag/v0.2.0',
+    download_url: `https://github.com/o/r/releases/download/v0.2.0/${file}`,
+  },
+})
+
 describe('LearnerPicker', () => {
+  it('shows no update notice when the tutor is up to date', async () => {
+    api.updateStatus.mockResolvedValue({ current: '0.1.1', available: null })
+    const w = await picker()
+    expect(w.find('.update').exists()).toBe(false)
+    expect(w.find('summary').text()).toBe('For teachers and parents')
+  })
+
+  it('shows no update notice when the check fails', async () => {
+    api.updateStatus.mockRejectedValue(new ApiError(0, 'offline'))
+    const w = await picker()
+    expect(w.find('.update').exists()).toBe(false)
+    expect(w.find('[role="alert"]').exists()).toBe(false)
+  })
+
+  it('tells teachers and parents about a new version on Windows', async () => {
+    api.updateStatus.mockResolvedValue(NEWER('MathTutorSetup-0.2.0.exe'))
+    const w = await picker()
+    const section = w.find('details.grown-ups')
+    expect(section.find('summary').text()).toContain('update available')
+    const notice = section.find('.update')
+    expect(notice.text()).toContain('Math Tutor 0.2.0 is available')
+    expect(notice.text()).toContain('This computer has 0.1.1')
+    const links = notice.findAll('a')
+    expect(links[0].attributes('href')).toMatch(/MathTutorSetup-0\.2\.0\.exe$/)
+    expect(notice.find('code').exists()).toBe(false)
+  })
+
+  it('gives the apt command for a new version on Linux', async () => {
+    api.updateStatus.mockResolvedValue(NEWER('math-tutor_0.2.0_amd64.deb'))
+    const w = await picker()
+    expect(w.find('.update code').text()).toBe('sudo apt install ./math-tutor_0.2.0_amd64.deb')
+  })
+
   it('lists learners and picks one', async () => {
     const w = await picker()
     await w.find('button.learner').trigger('click')

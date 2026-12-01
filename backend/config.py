@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # The built web app (`npm run build`). When it exists, FastAPI serves it at `/`,
     # so the whole tutor runs as one process. See `make start`.
     FRONTEND_DIST: Path = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+    # The installed app asks GitHub once at start whether a newer version is out, and
+    # tells teachers and parents. No learner data is sent. False turns it off.
+    # See services/updates.py.
+    MATH_TUTOR_UPDATE_CHECK: bool = True
     # Time zone for counting "different days" in the mastery rule.
     TIMEZONE: str = "Africa/Nairobi"
 

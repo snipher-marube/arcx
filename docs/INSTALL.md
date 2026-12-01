@@ -69,7 +69,11 @@ Progress is saved per computer user, in one file called `math_tutor.db`:
 
 ## Updating
 
-Download the new installer from the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest) and install it over the old one, the same way as above. Close Math Tutor first. Progress is kept.
+When Math Tutor starts on a computer with internet, it checks whether a newer version is out. If there is one, the black window says so, and **For teachers and parents** (below the learners) shows **update available** with a download link. Children don't see it during lessons.
+
+To update, download the new installer and install it over the old one, the same way as above. Close Math Tutor first. Progress is kept. You can also get it from the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest).
+
+The check sends nothing about learners: it only asks GitHub for the latest version. To turn it off, set `MATH_TUTOR_UPDATE_CHECK` to `0` (Windows: `setx MATH_TUTOR_UPDATE_CHECK 0` in PowerShell; Linux: start it with `MATH_TUTOR_UPDATE_CHECK=0 math-tutor`).
 
 ## Uninstalling
 
