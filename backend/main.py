@@ -42,7 +42,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Kenya Math Tutor API",
     description="Offline math tutor for Kenyan Lower Primary, Grades 1-3 (CBE aligned)",
-    version="0.1.0",
+    version="0.1.1",
     lifespan=lifespan,
 )
 
