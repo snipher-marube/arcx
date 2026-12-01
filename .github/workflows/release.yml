@@ -136,6 +136,10 @@ jobs:
           $app = "$env:LOCALAPPDATA\Programs\Math Tutor\math-tutor.exe"
           if (-not (Test-Path $app)) { throw "Math Tutor wasn't installed at $app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe")) { throw "Ollama wasn't installed" }
+          # The launcher and installer treat ollama.exe without its uninstaller as a half install.
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\unins000.exe")) { throw "Ollama has no unins000.exe: the half-install check would be wrong" }
+          $shortcut = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Math Tutor - Install the AI helper.lnk'
+          if (-not $shortcut) { throw "No 'Install the AI helper' shortcut" }
           $env:BROWSER = 'cmd /c exit'
           Start-Process $app -RedirectStandardOutput tutor.log -RedirectStandardError tutor.err
           $ok = $false
