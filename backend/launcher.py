@@ -15,6 +15,10 @@ after `npm run build` in `frontend/`.
 - The installed app checks once whether a newer version is out (one request to
   GitHub, no learner data; MATH_TUTOR_UPDATE_CHECK=0 turns it off), says so here,
   and tells teachers and parents in the web app. See services/updates.py.
+- On Linux, the tutor opens in its own app window when Chrome, Chromium, Brave or
+  Edge is installed normally, with speech switched on: these browsers only use the
+  computer's voices (speech-dispatcher) with `--enable-speech-dispatcher`, so
+  "Read aloud" would be missing otherwise. See `open_tutor()`.
 - `--after-update` is how the Windows installer starts the new version after
   "Update now": it waits for the old version to close and doesn't open another
   browser tab, because the old tab reloads itself. See services/update_installer.py.
@@ -262,12 +266,77 @@ def check_for_update(say=print) -> None:
         )
 
 
+# Chromium-family browsers, best first. Each needs a flag to use Linux's voices.
+LINUX_APP_BROWSERS = [
+    "google-chrome-stable",
+    "google-chrome",
+    "chromium",
+    "chromium-browser",
+    "brave-browser",
+    "microsoft-edge-stable",
+    "microsoft-edge",
+]
+
+
+def _sandboxed(path: str) -> bool:
+    """Snap and Flatpak browsers can't reach the computer's voices, flag or not."""
+    real = os.path.realpath(path)
+    if real.startswith("/snap/") or "/flatpak/" in real:
+        return True
+    try:  # Ubuntu's /usr/bin/chromium-browser is a script that starts the snap
+        with open(real, "rb") as f:
+            head = f.read(4096)
+    except OSError:
+        return False
+    return head.startswith(b"#!") and b"snap" in head
+
+
+def app_browser() -> str | None:
+    """A normally installed Chromium-family browser on Linux, or None."""
+    if sys.platform != "linux":
+        return None
+    for name in LINUX_APP_BROWSERS:
+        path = shutil.which(name)
+        if path and not _sandboxed(path):
+            return path
+    return None
+
+
+def open_tutor(url: str) -> None:
+    """Open the tutor, on Linux in its own window with the computer's voices switched on.
+
+    The window uses its own profile (in the data folder), so the speech flag works
+    even when that browser is already open, and the tutor doesn't share bookmarks
+    or logins with it. A BROWSER the user set themselves always wins.
+    """
+    browser = None if os.environ.get("BROWSER") else app_browser()
+    if browser:
+        try:
+            subprocess.Popen(
+                [
+                    browser,
+                    f"--user-data-dir={data_dir() / 'browser'}",
+                    "--enable-speech-dispatcher",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    f"--app={url}",
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return
+        except OSError:
+            pass  # fall back to the default browser
+    webbrowser.open(url)
+
+
 def open_when_ready(port: int, wait: float = 60.0) -> None:
     """Open the browser once the server answers, so the child never sees an error page."""
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if is_tutor_running(port):
-            webbrowser.open(f"http://{HOST}:{port}/")
+            open_tutor(f"http://{HOST}:{port}/")
             return
         time.sleep(0.3)
 
@@ -290,7 +359,7 @@ def main() -> None:
         wait_until_closed(ports)
     for running in ports:
         if is_tutor_running(running):
-            webbrowser.open(f"http://{HOST}:{running}/")
+            open_tutor(f"http://{HOST}:{running}/")
             return
     if not port_is_free(port):
         port = free_port()
