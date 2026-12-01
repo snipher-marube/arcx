@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, api } from '../lib/api.js'
+import { speechAvailable } from '../lib/speech.js'
 import LearnerPicker from './LearnerPicker.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
@@ -37,6 +38,24 @@ const NEWER = (file) => ({
 })
 
 describe('LearnerPicker', () => {
+  it('tells grown-ups why Read aloud is off when there is no voice', async () => {
+    // The test browser has no speech voices, like many Linux browsers.
+    const w = await picker()
+    const note = w.find('details.grown-ups .no-voice')
+    expect(note.text()).toContain('Read aloud is off')
+    expect(note.find('code').text()).toBe('sudo apt install speech-dispatcher-espeak-ng')
+  })
+
+  it('says nothing about voices when Read aloud works', async () => {
+    speechAvailable.value = true
+    try {
+      const w = await picker()
+      expect(w.find('.no-voice').exists()).toBe(false)
+    } finally {
+      speechAvailable.value = false
+    }
+  })
+
   it('shows no update notice when the tutor is up to date', async () => {
     api.updateStatus.mockResolvedValue({ current: '0.1.1', available: null })
     const w = await picker()

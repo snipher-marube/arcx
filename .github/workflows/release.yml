@@ -75,6 +75,8 @@ jobs:
         run: |
           sudo MATH_TUTOR_SKIP_OLLAMA=1 apt-get install -y ./dist/math-tutor_*_amd64.deb
           test -f /usr/share/applications/math-tutor.desktop
+          # The voices for "Read aloud" come with it.
+          dpkg -s speech-dispatcher speech-dispatcher-espeak-ng > /dev/null
           BROWSER=true math-tutor > tutor.log 2>&1 &
           for i in $(seq 30); do
             curl -fs http://127.0.0.1:8765/health | grep -q math-tutor && break

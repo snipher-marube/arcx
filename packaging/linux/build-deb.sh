@@ -39,7 +39,7 @@ Homepage: https://github.com/snipher-marube/math-tutor-ai
 Section: education
 Priority: optional
 Installed-Size: $SIZE
-Depends: curl, zstd
+Depends: curl, zstd, speech-dispatcher, speech-dispatcher-espeak-ng
 Recommends: xdg-utils
 Description: Offline maths tutor for Kenyan Lower Primary (Grades 1-3)
  Teaches maths step by step, with hints, placement checks and a class view

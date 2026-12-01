@@ -3,6 +3,7 @@
 // Nicknames only, never real names. See docs/CHILD_SAFETY.md.
 import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
+import { speechAvailable } from '../lib/speech.js'
 import UpdateNotice from './UpdateNotice.vue'
 
 const emit = defineEmits(['chosen', 'check-level', 'class-progress'])
@@ -95,6 +96,16 @@ onMounted(() => {
         For teachers and parents<span v-if="updateStatus" class="update-flag"> · update available</span>
       </summary>
       <UpdateNotice v-if="updateStatus" :status="updateStatus" />
+      <!-- Read aloud hides itself without an on-device voice: say why, and how to fix it. -->
+      <div v-if="!speechAvailable" class="no-voice">
+        <p><strong>Read aloud is off:</strong> this browser has no English voice on this computer.</p>
+        <p>
+          Windows: Settings → Time &amp; language → Speech → Add voices (English).
+          Linux: install the voices with
+          <code>sudo apt install speech-dispatcher-espeak-ng</code>, then open Math Tutor from
+          the app menu. Read aloud doesn't work in Snap or Flatpak browsers.
+        </p>
+      </div>
       <button type="button" class="primary" @click="emit('class-progress')">
         See class progress
       </button>
@@ -270,6 +281,25 @@ onMounted(() => {
   cursor: pointer;
   font-weight: 600;
   text-align: center;
+}
+
+.no-voice {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 0.8rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.no-voice p {
+  margin: 0;
+}
+
+.no-voice code {
+  overflow-wrap: anywhere;
 }
 
 .update-flag {

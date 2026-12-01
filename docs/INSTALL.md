@@ -31,8 +31,10 @@ Next time, open **Math Tutor** from the Start menu (or the desktop icon, if you 
    sudo apt install ./math-tutor_<version>_amd64.deb
    ```
 
-   This also installs **Ollama**, the AI helper, if it's missing. It can take several minutes.
+   This also installs **Ollama**, the AI helper, if it's missing, and the voices for **Read aloud**. It can take several minutes.
 3. Open **Math Tutor** from your app menu, or type `math-tutor` in a terminal.
+
+On Linux the tutor opens in its own window when Chrome, Chromium, Brave or Edge is installed normally (not as a Snap or Flatpak). That window has **Read aloud** switched on, which these browsers don't do by themselves. Otherwise it opens in your default browser.
 
 ## The first start
 
@@ -95,6 +97,11 @@ The AI is also slower while other big programs (browsers with many tabs, video p
 **The black window says the AI helper isn't installed.** Ollama's install didn't finish. Follow [Without the AI](#without-the-ai) to install it.
 
 **The black window says the AI helper isn't running.** Start Ollama: on Windows, open **Ollama** from the Start menu; on Linux, run `sudo systemctl start ollama`. Then reopen Math Tutor.
+
+**There is no Read aloud button.** The browser has no English voice on this computer. "For teachers and parents" says so too.
+
+- Windows: Settings → Time & language → Speech → **Add voices**, and add an English voice. Then reopen Math Tutor.
+- Linux: install the voices with `sudo apt install speech-dispatcher-espeak-ng`, then open Math Tutor from the app menu. Chrome, Chromium, Brave and Edge only use these voices in the tutor's own window, and Snap or Flatpak browsers can't use them at all, so install one of these browsers normally (for example `sudo apt install chromium`) or use Firefox from your distribution.
 
 **The browser didn't open.** Open it yourself and go to the address shown in the black window (usually `http://127.0.0.1:8765/`).
 

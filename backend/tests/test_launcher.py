@@ -11,6 +11,9 @@ from ollama import ListResponse, ProgressResponse, ResponseError
 
 import launcher
 
+# The real one, before the fixture below turns it off for the other tests.
+REAL_APP_BROWSER = launcher.app_browser
+
 
 @pytest.fixture(autouse=True)
 def _isolated(monkeypatch, tmp_path):
@@ -18,6 +21,8 @@ def _isolated(monkeypatch, tmp_path):
     monkeypatch.setattr(launcher, "port_file", lambda: tmp_path / "port")
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "math_tutor.db"))
     monkeypatch.setenv("FRONTEND_DIST", str(tmp_path / "dist"))
+    # Never open a real browser window from a test.
+    monkeypatch.setattr(launcher, "app_browser", lambda: None)
 
 
 def test_data_dir_on_linux_follows_xdg(monkeypatch):
@@ -469,3 +474,93 @@ def test_waiting_for_the_old_version_stops_once_it_has_closed(monkeypatch):
 def test_waiting_for_the_old_version_gives_up_in_the_end(monkeypatch):
     monkeypatch.setattr(launcher, "is_tutor_running", lambda port: True)
     launcher.wait_until_closed([8765], wait=0.2)  # returns instead of hanging
+
+
+# --- Linux: its own window, with the computer's voices ------------------------------
+
+
+@pytest.fixture
+def linux_browsers(monkeypatch, tmp_path):
+    """Pretend to be Linux with these browsers on the PATH: {name: file contents}."""
+    monkeypatch.setattr(launcher.sys, "platform", "linux")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+
+    def install(**browsers):
+        for name, body in browsers.items():
+            (bin_dir / name).write_bytes(body)
+        found = {n: str(bin_dir / n) for n in browsers}
+        monkeypatch.setattr(launcher.shutil, "which", lambda name: found.get(name))
+
+    return install
+
+
+def test_on_linux_a_chromium_family_browser_is_used(linux_browsers, tmp_path):
+    linux_browsers(**{"brave-browser": b"\x7fELF", "chromium": b"\x7fELF"})
+    assert REAL_APP_BROWSER() == str(tmp_path / "bin" / "chromium")  # chromium comes first
+
+
+def test_a_snap_wrapper_script_is_skipped(linux_browsers, tmp_path):
+    linux_browsers(
+        **{
+            "chromium-browser": b'#!/bin/sh\nexec /snap/bin/chromium "$@"\n',
+            "brave-browser": b"\x7fELF",
+        }
+    )
+    assert REAL_APP_BROWSER() == str(tmp_path / "bin" / "brave-browser")
+
+
+def test_snap_and_flatpak_paths_count_as_sandboxed():
+    assert launcher._sandboxed("/snap/bin/chromium")
+    assert launcher._sandboxed("/var/lib/flatpak/exports/bin/com.brave.Browser")
+
+
+def test_no_chromium_family_browser_means_the_default_browser(linux_browsers):
+    linux_browsers()
+    assert REAL_APP_BROWSER() is None
+
+
+def test_other_systems_use_the_default_browser(monkeypatch):
+    monkeypatch.setattr(launcher.sys, "platform", "win32")
+    assert REAL_APP_BROWSER() is None
+
+
+def test_the_tutor_opens_in_its_own_window_with_speech_on(monkeypatch, tmp_path):
+    started = []
+    monkeypatch.delenv("BROWSER", raising=False)
+    monkeypatch.setattr(launcher, "app_browser", lambda: "/usr/bin/chromium")
+    monkeypatch.setattr(launcher, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(launcher.subprocess, "Popen", lambda args, **k: started.append(args))
+    monkeypatch.setattr(launcher.webbrowser, "open", lambda url: pytest.fail("used the default"))
+    launcher.open_tutor("http://127.0.0.1:8765/")
+    (args,) = started
+    assert args[0] == "/usr/bin/chromium"
+    assert "--enable-speech-dispatcher" in args
+    assert f"--user-data-dir={tmp_path / 'browser'}" in args
+    assert args[-1] == "--app=http://127.0.0.1:8765/"
+
+
+def test_a_browser_the_user_chose_wins(monkeypatch):
+    opened = []
+    monkeypatch.setenv("BROWSER", "firefox")
+    monkeypatch.setattr(launcher, "app_browser", lambda: "/usr/bin/chromium")
+    monkeypatch.setattr(
+        launcher.subprocess, "Popen", lambda *a, **k: pytest.fail("ignored BROWSER")
+    )
+    monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
+    launcher.open_tutor("http://127.0.0.1:8765/")
+    assert opened == ["http://127.0.0.1:8765/"]
+
+
+def test_if_the_window_cannot_open_the_default_browser_is_used(monkeypatch):
+    opened = []
+
+    def broken(*a, **k):
+        raise OSError("gone")
+
+    monkeypatch.delenv("BROWSER", raising=False)
+    monkeypatch.setattr(launcher, "app_browser", lambda: "/usr/bin/chromium")
+    monkeypatch.setattr(launcher.subprocess, "Popen", broken)
+    monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
+    launcher.open_tutor("http://127.0.0.1:8765/")
+    assert opened == ["http://127.0.0.1:8765/"]
