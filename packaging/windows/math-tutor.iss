@@ -8,6 +8,9 @@
 ; - Installs Ollama (the AI helper) if it's missing. The tutor downloads the AI model
 ;   itself when it first starts. A failed Ollama download doesn't stop the install:
 ;   lessons work without the AI. /SKIPOLLAMA=1 skips it (offline installs, CI).
+; - If Ollama didn't install (no internet, or it was closed part way), the Start Menu
+;   shortcut "Math Tutor - Install the AI helper" installs it later
+;   (math-tutor.exe --install-ai). Running this installer again also retries it.
 ; - Starts the tutor when the installer finishes.
 ; - Learner data is in %LOCALAPPDATA%\MathTutor, so uninstalling keeps progress.
 
@@ -46,6 +49,7 @@ Source: "..\..\dist\math-tutor\*"; DestDir: "{app}"; Flags: ignoreversion recurs
 [Icons]
 Name: "{autoprograms}\Math Tutor"; Filename: "{app}\math-tutor.exe"
 Name: "{autodesktop}\Math Tutor"; Filename: "{app}\math-tutor.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Math Tutor - Install the AI helper"; Filename: "{app}\math-tutor.exe"; Parameters: "--install-ai"
 
 [Run]
 Filename: "{app}\math-tutor.exe"; Description: "Start Math Tutor now"; Flags: nowait postinstall skipifsilent
@@ -55,10 +59,18 @@ var
   DownloadPage: TDownloadWizardPage;
   OllamaDownloaded: Boolean;
 
+// Ollama's installer writes its uninstaller last, so ollama.exe without unins000.exe
+// is an install that was cut off: it counts as missing and is installed again.
+// Same rule as ollama_installed() in backend/launcher.py.
 function OllamaInstalled: Boolean;
+var
+  Dir: String;
 begin
-  Result := FileExists(ExpandConstant('{localappdata}\Programs\Ollama\ollama.exe'))
-    or (FileSearch('ollama.exe', GetEnv('PATH')) <> '');
+  Dir := ExpandConstant('{localappdata}\Programs\Ollama\');
+  if FileExists(Dir + 'ollama.exe') then
+    Result := FileExists(Dir + 'unins000.exe')
+  else
+    Result := FileSearch('ollama.exe', GetEnv('PATH')) <> '';
 end;
 
 function SkipOllama: Boolean;
@@ -95,7 +107,7 @@ begin
     except
       Say('The AI helper (Ollama) could not be downloaded: ' + GetExceptionMessage + #13#10#13#10 +
         'Math Tutor will still install, and lessons work without it. ' +
-        'You can install Ollama later from https://ollama.com/download');
+        'You can install it later: open "Math Tutor - Install the AI helper" from the Start menu.');
     end;
   finally
     DownloadPage.Hide;
@@ -113,5 +125,5 @@ begin
   if not Exec(ExpandConstant('{tmp}\OllamaSetup.exe'), '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART',
     '', SW_SHOW, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
     Say('The AI helper (Ollama) could not be installed (code ' + IntToStr(ResultCode) + '). ' +
-      'Lessons work without it. You can install it later from https://ollama.com/download');
+      'Lessons work without it. ' + 'You can install it later: open "Math Tutor - Install the AI helper" from the Start menu.');
 end;

@@ -17,7 +17,7 @@ Download the installer from the **[latest release](https://github.com/snipher-ma
 1. Download **`MathTutorSetup-<version>.exe`**.
 2. Open it. Windows may say *"Windows protected your PC"*, because the installer isn't signed yet. Click **More info**, then **Run anyway**.
 3. Follow the steps. You don't need an administrator password: the tutor is installed for your Windows user only.
-4. When you click **Install**, the installer downloads **Ollama**, the free AI helper, if it isn't on the computer yet. This can take a few minutes.
+4. When you click **Install**, the installer downloads **Ollama**, the free AI helper, if it isn't on the computer yet. This can take a few minutes. If it fails (no internet, or the window was closed), Math Tutor still installs, and you can add the AI later (see [Without the AI](#without-the-ai)).
 5. At the end, leave **Start Math Tutor now** ticked and click **Finish**. A black window opens, then the tutor opens in your web browser.
 
 Next time, open **Math Tutor** from the Start menu (or the desktop icon, if you chose one).
@@ -45,13 +45,14 @@ Next time, open **Math Tutor** from the Start menu (or the desktop icon, if you 
 
 Lessons, hints, placement checks and the teacher's class view all work without Ollama or the internet. The AI only adds extras. If Ollama couldn't be installed, the black window says so, and the tutor runs without them.
 
-To add the AI later, install Ollama from **https://ollama.com/download** (Windows) or with this command (Linux):
+To add the AI later:
 
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-```
+- **Windows:** open **Math Tutor - Install the AI helper** from the Start menu. A black window downloads and installs Ollama, then the AI model. If the internet drops or the window is closed, open it again: the download carries on from where it stopped, and a half-finished install is redone. Running the Math Tutor installer again does the same.
+- **Linux:** run this command, then close and reopen Math Tutor. It downloads the AI model on its next start.
 
-Then close and reopen Math Tutor. It downloads the AI model on its next start.
+  ```bash
+  curl -fsSL https://ollama.com/install.sh | sh
+  ```
 
 ## Where learner progress is kept
 
@@ -83,6 +84,8 @@ Download the new installer from the [latest release](https://github.com/snipher-
 - Linux: start it with `OLLAMA_NUM_GPU=0 math-tutor`
 
 The AI is also slower while other big programs (browsers with many tabs, video players) are running.
+
+**The black window says the AI helper isn't installed.** Ollama's install didn't finish. Follow [Without the AI](#without-the-ai) to install it.
 
 **The black window says the AI helper isn't running.** Start Ollama: on Windows, open **Ollama** from the Start menu; on Linux, run `sudo systemctl start ollama`. Then reopen Math Tutor.
 

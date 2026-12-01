@@ -1,6 +1,7 @@
 """The desktop launcher: where data goes, and not starting the tutor twice."""
 
 import socket
+import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -196,8 +197,16 @@ def test_a_missing_model_is_downloaded_showing_progress_every_ten_percent(monkey
 
 
 def test_without_ollama_lessons_still_work(monkeypatch):
+    monkeypatch.setattr(launcher, "ollama_installed", lambda: True)
     (line,) = _ensure(monkeypatch, FakeOllama(down=True))
     assert "isn't running" in line and "Lessons work as normal" in line
+
+
+def test_when_ollama_is_missing_it_says_how_to_install_it(monkeypatch):
+    monkeypatch.setattr(launcher, "ollama_installed", lambda: False)
+    (line,) = _ensure(monkeypatch, FakeOllama(down=True))
+    assert "isn't installed" in line and "Lessons work as normal" in line
+    assert launcher.INSTALL_AI_HOW in line
 
 
 def test_a_failed_download_is_reported_not_raised(monkeypatch):
@@ -205,3 +214,226 @@ def test_a_failed_download_is_reported_not_raised(monkeypatch):
     said = _ensure(monkeypatch, fake)
     assert said[-1].startswith("Couldn't download the AI model")
     assert "try again next time" in said[-1]
+
+
+# --- Installing the AI helper later -------------------------------------------------
+
+
+@pytest.fixture
+def windows(monkeypatch, tmp_path):
+    """Pretend to be Windows, with LOCALAPPDATA in a temporary folder."""
+    monkeypatch.setattr(launcher.sys, "platform", "win32")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(launcher.shutil, "which", lambda name: None)
+    folder = tmp_path / "Programs" / "Ollama"
+    folder.mkdir(parents=True)
+    return folder
+
+
+def test_a_full_windows_install_counts_as_installed(windows):
+    (windows / "ollama.exe").touch()
+    (windows / "unins000.exe").touch()
+    assert launcher.ollama_installed()
+
+
+def test_a_half_finished_windows_install_counts_as_missing(windows):
+    # Ollama's installer writes its uninstaller last: no uninstaller, not finished.
+    (windows / "ollama.exe").touch()
+    assert not launcher.ollama_installed()
+
+
+def test_no_ollama_on_windows_counts_as_missing(windows):
+    assert not launcher.ollama_installed()
+
+
+@pytest.mark.parametrize(("found", "installed"), [("/usr/local/bin/ollama", True), (None, False)])
+def test_on_linux_ollama_is_found_on_the_path(monkeypatch, found, installed):
+    monkeypatch.setattr(launcher.sys, "platform", "linux")
+    monkeypatch.setattr(launcher.shutil, "which", lambda name: found)
+    assert launcher.ollama_installed() is installed
+
+
+BODY = bytes(range(256)) * 400  # about 100 KB
+
+
+def _file_server(ranges=True, cut_first_at=None, status=None):
+    """Serves BODY. `ranges`: honour Range. `cut_first_at`: drop the first reply early."""
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen.append(self.headers.get("Range"))
+            if status:
+                self.send_response(status)
+                self.end_headers()
+                return
+            start = 0
+            if ranges and self.headers.get("Range"):
+                start = int(self.headers["Range"].removeprefix("bytes=").rstrip("-"))
+                self.send_response(206)
+            else:
+                self.send_response(200)
+            body = BODY[start:]
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if cut_first_at and len(seen) == 1:
+                self.wfile.write(body[:cut_first_at])
+                self.wfile.flush()
+                self.close_connection = True
+                return
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer((launcher.HOST, 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://{launcher.HOST}:{server.server_port}/OllamaSetup.exe", seen
+
+
+def test_a_download_saves_the_file_and_shows_progress(tmp_path):
+    server, url, _ = _file_server()
+    said = []
+    try:
+        assert launcher.download(url, tmp_path / "setup.exe", say=said.append)
+    finally:
+        server.shutdown()
+    assert (tmp_path / "setup.exe").read_bytes() == BODY
+    assert not (tmp_path / "setup.exe.part").exists()
+    assert said[-1] == "  Downloaded 100%"
+
+
+def test_a_download_carries_on_from_what_an_earlier_try_kept(tmp_path):
+    (tmp_path / "setup.exe.part").write_bytes(BODY[:40_000])
+    server, url, seen = _file_server()
+    try:
+        assert launcher.download(url, tmp_path / "setup.exe", say=lambda _: None)
+    finally:
+        server.shutdown()
+    assert seen == ["bytes=40000-"]
+    assert (tmp_path / "setup.exe").read_bytes() == BODY
+
+
+def test_a_dropped_connection_is_retried_from_where_it_stopped(tmp_path):
+    server, url, seen = _file_server(cut_first_at=30_000)
+    said = []
+    try:
+        assert launcher.download(url, tmp_path / "setup.exe", say=said.append, wait=0)
+    finally:
+        server.shutdown()
+    assert seen == [None, "bytes=30000-"]
+    assert (tmp_path / "setup.exe").read_bytes() == BODY
+    assert any("stopped" in line for line in said)
+
+
+def test_a_server_without_ranges_starts_the_file_again(tmp_path):
+    (tmp_path / "setup.exe.part").write_bytes(b"old bytes")
+    server, url, _ = _file_server(ranges=False)
+    try:
+        assert launcher.download(url, tmp_path / "setup.exe", say=lambda _: None)
+    finally:
+        server.shutdown()
+    assert (tmp_path / "setup.exe").read_bytes() == BODY
+
+
+def test_a_download_that_keeps_failing_gives_up_and_keeps_what_it_has(tmp_path):
+    (tmp_path / "setup.exe.part").write_bytes(BODY[:10])
+    server, url, seen = _file_server(status=500)
+    try:
+        ok = launcher.download(url, tmp_path / "setup.exe", say=lambda _: None, attempts=2, wait=0)
+        assert not ok
+    finally:
+        server.shutdown()
+    assert len(seen) == 2
+    assert (tmp_path / "setup.exe.part").read_bytes() == BODY[:10]
+
+
+def test_a_kept_part_that_cannot_be_continued_is_thrown_away(tmp_path):
+    (tmp_path / "setup.exe.part").write_bytes(b"x")
+    server, url, _ = _file_server(status=416)
+    try:
+        assert not launcher.download(url, tmp_path / "setup.exe", say=lambda _: None, attempts=1)
+    finally:
+        server.shutdown()
+    assert not (tmp_path / "setup.exe.part").exists()
+
+
+@pytest.fixture
+def install(monkeypatch, tmp_path):
+    """install_ai on 'Windows' with the download, installer and Ollama faked."""
+    monkeypatch.setattr(launcher.sys, "platform", "win32")
+    monkeypatch.setattr(launcher, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(launcher, "ollama_running", lambda host: True)
+    state = {"installed": False, "download_ok": True, "code": 0, "runs": [], "models": []}
+    monkeypatch.setattr(launcher, "ollama_installed", lambda: state["installed"])
+
+    def fake_download(url, dest, say):
+        if state["download_ok"]:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"setup")
+        return state["download_ok"]
+
+    def fake_run(args, check):
+        state["runs"].append(args)
+        state["installed"] = state["code"] == 0
+        return subprocess.CompletedProcess(args, state["code"])
+
+    monkeypatch.setattr(launcher, "download", fake_download)
+    monkeypatch.setattr(launcher.subprocess, "run", fake_run)
+    monkeypatch.setattr(
+        launcher, "ensure_model", lambda host, model, say: state["models"].append(model)
+    )
+    return state
+
+
+def test_install_ai_downloads_and_runs_the_ollama_installer_quietly(install, tmp_path):
+    said = []
+    assert launcher.install_ai(say=said.append)
+    (args,) = install["runs"]
+    assert args[0] == str(tmp_path / "downloads" / "OllamaSetup.exe")
+    assert "/VERYSILENT" in args
+    assert not (tmp_path / "downloads" / "OllamaSetup.exe").exists()  # tidied away
+    assert install["models"]  # then the AI model
+    assert "The AI helper is installed." in said
+
+
+def test_install_ai_skips_the_installer_when_ollama_is_there(install):
+    install["installed"] = True
+    said = []
+    assert launcher.install_ai(say=said.append)
+    assert install["runs"] == []
+    assert said[0] == "The AI helper (Ollama) is already installed."
+    assert install["models"]
+
+
+def test_install_ai_without_internet_says_to_try_again(install):
+    install["download_ok"] = False
+    said = []
+    assert not launcher.install_ai(say=said.append)
+    assert install["runs"] == []
+    assert "carries on from where it stopped" in said[-1]
+
+
+def test_install_ai_reports_a_failed_installer(install):
+    install["code"] = 1
+    said = []
+    assert not launcher.install_ai(say=said.append)
+    assert said[-1] == "The AI helper didn't install (code 1). Please try again."
+    assert install["models"] == []
+
+
+def test_install_ai_on_linux_gives_the_command(monkeypatch):
+    monkeypatch.setattr(launcher.sys, "platform", "linux")
+    monkeypatch.setattr(launcher, "ollama_installed", lambda: False)
+    said = []
+    assert not launcher.install_ai(say=said.append)
+    assert said[-1].strip() == launcher.OLLAMA_LINUX_COMMAND
+
+
+def test_the_install_ai_switch_installs_instead_of_starting_the_tutor(monkeypatch):
+    called = []
+    monkeypatch.setattr(launcher.sys, "argv", ["math-tutor", "--install-ai"])
+    monkeypatch.setattr(launcher, "_install_ai_command", lambda: called.append(True))
+    monkeypatch.setattr(launcher, "is_tutor_running", lambda port: pytest.fail("started the tutor"))
+    launcher.main()
+    assert called == [True]

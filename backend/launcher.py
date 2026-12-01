@@ -12,16 +12,22 @@ after `npm run build` in `frontend/`.
 - If Ollama is installed but the AI model isn't, the model is downloaded in the
   background (about 1 GB, once). Lessons work meanwhile: only the AI extras
   (word problems, varied feedback, "Ask me a maths question") wait for it.
+- `--install-ai` installs Ollama later, for when the installer couldn't (no internet,
+  or it was closed part way). The download picks up where it stopped. On Windows the
+  Start Menu has an "Install the AI helper" shortcut for this. See `install_ai()`.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
+import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -31,6 +37,9 @@ HOST = "127.0.0.1"
 # A fixed port, so the address stays the same between runs. Used unless it's taken
 # by another program; then any free port is used.
 DEFAULT_PORT = 8765
+
+OLLAMA_WINDOWS_SETUP = "https://ollama.com/download/OllamaSetup.exe"
+OLLAMA_LINUX_COMMAND = "curl -fsSL https://ollama.com/install.sh | sh"
 
 
 def data_dir() -> Path:
@@ -112,10 +121,16 @@ def ensure_model(host: str, model: str, say=print) -> None:
     try:
         installed = _model_names([m.model for m in client.list().models if m.model])
     except (ConnectionError, ResponseError, httpx.HTTPError):
-        say(
-            "The AI helper (Ollama) isn't running, so word problems and 'Ask me a maths "
-            "question' are off. Lessons work as normal. See docs/INSTALL.md to switch it on."
-        )
+        if ollama_installed():
+            say(
+                "The AI helper (Ollama) isn't running, so word problems and 'Ask me a maths "
+                "question' are off. Lessons work as normal. See docs/INSTALL.md to switch it on."
+            )
+        else:
+            say(
+                "The AI helper (Ollama) isn't installed, so word problems and 'Ask me a maths "
+                f"question' are off. Lessons work as normal. {INSTALL_AI_HOW}"
+            )
         return
     if model in installed:
         return
@@ -138,6 +153,140 @@ def ensure_model(host: str, model: str, say=print) -> None:
     say("The AI model is ready.")
 
 
+INSTALL_AI_HOW = (
+    "To install it, open 'Install the AI helper' from the Start Menu."
+    if sys.platform == "win32"
+    else f"To install it, run: {OLLAMA_LINUX_COMMAND}"
+)
+
+
+def ollama_windows_dir() -> Path:
+    base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    return base / "Programs" / "Ollama"
+
+
+def ollama_installed() -> bool:
+    """True when Ollama is fully installed, not just part way.
+
+    On Windows, Ollama's installer writes its uninstaller last, so an install that was
+    cut off (closed window, power cut) has `ollama.exe` but no `unins000.exe`. Such a
+    half install counts as missing, so it gets installed again.
+    """
+    if sys.platform == "win32":
+        folder = ollama_windows_dir()
+        if (folder / "ollama.exe").exists():
+            return (folder / "unins000.exe").exists()
+    return shutil.which("ollama") is not None
+
+
+def download(url: str, dest: Path, say=print, attempts: int = 5, wait: float = 5.0) -> bool:
+    """Download `url` to `dest`, carrying on from where an earlier try stopped.
+
+    The part already downloaded is kept in `dest` + ".part", so a lost connection or a
+    closed window only loses the last few seconds. Returns False if every try failed.
+    """
+    part = dest.with_name(dest.name + ".part")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(1, attempts + 1):
+        have = part.stat().st_size if part.exists() else 0
+        request = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as res:
+                if res.status == 206:  # the server carries on from `have`
+                    total = have + int(res.headers.get("Content-Length") or 0)
+                    mode = "ab"
+                else:  # a full download: start again
+                    have, mode = 0, "wb"
+                    total = int(res.headers.get("Content-Length") or 0)
+                shown = -1
+                with open(part, mode) as out:
+                    while chunk := res.read(1 << 20):
+                        out.write(chunk)
+                        have += len(chunk)
+                        if total:
+                            percent = have * 100 // total
+                            if percent // 10 > shown // 10:  # every 10%
+                                say(f"  Downloaded {percent}%")
+                                shown = percent
+            if total and have < total:
+                raise OSError("the download stopped early")
+            part.replace(dest)
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code == 416:  # what was kept can't be continued: start again
+                part.unlink(missing_ok=True)
+            say(f"  The download failed ({e}).")
+        except OSError as e:
+            say(f"  The download stopped ({e}).")
+        if attempt < attempts:
+            say(f"  Trying again in {wait * attempt:.0f} seconds...")
+            time.sleep(wait * attempt)
+    return False
+
+
+def ollama_running(host: str) -> bool:
+    try:
+        with urllib.request.urlopen(f"{host.rstrip('/')}/api/version", timeout=2):
+            return True
+    except OSError:
+        return False
+
+
+def install_ai(say=print) -> bool:
+    """Install Ollama if it's missing or half installed, then download the AI model.
+
+    Safe to run again: whatever finished is kept. Returns True when the AI is ready.
+    """
+    from config import settings
+
+    host = settings.OLLAMA_BASE_URL
+    if ollama_installed():
+        say("The AI helper (Ollama) is already installed.")
+    elif sys.platform != "win32":
+        say("To install the AI helper (Ollama), run this in a terminal. It asks for your password.")
+        say(f"  {OLLAMA_LINUX_COMMAND}")
+        return False
+    else:
+        say("Downloading the AI helper (Ollama). This needs the internet and can take a while.")
+        setup = data_dir() / "downloads" / "OllamaSetup.exe"
+        if not download(OLLAMA_WINDOWS_SETUP, setup, say=say):
+            say(
+                "Couldn't download the AI helper. Check the internet connection, then open "
+                "'Install the AI helper' again. It carries on from where it stopped."
+            )
+            return False
+        say("Installing the AI helper (Ollama)...")
+        # Waits for the installer only, not the Ollama app it starts at the end.
+        code = subprocess.run(
+            [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], check=False
+        ).returncode
+        if code != 0 or not ollama_installed():
+            say(f"The AI helper didn't install (code {code}). Please try again.")
+            return False
+        setup.unlink(missing_ok=True)
+        say("The AI helper is installed.")
+
+    # The installer starts Ollama; give it a moment, or start it ourselves.
+    if not ollama_running(host) and sys.platform == "win32":
+        app = ollama_windows_dir() / "ollama app.exe"
+        if app.exists():
+            subprocess.Popen([str(app)])
+    deadline = time.monotonic() + 60
+    while not ollama_running(host) and time.monotonic() < deadline:
+        time.sleep(1)
+    ensure_model(host, settings.OLLAMA_MODEL, say=say)
+    return ollama_running(host)
+
+
+def _install_ai_command() -> None:
+    """The "Install the AI helper" shortcut: install, report, and wait before closing."""
+    ready = install_ai(say=lambda line: print(line, flush=True))
+    if ready:
+        print("Done. Open Math Tutor to use word problems and 'Ask me a maths question'.")
+    if sys.stdin and sys.stdin.isatty():
+        input("Press Enter to close this window.")
+
+
 def open_when_ready(port: int, wait: float = 60.0) -> None:
     """Open the browser once the server answers, so the child never sees an error page."""
     deadline = time.monotonic() + wait
@@ -149,6 +298,9 @@ def open_when_ready(port: int, wait: float = 60.0) -> None:
 
 
 def main() -> None:
+    if "--install-ai" in sys.argv[1:]:
+        _install_ai_command()
+        return
     port = int(os.environ.get("MATH_TUTOR_PORT", DEFAULT_PORT))
     for running in dict.fromkeys(p for p in (saved_port(), port) if p):
         if is_tutor_running(running):
