@@ -3,6 +3,7 @@
 // Nicknames only, never real names. See docs/CHILD_SAFETY.md.
 import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
+import UpdateNotice from './UpdateNotice.vue'
 
 const emit = defineEmits(['chosen', 'check-level', 'class-progress'])
 
@@ -14,23 +15,15 @@ const avatar = ref('lion')
 const formError = ref('')
 const saving = ref(false)
 // A newer version, if the installed app found one (see backend/services/updates.py).
-const update = ref(null)
-const current = ref('')
-
-// Same rule as the backend: letters only, single spaces/hyphens/apostrophes between words.
-const NICKNAME_PATTERN = "[\\p{L}]+(?:[ '\\-][\\p{L}]+)*"
-
-const windowsInstaller = computed(() => update.value?.download_url.endsWith('.exe'))
-const debName = computed(() => update.value?.download_url.split('/').pop())
+const updateStatus = ref(null)
 
 // Never in the way: without an answer, nothing is shown.
 async function loadUpdate() {
   try {
     const status = await api.updateStatus()
-    update.value = status?.available ?? null
-    current.value = status?.current ?? ''
+    updateStatus.value = status?.available ? status : null
   } catch {
-    update.value = null
+    updateStatus.value = null
   }
 }
 
@@ -99,25 +92,9 @@ onMounted(() => {
     <!-- Kept closed and out of the lesson, so children don't open it by accident. -->
     <details v-if="learners.length" class="grown-ups">
       <summary>
-        For teachers and parents<span v-if="update" class="update-flag"> · update available</span>
+        For teachers and parents<span v-if="updateStatus" class="update-flag"> · update available</span>
       </summary>
-      <div v-if="update" class="update">
-        <p>
-          <strong>Math Tutor {{ update.version }} is available.</strong>
-          This computer has {{ current }}. Updating keeps every learner's progress.
-        </p>
-        <p v-if="windowsInstaller">
-          <a :href="update.download_url">Download the update</a>, then open it and follow
-          the steps. It installs over this version.
-        </p>
-        <template v-else>
-          <p><a :href="update.download_url">Download the update</a>, then run in a terminal:</p>
-          <code>sudo apt install ./{{ debName }}</code>
-        </template>
-        <p>
-          <a :href="update.page_url" target="_blank" rel="noopener">What's new in {{ update.version }}</a>
-        </p>
-      </div>
+      <UpdateNotice v-if="updateStatus" :status="updateStatus" />
       <button type="button" class="primary" @click="emit('class-progress')">
         See class progress
       </button>
@@ -296,34 +273,6 @@ onMounted(() => {
 
 .update-flag {
   color: var(--brand);
-}
-
-.update {
-  display: grid;
-  gap: 0.4rem;
-  margin-block: 0.8rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.9rem;
-}
-
-.update p {
-  margin: 0;
-}
-
-.update a {
-  color: var(--brand);
-  font-weight: 600;
-}
-
-.update code {
-  padding: 0.4rem 0.6rem;
-  border-radius: 8px;
-  background: var(--bg);
-  overflow-wrap: anywhere;
 }
 
 .grown-ups ul {

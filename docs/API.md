@@ -233,7 +233,14 @@ Whether a newer version is out, for the "For teachers and parents" section. Only
 }
 ```
 
-`download_url` is the installer for the computer's system (`.exe` on Windows, `.deb` on Linux).
+`download_url` is the installer for the computer's system (`.exe` on Windows, `.deb` on Linux). The response also has:
+
+- `can_install`: `true` when `POST /api/update/install` works here (the installed app on Windows).
+- `install`: the update in progress, `{"state": "idle" | "downloading" | "installing" | "failed", "percent": 0-100 | null, "message": "..." | null}`.
+
+## `POST /api/update/install`
+
+"Update now" on Windows: downloads the new installer, checks it against the release's `SHA256SUMS`, runs it over this version and closes the app; the installer starts the new version. Returns `202` and works in the background: watch `install` in `GET /api/update`. `400` where it can't work (Linux, or not the installed app), `409` when there is nothing newer or an update is already running. See `backend/services/update_installer.py`.
 
 ## `POST /api/tutor/ask`
 Ask the tutor a free maths question. This is the secondary "ask a question" mode. The main lesson API is planned (see [ROADMAP.md](ROADMAP.md)).

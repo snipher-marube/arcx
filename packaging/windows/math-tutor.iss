@@ -13,6 +13,10 @@
 ;   (math-tutor.exe --install-ai). Running this installer again also retries it.
 ; - Starts the tutor when the installer finishes.
 ; - Learner data is in %LOCALAPPDATA%\MathTutor, so uninstalling keeps progress.
+; - "Update now" in the app runs this installer over the old version with
+;   /SILENT /CLOSEAPPLICATIONS /SKIPOLLAMA=1 /RESTARTAFTERUPDATE=1: the last switch
+;   starts the new version (with --after-update) when it's done.
+;   See backend/services/update_installer.py.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -39,6 +43,9 @@ UninstallDisplayIcon={app}\math-tutor.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; The app closes itself before an update. Windows mustn't start it again as well:
+; the [Run] entry for updates does that.
+RestartApplications=no
 
 [Tasks]
 Name: "desktopicon"; Description: "Put a Math Tutor icon on the desktop"; GroupDescription: "Shortcuts:"
@@ -53,6 +60,7 @@ Name: "{autoprograms}\Math Tutor - Install the AI helper"; Filename: "{app}\math
 
 [Run]
 Filename: "{app}\math-tutor.exe"; Description: "Start Math Tutor now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\math-tutor.exe"; Parameters: "--after-update"; Flags: nowait; Check: RestartAfterUpdate
 
 [Code]
 var
@@ -71,6 +79,11 @@ begin
     Result := FileExists(Dir + 'unins000.exe')
   else
     Result := FileSearch('ollama.exe', GetEnv('PATH')) <> '';
+end;
+
+function RestartAfterUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:RESTARTAFTERUPDATE|0}') = '1';
 end;
 
 function SkipOllama: Boolean;
