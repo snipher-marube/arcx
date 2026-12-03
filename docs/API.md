@@ -213,6 +213,7 @@ Every learner's progress on one page, for teachers and parents, and suggested gr
   "learners": [
     { "id": 2, "nickname": "Amina", "avatar": "giraffe", "working_on": "make-10", "mastered": 2,
       "statuses": { "count-to-20": "mastered", "add-within-10": "mastered", "make-10": "not-started", ... },
+      "checked": { "count-to-20": "placement" },
       "last_practised": "2026-11-29T10:12:00+00:00",
       "mistakes": [
         { "id": "joined-digits", "problems": 3,
@@ -224,6 +225,7 @@ Every learner's progress on one page, for teachers and parents, and suggested gr
   ] }
 ```
 - `skills` are in teaching order. `learners` are sorted by nickname, and `statuses` has every skill.
+- `checked` lists mastered skills that practice hasn't mastered yet, and what confirmed them: `placement` (the placement check found it known) or `quick-check` (the first 2 problems right first try). A teacher may want to look at these. Skills mastered by practice, and skills not mastered, aren't listed.
 - `working_on` is the skill the learner is learning now, not counting quick reviews. It is `null` when every skill is mastered.
 - `mistakes` are the recognised mistakes the learner keeps making: made on at least 2 problems in their last 40 answers (not counting placement checks), most often first. `problems` counts each problem once, however many times it was retried. `note` says what the mistake looks like and what helps, for the teacher.
 - `groups` are in teaching order and only include skills someone is working on. Learners who have mastered everything are in a last group with `skill_id: null` ("Mastered every skill").

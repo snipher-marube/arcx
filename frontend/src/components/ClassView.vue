@@ -25,6 +25,20 @@ const STATUS = {
   'not-started': { label: 'not started' },
 }
 
+// Mastered without regular practice: confirmed by a check instead. Worth a look.
+const CHECKED = { placement: 'placement check', 'quick-check': 'quick check' }
+
+function checkedSummary(learner) {
+  const counts = Object.values(learner.checked ?? {}).reduce(
+    (n, by) => ({ ...n, [by]: (n[by] ?? 0) + 1 }),
+    {},
+  )
+  const parts = Object.entries(CHECKED)
+    .filter(([by]) => counts[by])
+    .map(([by, words]) => `${counts[by]} by the ${words}`)
+  return parts.length ? `(${parts.join(', ')})` : ''
+}
+
 async function load() {
   error.value = ''
   try {
@@ -75,6 +89,7 @@ onMounted(load)
           <span v-for="(s, key) in STATUS" :key="key">
             <span :class="['mark', key]"></span> {{ s.label }}
           </span>
+          <span><span class="mark mastered checked"></span> mastered by a check</span>
         </p>
         <ul class="learners">
           <li v-for="learner in overview.learners" :key="learner.id" class="learner">
@@ -83,7 +98,9 @@ onMounted(load)
               {{ learner.nickname }}
             </h3>
             <p class="summary">
-              Mastered {{ learner.mastered }} of {{ overview.skills.length }} skills.
+              Mastered {{ learner.mastered }} of {{ overview.skills.length }} skills{{
+                checkedSummary(learner) ? ` ${checkedSummary(learner)}` : ''
+              }}.
               <template v-if="learner.working_on">
                 Working on <strong>{{ skillNames[learner.working_on] }}</strong>.
               </template>
@@ -94,7 +111,7 @@ onMounted(load)
               <span
                 v-for="skill in overview.skills"
                 :key="skill.id"
-                :class="['mark', learner.statuses[skill.id]]"
+                :class="['mark', learner.statuses[skill.id], { checked: learner.checked?.[skill.id] }]"
                 :title="`${skill.name}: ${STATUS[learner.statuses[skill.id]].label}`"
               ></span>
             </p>
@@ -113,9 +130,17 @@ onMounted(load)
               </summary>
               <ol>
                 <li v-for="skill in overview.skills" :key="skill.id">
-                  <span :class="['mark', learner.statuses[skill.id]]" aria-hidden="true"></span>
+                  <span
+                    :class="['mark', learner.statuses[skill.id], { checked: learner.checked?.[skill.id] }]"
+                    aria-hidden="true"
+                  ></span>
                   {{ skill.name }}:
-                  <span class="status">{{ STATUS[learner.statuses[skill.id]].label }}</span>
+                  <span class="status">
+                    {{ STATUS[learner.statuses[skill.id]].label }}
+                    <template v-if="learner.checked?.[skill.id]">
+                      (by the {{ CHECKED[learner.checked[skill.id]] }})
+                    </template>
+                  </span>
                 </li>
               </ol>
             </details>
@@ -227,6 +252,11 @@ h3 {
 .mark.mastered {
   color: var(--good);
   background: currentColor;
+}
+
+/* Mastered by a check, not practice: a ring with a hollow centre. */
+.mark.mastered.checked {
+  background: radial-gradient(circle, transparent 35%, currentColor 36%);
 }
 
 .mark.practising {

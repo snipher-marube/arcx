@@ -172,3 +172,22 @@ def test_placement_answers_do_not_count(db):
                 (pid,),
             )
     assert _overview()["learners"][0]["mistakes"] == []
+
+
+def test_skills_confirmed_by_a_check_are_marked_for_the_teacher(db):
+    lid = _learner(db, "Amani", "zebra")
+    _placed(db, lid, ["add-tens"])  # a Grade 2 skill, so Grade 1 skills can be quick-checked
+    coins = Problem("count-coins", "count-money", "?", (10, 5), 15)
+    for _ in range(2):  # the quick check: 2 right first tries
+        _practise(db, lid, coins, 15)
+    learner = _overview()["learners"][0]
+
+    assert learner["statuses"]["count-coins"] == "mastered"
+    assert learner["checked"]["count-coins"] == "quick-check"
+    assert learner["checked"]["add-tens"] == "placement"
+    assert all(learner["statuses"][sid] == "mastered" for sid in learner["checked"])
+
+
+def test_a_new_learner_has_nothing_checked(db):
+    _learner(db, "Simba")
+    assert _overview()["learners"][0]["checked"] == {}

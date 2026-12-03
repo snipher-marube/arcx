@@ -22,6 +22,7 @@ const learner = (id, nickname, working_on, statuses, extra = {}) => ({
   statuses,
   last_practised: null,
   mistakes: [],
+  checked: {},
   ...extra,
 })
 const OVERVIEW = {
@@ -131,5 +132,33 @@ describe('ClassView', () => {
     const w = await view()
     await w.findAll('button').find((b) => b.text().includes('Back')).trigger('click')
     expect(w.emitted('back')).toHaveLength(1)
+  })
+})
+
+describe('ClassView skills confirmed by a check', () => {
+  it('says which mastered skills a check confirmed, in the summary and the skill list', async () => {
+    const amani = {
+      ...OVERVIEW.learners[0],
+      statuses: { ...OVERVIEW.learners[0].statuses, 'add-within-10': 'mastered' },
+      mastered: 2,
+      checked: { 'count-to-20': 'placement', 'add-within-10': 'quick-check' },
+    }
+    const groups = [{ skill_id: 'subtract-within-10', name: 'Subtract within 10', grade: 1, learner_ids: [1] }]
+    api.overview.mockResolvedValue({ ...OVERVIEW, learners: [amani], groups })
+    const w = await view()
+    expect(w.find('.summary').text()).toContain(
+      'Mastered 2 of 3 skills (1 by the placement check, 1 by the quick check).',
+    )
+    const items = w.findAll('.skills li').map((li) => li.text().replace(/\s+/g, ' '))
+    expect(items[0]).toBe('Count objects to 20: mastered (by the placement check)')
+    expect(items[1]).toBe('Add within 10: mastered (by the quick check)')
+    expect(items[2]).toBe('Subtract within 10: not started')
+    expect(w.findAll('.dots .mark.checked')).toHaveLength(2)
+  })
+
+  it('adds nothing for skills mastered by practice', async () => {
+    const w = await view()
+    expect(w.find('.summary').text()).toMatch(/^Mastered 1 of 3 skills\./)
+    expect(w.findAll('.mark.checked')).toHaveLength(1) // only the legend
   })
 })

@@ -36,6 +36,8 @@ from services.skill_map import SkillMap
 
 router = APIRouter(prefix="/api/learners", tags=["learners"])
 
+CheckedBy = Literal["placement", "quick-check"]
+
 # Letters only (any language), with single spaces, hyphens or apostrophes between words.
 # No digits or symbols, so phone numbers and email addresses can't be used as nicknames.
 Nickname = Annotated[
@@ -144,6 +146,8 @@ class _Learning:
     answers: dict[str, list[FirstAnswer]]  # first answers to practice problems, by skill
     statuses: dict[str, Status]
     placed: dict[str, str]  # skills trusted from the placement check -> when it finished
+    # Mastered skills that practice alone hasn't mastered: how they count as mastered.
+    checked: dict[str, CheckedBy]
 
 
 def _learning(
@@ -159,6 +163,7 @@ def _learning(
     """
     answers = store.first_answers(learner_id)
     statuses = {sid: skill_mastery(a, settings.TIMEZONE).status for sid, a in answers.items()}
+    statuses_from_practice = dict(statuses)
     placed: dict[str, str] = {}
     undecided: tuple[str, ...] = ()
     placement = placements.latest_finished(learner_id)
@@ -169,9 +174,21 @@ def _learning(
             if all(a.correct for a in after):
                 statuses[sid] = "mastered"
                 placed[sid] = placement.finished_at
+    checked: dict[str, CheckedBy] = {
+        sid: "placement" for sid in placed if statuses_from_practice.get(sid) != "mastered"
+    }
     for sid in quick_checked(skill_map, statuses, answers, undecided):
         statuses[sid] = "mastered"
-    return _Learning(answers, statuses, placed)
+        checked[sid] = "quick-check"
+    return _Learning(answers, statuses, placed, checked)
+
+
+def statuses_and_checks(
+    store: LearnerStore, placements: PlacementStore, skill_map: SkillMap, learner_id: int
+) -> tuple[dict[str, Status], dict[str, CheckedBy]]:
+    """Each skill's status, and the mastered skills that a check (not practice) confirmed."""
+    learning = _learning(store, placements, skill_map, learner_id)
+    return learning.statuses, learning.checked
 
 
 def learner_statuses(
