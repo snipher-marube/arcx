@@ -30,6 +30,11 @@ def has_numbers(question: str) -> bool:
     return _HAS_NUMBER.search(question) is not None
 
 
+def not_sure_reply() -> str:
+    """The fixed reply when the answer can't be checked. Editable in backend/prompts/."""
+    return load_prompt("not_sure_reply")
+
+
 def off_topic_reply() -> str:
     """The fixed reply for questions with no numbers. Editable in backend/prompts/."""
     return load_prompt("off_topic_reply")

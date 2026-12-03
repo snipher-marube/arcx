@@ -57,7 +57,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [ ] Read-aloud in Kiswahili
 - [x] "My path": every skill as a stepping stone by grade, a star for each one learned, and the learner's animal on the skill they're learning now
 - [x] A moment to celebrate when a skill is learned: a star, read aloud, with "Keep going" and "See my path"
-- [ ] 🟢 "Ask a question" screen that uses `POST /api/tutor/ask`, with a loading state
+- [x] "Ask a question" screen (❓ in a lesson): sums explained in code, instantly; the model only for other questions, and only answers code has checked are shown
 
 ## v0.5: AI language layer and reach
 - [x] AI writes Kenyan word problems from generated sums. Code checks the numbers

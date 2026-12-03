@@ -46,17 +46,17 @@ def test_accepts_question_at_max_length(received):
 
 
 def test_trims_surrounding_whitespace(received):
-    _ask(question="  What is 1 + 1?  ")
-    assert received[0][0] == "What is 1 + 1?"
+    _ask(question="  What is 3 * 4?  ")
+    assert received[0][0] == "What is 3 * 4?"
 
 
 @pytest.mark.parametrize("grade", [0, 4, -1])
 def test_rejects_grade_out_of_range(received, grade):
-    assert _ask(question="What is 1 + 1?", grade=grade).status_code == 422
+    assert _ask(question="What is 3 * 4?", grade=grade).status_code == 422
     assert received == []
 
 
 def test_grade_defaults_to_setting(received, monkeypatch):
     monkeypatch.setattr(settings, "GRADE_LEVEL", 3)
-    _ask(question="What is 1 + 1?")
+    _ask(question="What is 3 * 4?")
     assert received[0][1] == 3

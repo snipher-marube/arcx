@@ -10,6 +10,7 @@ import ChoicePad from './ChoicePad.vue'
 import HintPanel from './HintPanel.vue'
 import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
+import AskView from './AskView.vue'
 import SkillPath from './SkillPath.vue'
 
 const props = defineProps({
@@ -36,6 +37,7 @@ const busy = ref(false)
 const celebration = ref('') // the name of a skill just learned, while its moment shows
 let celebrated = null // the skill already celebrated, so it's only celebrated once
 const showPath = ref(false) // "My path" is open; the lesson waits underneath
+const showAsk = ref(false) // "Ask a question" is open; the lesson waits underneath
 
 const solved = computed(() => result.value?.correct === true)
 // Offered once the child has tried and got it wrong, for adding and take-away sums.
@@ -173,7 +175,8 @@ onBeforeUnmount(stop)
 
 <template>
   <SkillPath v-if="showPath" :learner="learner" @back="showPath = false" />
-  <section v-show="!showPath" class="lesson">
+  <AskView v-else-if="showAsk" @back="showAsk = false" />
+  <section v-show="!showPath && !showAsk" class="lesson">
     <header class="top">
       <span class="who">
         <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
@@ -191,6 +194,9 @@ onBeforeUnmount(stop)
         </button>
         <button type="button" class="quiet" @click="stop(); showPath = true">
           <span aria-hidden="true">🗺️</span> My path
+        </button>
+        <button type="button" class="quiet" @click="stop(); showAsk = true">
+          <span aria-hidden="true">❓</span> Ask a question
         </button>
         <button type="button" class="quiet" @click="emit('change-learner')">Change learner</button>
       </span>

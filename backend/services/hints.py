@@ -99,6 +99,11 @@ def hint_ladder(
     return [builders[step]() for step in STEPS[STEPS.index(start) :]]
 
 
+def worked_steps(problem: Problem) -> tuple[str, ...]:
+    """The worked example's steps for this problem itself, ending with its answer."""
+    return _steps(problem)
+
+
 def strategy(problem: Problem) -> str | None:
     """The method the hints teach for this problem, like "make-10" or "regroup"."""
     return _strategy(problem)

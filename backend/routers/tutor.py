@@ -4,13 +4,14 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
 from config import settings
-from services.math_verifier import verify
+from services.math_verifier import extract_expression, verify
 from services.ollama_client import (
     TutorTimeoutError,
     TutorUnavailableError,
     generate_tutor_response,
 )
-from services.topic_guard import has_numbers, off_topic_reply
+from services.topic_guard import has_numbers, not_sure_reply, off_topic_reply
+from services.typed_sums import explain_typed_sum
 
 router = APIRouter(prefix="/api/tutor", tags=["tutor"])
 
@@ -38,6 +39,13 @@ class TutorRequest(BaseModel):
 
 
 class TutorResponse(BaseModel):
+    reply: str = Field(
+        description=(
+            "What to show the child: the explanation only when code confirmed its answer, "
+            "otherwise a fixed reply from backend/prompts/, so a child never sees "
+            "maths that wasn't checked."
+        )
+    )
     explanation: str
     model_answer: float | None
     correct_answer: float | None
@@ -57,11 +65,36 @@ async def ask_tutor(req: TutorRequest):
     # Child safety: a question with no numbers isn't sent to the model at all.
     if not has_numbers(req.question):
         return TutorResponse(
+            reply=off_topic_reply(),
             explanation=off_topic_reply(),
             model_answer=None,
             correct_answer=None,
             is_correct=None,
             verification_note="No numbers in the question, so the model was not asked",
+        )
+    # Only a sum can be checked in code (word problems aren't yet), so the model
+    # isn't asked for anything else: its answer couldn't be shown anyway.
+    expression = extract_expression(req.question)
+    if expression is None:
+        return TutorResponse(
+            reply=not_sure_reply(),
+            explanation="",
+            model_answer=None,
+            correct_answer=None,
+            is_correct=None,
+            verification_note="Not a sum, so it can't be checked: the model was not asked",
+        )
+    # Adding and take-away are explained in code: instant, and always right. The
+    # model was slow (about a minute on a laptop) and its steps could be muddled.
+    steps = explain_typed_sum(expression)
+    if steps is not None:
+        return TutorResponse(
+            reply=steps,
+            explanation=steps,
+            model_answer=None,
+            correct_answer=None,
+            is_correct=None,
+            verification_note="An adding or take-away sum: explained in code, not by the model",
         )
     try:
         explanation = await generate_tutor_response(req.question, req.grade)
@@ -71,6 +104,7 @@ async def ask_tutor(req: TutorRequest):
         raise HTTPException(status_code=504, detail=str(e)) from e
     result = verify(req.question, explanation)
     return TutorResponse(
+        reply=explanation if result["is_correct"] else not_sure_reply(),
         explanation=explanation,
         model_answer=result["model_answer"],
         correct_answer=result["correct_answer"],

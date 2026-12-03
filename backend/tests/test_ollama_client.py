@@ -82,7 +82,7 @@ def test_ask_returns_503_when_tutor_unavailable(monkeypatch):
         raise TutorUnavailableError("Cannot reach Ollama")
 
     monkeypatch.setattr(routers.tutor, "generate_tutor_response", unavailable)
-    res = TestClient(app).post("/api/tutor/ask", json={"question": "What is 1 + 1?"})
+    res = TestClient(app).post("/api/tutor/ask", json={"question": "What is 3 * 4?"})
     assert res.status_code == 503
     assert res.json() == {"detail": "Cannot reach Ollama"}
 
@@ -94,7 +94,7 @@ def test_slow_model_does_not_block_other_requests(monkeypatch):
     async def three_requests():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-            body = {"question": "What is 1 + 1?"}
+            body = {"question": "What is 3 * 4?"}
             return await asyncio.gather(
                 *(client.post("/api/tutor/ask", json=body) for _ in range(3))
             )
@@ -118,7 +118,7 @@ def test_slow_model_times_out_and_closes_client(monkeypatch):
 def test_ask_returns_504_when_model_times_out(monkeypatch):
     _use_fake_client(monkeypatch, delay=0.5)
     monkeypatch.setattr(settings, "OLLAMA_TIMEOUT", 0.05)
-    res = TestClient(app).post("/api/tutor/ask", json={"question": "What is 1 + 1?"})
+    res = TestClient(app).post("/api/tutor/ask", json={"question": "What is 3 * 4?"})
     assert res.status_code == 504
     assert "OLLAMA_TIMEOUT" in res.json()["detail"]
 

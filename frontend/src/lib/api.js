@@ -43,6 +43,7 @@ export const api = {
   updateStatus: () => request('GET', '/update'),
   installUpdate: () => request('POST', '/update/install'),
   latestPlacement: (learnerId) => request('GET', `/learners/${learnerId}/placement`),
+  ask: (question) => request('POST', '/tutor/ask', { question }),
   explain: (problemId) => request('POST', `/lesson/problems/${problemId}/explain`),
   hints: (problemId, start) =>
     request('GET', `/lesson/problems/${problemId}/hints?start=${encodeURIComponent(start)}`),
