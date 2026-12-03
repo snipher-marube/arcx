@@ -27,7 +27,7 @@ The release also has a **`SHA256SUMS`** file with both installers' checksums. "U
 
    ```bash
    git checkout main && git pull
-   git tag -a v0.2.0 -m "Tally 0.2.0"
+   git tag -a v0.2.0 -m "Tally AI 0.2.0"
    git push origin v0.2.0
    ```
 

@@ -70,7 +70,7 @@ onMounted(() => {
 
 <template>
   <section class="picker">
-    <p class="brand"><span class="mark" aria-hidden="true">+</span>Tally</p>
+    <p class="brand"><span class="mark" aria-hidden="true">+</span>Tally AI</p>
     <h1>Who is learning today?</h1>
 
     <p v-if="loadError" role="alert" class="error">
@@ -103,7 +103,7 @@ onMounted(() => {
         <p>
           Windows: Settings → Time &amp; language → Speech → Add voices (English).
           Linux: install the voices with
-          <code>sudo apt install speech-dispatcher-espeak-ng</code>, then open Tally from
+          <code>sudo apt install speech-dispatcher-espeak-ng</code>, then open Tally AI from
           the app menu. Read aloud doesn't work in Snap or Flatpak browsers.
         </p>
       </div>

@@ -76,7 +76,7 @@ describe('LearnerPicker', () => {
     const section = w.find('details.grown-ups')
     expect(section.find('summary').text()).toContain('update available')
     const notice = section.find('.update')
-    expect(notice.text()).toContain('Tally 0.2.0 is available')
+    expect(notice.text()).toContain('Tally AI 0.2.0 is available')
     expect(notice.text()).toContain('This computer has 0.1.1')
     const links = notice.findAll('a')
     expect(links[0].attributes('href')).toMatch(/MathTutorSetup-0\.2\.0\.exe$/)
