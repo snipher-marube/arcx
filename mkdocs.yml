@@ -1,0 +1,47 @@
+site_name: Math Tutor AI
+site_description: An offline maths tutor for Kenyan Lower Primary learners, Grades 1–3 (CBE)
+site_url: https://math-tutor-ai.readthedocs.io/
+repo_url: https://github.com/snipher-marube/math-tutor-ai
+edit_uri: edit/main/docs/
+docs_dir: docs
+# Broken links and pages missing from nav fail the build (locally and on Read the Docs).
+strict: true
+validation:
+  anchors: warn
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: green
+      toggle: { icon: material/brightness-7, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: green
+      toggle: { icon: material/brightness-4, name: Light mode }
+
+markdown_extensions:
+  - tables
+  - toc: { permalink: true }
+  - admonition
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Use it:
+      - Install: INSTALL.md
+  - How it teaches:
+      - Pedagogy: PEDAGOGY.md
+      - Curriculum: CURRICULUM.md
+      - Skills: SKILLS.md
+      - Child safety: CHILD_SAFETY.md
+  - Develop:
+      - Setup: SETUP.md
+      - Architecture: ARCHITECTURE.md
+      - API: API.md
+      - Releasing: RELEASING.md
+  - Roadmap: ROADMAP.md

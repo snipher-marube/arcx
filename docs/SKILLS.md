@@ -72,7 +72,7 @@ skills:
    Skill map has problems:
      - addition.yaml: skills.0.grade: Input should be less than or equal to 3
    ```
-4. Open a pull request (see [CONTRIBUTING.md](../CONTRIBUTING.md)). CI runs the same checks.
+4. Open a pull request (see [CONTRIBUTING.md](https://github.com/snipher-marube/math-tutor-ai/blob/main/CONTRIBUTING.md)). CI runs the same checks.
 
 Not comfortable with Git? Open an issue with the **Curriculum / learning content** template and describe the skill in your own words. A contributor will turn it into YAML.
 

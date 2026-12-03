@@ -1,5 +1,5 @@
 # Common developer tasks. Run `make help` to list them.
-.PHONY: help setup model backend frontend start test lint format build skills problems package-linux
+.PHONY: help setup model backend frontend start test lint format build skills problems package-linux docs
 
 OLLAMA_MODEL ?= qwen2.5:1.5b
 
@@ -32,6 +32,9 @@ format: ## Auto-format backend code
 
 skills: ## Check the skill map files and list skills in teaching order
 	cd backend && uv run python -m services.skill_map
+
+docs: ## Preview the documentation site on http://localhost:8001 (needs uv)
+	uvx --with-requirements docs/requirements.txt mkdocs serve -a localhost:8001
 
 problems: ## Print sample problems for every skill
 	cd backend && uv run python -m services.problems

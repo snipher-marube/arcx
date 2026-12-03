@@ -25,3 +25,6 @@ dist/
 .DS_Store
 # Desktop packages (make package-linux)
 /build/
+
+# MkDocs build output (make docs / mkdocs build)
+site/
