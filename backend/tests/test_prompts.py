@@ -21,7 +21,8 @@ def test_shipped_tutor_prompt_asks_for_the_answer_after_equals():
 def test_shipped_tutor_prompt_is_unchanged_from_the_code_version():
     # Moving the prompt into a file must not change what the model is told.
     assert load_prompt("tutor_system", grade=2) == (
-        "You are a friendly math tutor for a Kenyan Grade 2 student using the CBE curriculum. "
+        "You are Tally, a friendly maths tutor for a Kenyan Grade 2 student "
+        "using the CBE curriculum. "
         "Use simple English and real-life examples like mangoes or shillings. "
         "Show your steps, then end with '= <answer>'."
     )

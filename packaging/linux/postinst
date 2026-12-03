@@ -1,28 +1,28 @@
 #!/bin/sh
-# After installing Math Tutor: install Ollama (the AI helper) if it's missing.
+# After installing Tally: install Ollama (the AI helper) if it's missing.
 # The tutor downloads the AI model itself when it first starts.
 # Set MATH_TUTOR_SKIP_OLLAMA=1 to skip this (offline installs, CI).
 set -e
 
 if [ "$1" = "configure" ]; then
     if command -v ollama >/dev/null 2>&1; then
-        echo "Math Tutor: Ollama is already installed."
+        echo "Tally: Ollama is already installed."
     elif [ -n "${MATH_TUTOR_SKIP_OLLAMA:-}" ]; then
-        echo "Math Tutor: skipping Ollama (MATH_TUTOR_SKIP_OLLAMA is set)."
+        echo "Tally: skipping Ollama (MATH_TUTOR_SKIP_OLLAMA is set)."
     else
-        echo "Math Tutor: installing Ollama, the AI helper. This needs the internet and can take several minutes..."
+        echo "Tally: installing Ollama, the AI helper. This needs the internet and can take several minutes..."
         script=$(mktemp)
         # Ollama's official installer. A failure here doesn't fail the install:
         # lessons work without the AI.
         if curl -fsSL https://ollama.com/install.sh -o "$script" && sh "$script"; then
-            echo "Math Tutor: Ollama is installed."
+            echo "Tally: Ollama is installed."
         else
-            echo "Math Tutor: Ollama couldn't be installed now. Lessons work without it."
+            echo "Tally: Ollama couldn't be installed now. Lessons work without it."
             echo "  To add it later: curl -fsSL https://ollama.com/install.sh | sh"
         fi
         rm -f "$script"
     fi
-    echo "Math Tutor is installed. Open it from your app menu, or run: math-tutor"
+    echo "Tally is installed. Open it from your app menu, or run: math-tutor"
 fi
 
 if command -v update-desktop-database >/dev/null 2>&1; then

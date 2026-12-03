@@ -86,7 +86,7 @@ jobs:
           done
           cat tutor.log
           curl -fs http://127.0.0.1:8765/health | grep -q '"app":"math-tutor"'
-          curl -fs http://127.0.0.1:8765/ | grep -q "<title>Math Tutor"
+          curl -fs http://127.0.0.1:8765/ | grep -q "<title>Tally"
           curl -fs http://127.0.0.1:8765/api/lesson/skills | grep -q count-to-20
           test -f ~/.local/share/math-tutor/math_tutor.db
       - uses: actions/upload-artifact@v4
@@ -138,11 +138,11 @@ jobs:
           Get-Content install.log -Tail 40
           if ($p.ExitCode -ne 0) { throw "The installer failed (exit code $($p.ExitCode))" }
           $app = "$env:LOCALAPPDATA\Programs\Math Tutor\math-tutor.exe"
-          if (-not (Test-Path $app)) { throw "Math Tutor wasn't installed at $app" }
+          if (-not (Test-Path $app)) { throw "Tally wasn't installed at $app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe")) { throw "Ollama wasn't installed" }
           # The launcher and installer treat ollama.exe without its uninstaller as a half install.
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\unins000.exe")) { throw "Ollama has no unins000.exe: the half-install check would be wrong" }
-          $shortcut = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Math Tutor - Install the AI helper.lnk'
+          $shortcut = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Tally - Install the AI helper.lnk'
           if (-not $shortcut) { throw "No 'Install the AI helper' shortcut" }
           $env:BROWSER = 'cmd /c exit'
           Start-Process $app -RedirectStandardOutput tutor.log -RedirectStandardError tutor.err
@@ -155,7 +155,7 @@ jobs:
           }
           Get-Content tutor.log, tutor.err -ErrorAction SilentlyContinue
           if (-not $ok) { throw "The tutor didn't start" }
-          if ((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).Content -notmatch '<title>Math Tutor') { throw "No web app" }
+          if ((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).Content -notmatch '<title>Tally') { throw "No web app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\MathTutor\math_tutor.db")) { throw "No learner database" }
       - name: Update over it the way "Update now" does, and check the tutor comes back
         run: |
@@ -213,5 +213,5 @@ jobs:
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Math Tutor $GITHUB_REF_NAME" \
+            --title "Tally $GITHUB_REF_NAME" \
             --generate-notes

@@ -143,7 +143,7 @@ def test_the_launcher_says_when_an_update_is_out(monkeypatch):
     monkeypatch.setattr(updates, "check", lambda: updates.Update("9.0.0", "page", "download"))
     said = []
     launcher.check_for_update(say=said.append)
-    assert said and "Math Tutor 9.0.0 is available" in said[0]
+    assert said and "Tally 9.0.0 is available" in said[0]
 
 
 def test_the_launcher_says_nothing_when_up_to_date(monkeypatch):
