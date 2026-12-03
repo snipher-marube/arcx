@@ -178,3 +178,20 @@ describe('week', () => {
     )
   })
 })
+
+describe('shape', () => {
+  it('draws the shape turned, without naming it', () => {
+    const w = show('shape', { shape: 1, turn: 0 })
+    expect(w.find('polygon').attributes('points')).toBe('0,-54 62,54 -62,54')
+    expect(w.find('figure').attributes('aria-label')).toBe('A shape')
+    const turned = show('shape', { shape: 1, turn: 12 }) // half a turn: pointing down
+    expect(turned.find('polygon').attributes('points')).toBe('0,54 -62,-54 62,-54')
+  })
+
+  it('puts a dot on each corner for the hint, and a circle has none', () => {
+    expect(show('shape', { shape: 2, turn: 3, corners: 1 }).findAll('.corner')).toHaveLength(4)
+    const round = show('shape', { shape: 0, turn: 0, corners: 1 })
+    expect(round.findAll('.corner')).toHaveLength(0)
+    expect(round.find('figure').attributes('aria-label')).toBe('A shape. It has no corners.')
+  })
+})

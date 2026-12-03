@@ -60,6 +60,8 @@ export function visualFor(problem) {
       return { type: 'objects', params: { count: problem.operands[0] } }
     case 'count-money':
       return { type: 'coins', params: { coins: problem.operands } }
+    case 'name-shape':
+      return { type: 'shape', params: { shape: problem.operands[0], turn: problem.operands[1] } }
     case 'read-clock':
       return { type: 'clock', params: { hour: problem.operands[0], minute: problem.operands[1] } }
     default:

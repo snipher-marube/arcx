@@ -136,6 +136,26 @@ function handsInWords({ hour, minute }) {
 const tensOnes = (tens, ones) =>
   `${tens} ${tens === 1 ? 'ten' : 'tens'} and ${ones} ${ones === 1 ? 'one' : 'ones'}`
 
+// Flat shapes, drawn round the middle of a 200 by 200 box and turned in steps of
+// 15 degrees. The rectangle is clearly longer than it is wide, so it can't be
+// taken for a square.
+const CORNERS = [
+  [],
+  [[0, -54], [62, 54], [-62, 54]], // centred top to bottom, so it sits in the middle
+  [[-56, -56], [56, -56], [56, 56], [-56, 56]],
+  [[-78, -40], [78, -40], [78, 40], [-78, 40]],
+]
+
+const shape = computed(() => {
+  const angle = ((p.value.turn ?? 0) * 15 * Math.PI) / 180
+  const turn = ([x, y]) => [
+    Math.round(x * Math.cos(angle) - y * Math.sin(angle)),
+    Math.round(x * Math.sin(angle) + y * Math.cos(angle)),
+  ]
+  const corners = (CORNERS[p.value.shape] ?? []).map(turn)
+  return { corners, points: corners.map((c) => c.join(',')).join(' ') }
+})
+
 const label = computed(() => {
   const v = p.value
   switch (props.visual.type) {
@@ -151,6 +171,11 @@ const label = computed(() => {
       return `A number line from ${numberLine.value[0].n} to ${numberLine.value.at(-1).n} with one empty box`
     case 'coins':
       return `Money: ${v.coins.map(moneyName).join(', ')}`
+    case 'shape':
+      // Never names the shape: that's the answer.
+      return v.corners
+        ? `A shape. ${shape.value.corners.length ? 'Each corner has a dot.' : 'It has no corners.'}`
+        : 'A shape'
     case 'week':
       return `The days of the week in order, with ${DAYS[v.day]} marked and one day left empty`
     case 'clock':
@@ -232,6 +257,15 @@ const label = computed(() => {
         <span class="coin-value">{{ coin }}</span>
       </li>
     </ul>
+
+    <!-- A flat shape to name, with a dot on each corner for the hint -->
+    <svg v-else-if="visual.type === 'shape'" class="shape" viewBox="-100 -100 200 200">
+      <circle v-if="p.shape === 0" r="72" />
+      <polygon v-else :points="shape.points" />
+      <template v-if="p.corners">
+        <circle v-for="(c, i) in shape.corners" :key="i" class="corner" :cx="c[0]" :cy="c[1]" r="9" />
+      </template>
+    </svg>
 
     <!-- The week in order: the day in the question marked, the answer left empty -->
     <ol v-else-if="visual.type === 'week'" class="week">
@@ -600,6 +634,23 @@ const label = computed(() => {
   color: #1c3a1a;
   line-height: 1;
   text-align: center;
+}
+
+.shape {
+  inline-size: min(100%, 12rem);
+  margin-inline: auto;
+}
+
+.shape > circle:not(.corner),
+.shape polygon {
+  fill: var(--brand-soft);
+  stroke: var(--brand);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.shape .corner {
+  fill: var(--accent);
 }
 
 .week {

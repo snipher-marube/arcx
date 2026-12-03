@@ -23,6 +23,7 @@ VISUAL_TYPES = {
     "jumps",
     "clock",
     "week",
+    "shape",
 }
 
 
@@ -292,3 +293,18 @@ def test_day_hints_never_name_the_answer_before_the_worked_example():
         assert picture.visual.params["blank"] == DAYS.index(answer_text(problem))
         example = hint_ladder(problem, skill, rng)[2].example
         assert answer_text(problem) not in " ".join((example.problem.question, *example.steps))
+
+
+def test_shape_hints_never_name_the_shape_before_the_worked_example():
+    rng = random.Random(8)
+    skill = SKILL_MAP.get("name-shapes")
+    for _ in range(100):
+        problem = generate_problem(skill, rng)
+        nudge, picture, example = hint_ladder(problem, skill, rng)
+        for text in (nudge.text, picture.text, " ".join(example.example.steps)):
+            assert answer_text(problem) not in text, (problem, text)
+        assert picture.visual.params == {
+            "shape": problem.operands[0],
+            "turn": problem.operands[1],
+            "corners": 1,
+        }

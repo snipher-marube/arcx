@@ -34,6 +34,8 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Time: quarter past and quarter to (Grade 3)
   - [x] Time: how many hours from one time to another (Grade 3)
   - [x] Time: days of the week (Grade 1), answered by tapping a word
+  - [x] Shapes: name circles, triangles, squares and rectangles, turned any way (Grade 1)
+  - [ ] Shapes: sort and describe shapes by sides and corners (Grade 3)
 
 ## v0.4: Child-friendly app
 - [x] Replace the Vite starter page with the lesson screen: one problem, big number buttons, instant feedback
