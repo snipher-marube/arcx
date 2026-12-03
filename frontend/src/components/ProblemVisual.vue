@@ -188,6 +188,28 @@ const cutShape = computed(() => {
   return { round, w, h, lines, numbers }
 })
 
+// Lines in a grid of 3 columns, straight or curved, each turned its own way so the
+// two kinds aren't told apart by direction. Place i is curved when bit i is set.
+const LINE_TURNS = [0, 60, 120, 30, 150, 90]
+const lines = computed(() => {
+  const { curved, total, mark } = p.value
+  return range(total).map((i) => {
+    const bent = Boolean(curved & (1 << i))
+    const cx = 50 + (i % 3) * 100
+    const cy = 50 + Math.floor(i / 3) * 100
+    const d = bent ? 'M -34 10 Q 0 -40 34 10' : 'M -34 0 L 34 0'
+    const marked = mark !== undefined && bent === Boolean(mark)
+    return { d, transform: `translate(${cx} ${cy}) rotate(${LINE_TURNS[i]})`, marked }
+  })
+})
+
+// A number pattern: the numbers in boxes, one box empty, with the jump between each.
+const pattern = computed(() => {
+  const { terms, blank, step, down } = p.value
+  const boxes = [...terms.slice(0, blank), null, ...terms.slice(blank)]
+  return { boxes, jump: `${down ? '−' : '+'}${step}` }
+})
+
 const label = computed(() => {
   const v = p.value
   switch (props.visual.type) {
@@ -209,6 +231,13 @@ const label = computed(() => {
       return v.corners
         ? `A shape. ${shape.value.corners.length ? 'Each corner has a dot.' : 'It has no corners.'}`
         : 'A shape'
+    case 'lines': {
+      // Never says how many of each kind: counting them is the task.
+      const kind = v.mark === undefined ? '' : `, the ${v.mark ? 'curved' : 'straight'} ones coloured in`
+      return `${v.total} lines, some straight and some curved${kind}`
+    }
+    case 'pattern':
+      return `The pattern ${pattern.value.boxes.map((n) => n ?? 'empty box').join(', ')}. Each jump is ${v.down ? 'minus' : 'plus'} ${v.step}`
     case 'cut-shape':
       // Says how many parts, never whether they are equal: that's the answer.
       return `A ${SHAPE_NAMES[v.shape] ?? 'shape'} cut into ${v.parts} parts${v.numbers ? ', each part numbered' : ''}`
@@ -305,6 +334,29 @@ const label = computed(() => {
         <circle v-for="(c, i) in shape.corners" :key="i" class="corner" :cx="c[0]" :cy="c[1]" r="9" />
       </template>
     </svg>
+
+    <!-- Straight and curved lines to count; the hint colours one kind -->
+    <svg
+      v-else-if="visual.type === 'lines'"
+      class="lines"
+      :viewBox="`0 0 300 ${p.total > 3 ? 200 : 100}`"
+    >
+      <path
+        v-for="(l, i) in lines"
+        :key="i"
+        :d="l.d"
+        :transform="l.transform"
+        :class="{ marked: l.marked, faded: p.mark !== undefined && !l.marked }"
+      />
+    </svg>
+
+    <!-- A number pattern with one box empty, and the jump between each box -->
+    <ol v-else-if="visual.type === 'pattern'" class="pattern">
+      <template v-for="(n, i) in pattern.boxes" :key="i">
+        <li v-if="i > 0" class="jump" aria-hidden="true">{{ pattern.jump }}</li>
+        <li class="box" :class="{ empty: n === null }">{{ n ?? '?' }}</li>
+      </template>
+    </ol>
 
     <!-- A shape cut into parts: halves, quarters, or not equal -->
     <svg v-else-if="visual.type === 'cut-shape'" class="shape cut" viewBox="-100 -100 200 200">
@@ -738,6 +790,58 @@ const label = computed(() => {
 
 .shape .corner {
   fill: var(--accent);
+}
+
+.lines {
+  inline-size: min(100%, 18rem);
+}
+
+.lines path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.lines path.marked {
+  stroke: var(--accent);
+  stroke-width: 9;
+}
+
+.lines path.faded {
+  opacity: 0.35;
+}
+
+.pattern {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.pattern .box {
+  min-inline-size: 2.6rem;
+  padding: 0.3rem 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pattern .box.empty {
+  border-style: dashed;
+  border-color: var(--rule);
+  color: var(--muted);
+}
+
+.pattern .jump {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .shape.cut rect {

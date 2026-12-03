@@ -1,0 +1,34 @@
+# Skills for the CBE sub-strand "Number patterns" (strand: Numbers).
+# Skills are listed in the order they are usually taught.
+# How to read and edit this file: see docs/SKILLS.md
+
+strand: numbers
+substrand: patterns
+
+skills:
+  - id: number-patterns
+    name: Number patterns
+    grade: 2
+    requires: [count-to-100]
+    # The numbers are the first number, the step, whether it counts down (0 here)
+    # and which of the 5 places is missing.
+    numbers: { min: 0, max: 100 }
+    description: >
+      Find the missing number in a pattern that counts up in 2s, 5s or 10s,
+      by working out how much it grows each time.
+    examples:
+      - What number is missing? 2, 4, 6, 8, ? (10)
+      - What number is missing? 15, 20, ?, 30, 35 (25)
+
+  - id: number-patterns-up-and-down
+    name: Number patterns up and down
+    grade: 3
+    requires: [number-patterns]
+    numbers: { min: 0, max: 1000 }
+    description: >
+      Find the missing number in a pattern that counts up or down in 2s, 3s,
+      4s, 5s, 10s, 50s or 100s, up to 1000. Notices whether the numbers get
+      bigger or smaller before working it out.
+    examples:
+      - What number is missing? 700, 600, 500, 400, ? (300)
+      - What number is missing? 3, 6, ?, 12, 15 (9)

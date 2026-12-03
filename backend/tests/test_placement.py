@@ -68,7 +68,9 @@ def test_a_learner_who_knows_everything_is_placed_high():
     grade_1 = {s.id for s in SKILL_MAP if s.grade == 1}
     assert len(state.known & grade_1) >= len(grade_1) - 2
     grade_2 = {s.id for s in SKILL_MAP if s.grade == 2}
-    assert len(state.known & grade_2) * 2 >= len(grade_2), "at least half of Grade 2"
+    # shortcut: 10 questions settle less as skills that nothing builds on are added
+    # (lines, patterns, ...); below 40%, check placement per strand instead.
+    assert len(state.known & grade_2) * 5 >= len(grade_2) * 2, "at least 40% of Grade 2"
     # The check is short: the rest is left undecided for the quick check in lessons,
     # never marked as not known.
     assert state.not_known == frozenset()

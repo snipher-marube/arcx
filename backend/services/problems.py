@@ -302,6 +302,62 @@ def _equal_parts(skill: Skill, rng: random.Random) -> Problem:
     return Problem(skill.id, "name-parts", question, (shape, parts, equal), answer, PART_NAMES)
 
 
+# --- Lines --------------------------------------------------------------------
+
+
+@generator("lines")
+def _lines(skill: Skill, rng: random.Random) -> Problem:
+    # 4 to 6 lines in a grid, some straight and some curved. `curved` is a bitmask
+    # of which places hold a curved line, so the picture is the same every time.
+    total = rng.randint(4, 6)
+    places = rng.sample(range(total), rng.randint(1, total - 1))
+    curved = sum(1 << i for i in places)
+    ask = rng.randint(0, 1)  # 1: count the curved lines; 0: the straight ones
+    kind = "curved" if ask else "straight"
+    answer = len(places) if ask else total - len(places)
+    question = f"How many {kind} lines are there?"
+    return Problem(skill.id, "count-lines", question, (curved, total, ask), answer)
+
+
+# --- Number patterns -----------------------------------------------------------
+
+PATTERN_LENGTH = 5
+
+
+def pattern_terms(p: Problem) -> list[int]:
+    """Every number in a pattern problem, the missing one included."""
+    start, step, down, _ = p.operands
+    return [start - i * step if down else start + i * step for i in range(PATTERN_LENGTH)]
+
+
+def _pattern(skill: Skill, rng: random.Random, steps: tuple[int, ...], down: int) -> Problem:
+    step = rng.choice(steps)
+    span = step * (PATTERN_LENGTH - 1)
+    # Counting in 2s, 5s, 10s, 50s and 100s starts on a multiple, as children say them.
+    multiple = step if step in (2, 5, 10, 50, 100) else 1
+    start = multiple * rng.randint(0, (skill.numbers.max - span) // multiple)
+    if down:
+        start += span
+    # The missing number is usually the next one, sometimes one in the middle.
+    blank = PATTERN_LENGTH - 1 if rng.random() < 0.6 else rng.randint(1, PATTERN_LENGTH - 2)
+    p = Problem(skill.id, "pattern", "", (start, step, down, blank), 0)
+    terms = pattern_terms(p)
+    shown = ", ".join("?" if i == blank else str(n) for i, n in enumerate(terms))
+    return Problem(
+        skill.id, "pattern", f"What number is missing? {shown}", p.operands, terms[blank]
+    )
+
+
+@generator("number-patterns")
+def _number_patterns(skill: Skill, rng: random.Random) -> Problem:
+    return _pattern(skill, rng, (2, 5, 10), down=0)
+
+
+@generator("number-patterns-up-and-down")
+def _number_patterns_up_and_down(skill: Skill, rng: random.Random) -> Problem:
+    return _pattern(skill, rng, (2, 3, 4, 5, 10, 50, 100), down=int(rng.random() < 0.4))
+
+
 # --- Time ---------------------------------------------------------------------
 
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

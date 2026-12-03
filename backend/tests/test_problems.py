@@ -62,6 +62,14 @@ def _expected_answer(p: Problem) -> int:
             return paid - price
         case "name-shape" | "shape-riddle":
             return p.choices.index(SHAPES[p.operands[0]])
+        case "count-lines":
+            curved, total, ask = p.operands
+            assert 0 < curved < 1 << total, p
+            bent = bin(curved).count("1")
+            return bent if ask else total - bent
+        case "pattern":
+            start, step, down, blank = p.operands
+            return start - blank * step if down else start + blank * step
         case "name-parts":
             _, parts, equal = p.operands
             return {(2, 1): 0, (4, 1): 1}.get((parts, equal), 2)
@@ -336,3 +344,24 @@ def test_equal_parts_shows_every_case_and_often_unequal_cuts():
     unequal = sum(p.operands[2] == 0 for p in problems)
     assert RUNS // 5 < unequal < RUNS // 2, "unequal cuts are common, but not most"
     assert all(p.choices == ("halves", "quarters", "not equal parts") for p in problems)
+
+
+def test_lines_always_mix_straight_and_curved():
+    for p in _many("lines"):
+        curved, total, _ = p.operands
+        assert 4 <= total <= 6
+        assert 0 < bin(curved).count("1") < total, "both kinds, so there is something to tell apart"
+
+
+def test_patterns_show_the_numbers_with_one_missing():
+    for skill_id in ("number-patterns", "number-patterns-up-and-down"):
+        for p in _many(skill_id, runs=500):
+            start, step, down, blank = p.operands
+            terms = problems.pattern_terms(p)
+            assert 1 <= blank <= 4 and min(terms) >= 0
+            shown = p.question.removeprefix("What number is missing? ").split(", ")
+            assert shown[blank] == "?" and [int(n) for i, n in enumerate(shown) if i != blank] == [
+                n for i, n in enumerate(terms) if i != blank
+            ]
+    assert {p.operands[2] for p in _many("number-patterns")} == {0}, "Grade 2 counts up"
+    assert {p.operands[2] for p in _many("number-patterns-up-and-down")} == {0, 1}

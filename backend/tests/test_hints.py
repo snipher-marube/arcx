@@ -9,7 +9,7 @@ import re
 import pytest
 
 from services.answer_checker import check_answer
-from services.hints import STEPS, hint_ladder
+from services.hints import STEPS, hint_ladder, strategy
 from services.problems import DAYS, Problem, answer_text, generate_problem
 from services.skill_map import load_skill_map
 
@@ -25,6 +25,8 @@ VISUAL_TYPES = {
     "week",
     "shape",
     "cut-shape",
+    "lines",
+    "pattern",
 }
 
 
@@ -360,3 +362,29 @@ def test_equal_parts_hints_number_the_parts_and_never_name_the_answer_early():
         }
         for text in (nudge.text, picture.text, *example.example.steps):
             assert answer_text(problem) not in text, (problem, text)
+
+
+@pytest.mark.parametrize("skill_id", ["lines", "number-patterns", "number-patterns-up-and-down"])
+def test_line_and_pattern_hints_never_give_the_answer_before_the_worked_example(skill_id):
+    rng = random.Random(12)
+    skill = SKILL_MAP.get(skill_id)
+    for _ in range(100):
+        problem = generate_problem(skill, rng)
+        nudge, picture, example = hint_ladder(problem, skill, rng)
+        for text in (nudge.text, picture.text):
+            assert not re.search(rf"(?<![\d−+]){problem.answer}(?!\d)", text), (problem, text)
+        if problem.kind == "pattern":
+            assert problem.answer not in picture.visual.params["terms"]
+            assert strategy(example.example.problem) == strategy(problem), "same direction"
+
+
+def test_line_steps_say_one_line_not_one_lines():
+    skill = SKILL_MAP.get("lines")
+    one_curved = Problem(
+        "lines", "count-lines", "How many curved lines are there?", (0b0010, 4, 1), 1
+    )
+    steps = " ".join(hint_ladder(one_curved, skill, random.Random(1))[2].example.steps)
+    assert "1 lines" not in steps and " 1 are" not in steps
+    example = hint_ladder(one_curved, skill, random.Random(1))[2].example
+    if example.problem.answer == 1:
+        assert "There is 1" in example.steps[-1]

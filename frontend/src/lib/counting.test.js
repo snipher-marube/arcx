@@ -76,6 +76,14 @@ describe('visualFor shapes', () => {
     expect(visualFor({ kind: 'shape-riddle', operands: [4] })).toBeNull()
   })
 
+  it('shows the lines to count, and nothing extra for a number pattern', () => {
+    expect(visualFor({ kind: 'count-lines', operands: [5, 6, 1] })).toEqual({
+      type: 'lines',
+      params: { curved: 5, total: 6 },
+    })
+    expect(visualFor({ kind: 'pattern', operands: [2, 2, 0, 4] })).toBeNull()
+  })
+
   it('shows the cut shape whose parts to name', () => {
     expect(visualFor({ kind: 'name-parts', operands: [0, 4, 1] })).toEqual({
       type: 'cut-shape',

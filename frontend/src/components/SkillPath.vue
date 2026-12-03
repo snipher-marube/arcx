@@ -22,6 +22,7 @@ const TOPICS = {
   time: '🕒',
   shapes: '🔺',
   fractions: '🍊',
+  patterns: '🔁',
 }
 
 const grades = computed(() => {
