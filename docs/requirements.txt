@@ -1,0 +1,2 @@
+# Builds the documentation site (mkdocs.yml). Preview: make docs
+mkdocs-material==9.8.2

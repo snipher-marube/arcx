@@ -57,7 +57,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [ ] Fine-tune a small model on teacher-reviewed explanations (only after the evaluation set exists, and never on learner data). See the [FAQ](PEDAGOGY.md#will-the-model-be-fine-tuned-on-what-children-type)
 
 ## v1.0: Deployable and proven
-- [ ] One-command install (Docker Compose and/or packaged installers)
+- [x] One-command install: Windows and Linux installers ([INSTALL.md](INSTALL.md))
 - [ ] Run on low-cost hardware (Raspberry Pi 5 / old laptops) and document the performance
 - [x] Serve the built frontend from FastAPI, so there's only one process to run (`make start`)
 - [ ] Field testing in real Grade 1–3 classrooms, with pre- and post-checks per skill

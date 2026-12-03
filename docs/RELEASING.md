@@ -4,14 +4,14 @@ How to build the installers and publish a new version. This is for maintainers. 
 
 ## What a release is
 
-A GitHub Release with two installers, both built by the [Release workflow](../.github/workflows/release.yml):
+A GitHub Release with two installers, both built by the [Release workflow](https://github.com/snipher-marube/math-tutor-ai/blob/main/.github/workflows/release.yml):
 
 | File | For | Built with |
 | --- | --- | --- |
-| `MathTutorSetup-<version>.exe` | Windows 10/11, 64-bit | PyInstaller + [Inno Setup](https://jrsoftware.org/isinfo.php) ([`packaging/windows/math-tutor.iss`](../packaging/windows/math-tutor.iss)) |
-| `math-tutor_<version>_amd64.deb` | Ubuntu, Debian, Mint, 64-bit | PyInstaller + `dpkg-deb` ([`packaging/linux/build-deb.sh`](../packaging/linux/build-deb.sh)) |
+| `MathTutorSetup-<version>.exe` | Windows 10/11, 64-bit | PyInstaller + [Inno Setup](https://jrsoftware.org/isinfo.php) ([`packaging/windows/math-tutor.iss`](https://github.com/snipher-marube/math-tutor-ai/blob/main/packaging/windows/math-tutor.iss)) |
+| `math-tutor_<version>_amd64.deb` | Ubuntu, Debian, Mint, 64-bit | PyInstaller + `dpkg-deb` ([`packaging/linux/build-deb.sh`](https://github.com/snipher-marube/math-tutor-ai/blob/main/packaging/linux/build-deb.sh)) |
 
-Both contain the same thing: a PyInstaller bundle ([`packaging/math-tutor.spec`](../packaging/math-tutor.spec)) of the backend, the built web app and the skill files, started by [`backend/launcher.py`](../backend/launcher.py). Neither contains Ollama or the model:
+Both contain the same thing: a PyInstaller bundle ([`packaging/math-tutor.spec`](https://github.com/snipher-marube/math-tutor-ai/blob/main/packaging/math-tutor.spec)) of the backend, the built web app and the skill files, started by [`backend/launcher.py`](https://github.com/snipher-marube/math-tutor-ai/blob/main/backend/launcher.py). Neither contains Ollama or the model:
 
 - The installer installs **Ollama** if it's missing (Windows: downloads `OllamaSetup.exe`; Linux: the `postinst` script runs Ollama's `install.sh`). A failure doesn't stop the install.
 - The launcher downloads the **model** (`OLLAMA_MODEL`) on first start, in the background.
