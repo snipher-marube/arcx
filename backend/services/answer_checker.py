@@ -190,6 +190,24 @@ SWAPPED_TENS_ONES = Misconception(
         " tens-and-ones chart: tens on the left, ones on the right."
     ),
 )
+HALF_OR_QUARTER = Misconception(
+    id="half-or-quarter",
+    feedback="Close. Half is 2 equal groups and a quarter is 4. Which one does it ask for?",
+    hint="picture",
+    teacher_note=(
+        "Confuses half and quarter (a quarter of 8 given as 4). "
+        "Share 8 mangoes between 2 children, then between 4: more children, smaller shares."
+    ),
+)
+TOOK_AWAY_PARTS = Misconception(
+    id="took-away-parts",
+    feedback="Half means sharing into 2 equal groups, not taking 2 away. Share them out.",
+    hint="picture",
+    teacher_note=(
+        "Takes away instead of sharing (half of 10 given as 8). "
+        "Deal real objects into 2 piles, one each, and count one pile."
+    ),
+)
 SQUARE_OR_RECTANGLE = Misconception(
     id="square-or-rectangle",
     feedback="Close. Look at the sides again: are all 4 sides the same length?",
@@ -430,6 +448,13 @@ def _chose_mix_up(p: Problem, g: int, shapes: set[str]) -> bool:
     return shape in shapes and 0 <= g < len(p.choices) and p.choices[g] == _SHAPE_MIX_UPS[shape]
 
 
+def _other_fraction(p: Problem) -> int | None:
+    """A quarter given for a half, or a half for a quarter (when it's a whole number)."""
+    total, parts = p.operands
+    other = 4 if parts == 2 else 2
+    return total // other if total % other == 0 else None
+
+
 def _chose_day(p: Problem, g: int, step: int) -> bool:
     """The child tapped the day `step` days from the one in the question."""
     return 0 <= g < len(p.choices) and p.choices[g] == DAYS[(p.operands[0] + step) % 7]
@@ -525,6 +550,10 @@ RULES: dict[str, list[Rule]] = {
     ],
     "day-after": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1))],
     "day-before": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1))],
+    "fraction-of": [
+        (HALF_OR_QUARTER, lambda p, g: _other_fraction(p) == g),
+        (TOOK_AWAY_PARTS, lambda p, g: g == p.operands[0] - p.operands[1]),
+    ],
     "read-clock": [
         (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] in (15, 30) and g == p.answer % 12 + 1),
         (CLOCK_QUARTER_TO_PASSED_HOUR, lambda p, g: p.operands[1] == 45 and g == p.operands[0]),

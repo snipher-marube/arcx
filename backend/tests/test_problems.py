@@ -62,6 +62,10 @@ def _expected_answer(p: Problem) -> int:
             return paid - price
         case "name-shape" | "shape-riddle":
             return p.choices.index(SHAPES[p.operands[0]])
+        case "fraction-of":
+            total, parts = p.operands
+            assert total % parts == 0, p
+            return total // parts
         case "count-sides":
             return {"circle": 0, "triangle": 3, "pentagon": 5, "hexagon": 6}.get(
                 SHAPES[p.operands[0]], 4
@@ -310,3 +314,13 @@ def test_cli_prints_samples(capsys):
     assert problems.main() == 0
     out = capsys.readouterr().out
     assert "add-within-20" in out and "answer:" in out
+
+
+def test_halves_and_quarters_share_equally_and_mix_both():
+    assert {p.operands[1] for p in _many("halves")} == {2}
+    mixed = _many("halves-and-quarters")
+    assert {p.operands[1] for p in mixed} == {2, 4}
+    assert max(p.operands[0] for p in mixed) > 20, "Grade 3 goes beyond 20"
+    for p in mixed:
+        word = "half of" if p.operands[1] == 2 else "one quarter of"
+        assert p.question == f"What is {word} {p.operands[0]}?"

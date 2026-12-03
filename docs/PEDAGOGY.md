@@ -142,7 +142,8 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | A square | rectangle | Mixes up squares and rectangles | Measure the sides with a strip of paper: a square's 4 sides all match | Built |
 | I have 5 straight sides | hexagon | Mixes up pentagons and hexagons | Count the sides of real things: a hexagon has 6, like a honeycomb cell | Built |
 | Corners of a pentagon | 6 | Counts the first corner again on the way round | Mark the first corner; stop when you reach the mark | Built |
-| ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children | Planned |
+| ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children, then between 4: more children, smaller shares | Built |
+| ½ of 10 | 8 | Takes 2 away instead of sharing into 2 | Deal real objects into 2 piles, one each, and count one pile | Built |
 
 The built rules, with their feedback, are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.
 

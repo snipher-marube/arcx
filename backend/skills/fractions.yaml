@@ -1,0 +1,34 @@
+# Skills for the CBE sub-strand "Fractions" (strand: Numbers).
+# Skills are listed in the order they are usually taught.
+# How to read and edit this file: see docs/SKILLS.md
+
+strand: numbers
+substrand: fractions
+
+skills:
+  - id: halves
+    name: Find half of a number
+    grade: 2
+    requires: [add-within-20]
+    numbers: { min: 1, max: 20 }
+    description: >
+      Share a group of things into 2 equal groups and say how many are in one
+      group: half. Knows half is sharing equally, not taking 2 away, and that
+      half of 8 is 4 because 4 and 4 make 8 (a double).
+    examples:
+      - What is half of 8? (4)
+      - What is half of 14? (7)
+
+  - id: halves-and-quarters
+    name: Find a half or a quarter
+    grade: 3
+    requires: [halves]
+    # The numbers are the whole (up to 40) and the parts it is shared into (2 or 4).
+    numbers: { min: 1, max: 40 }
+    description: >
+      Share into 4 equal groups to find one quarter, or find half and then half
+      again. Tells a half from a quarter: a quarter is smaller, because the
+      group is shared among more.
+    examples:
+      - What is one quarter of 12? (3)
+      - What is half of 30? (15)
