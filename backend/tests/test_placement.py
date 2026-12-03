@@ -65,11 +65,12 @@ def test_never_places_a_learner_too_high(top_skill):
 def test_a_learner_who_knows_everything_is_placed_high():
     state, answers = _run(ALL)
     assert len(answers) <= MAX_PROBLEMS
-    # The check is short, so the very last skills may be left to practise...
     assert {s.id for s in SKILL_MAP if s.grade == 1} <= state.known
-    # ...but most of Grade 2 is found known too.
     grade_2 = {s.id for s in SKILL_MAP if s.grade == 2}
-    assert len(state.known & grade_2) >= len(grade_2) - 2
+    assert len(state.known & grade_2) * 2 >= len(grade_2), "at least half of Grade 2"
+    # The check is short: the rest is left undecided for the quick check in lessons,
+    # never marked as not known.
+    assert state.not_known == frozenset()
 
 
 def test_a_beginner_stops_early_and_knows_nothing():

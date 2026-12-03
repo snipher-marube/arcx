@@ -47,6 +47,13 @@ describe('visualFor', () => {
     })
   })
 
+  it('shows the clock to read', () => {
+    expect(visualFor({ kind: 'read-clock', operands: [4, 30] })).toEqual({
+      type: 'clock',
+      params: { hour: 4, minute: 30 },
+    })
+  })
+
   it('shows nothing for problems that are only numbers', () => {
     expect(visualFor({ kind: 'add', operands: [3, 4] })).toBeNull()
     expect(visualFor(null)).toBeNull()

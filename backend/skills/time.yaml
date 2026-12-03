@@ -1,0 +1,20 @@
+# Skills for the CBE sub-strand "Time" (strand: Measurement).
+# Skills are listed in the order they are usually taught.
+# How to read and edit this file: see docs/SKILLS.md
+
+strand: measurement
+substrand: time
+
+skills:
+  - id: tell-time-hour-half
+    name: Tell the time to the hour and half hour
+    grade: 2
+    requires: [count-to-20]
+    numbers: { min: 0, max: 30 }
+    description: >
+      Read a clock face: the short hand shows the hour and the long hand shows
+      the minutes. Long hand on 12 is "o'clock"; long hand on 6 is "half past",
+      with the short hand just past the hour.
+    examples:
+      - What time is it? It's ? o'clock. (clock showing 7 o'clock)
+      - What time is it? It's half past ?. (clock showing half past 4)

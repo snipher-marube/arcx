@@ -30,6 +30,9 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Money: count Kenyan coins (Grade 1)
   - [x] Money: coins and notes to KSh 100 (Grade 2)
   - [x] Money: buying and giving change (Grade 3)
+  - [x] Time: tell the time to the hour and half hour, with a clock face (Grade 2)
+  - [ ] Time: quarter hours and durations (Grade 3)
+  - [ ] Time: days of the week (Grade 1; needs answers that are words, not numbers)
 
 ## v0.4: Child-friendly app
 - [x] Replace the Vite starter page with the lesson screen: one problem, big number buttons, instant feedback

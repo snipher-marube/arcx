@@ -14,7 +14,7 @@ from services.problems import Problem, generate_problem
 from services.skill_map import load_skill_map
 
 SKILL_MAP = load_skill_map()
-VISUAL_TYPES = {"objects", "ten-frame", "number-line", "base-ten", "coins", "jumps"}
+VISUAL_TYPES = {"objects", "ten-frame", "number-line", "base-ten", "coins", "jumps", "clock"}
 
 
 def _numbers_in(text: str) -> set[int]:
@@ -216,3 +216,15 @@ def test_change_hints_count_up_from_the_price():
         "Count up 5 to KSh 20.",
         "So the change is KSh 5.",
     )
+
+
+def test_clock_hints_point_to_the_short_hand():
+    from services.hints import _steps
+
+    problem = Problem("tell-time-hour-half", "read-clock", "?", (4, 30), 4)
+    skill = SKILL_MAP.get(problem.skill_id)
+    nudge, picture, worked = hint_ladder(problem, skill, random.Random(1))
+    assert "half past" in nudge.text
+    assert picture.visual.params == {"hour": 4, "minute": 30, "highlight_hour": 1}
+    assert worked.example.problem.operands[1] == 30, "half past gets a half past example"
+    assert _steps(problem)[-1] == "So it's half past 4."

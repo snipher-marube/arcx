@@ -33,6 +33,8 @@ class Visual:
     - base-ten:     tens, ones, or a_tens, a_ones, b_tens, b_ones for two numbers.
                     With take_tens and take_ones: that many are crossed out.
     - coins:        coins, a list of coin values in shillings, in the order to draw them.
+    - clock:        hour, minute (the time shown). With highlight_hour: the hour hand
+                    stands out and the minute hand is faded.
     - jumps:        stops, the amounts to jump between when counting up (price, next ten,
                     money paid). The size of each jump is left for the child to work out.
     """
@@ -114,6 +116,8 @@ def _strategy(p: Problem) -> str | None:
         return _add_strategy(p)
     if p.kind == "subtract":
         return _subtract_strategy(p)
+    if p.kind == "read-clock":
+        return "oclock" if p.operands[1] == 0 else "half-past"
     if p.kind == "change":
         return "two-jumps" if len(_change_stops(*p.operands)) == 3 else "one-jump"
     return None
@@ -166,6 +170,12 @@ def _nudge(p: Problem) -> str:
             return f"In {p.operands[0]}, the digit on the right tells you the ones."
         case "compose-number":
             return "Count the tens in tens, then count on the ones."
+        case "read-clock":
+            if p.operands[1] == 0:
+                return "The long hand is on 12, so it's an o'clock time. Where is the short hand?"
+            return (
+                "The long hand is on 6, so it's half past. Which number has the short hand passed?"
+            )
         case "change":
             price, paid = p.operands
             return f"Start at KSh {price}. Count up to KSh {paid}. How much did you count up?"
@@ -223,6 +233,9 @@ def _visual(p: Problem) -> Visual | None:
             return Visual("base-ten", {"tens": tens, "ones": ones})
         case "count-money":
             return Visual("coins", {"coins": sorted(p.operands, reverse=True)})
+        case "read-clock":
+            hour, minute = p.operands
+            return Visual("clock", {"hour": hour, "minute": minute, "highlight_hour": 1})
         case "change":
             return Visual("jumps", {"stops": _change_stops(*p.operands)})
     return None
@@ -272,6 +285,8 @@ def _picture_text(p: Problem) -> str:
             return "Count the long sticks in tens, then count on the small cubes."
         case "count-money":
             return "Here is the money, biggest first. Count on from the first one."
+        case "read-clock":
+            return "Look at the short hand. It shows the hour."
         case "change":
             return "Jump up to the next ten, then jump to the money paid. Add up the jumps."
     return "Look at the picture and try again."
@@ -408,6 +423,19 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return (f"{tens} tens is {tens * 10}.", f"{tens * 10} and {ones} ones is {p.answer}.")
         case "count-money":
             return _money_steps(p)
+        case "read-clock":
+            hour, minute = p.operands
+            if minute == 0:
+                return (
+                    "The long hand points to 12, so it's an o'clock time.",
+                    f"The short hand points to {hour}.",
+                    f"So it's {hour} o'clock.",
+                )
+            return (
+                "The long hand points to 6, so it's half past.",
+                f"The short hand has just passed {hour}.",
+                f"So it's half past {hour}.",
+            )
         case "change":
             return _change_steps(p)
     return (_equals(p),)
