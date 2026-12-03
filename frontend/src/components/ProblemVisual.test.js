@@ -104,3 +104,15 @@ describe('coins', () => {
     )
   })
 })
+
+describe('counting up', () => {
+  it('shows the stops but not the size of the jumps', () => {
+    const w = show('jumps', { stops: [37, 40, 100] })
+    expect(w.findAll('.stop').map((s) => s.text())).toEqual(['KSh 37', 'KSh 40', 'KSh 100'])
+    expect(w.findAll('.jump').map((j) => j.find('.question').text())).toEqual(['+?', '+?'])
+    expect(w.text()).not.toContain('63')
+    expect(w.find('figure').attributes('aria-label')).toBe(
+      'Count up from 37 shillings to 40, then to 100. How big is each jump?',
+    )
+  })
+})

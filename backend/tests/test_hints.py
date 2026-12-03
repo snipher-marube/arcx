@@ -14,7 +14,7 @@ from services.problems import Problem, generate_problem
 from services.skill_map import load_skill_map
 
 SKILL_MAP = load_skill_map()
-VISUAL_TYPES = {"objects", "ten-frame", "number-line", "base-ten", "coins"}
+VISUAL_TYPES = {"objects", "ten-frame", "number-line", "base-ten", "coins", "jumps"}
 
 
 def _numbers_in(text: str) -> set[int]:
@@ -189,4 +189,30 @@ def test_money_hints_say_note_and_count_on_same_coins_together():
         "Count on 2 KSh 20 coins: 70, 90.",
         "Count on 2 KSh 1 coins: 91, 92.",
         "So there are 92 shillings altogether.",
+    )
+
+
+def test_change_hints_count_up_from_the_price():
+    from services.hints import _steps
+
+    problem = Problem("give-change", "change", "?", (37, 100), 63)
+    skill = SKILL_MAP.get(problem.skill_id)
+    nudge, picture, _ = hint_ladder(problem, skill, random.Random(1))
+    assert nudge.text == "Start at KSh 37. Count up to KSh 100. How much did you count up?"
+    assert picture.visual.params == {"stops": [37, 40, 100]}
+    assert _steps(problem) == (
+        "Start at KSh 37.",
+        "Count up 3 to KSh 40.",
+        "Count up 60 to KSh 100.",
+        "3 + 60 = 63.",
+        "So the change is KSh 63.",
+    )
+    example = hint_ladder(problem, skill, random.Random(1))[-1].example
+    assert len(example.steps) == 5, "a two-jump problem gets a two-jump example"
+    # From KSh 15 to KSh 20 is one jump: the next ten is the money paid.
+    one_jump = Problem("give-change", "change", "?", (15, 20), 5)
+    assert _steps(one_jump) == (
+        "Start at KSh 15.",
+        "Count up 5 to KSh 20.",
+        "So the change is KSh 5.",
     )

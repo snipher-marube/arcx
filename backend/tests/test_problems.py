@@ -54,6 +54,9 @@ def _expected_answer(p: Problem) -> int:
             return tens * 10 + ones
         case "count-money":
             return sum(p.operands)
+        case "change":
+            price, paid = p.operands
+            return paid - price
     raise AssertionError(f"unknown kind {p.kind!r}")
 
 
@@ -141,6 +144,14 @@ def test_count_money_to_100_needs_a_twenty_or_fifty_and_more_than_20():
         assert set(p.operands) <= {1, 5, 10, 20, 50}
         assert max(p.operands) >= 20 and len(p.operands) >= 2
         assert 20 < p.answer <= 100
+
+
+def test_give_change_pays_with_one_coin_or_note_for_a_real_price():
+    for p in _many("give-change"):
+        price, paid = p.operands
+        assert paid in {20, 50, 100}
+        assert paid / 2 < price < paid and price % 10
+        assert f"KSh {price}" in p.question and f"KSh {paid}" in p.question
 
 
 def test_subtract_within_10_always_leaves_something():

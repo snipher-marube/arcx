@@ -120,6 +120,11 @@ const label = computed(() => {
       return `A number line from ${numberLine.value[0].n} to ${numberLine.value.at(-1).n} with one empty box`
     case 'coins':
       return `Money: ${v.coins.map(moneyName).join(', ')}`
+    case 'jumps':
+      return `Count up from ${v.stops[0]} shillings${v.stops
+        .slice(1)
+        .map((n) => ` to ${n}`)
+        .join(', then')}. How big is each jump?`
     case 'base-ten':
       if ('take_tens' in v) {
         return `${tensOnes(v.tens, v.ones)}. Take away ${tensOnes(v.take_tens, v.take_ones)}`
@@ -193,6 +198,17 @@ const label = computed(() => {
         <span class="coin-value">{{ coin }}</span>
       </li>
     </ul>
+
+    <!-- Counting up: stops with an unknown jump between each pair -->
+    <ol v-else-if="visual.type === 'jumps'" class="jumps">
+      <template v-for="(stop, i) in p.stops" :key="stop">
+        <li v-if="i > 0" class="jump" aria-hidden="true">
+          <span class="question">+?</span>
+          <span class="arrow">⟶</span>
+        </li>
+        <li class="stop">KSh {{ stop }}</li>
+      </template>
+    </ol>
 
     <!-- Base-ten blocks -->
     <div v-else-if="visual.type === 'base-ten'" class="base-ten">
@@ -504,6 +520,37 @@ const label = computed(() => {
   color: #1c3a1a;
   line-height: 1;
   text-align: center;
+}
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  padding: 0.5rem 0.8rem;
+  border: 3px solid var(--text);
+  border-radius: 10px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.jump {
+  display: grid;
+  justify-items: center;
+  font-weight: 800;
+}
+
+.jump .arrow {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--muted);
 }
 
 .coin-value {

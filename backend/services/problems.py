@@ -159,6 +159,30 @@ def _count_money_to_100(skill: Skill, rng: random.Random) -> Problem:
     return _count_money(skill, so_far + [1] * ones, rng)
 
 
+# What you can buy with each coin or note, so the price makes sense for the item.
+_SHOP = {
+    20: ("mandazi", "mango", "pencil", "rubber"),
+    50: ("exercise book", "ruler", "bunch of sukuma wiki", "packet of milk"),
+    100: ("loaf of bread", "box of crayons", "skipping rope", "pair of socks"),
+}
+
+
+@generator("give-change")
+def _give_change(skill: Skill, rng: random.Random) -> Problem:
+    # One coin or note pays for one thing. The price is more than half of what is paid,
+    # so the child counts up a little, and never a whole number of tens (that's too easy).
+    paid = rng.choice([p for p in _SHOP if p <= skill.numbers.max])
+    price = rng.choice([n for n in range(paid // 2 + 1, paid) if n % 10])
+    item = rng.choice(_SHOP[paid])
+    money = "note" if paid >= 50 else "coin"
+    article = "An" if item[0] in "aeiou" else "A"
+    question = (
+        f"{article} {item} costs KSh {price}. You pay with a KSh {paid} {money}. "
+        "How much change do you get?"
+    )
+    return Problem(skill.id, "change", question, (price, paid), paid - price)
+
+
 def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
     rng.shuffle(money)  # the hint picture puts them biggest first
     question = "How many shillings are there altogether?"

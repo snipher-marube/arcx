@@ -5,7 +5,8 @@ It works on the skill map like a friendly game of "higher or lower":
 
 1. Ask about a skill near the **middle** of the skills not decided yet: the one
    whose answer settles the most skills, whether the child gets it right or wrong.
-   On a tie, the easier skill (earlier in teaching order) is asked first.
+   On a tie, the easier skill (earlier in teaching order) is asked first. The very
+   first question is always from the lowest grade, so the check starts gently.
 2. **Two right answers** in a row: the learner knows that skill, and every skill it
    needs (its prerequisites, all the way down). Move up.
 3. **One wrong answer**: they don't know it yet, nor any skill that builds on it.
@@ -80,7 +81,7 @@ def placement_state(
     def undecided() -> list[str]:
         return [s for s in order if s not in known and s not in not_known]
 
-    def choose() -> str | None:
+    def choose(first: bool) -> str | None:
         """The askable skill whose answer settles the most undecided skills either way."""
         open_ = set(undecided())
 
@@ -90,11 +91,15 @@ def placement_state(
             return min(if_right, if_wrong)
 
         candidates = [s for s in order if s in open_ and can_ask(s)]
+        if first and candidates:
+            # A gentle start: the first question is always from the lowest grade.
+            lowest = min(skill_map.get(s).grade for s in candidates)
+            candidates = [s for s in candidates if skill_map.get(s).grade == lowest]
         # max() keeps the first of equal scores, so ties go to the easier skill.
         return max(candidates, key=settles) if candidates else None
 
     for i, answer in enumerate(answers):
-        expected = asking or choose()
+        expected = asking or choose(first=i == 0)
         if expected is None or answer.skill_id != expected:
             raise ValueError(
                 f"Answer {i + 1} is for {answer.skill_id!r}, but the check asked about {expected!r}"
@@ -117,7 +122,7 @@ def placement_state(
 
     if wrong >= MAX_WRONG:
         return state(None, "struggling")
-    nxt = asking or choose()
+    nxt = asking or choose(first=not answers)
     if nxt is None:
         return state(None, "all-decided")
     if len(answers) >= MAX_PROBLEMS:

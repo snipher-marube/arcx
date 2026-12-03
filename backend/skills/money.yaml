@@ -31,3 +31,16 @@ skills:
     examples:
       - Njeri has a KSh 50 note and two KSh 20 coins. How much money does she have?
       - How much money is this? (picture of a KSh 20 coin, a KSh 10 coin and a KSh 5 coin)
+
+  - id: give-change
+    name: Buying and giving change
+    grade: 3
+    requires: [count-money-to-100, subtract-within-100-with-regrouping]
+    numbers: { min: 0, max: 100 }
+    description: >
+      Pay for something with one coin or note and find the change by counting
+      up from the price, like a shopkeeper: a KSh 37 book paid with KSh 100 is
+      3 up to KSh 40, then 60 up to KSh 100, so the change is KSh 63.
+    examples:
+      - A mandazi costs KSh 15. You pay with a KSh 20 coin. How much change do you get?
+      - An exercise book costs KSh 37. You pay with a KSh 100 note. How much change do you get?

@@ -29,7 +29,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [ ] 🟢 Add skills for other sub-strands (money, time, shapes, ...)
   - [x] Money: count Kenyan coins (Grade 1)
   - [x] Money: coins and notes to KSh 100 (Grade 2)
-  - [ ] Money: buying and giving change (Grades 2–3)
+  - [x] Money: buying and giving change (Grade 3)
 
 ## v0.4: Child-friendly app
 - [x] Replace the Vite starter page with the lesson screen: one problem, big number buttons, instant feedback
