@@ -34,7 +34,7 @@ cat > "$STAGE/DEBIAN/control" <<CONTROL
 Package: math-tutor
 Version: $VERSION
 Architecture: amd64
-Maintainer: Math Tutor contributors <https://github.com/snipher-marube/math-tutor-ai>
+Maintainer: Tally contributors <https://github.com/snipher-marube/math-tutor-ai>
 Homepage: https://github.com/snipher-marube/math-tutor-ai
 Section: education
 Priority: optional

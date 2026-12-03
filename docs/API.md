@@ -7,7 +7,7 @@ The web app, when it has been built (`make start` or `npm run build`). FastAPI s
 
 Without a build, a liveness message:
 ```json
-{ "status": "ok", "message": "math tutor AI is running. Build the app with `make start` to use it here." }
+{ "status": "ok", "message": "Tally is running. Build the app with `make start` to use it here." }
 ```
 
 ## `GET /health`

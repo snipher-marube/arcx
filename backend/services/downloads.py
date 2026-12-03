@@ -1,6 +1,6 @@
 """Downloading a big file over a poor connection, carrying on after a break.
 
-Used for Ollama's installer (launcher.install_ai) and Math Tutor's own updates
+Used for Ollama's installer (launcher.install_ai) and Tally's own updates
 (services/update_installer.py).
 """
 

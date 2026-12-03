@@ -1,4 +1,4 @@
-# How Math Tutor AI teaches
+# How Tally teaches
 
 > **Read this before building any feature.** It explains *why* the project is built the way it is. If a feature doesn't help a child understand maths better, it doesn't belong here.
 
@@ -14,7 +14,7 @@ A chatbot that answers questions *feels* helpful, but it doesn't reliably teach 
 - **Small offline models are unreliable teachers.** A ~1.5B model makes arithmetic mistakes, drifts off the curriculum, and has no memory of what a particular child struggles with.
 - **Many young learners can't read well yet.** A text chat box shuts out exactly the children who need the most help.
 
-So Math Tutor AI is built around a **teaching engine**, and the AI model is one helper inside it.
+So Tally is built around a **teaching engine**, and the AI model is one helper inside it.
 
 ## The core design: the engine teaches, the AI helps with language
 

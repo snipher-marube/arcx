@@ -1,4 +1,4 @@
-"""Is there a newer Math Tutor? Asked once when the installed app starts.
+"""Is there a newer Tally? Asked once when the installed app starts.
 
 It makes one request to GitHub, carrying no learner data: GitHub's "latest
 release" page redirects to the newest version's tag, and the tag is all we read.

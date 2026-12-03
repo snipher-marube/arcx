@@ -46,7 +46,7 @@ async function tick() {
 describe('UpdateNotice', () => {
   it('offers "Update now" on the Windows app', () => {
     const w = notice()
-    expect(w.text()).toContain('Math Tutor 0.2.0 is available')
+    expect(w.text()).toContain('Tally 0.2.0 is available')
     expect(w.find('button').text()).toBe('Update now')
     expect(w.text()).toContain('the tutor closes while it updates')
   })
@@ -67,10 +67,10 @@ describe('UpdateNotice', () => {
     await tick()
     expect(w.text()).toContain('Downloading the update… 40%')
     await tick()
-    expect(w.text()).toContain('Installing Math Tutor 0.2.0')
+    expect(w.text()).toContain('Installing Tally 0.2.0')
     expect(w.text()).toContain('Keep this page open')
     await tick() // the old version has closed
-    expect(w.text()).toContain('Installing Math Tutor 0.2.0')
+    expect(w.text()).toContain('Installing Tally 0.2.0')
     expect(reload).not.toHaveBeenCalled()
     await tick() // the new version answers
     expect(reload).toHaveBeenCalledTimes(1)

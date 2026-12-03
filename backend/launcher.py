@@ -249,7 +249,7 @@ def _install_ai_command() -> None:
     """The "Install the AI helper" shortcut: install, report, and wait before closing."""
     ready = install_ai(say=lambda line: print(line, flush=True))
     if ready:
-        print("Done. Open Math Tutor to use word problems and 'Ask me a maths question'.")
+        print("Done. Open Tally to use word problems and 'Ask me a maths question'.")
     if sys.stdin and sys.stdin.isatty():
         input("Press Enter to close this window.")
 
@@ -261,7 +261,7 @@ def check_for_update(say=print) -> None:
     found = updates.check()
     if found:
         say(
-            f"Math Tutor {found.version} is available (this is {updates.VERSION}). "
+            f"Tally {found.version} is available (this is {updates.VERSION}). "
             f"Teachers and parents can see how to update in 'For teachers and parents'."
         )
 
@@ -375,7 +375,7 @@ def main() -> None:
 
     from main import app
 
-    print(f"Math Tutor is running at http://{HOST}:{port}/", flush=True)
+    print(f"Tally is running at http://{HOST}:{port}/", flush=True)
     print("Keep this window open while learners use the tutor. Close it to stop.", flush=True)
     if not after_update:  # after an update, the open tab reloads itself
         threading.Thread(target=open_when_ready, args=(port,), daemon=True).start()
