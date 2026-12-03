@@ -1,5 +1,6 @@
 """Tests for the placement check: the adaptive engine, its storage and its API."""
 
+import random
 import sqlite3
 
 import pytest
@@ -8,27 +9,42 @@ from fastapi.testclient import TestClient
 from main import app
 from services.db import Database
 from services.placement import (
+    CORE_SUBSTRANDS,
     MAX_PROBLEMS,
     MAX_WRONG,
+    MAX_WRONG_IN_ALL,
     PlacementAnswer,
     placement_state,
 )
 from services.placement_store import PlacementStore
 from services.problem_store import ProblemStore
+from services.problems import answered_by_tapping
 from services.skill_map import load_skill_map
 
 client = TestClient(app)
 SKILL_MAP = load_skill_map()
 ALL = {s.id for s in SKILL_MAP}
+GRADE = {g: {s.id for s in SKILL_MAP if s.grade == g} for g in (1, 2, 3)}
+UP_TO = {g: {s.id for s in SKILL_MAP if s.grade <= g} for g in (1, 2, 3)}
 
 
-def _run(knows: set[str]):
-    """Play a whole check as a learner who knows exactly the skills in `knows`."""
+def _tapped(skill_id: str) -> bool:
+    return answered_by_tapping(SKILL_MAP.get(skill_id))
+
+
+def _state(answers):
+    return placement_state(SKILL_MAP, answers, needs_two=_tapped)
+
+
+def _run(knows: set[str], slip_at: int | None = None):
+    """Play a whole check as a learner who knows exactly the skills in `knows`,
+    with one careless wrong answer at question `slip_at` (counted from 0)."""
     answers: list[PlacementAnswer] = []
-    state = placement_state(SKILL_MAP, answers)
+    state = _state(answers)
     while not state.finished:
-        answers.append(PlacementAnswer(state.next_skill_id, state.next_skill_id in knows))
-        state = placement_state(SKILL_MAP, answers)
+        right = state.next_skill_id in knows and len(answers) != slip_at
+        answers.append(PlacementAnswer(state.next_skill_id, right))
+        state = _state(answers)
     return state, answers
 
 
@@ -45,35 +61,62 @@ def _with_prerequisites(skill_id: str) -> set[str]:
     return out
 
 
-def test_starts_in_the_middle_not_at_either_end():
-    order = [s.id for s in SKILL_MAP]
-    first = placement_state(SKILL_MAP, []).next_skill_id
-    assert first not in (order[0], order[-1])
-    assert SKILL_MAP.get(first).grade == 1  # a gentle start
+def _learners():
+    """Learners who know a skill and everything it needs, for every skill; plus
+    random mixes of those (a learner can be ahead in one topic and behind in another)."""
+    rng = random.Random(7)
+    ids = sorted(ALL)
+    yield from (_with_prerequisites(sid) for sid in ids)
+    for _ in range(400):
+        knows: set[str] = set()
+        for sid in rng.sample(ids, rng.randint(0, len(ids))):
+            knows |= _with_prerequisites(sid)
+        yield knows
 
 
-@pytest.mark.parametrize("top_skill", [s.id for s in SKILL_MAP])
-def test_never_places_a_learner_too_high(top_skill):
-    knows = _with_prerequisites(top_skill)
-    state, answers = _run(knows)
-    assert state.known <= knows
+def test_starts_gently_with_grade_1_numbers():
+    first = _state([]).next_skill_id
+    assert SKILL_MAP.get(first).grade == 1
+    assert SKILL_MAP.get(first).substrand in CORE_SUBSTRANDS
+    assert first != next(iter(SKILL_MAP)).id, "not the very easiest: it starts in the middle"
+
+
+def test_never_places_a_learner_too_high_and_never_marks_a_known_skill_wrong():
+    for knows in _learners():
+        state, answers = _run(knows)
+        assert state.known <= knows, "nothing they don't know counts as mastered"
+        assert not state.not_known & knows
+        assert len(answers) <= MAX_PROBLEMS
+
+
+def test_never_places_too_high_even_with_a_slip():
+    for knows in [UP_TO[1], UP_TO[2], ALL]:
+        for slip_at in range(MAX_PROBLEMS):
+            state, answers = _run(knows, slip_at)
+            assert state.known <= knows
+            slipped = {answers[slip_at].skill_id} if slip_at < len(answers) else set()
+            assert state.not_known & knows <= slipped, "a slip marks only that one skill"
+
+
+@pytest.mark.parametrize("grade", [1, 2, 3])
+def test_a_learner_is_placed_at_their_grade(grade):
+    state, answers = _run(UP_TO[grade])
     assert len(answers) <= MAX_PROBLEMS
-    if state.stop_reason == "all-decided":
-        assert state.known == knows
+    assert len(state.known) * 4 >= len(UP_TO[grade]) * 3, "most of what they know is found"
+    assert len(state.known & UP_TO[1]) >= len(UP_TO[1]) - 1
+    assert state.stop_reason != "struggling"
 
 
-def test_a_learner_who_knows_everything_is_placed_high():
-    state, answers = _run(ALL)
-    assert len(answers) <= MAX_PROBLEMS
-    grade_1 = {s.id for s in SKILL_MAP if s.grade == 1}
-    assert len(state.known & grade_1) >= len(grade_1) - 2
-    grade_2 = {s.id for s in SKILL_MAP if s.grade == 2}
-    # shortcut: 10 questions settle less as skills that nothing builds on are added
-    # (lines, patterns, ...); below 40%, check placement per strand instead.
-    assert len(state.known & grade_2) * 5 >= len(grade_2) * 2, "at least 40% of Grade 2"
-    # The check is short: the rest is left undecided for the quick check in lessons,
-    # never marked as not known.
+def test_a_learner_who_knows_everything_reaches_grade_3_in_every_topic_asked():
+    state, _ = _run(ALL)
+    assert len(state.known & GRADE[3]) >= len(GRADE[3]) - 1
     assert state.not_known == frozenset()
+
+
+def test_every_topic_gets_a_question():
+    _, answers = _run(UP_TO[2])
+    asked = {SKILL_MAP.get(a.skill_id).substrand for a in answers}
+    assert asked >= {s.substrand for s in SKILL_MAP} - CORE_SUBSTRANDS
 
 
 def test_a_beginner_stops_early_and_knows_nothing():
@@ -83,47 +126,72 @@ def test_a_beginner_stops_early_and_knows_nothing():
     assert len(answers) == MAX_WRONG  # every answer was wrong, so it stops quickly
 
 
-def test_a_grade_1_learner_is_placed_at_grade_2():
-    grade_1 = {s.id for s in SKILL_MAP if s.grade == 1}
-    state, _ = _run(grade_1)
-    # Most of Grade 1: skills nothing else builds on (coins, shapes, days) may be
-    # left for the quick check.
-    assert state.known <= grade_1 and len(state.known) * 3 >= len(grade_1) * 2
-    assert not state.known & {s.id for s in SKILL_MAP if s.grade == 2}
-    # A Grade 1 skill it didn't reach is left undecided, for the quick check in lessons.
-    assert not (grade_1 - state.known) & state.not_known
+def test_never_asks_a_harder_number_skill_after_a_wrong_answer():
+    for knows in _learners():
+        _, answers = _run(knows)
+        ceiling = 9
+        for a in answers:
+            skill = SKILL_MAP.get(a.skill_id)
+            if skill.substrand in CORE_SUBSTRANDS:
+                assert skill.grade <= ceiling, answers
+                if not a.correct:
+                    ceiling = min(ceiling, skill.grade)
 
 
-def test_two_right_answers_mark_the_skill_and_its_prerequisites_known():
-    first = placement_state(SKILL_MAP, []).next_skill_id
-    one_right = placement_state(SKILL_MAP, [PlacementAnswer(first, True)])
-    assert one_right.next_skill_id == first  # asks the same skill again
-    assert one_right.known == frozenset()
-
-    two_right = placement_state(SKILL_MAP, [PlacementAnswer(first, True)] * 2)
-    assert first in two_right.known
-    for req in SKILL_MAP.get(first).requires:
-        assert req in two_right.known
+def test_wrong_answers_on_harder_skills_dont_stop_a_learner_who_got_some_right():
+    state, answers = _run(UP_TO[1])
+    assert state.stop_reason != "struggling"
+    assert sum(not a.correct for a in answers) <= MAX_WRONG_IN_ALL
 
 
-def test_one_wrong_answer_marks_the_skill_and_what_builds_on_it_not_known():
-    first = placement_state(SKILL_MAP, []).next_skill_id
-    state = placement_state(SKILL_MAP, [PlacementAnswer(first, False)])
-    assert first in state.not_known
-    for skill in SKILL_MAP:
-        if first in skill.requires:
-            assert skill.id in state.not_known
+def test_one_right_typed_answer_marks_the_skill_and_its_prerequisites_known():
+    first = _state([]).next_skill_id
+    assert not _tapped(first)
+    state = _state([PlacementAnswer(first, True)])
+    assert {first, *SKILL_MAP.get(first).requires} <= state.known
     assert state.next_skill_id != first
+
+
+def test_a_word_to_tap_needs_two_right_answers():
+    tapped = [s.id for s in SKILL_MAP if _tapped(s.id)]
+    assert tapped, "some skills are answered by tapping a word"
+    for sid in tapped:
+        state = placement_state(
+            SKILL_MAP, [], can_ask=lambda x, sid=sid: x == sid, needs_two=_tapped
+        )
+        assert state.next_skill_id is None, "topic questions come after a number skill is known"
+    for knows in [UP_TO[1], ALL]:
+        _, answers = _run(knows)
+        for i, a in enumerate(answers):
+            if (
+                _tapped(a.skill_id)
+                and a.correct
+                and (i == 0 or answers[i - 1].skill_id != a.skill_id)
+            ):
+                assert answers[i + 1].skill_id == a.skill_id, "asked again"
+
+
+def test_one_wrong_answer_marks_only_that_skill_and_skips_what_builds_on_it():
+    first = _state([]).next_skill_id
+    state = _state([PlacementAnswer(first, False)])
+    assert state.not_known == {first}
+    above = {s.id for s in SKILL_MAP if first in _with_prerequisites(s.id)} - {first}
+    answers = [PlacementAnswer(first, False)]
+    while not state.finished:
+        assert state.next_skill_id not in above
+        answers.append(PlacementAnswer(state.next_skill_id, True))
+        state = _state(answers)
+    assert not state.known & above, "left undecided, for the quick check in lessons"
 
 
 def test_never_asks_more_than_the_maximum():
     # Right once, then wrong, on every skill: the slowest way through.
     answers: list[PlacementAnswer] = []
-    state = placement_state(SKILL_MAP, answers)
+    state = _state(answers)
     while not state.finished:
         repeat = answers and answers[-1].skill_id == state.next_skill_id
         answers.append(PlacementAnswer(state.next_skill_id, not repeat))
-        state = placement_state(SKILL_MAP, answers)
+        state = _state(answers)
     assert len(answers) <= MAX_PROBLEMS
 
 
@@ -134,10 +202,10 @@ def test_skips_skills_it_cannot_ask_about():
 
 
 def test_rejects_an_answer_for_the_wrong_skill():
-    first = placement_state(SKILL_MAP, []).next_skill_id
+    first = _state([]).next_skill_id
     other = next(s.id for s in SKILL_MAP if s.id != first)
     with pytest.raises(ValueError, match="asked about"):
-        placement_state(SKILL_MAP, [PlacementAnswer(other, True)])
+        _state([PlacementAnswer(other, True)])
 
 
 # --- The API --------------------------------------------------------------------

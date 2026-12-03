@@ -15,7 +15,7 @@ const step = (n, message = '') => ({
   message,
   problem: { id: `p${n}`, skill_id: 'make-10', kind: 'missing-addend', question: `${n} + ? = 10`, operands: [n, 10] },
   problem_number: n,
-  max_problems: 10,
+  max_problems: 12,
   result: null,
 })
 const done = (known) => ({
@@ -24,7 +24,7 @@ const done = (known) => ({
   message: 'All done.',
   problem: null,
   problem_number: null,
-  max_problems: 10,
+  max_problems: 12,
   result: {
     placement_id: 9,
     finished_at: '2026-11-27T08:00:00+00:00',
@@ -64,7 +64,7 @@ describe('PlacementView', () => {
     expect(api.startPlacement).toHaveBeenCalledWith(3)
     expect(w.find('h1.question').text()).toBe('1 + ? = 10')
     expect(w.find('.count').text()).toContain('Question 1')
-    expect(w.findAll('.dot')).toHaveLength(10)
+    expect(w.findAll('.dot')).toHaveLength(12)
 
     await answer(w, '9')
     expect(api.answerPlacement).toHaveBeenCalledWith(9, 'p1', 9)
