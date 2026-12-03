@@ -259,7 +259,7 @@ Ask the tutor a free maths question. This is the "Ask a question" screen (❓ in
 
 How a question is answered, in order:
 1. **No numbers:** a fixed reply from `backend/prompts/off_topic_reply.txt`. The model isn't asked.
-2. **Not written as a sum** (a word problem, say): a fixed reply from `backend/prompts/not_sure_reply.txt` asking for a sum. Word problems can't be checked yet, so the model isn't asked.
+2. **A word problem** ("Juma had 12 sweets. He ate 5. How many are left?"): the model writes only the sum (`backend/prompts/story_to_sum.txt`), and code uses it only if it is the story's own two numbers with the sign the story's words give ("ate", "left" for taking away; "more", "altogether" for adding). Then code works it out as in 3: "The story is the sum 12 - 5", then the steps. The model's words are never shown. A story code can't check (three numbers, no adding or take-away words, halves or sharing) gets the fixed reply from `backend/prompts/not_sure_reply.txt`, without asking the model.
 3. **One adding or take-away sum** (`7 + 5`, `63 - 28`): explained in code, instantly (`services/typed_sums.py`). Sums shaped like a lesson's get the lesson's method (make 10, back through 10, tens and ones); others get the answer. The model isn't asked: it took about a minute on a laptop, and its steps could be muddled even when its answer was right.
 4. **Anything else** (`3 * 4`): the model explains, and code checks its final answer. `reply` is the explanation only if the answer is right; otherwise the not-sure reply. `explanation` always has what the model wrote, for teachers and debugging.
 

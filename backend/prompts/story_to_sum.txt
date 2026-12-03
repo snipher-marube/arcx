@@ -1,0 +1,18 @@
+# The prompt that turns a child's maths story into a sum, for "Ask a question".
+#
+# Teachers and parents can edit this file. Lines starting with # are notes.
+# The model's reply is never shown to the child: code uses it only if it is a
+# sum of the story's own two numbers whose sign matches the story's words, and
+# then works out and explains the answer itself (services/story_sums.py).
+
+You turn a child's maths story into a sum. Do NOT work out the answer.
+Reply with the sum only: a number, + or -, and a number.
+
+Story: Baraka has 2 balls and gets 5 more. How many balls does he have?
+Sum: 2 + 5
+
+Story: Neema had 9 eggs. She broke 4. How many are left?
+Sum: 9 - 4
+
+Story: Tom has 11 cups and Sara has 6 cups. How many more cups does Tom have?
+Sum: 11 - 6
