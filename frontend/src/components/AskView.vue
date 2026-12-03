@@ -1,7 +1,7 @@
 <script setup>
-// "Ask a question": the child types a sum and the helper explains it. The backend
-// only lets through an explanation whose answer it checked in code; anything else
-// gets a fixed, kind reply (see backend/prompts/). The lesson waits underneath.
+// "Ask a question": the child types a sum or a short story, and the helper explains
+// it. The backend only lets through maths it checked in code; anything else gets a
+// fixed, kind reply (see backend/prompts/). The lesson waits underneath.
 import { nextTick, onMounted, ref } from 'vue'
 import { api } from '../lib/api.js'
 import { speak, stop } from '../lib/speech.js'
@@ -9,7 +9,7 @@ import { speak, stop } from '../lib/speech.js'
 defineEmits(['back'])
 
 const MAX_LENGTH = 500 // the backend's MAX_QUESTION_LENGTH
-const EXAMPLES = ['7 + 5', '20 - 8', '45 + 30']
+const EXAMPLES = ['7 + 5', '63 - 28', 'Juma had 12 sweets. He ate 5. How many are left?']
 
 const question = ref('')
 const asked = ref('') // the question the reply is for
@@ -61,7 +61,7 @@ onMounted(() => box.value?.focus())
     </header>
 
     <form class="question" @submit.prevent="ask">
-      <label for="ask-box">Type a sum, and I'll show you how to work it out.</label>
+      <label for="ask-box">Type a sum or a short story, and I'll show you how to work it out.</label>
       <div class="row">
         <input
           id="ask-box"

@@ -79,12 +79,25 @@ def test_shipped_reply_is_about_maths_and_has_no_notes():
     assert "#" not in reply
 
 
-def test_a_word_problem_gets_the_not_sure_reply_without_the_model(model_calls):
+def test_a_word_problem_is_explained_from_the_sum_the_model_writes(monkeypatch):
+    async def fake_chat(system, message, max_tokens=None):
+        return "3 + 4"
+
+    monkeypatch.setattr("services.story_sums.chat", fake_chat)
     question = "Amina has 3 mangoes and gets 4 more. How many does she have?"
     res = client.post("/api/tutor/ask", json={"question": question}).json()
+    assert res["reply"].startswith("The story is the sum 3\u00a0+\u00a04.\n")
+    assert res["reply"].endswith("So 3 + 4 = 7.")
+
+
+def test_a_word_problem_code_cant_check_gets_the_not_sure_reply(monkeypatch):
+    async def fake_chat(system, message, max_tokens=None):
+        raise AssertionError("not asked: three numbers can't be one sum")
+
+    monkeypatch.setattr("services.story_sums.chat", fake_chat)
+    question = "I have 5 books, 3 pens and 2 rulers. How many things?"
+    res = client.post("/api/tutor/ask", json={"question": question}).json()
     assert res["reply"] == not_sure_reply()
-    assert res["explanation"] == "" and res["is_correct"] is None
-    assert model_calls == []
 
 
 @pytest.mark.parametrize(

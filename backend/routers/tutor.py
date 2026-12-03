@@ -10,6 +10,7 @@ from services.ollama_client import (
     TutorUnavailableError,
     generate_tutor_response,
 )
+from services.story_sums import explain_story
 from services.topic_guard import has_numbers, not_sure_reply, off_topic_reply
 from services.typed_sums import explain_typed_sum
 
@@ -72,17 +73,27 @@ async def ask_tutor(req: TutorRequest):
             is_correct=None,
             verification_note="No numbers in the question, so the model was not asked",
         )
-    # Only a sum can be checked in code (word problems aren't yet), so the model
-    # isn't asked for anything else: its answer couldn't be shown anyway.
     expression = extract_expression(req.question)
     if expression is None:
+        # A word problem: the model writes the sum, and code checks it against the
+        # story before working it out. The model's own words are never shown.
+        try:
+            steps = await explain_story(req.question)
+        except TutorUnavailableError as e:
+            raise HTTPException(status_code=503, detail=str(e)) from e
+        except TutorTimeoutError as e:
+            raise HTTPException(status_code=504, detail=str(e)) from e
         return TutorResponse(
-            reply=not_sure_reply(),
-            explanation="",
+            reply=steps or not_sure_reply(),
+            explanation=steps or "",
             model_answer=None,
             correct_answer=None,
             is_correct=None,
-            verification_note="Not a sum, so it can't be checked: the model was not asked",
+            verification_note=(
+                "A word problem: the model wrote the sum, code checked and explained it"
+                if steps
+                else "A word problem code can't check, so no answer is shown"
+            ),
         )
     # Adding and take-away are explained in code: instant, and always right. The
     # model was slow (about a minute on a laptop) and its steps could be muddled.
