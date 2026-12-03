@@ -2,6 +2,8 @@
 
 *Tally AI (formerly Math Tutor) is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
 
+Tally AI is a product of [Blooming World International (BLWI)](https://blwi.org/en/tally-ai/).
+
 **An open-source, offline math tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
 [![CI](https://github.com/snipher-marube/math-tutor-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/snipher-marube/math-tutor-ai/actions/workflows/ci.yml)
@@ -54,7 +56,7 @@ The teaching engine is planned (see the [Roadmap](docs/ROADMAP.md)). [docs/ARCHI
 
 ## Install
 
-**Just want to use it?** Download the Windows or Linux installer from the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest) and follow **[docs/INSTALL.md](docs/INSTALL.md)**. No programming needed.
+**Just want to use it?** Download the Windows or Linux installer from the [Tally AI download page](https://blwi.org/en/tally-ai/download/) (or the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest) on GitHub) and follow **[docs/INSTALL.md](docs/INSTALL.md)**. No programming needed.
 
 ## Quick start (for developers)
 
