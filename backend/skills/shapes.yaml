@@ -50,3 +50,17 @@ skills:
     examples:
       - I have 5 straight sides and 5 corners. What shape am I? (pentagon)
       - I have 4 straight sides, and they are all the same length. What shape am I? (square)
+
+  - id: lines
+    name: Straight and curved lines
+    grade: 2
+    requires: [name-shapes]
+    # The numbers are which places hold a curved line (a bitmask), how many
+    # lines there are (4 to 6), and whether to count curved (1) or straight (0).
+    numbers: { min: 0, max: 63 }
+    description: >
+      Tell straight lines from curved ones in a picture of several lines, and
+      count one kind. A straight line doesn't bend; a curved line does.
+    examples:
+      - How many curved lines are there? (5 lines, 2 of them curved; 2)
+      - How many straight lines are there? (4 lines, 1 of them curved; 3)

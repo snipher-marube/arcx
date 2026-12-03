@@ -62,6 +62,8 @@ export function visualFor(problem) {
       return { type: 'coins', params: { coins: problem.operands } }
     case 'name-shape':
       return { type: 'shape', params: { shape: problem.operands[0], turn: problem.operands[1] } }
+    case 'count-lines':
+      return { type: 'lines', params: { curved: problem.operands[0], total: problem.operands[1] } }
     case 'name-parts':
       return {
         type: 'cut-shape',

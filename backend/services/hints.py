@@ -24,6 +24,7 @@ from services.problems import (
     answer_text,
     generate_problem,
     is_story,
+    pattern_terms,
     sum_text,
 )
 from services.skill_map import Skill
@@ -46,6 +47,10 @@ class Visual:
     - coins:        coins, a list of coin values in shillings, in the order to draw them.
     - week:         day (the day in the question, 0 for Monday) and blank (the day left
                     empty for the child): the seven days in order.
+    - lines:        curved (bitmask of the places holding a curved line), total (4 to 6),
+                    mark (1: colour the curved lines, 0: the straight ones; absent: none).
+    - pattern:      terms (the pattern's numbers without the missing one), blank (its
+                    place), step and down (1 when it counts down): boxes with the jumps.
     - cut-shape:    shape (0 circle, 2 square, 3 rectangle), parts (2 or 4), equal (1 or 0),
                     and numbers (1 to number each part).
     - shape:        shape (0 circle, 1 triangle, 2 square, 3 rectangle), turn (steps of
@@ -138,6 +143,8 @@ def _strategy(p: Problem) -> str | None:
         return {0: "oclock", 15: "quarter-past", 30: "half-past", 45: "quarter-to"}[p.operands[1]]
     if p.kind == "duration-hours":
         return "past-12" if len(_duration_stops(*p.operands)) == 3 else "same-side"
+    if p.kind == "pattern":
+        return "down" if p.operands[2] else "up"
     if p.kind == "fraction-of":
         return "half" if p.operands[1] == 2 else "quarter"
     if p.kind == "change":
@@ -194,6 +201,13 @@ def _nudge(p: Problem) -> str:
             return "Count the tens in tens, then count on the ones."
         case "name-shape":
             return "Count its straight sides, then count its corners. How many of each?"
+        case "count-lines":
+            kind = "curved" if p.operands[2] else "straight"
+            return f"A straight line doesn't bend. A curved line bends. Count only the {kind} ones."
+        case "pattern":
+            a, b = _known_pair(p)
+            change = "go down" if p.operands[2] else "grow"
+            return f"How much does it {change} each time? Look at {a} and {b}."
         case "name-parts":
             return "Count the parts. Then check: are they all the same size?"
         case "fraction-of":
@@ -286,6 +300,13 @@ def _visual(p: Problem) -> Visual | None:
         case "name-shape":
             shape, turn = p.operands
             return Visual("shape", {"shape": shape, "turn": turn, "corners": 1})
+        case "count-lines":
+            curved, total, ask = p.operands
+            return Visual("lines", {"curved": curved, "total": total, "mark": ask})
+        case "pattern":
+            _, step, down, blank = p.operands
+            terms = [n for i, n in enumerate(pattern_terms(p)) if i != blank]
+            return Visual("pattern", {"terms": terms, "blank": blank, "step": step, "down": down})
         case "name-parts":
             shape, parts, equal = p.operands
             return Visual(
@@ -363,6 +384,13 @@ def _picture_text(p: Problem) -> str:
             if p.operands[0] == 1:
                 return "Each dot is a corner. Count the corners, then count the sides."
             return "Each dot is a corner. Count them. Are all the sides the same length?"
+        case "count-lines":
+            kind = "curved" if p.operands[2] else "straight"
+            return f"The {kind} lines are coloured in. Count them."
+        case "pattern":
+            _, step, down, _ = p.operands
+            jump = f"−{step}" if down else f"+{step}"
+            return f"Each jump is {jump}. Make the same jump from the number before the empty box."
         case "name-parts":
             return "Each part has a number. How many parts? Are they all the same size?"
         case "fraction-of":
@@ -587,6 +615,28 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _duration_steps(p)
         case "name-shape":
             return _SHAPE_STEPS[p.operands[0]]
+        case "count-lines":
+            curved, total, ask = p.operands
+            bent = bin(curved).count("1")
+            kind = "curved" if ask else "straight"
+            straight = total - bent
+            return (
+                "Look at each line. Does it bend, or is it straight?",
+                f"{bent} {'line bends' if bent == 1 else 'lines bend'} and "
+                f"{straight} {'is' if straight == 1 else 'are'} straight.",
+                f"There {'is 1' if p.answer == 1 else f'are {p.answer}'} {kind} "
+                f"line{'' if p.answer == 1 else 's'}.",
+            )
+        case "pattern":
+            _, step, down, blank = p.operands
+            a, b = _known_pair(p)
+            before = pattern_terms(p)[blank - 1]
+            sign, way = ("−", "down") if down else ("+", "up")
+            return (
+                f"From {a} to {b} it goes {way} by {step}, every time.",
+                f"The number before the empty box is {before}.",
+                f"{before} {sign} {step} = {p.answer}. The missing number is {p.answer}.",
+            )
         case "name-parts":
             _, parts, equal = p.operands
             count = f"Count the parts: {', '.join(str(n) for n in range(1, parts + 1))}."
@@ -684,3 +734,10 @@ def _duration_steps(p: Problem) -> tuple[str, ...]:
 
 def _equals(p: Problem) -> str:
     return f"So {p.question.replace('?', str(p.answer))}."
+
+
+def _known_pair(p: Problem) -> tuple[int, int]:
+    """Two numbers next to each other in a pattern, neither of them the missing one."""
+    terms, blank = pattern_terms(p), p.operands[3]
+    i = next(i for i in range(len(terms) - 1) if blank not in (i, i + 1))
+    return terms[i], terms[i + 1]

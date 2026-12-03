@@ -231,3 +231,27 @@ describe('cut-shape', () => {
     expect(label).not.toMatch(/equal/)
   })
 })
+
+describe('lines', () => {
+  it('draws straight and curved lines, and colours one kind only for the hint', () => {
+    const question = show('lines', { curved: 0b0101, total: 4 })
+    const paths = question.findAll('path')
+    expect(paths.map((path) => path.attributes('d').includes('Q'))).toEqual([true, false, true, false])
+    expect(question.findAll('.marked')).toHaveLength(0)
+    expect(question.find('figure').attributes('aria-label')).toBe('4 lines, some straight and some curved')
+    const hint = show('lines', { curved: 0b0101, total: 4, mark: 0 })
+    expect(hint.findAll('.marked')).toHaveLength(2)
+    expect(hint.find('figure').attributes('aria-label')).toContain('the straight ones coloured in')
+  })
+})
+
+describe('pattern', () => {
+  it('shows the numbers with one empty box and the jump between each', () => {
+    const w = show('pattern', { terms: [700, 600, 500, 300], blank: 3, step: 100, down: 1 })
+    expect(w.findAll('.box').map((b) => b.text())).toEqual(['700', '600', '500', '?', '300'])
+    expect(w.findAll('.jump').map((j) => j.text())).toEqual(['−100', '−100', '−100', '−100'])
+    expect(w.find('figure').attributes('aria-label')).toBe(
+      'The pattern 700, 600, 500, empty box, 300. Each jump is minus 100',
+    )
+  })
+})

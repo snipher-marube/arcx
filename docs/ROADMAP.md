@@ -38,6 +38,9 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Shapes: count sides and corners, with pentagons and hexagons (Grade 2)
   - [x] Shapes: name a shape from its sides and corners, in a riddle (Grade 3)
   - [x] Fractions: half of a number, by sharing into 2 equal groups (Grade 2)
+  - [x] Lines: count the straight or the curved lines in a picture (Grade 2)
+  - [x] Number patterns: find the missing number, counting up in 2s, 5s, 10s (Grade 2)
+  - [x] Number patterns: up or down in 2s to 100s, to 1000 (Grade 3)
   - [x] Fractions: halves, quarters or not equal parts of a cut shape (Grade 2), answered by tapping
   - [x] Fractions: a half or a quarter of a number to 40; a quarter is half of a half (Grade 3)
 

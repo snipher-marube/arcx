@@ -143,6 +143,9 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | I have 5 straight sides | hexagon | Mixes up pentagons and hexagons | Count the sides of real things: a hexagon has 6, like a honeycomb cell | Built |
 | Corners of a pentagon | 6 | Counts the first corner again on the way round | Mark the first corner; stop when you reach the mark | Built |
 | ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children, then between 4: more children, smaller shares | Built |
+| 2, 4, 6, 8, ? | 9 | Counts on 1, ignoring the pattern | Say the pattern aloud, then find the jump between two numbers | Built |
+| 500, 400, 300, ? | 400 | Counts up in a pattern that goes down | Ask first whether the numbers get bigger or smaller | Built |
+| How many curved lines? (2 of 5) | 5 | Counts every line, not only the kind asked | Sort lines drawn on cards into a straight pile and a curved pile | Built |
 | A square cut into a big and a small part | halves | Calls any 2 pieces halves, equal or not | Fold a paper shape: halves match exactly when folded over | Built |
 | ½ of 10 | 8 | Takes 2 away instead of sharing into 2 | Deal real objects into 2 piles, one each, and count one pile | Built |
 

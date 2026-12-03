@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from services.problems import DAYS, SHAPES, Problem
+from services.problems import DAYS, SHAPES, Problem, pattern_terms
 
 HintStep = Literal["nudge", "picture", "worked-example"]
 
@@ -206,6 +206,42 @@ TOOK_AWAY_PARTS = Misconception(
     teacher_note=(
         "Takes away instead of sharing (half of 10 given as 8). "
         "Deal real objects into 2 piles, one each, and count one pile."
+    ),
+)
+COUNTED_ALL_LINES = Misconception(
+    id="counted-all-lines",
+    feedback="That's all the lines. Count only the kind it asks for: does each one bend?",
+    hint="picture",
+    teacher_note=(
+        "Counts every line, not only the kind asked for (5 lines counted when 2 are curved). "
+        "Sort lines drawn on cards into a straight pile and a curved pile first."
+    ),
+)
+STRAIGHT_OR_CURVED = Misconception(
+    id="straight-or-curved",
+    feedback="Those are the other kind. A straight line doesn't bend; a curved line bends.",
+    hint="picture",
+    teacher_note=(
+        "Mixes up straight and curved (3 curved lines counted when it asked for straight). "
+        "Run a finger along a ruler's edge, then round a cup: straight, then curved."
+    ),
+)
+PATTERN_STEP_OF_ONE = Misconception(
+    id="pattern-step-of-one",
+    feedback="Look at how much it changes each time. Is it 1 each time, or more?",
+    hint="picture",
+    teacher_note=(
+        "Counts on 1 from the number before, ignoring the pattern (2, 4, 6, 8, ? answered 9). "
+        "Say the pattern aloud and clap on each number, then find the jump between two."
+    ),
+)
+PATTERN_WRONG_WAY = Misconception(
+    id="pattern-wrong-way",
+    feedback="The numbers are getting smaller. Count back, not on.",
+    hint="picture",
+    teacher_note=(
+        "Counts up in a pattern that counts down (500, 400, 300, ? answered 400). "
+        "Ask first whether the numbers are getting bigger or smaller."
     ),
 )
 UNEQUAL_PARTS = Misconception(
@@ -466,6 +502,11 @@ def _chose_mix_up(p: Problem, g: int, shapes: set[str]) -> bool:
     return shape in shapes and 0 <= g < len(p.choices) and p.choices[g] == _SHAPE_MIX_UPS[shape]
 
 
+def _before_blank(p: Problem) -> int:
+    """The number just before the missing one in a pattern."""
+    return pattern_terms(p)[p.operands[3] - 1]
+
+
 def _other_fraction(p: Problem) -> int | None:
     """A quarter given for a half, or a half for a quarter (when it's a whole number)."""
     total, parts = p.operands
@@ -568,6 +609,17 @@ RULES: dict[str, list[Rule]] = {
     ],
     "day-after": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1))],
     "day-before": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1))],
+    "count-lines": [
+        (COUNTED_ALL_LINES, lambda p, g: g == p.operands[1]),
+        (STRAIGHT_OR_CURVED, lambda p, g: g == p.operands[1] - p.answer),
+    ],
+    "pattern": [
+        (
+            PATTERN_WRONG_WAY,
+            lambda p, g: p.operands[2] == 1 and g == _before_blank(p) + p.operands[1],
+        ),
+        (PATTERN_STEP_OF_ONE, lambda p, g: p.operands[1] > 1 and abs(g - _before_blank(p)) == 1),
+    ],
     "name-parts": [
         (UNEQUAL_PARTS, lambda p, g: p.operands[2] == 0 and g in (0, 1)),
         (COUNT_THE_PARTS, lambda p, g: p.operands[2] == 1 and g in (0, 1)),
