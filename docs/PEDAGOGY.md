@@ -136,6 +136,8 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | Clock at half past 3 | 4 | Reads the number the hour hand is going towards | Move a clock's hands slowly from 3 o'clock to 4 o'clock | Built |
 | Clock at 7 o'clock | 12 | Reads the long (minute) hand as the hour | Name the hands, and read the short hand first | Built |
 | Clock at quarter to 4 | 3 | Names the hour just passed at quarter to | Quarter to 4 is 15 minutes before 4 o'clock: move the long hand on to 12 | Built |
+| 8 o'clock to 1 o'clock | 7 | Takes away across 12 o'clock | Count on round a clock face: to 12, then on to 1 | Built |
+| 8 o'clock to 11 o'clock | 4 | Counts the hour numbers, not the hours between them | One jump per hour; count the jumps | Built |
 | ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children | Planned |
 
 The built rules, with their feedback, are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.

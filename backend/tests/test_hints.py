@@ -245,3 +245,28 @@ def test_quarter_to_names_the_hour_the_short_hand_is_nearly_at():
         "The short hand is nearly at 1.",
         "So it's quarter to 1.",
     )
+
+
+def test_duration_hints_jump_to_12_first():
+    from services.hints import _steps
+
+    problem = Problem("time-durations", "duration-hours", "?", (8, 1), 5)
+    skill = SKILL_MAP.get(problem.skill_id)
+    nudge, picture, worked = hint_ladder(problem, skill, random.Random(1))
+    assert nudge.text == "Start at 8 o'clock. Count on one hour at a time to 1 o'clock."
+    assert picture.visual.params == {"stops": [8, 12, 1], "oclock": 1}
+    start, end = worked.example.problem.operands
+    assert end < start, "an example that goes past 12 too"
+    assert _steps(problem) == (
+        "Start at 8 o'clock.",
+        "Count on 4 hours to 12 o'clock.",
+        "Count on 1 hour to 1 o'clock.",
+        "4 + 1 = 5.",
+        "So it's 5 hours.",
+    )
+    one_hour = Problem("time-durations", "duration-hours", "?", (11, 12), 1)
+    assert _steps(one_hour) == (
+        "Start at 11 o'clock.",
+        "Count on 1 hour to 12 o'clock.",
+        "So it's 1 hour.",
+    )

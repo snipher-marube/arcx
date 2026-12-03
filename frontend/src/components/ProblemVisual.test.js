@@ -112,7 +112,15 @@ describe('counting up', () => {
     expect(w.findAll('.jump').map((j) => j.find('.question').text())).toEqual(['+?', '+?'])
     expect(w.text()).not.toContain('63')
     expect(w.find('figure').attributes('aria-label')).toBe(
-      'Count up from 37 shillings to 40, then to 100. How big is each jump?',
+      'Count up from 37 shillings to 40 shillings, then to 100 shillings. How big is each jump?',
+    )
+  })
+
+  it("shows times when the stops are o'clock", () => {
+    const w = show('jumps', { stops: [8, 12, 1], oclock: 1 })
+    expect(w.findAll('.stop').map((s) => s.text())).toEqual(["8 o'clock", "12 o'clock", "1 o'clock"])
+    expect(w.find('figure').attributes('aria-label')).toBe(
+      "Count up from 8 o'clock to 12 o'clock, then to 1 o'clock. How big is each jump?",
     )
   })
 })

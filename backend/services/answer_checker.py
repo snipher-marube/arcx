@@ -220,6 +220,26 @@ CLOCK_SWAPPED_HANDS = Misconception(
     ),
 )
 
+DURATION_SUBTRACTED = Misconception(
+    id="duration-subtracted",
+    feedback="The time goes past 12 o'clock. Count on to 12 first, then keep going.",
+    hint="picture",
+    teacher_note=(
+        "Takes the smaller time from the bigger one when the time passes 12 (8 o'clock to 1 "
+        "o'clock answered 7). Count on round a real clock face: to 12, then on to 1."
+    ),
+)
+
+DURATION_COUNTED_NUMBERS = Misconception(
+    id="duration-counted-numbers",
+    feedback="Nearly! Count the jumps from one hour to the next, not the numbers.",
+    hint="picture",
+    teacher_note=(
+        "Counts the hour numbers instead of the hours between them (8 o'clock to 11 "
+        "o'clock answered 4: 8, 9, 10, 11). Draw one jump per hour and count the jumps."
+    ),
+)
+
 CHANGE_ADDED = Misconception(
     id="change-added",
     feedback="That's the price and the money put together. Change is what you get back.",
@@ -443,6 +463,13 @@ RULES: dict[str, list[Rule]] = {
         (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] in (15, 30) and g == p.answer % 12 + 1),
         (CLOCK_QUARTER_TO_PASSED_HOUR, lambda p, g: p.operands[1] == 45 and g == p.operands[0]),
         (CLOCK_SWAPPED_HANDS, lambda p, g: g == (p.operands[1] // 5 or 12)),
+    ],
+    "duration-hours": [
+        (
+            DURATION_SUBTRACTED,
+            lambda p, g: p.operands[1] < p.operands[0] and g == p.operands[0] - p.operands[1],
+        ),
+        (DURATION_COUNTED_NUMBERS, lambda p, g: g == p.answer + 1),
     ],
     "change": [
         (CHANGE_ADDED, lambda p, g: g == sum(p.operands)),

@@ -32,7 +32,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Money: buying and giving change (Grade 3)
   - [x] Time: tell the time to the hour and half hour, with a clock face (Grade 2)
   - [x] Time: quarter past and quarter to (Grade 3)
-  - [ ] Time: simple durations in hours (Grade 3)
+  - [x] Time: how many hours from one time to another (Grade 3)
   - [ ] Time: days of the week (Grade 1; needs answers that are words, not numbers)
 
 ## v0.4: Child-friendly app
