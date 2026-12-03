@@ -200,3 +200,15 @@ describe('shape', () => {
     expect(show('shape', { shape: 5, turn: 7, corners: 1 }).findAll('.corner')).toHaveLength(6)
   })
 })
+
+describe('objects shared into equal groups', () => {
+  it('deals the things into equal groups, with no plus sign, and never says how many in each', () => {
+    const w = show('objects', { total: 12, parts: 4 })
+    const groups = w.findAll('.things.share')
+    expect(groups.map((g) => g.findAll('.thing').length)).toEqual([3, 3, 3, 3])
+    expect(w.find('.plus').exists()).toBe(false)
+    const label = w.find('figure').attributes('aria-label')
+    expect(label).toContain('shared into 4 equal groups')
+    expect(label).not.toMatch(/\b3\b/)
+  })
+})

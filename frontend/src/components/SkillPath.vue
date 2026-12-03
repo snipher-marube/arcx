@@ -21,6 +21,7 @@ const TOPICS = {
   money: '🪙',
   time: '🕒',
   shapes: '🔺',
+  fractions: '🍊',
 }
 
 const grades = computed(() => {

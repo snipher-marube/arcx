@@ -324,3 +324,21 @@ def test_new_shape_hints_never_give_the_answer_before_the_worked_example(skill_i
         for text in texts:
             assert answer_text(problem) not in text, (problem, text)
         assert answer_text(example.example.problem) != answer_text(problem)
+
+
+def test_fraction_hints_share_the_things_and_teach_half_then_half_again():
+    rng = random.Random(10)
+    skill = SKILL_MAP.get("halves-and-quarters")
+    for _ in range(100):
+        problem = generate_problem(skill, rng)
+        total, parts = problem.operands
+        nudge, picture, example = hint_ladder(problem, skill, rng)
+        assert picture.visual.params == {"total": total, "parts": parts}
+        for text in (nudge.text, picture.text):
+            # The whole and "N equal groups" are in the question; the answer must not be.
+            rest = text.replace(str(total), "").replace(f"{parts} equal", "")
+            assert not re.search(rf"\b{problem.answer}\b", rest), text
+        worked = example.example.problem
+        assert worked.operands[1] == parts, "the example uses the same method"
+        if parts == 4:
+            assert example.example.steps[0].startswith("Half of")

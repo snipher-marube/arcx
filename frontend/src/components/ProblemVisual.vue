@@ -25,11 +25,16 @@ const range = (n) => Array.from({ length: Math.max(0, n) }, (_, i) => i)
 
 const thing = computed(() => pickThing(props.seed))
 
-// One group ("count") or two groups to put together ("first" + "second").
-// Indexes run on across both groups, so counting all of them works.
+// One group ("count"), two groups to put together ("first" + "second"), or a
+// whole shared out into equal groups ("total" into "parts", for halves and quarters).
+// Indexes run on across the groups, so counting all of them works.
 const objectGroups = computed(() => {
   const v = p.value
   if ('count' in v) return [range(v.count)]
+  if ('parts' in v) {
+    const each = Math.floor(v.total / v.parts)
+    return range(v.parts).map((g) => range(each).map((i) => g * each + i))
+  }
   return [range(v.first), range(v.second).map((i) => v.first + i)]
 })
 
@@ -164,6 +169,7 @@ const label = computed(() => {
   switch (props.visual.type) {
     case 'objects':
       if ('take' in v) return `${countOf(v.count, thing.value)}, ${v.take} crossed out`
+      if ('parts' in v) return `${countOf(v.total, thing.value)}, shared into ${v.parts} equal groups`
       return 'count' in v
         ? countOf(v.count, thing.value)
         : `${countOf(v.first, thing.value)} and ${countOf(v.second, thing.value)} more`
@@ -207,8 +213,11 @@ const label = computed(() => {
     <!-- Things to count: tap each one to count it -->
     <div v-if="visual.type === 'objects'" class="objects">
       <template v-for="(group, gi) in objectGroups" :key="gi">
-        <span v-if="gi > 0" class="plus" aria-hidden="true">+</span>
-        <span class="things" :class="objectGroups.length > 1 && (gi === 0 ? 'first' : 'second')">
+        <span v-if="gi > 0 && !('parts' in p)" class="plus" aria-hidden="true">+</span>
+        <span
+          class="things"
+          :class="'parts' in p ? 'share' : objectGroups.length > 1 && (gi === 0 ? 'first' : 'second')"
+        >
           <template v-for="i in group" :key="i">
             <span v-if="taken(i)" class="thing taken" aria-hidden="true">
               <span class="emoji">{{ thing.emoji }}</span>
@@ -402,6 +411,10 @@ const label = computed(() => {
 
 .things.second {
   border: 2px dashed var(--accent);
+}
+
+.things.share {
+  border: 2px dashed var(--brand);
 }
 
 .thing {

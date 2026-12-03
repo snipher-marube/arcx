@@ -35,7 +35,8 @@ STEPS: tuple[HintStep, ...] = ("nudge", "picture", "worked-example")
 class Visual:
     """What the frontend should draw. `params` keys depend on `type`.
 
-    - objects:      count, or first and second (two groups to put together).
+    - objects:      count, or first and second (two groups to put together), or
+                    total and parts (total things dealt out into `parts` equal groups).
                     With take: the last `take` of `count` are crossed out (take away).
     - ten-frame:    filled (dots shown), size (frame size, usually 10).
                     With take: the last `take` dots are crossed out.
@@ -135,6 +136,8 @@ def _strategy(p: Problem) -> str | None:
         return {0: "oclock", 15: "quarter-past", 30: "half-past", 45: "quarter-to"}[p.operands[1]]
     if p.kind == "duration-hours":
         return "past-12" if len(_duration_stops(*p.operands)) == 3 else "same-side"
+    if p.kind == "fraction-of":
+        return "half" if p.operands[1] == 2 else "quarter"
     if p.kind == "change":
         return "two-jumps" if len(_change_stops(*p.operands)) == 3 else "one-jump"
     return None
@@ -189,6 +192,13 @@ def _nudge(p: Problem) -> str:
             return "Count the tens in tens, then count on the ones."
         case "name-shape":
             return "Count its straight sides, then count its corners. How many of each?"
+        case "fraction-of":
+            total, parts = p.operands
+            if parts == 2:
+                return (
+                    f"Half means 2 equal groups. Share {total} out, one each, until none are left."
+                )
+            return f"A quarter means 4 equal groups. Find half of {total}, then half again."
         case "count-sides":
             return (
                 "Put your finger on one and count round. Stop when you get back to the first one."
@@ -272,6 +282,9 @@ def _visual(p: Problem) -> Visual | None:
         case "name-shape":
             shape, turn = p.operands
             return Visual("shape", {"shape": shape, "turn": turn, "corners": 1})
+        case "fraction-of":
+            total, parts = p.operands
+            return Visual("objects", {"total": total, "parts": parts})
         case "count-sides":
             shape, turn, _ = p.operands
             return Visual("shape", {"shape": shape, "turn": turn, "corners": 1})
@@ -341,6 +354,9 @@ def _picture_text(p: Problem) -> str:
             if p.operands[0] == 1:
                 return "Each dot is a corner. Count the corners, then count the sides."
             return "Each dot is a corner. Count them. Are all the sides the same length?"
+        case "fraction-of":
+            total, parts = p.operands
+            return f"Here are {total}, shared into {parts} equal groups. How many in one group?"
         case "count-sides":
             if p.operands[0] == 0:
                 return "Run your finger round the edge. Can you find a corner or a straight side?"
@@ -560,6 +576,20 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _duration_steps(p)
         case "name-shape":
             return _SHAPE_STEPS[p.operands[0]]
+        case "fraction-of":
+            total, parts = p.operands
+            half = total // 2
+            if parts == 2:
+                return (
+                    f"Share {total} into 2 equal groups: {half} and {half}.",
+                    f"Check: {half} + {half} = {total}.",
+                    f"Half of {total} is {half}.",
+                )
+            return (
+                f"Half of {total} is {half}.",
+                f"Half of {half} is {half // 2}.",
+                f"One quarter of {total} is {half // 2}.",
+            )
         case "count-sides":
             return _count_sides_steps(p)
         case "shape-riddle":

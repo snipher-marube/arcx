@@ -267,6 +267,28 @@ def _describe_shapes(skill: Skill, rng: random.Random) -> Problem:
     return Problem(skill.id, "shape-riddle", question, (shape,), choices.index(shape), words)
 
 
+# --- Fractions ------------------------------------------------------------------
+
+FRACTION_WORDS = {2: "half of", 4: "one quarter of"}
+
+
+def _fraction_of(skill: Skill, total: int, parts: int) -> Problem:
+    question = f"What is {FRACTION_WORDS[parts]} {total}?"
+    return Problem(skill.id, "fraction-of", question, (total, parts), total // parts)
+
+
+@generator("halves")
+def _halves(skill: Skill, rng: random.Random) -> Problem:
+    return _fraction_of(skill, 2 * rng.randint(1, skill.numbers.max // 2), 2)
+
+
+@generator("halves-and-quarters")
+def _halves_and_quarters(skill: Skill, rng: random.Random) -> Problem:
+    # Mostly quarters, the new idea, with halves mixed in so the two are told apart.
+    parts = 4 if rng.random() < 0.6 else 2
+    return _fraction_of(skill, parts * rng.randint(1, skill.numbers.max // parts), parts)
+
+
 # --- Time ---------------------------------------------------------------------
 
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
