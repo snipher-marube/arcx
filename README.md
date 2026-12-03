@@ -164,7 +164,7 @@ You don't have to write code to help. We need:
 - 🎨 **Frontend developers and designers** for a child-friendly UI.
 - 🌍 **Translators** for Kiswahili support.
 
-Read the full docs at https://math-tutor-ai.readthedocs.io/en/latest/, then start with [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled [`good first issue`](https://github.com/snipher-marube/math-tutor-ai/labels/good%20first%20issue).
+Read the full docs at https://math-tutor-ai.readthedocs.io/en/latest/ and [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled [`good first issue`](https://github.com/snipher-marube/math-tutor-ai/labels/good%20first%20issue).
 
 ## License
 
