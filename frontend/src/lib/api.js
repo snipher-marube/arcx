@@ -35,6 +35,7 @@ export const api = {
   answer: (problemId, answer) =>
     request('POST', `/lesson/problems/${problemId}/answer`, { answer }),
   progress: (learnerId) => request('GET', `/learners/${learnerId}/progress`),
+  path: (learnerId) => request('GET', `/learners/${learnerId}/path`),
   startPlacement: (learnerId) => request('POST', `/learners/${learnerId}/placement`),
   answerPlacement: (placementId, problemId, answer) =>
     request('POST', `/placement/${placementId}/answer`, { problem_id: problemId, answer }),

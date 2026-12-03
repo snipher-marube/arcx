@@ -10,6 +10,7 @@ import ChoicePad from './ChoicePad.vue'
 import HintPanel from './HintPanel.vue'
 import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
+import SkillPath from './SkillPath.vue'
 
 const props = defineProps({
   learner: { type: Object, required: true },
@@ -32,6 +33,7 @@ const newSkill = ref('')
 const allDone = ref(false)
 const error = ref('')
 const busy = ref(false)
+const showPath = ref(false) // "My path" is open; the lesson waits underneath
 
 const solved = computed(() => result.value?.correct === true)
 // Offered once the child has tried and got it wrong, for adding and take-away sums.
@@ -146,7 +148,8 @@ onBeforeUnmount(stop)
 </script>
 
 <template>
-  <section class="lesson">
+  <SkillPath v-if="showPath" :learner="learner" @back="showPath = false" />
+  <section v-show="!showPath" class="lesson">
     <header class="top">
       <span class="who">
         <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
@@ -161,6 +164,9 @@ onBeforeUnmount(stop)
           @click="setReadAloud(!readAloud), releaseFocusAfterPointer($event)"
         >
           <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> Read aloud
+        </button>
+        <button type="button" class="quiet" @click="stop(); showPath = true">
+          <span aria-hidden="true">🗺️</span> My path
         </button>
         <button type="button" class="quiet" @click="emit('change-learner')">Change learner</button>
       </span>

@@ -49,7 +49,8 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] Component tests (Vue Test Utils, happy-dom) for the number pad, visuals, lesson, placement and learner screens
 - [x] Read-aloud with on-device text-to-speech (question, feedback and hints)
 - [ ] Read-aloud in Kiswahili
-- [ ] Rewards for effort and progress (stars, a skill path)
+- [x] "My path": every skill as a stepping stone by grade, a star for each one learned, and the learner's animal on the skill they're learning now
+- [ ] Rewards for effort (a moment to celebrate when a skill is learned)
 - [ ] 🟢 "Ask a question" screen that uses `POST /api/tutor/ask`, with a loading state
 
 ## v0.5: AI language layer and reach

@@ -145,6 +145,14 @@ A new learner gets the first skill (`count-to-20`). When every skill is mastered
 
 A learner's latest [placement check](#placement-check) also counts: the skills it found known are treated as mastered, until the learner gets one of them wrong on the first try after the check.
 
+### `GET /api/learners/{id}/path`
+The learner's skill path, for the child's "My path" screen: every skill in teaching order with its status (the same rules as lessons and the class view), and the skill being learned now (`null` when every skill is mastered; quick reviews don't count).
+```json
+{ "skills": [{ "id": "count-to-20", "name": "Count objects to 20", "grade": 1,
+               "substrand": "whole-numbers", "status": "mastered" }, ...],
+  "working_on": "subtract-within-10" }
+```
+
 ### `GET /api/learners/{id}/reviews`
 The review schedule for each mastered skill, soonest first. For teachers and parents.
 ```json

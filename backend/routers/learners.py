@@ -96,6 +96,22 @@ class NextSkillOut(BaseModel):
     reason: str = Field(description="Why this skill, for teachers and parents")
 
 
+class PathSkillOut(BaseModel):
+    id: str
+    name: str
+    grade: int
+    substrand: str
+    status: Status
+
+
+class PathOut(BaseModel):
+    skills: list[PathSkillOut] = Field(description="Every skill, in teaching order")
+    working_on: str | None = Field(
+        description="The skill being learned now (not counting quick reviews). "
+        "None when every skill is mastered."
+    )
+
+
 REVIEW_RULE = (
     "Mastered skills come back for one quick problem after "
     + ", then ".join(f"{d}" for d in GAPS_DAYS)
@@ -270,6 +286,36 @@ def get_next_skill(
             reason=_review_reason(due[0], today),
         )
     return next_skill_out(skill_map, learning.statuses)
+
+
+@router.get("/{learner_id}/path", response_model=PathOut)
+def get_path(
+    learner_id: int,
+    store: LearnerStoreDep,
+    placements: PlacementStoreDep,
+    skill_map: SkillMapDep,
+) -> PathOut:
+    """The learner's skill path: every skill's status, for the child's "My path" screen.
+
+    Uses the same rules as lessons and the class view, so all three always agree.
+    """
+    _get_or_404(store, learner_id)
+    statuses = learner_statuses(store, placements, skill_map, learner_id)
+    nxt = next_skill(skill_map, statuses)
+    return PathOut(
+        skills=[
+            PathSkillOut(
+                id=s.id,
+                name=s.name,
+                grade=s.grade,
+                substrand=s.substrand,
+                status=statuses.get(s.id, "not-started"),
+            )
+            for s in skill_map
+            if has_generator(s.id)
+        ],
+        working_on=nxt.skill.id if nxt.skill else None,
+    )
 
 
 @router.get("/{learner_id}/reviews", response_model=list[ReviewOut])
