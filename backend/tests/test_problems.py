@@ -62,6 +62,9 @@ def _expected_answer(p: Problem) -> int:
             return paid - price
         case "name-shape" | "shape-riddle":
             return p.choices.index(SHAPES[p.operands[0]])
+        case "name-parts":
+            _, parts, equal = p.operands
+            return {(2, 1): 0, (4, 1): 1}.get((parts, equal), 2)
         case "fraction-of":
             total, parts = p.operands
             assert total % parts == 0, p
@@ -324,3 +327,12 @@ def test_halves_and_quarters_share_equally_and_mix_both():
     for p in mixed:
         word = "half of" if p.operands[1] == 2 else "one quarter of"
         assert p.question == f"What is {word} {p.operands[0]}?"
+
+
+def test_equal_parts_shows_every_case_and_often_unequal_cuts():
+    problems = _many("equal-parts")
+    cases = {p.operands for p in problems}
+    assert {(s, n, e) for s in (0, 2, 3) for n in (2, 4) for e in (0, 1)} == cases
+    unequal = sum(p.operands[2] == 0 for p in problems)
+    assert RUNS // 5 < unequal < RUNS // 2, "unequal cuts are common, but not most"
+    assert all(p.choices == ("halves", "quarters", "not equal parts") for p in problems)

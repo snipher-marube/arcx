@@ -38,6 +38,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Shapes: count sides and corners, with pentagons and hexagons (Grade 2)
   - [x] Shapes: name a shape from its sides and corners, in a riddle (Grade 3)
   - [x] Fractions: half of a number, by sharing into 2 equal groups (Grade 2)
+  - [x] Fractions: halves, quarters or not equal parts of a cut shape (Grade 2), answered by tapping
   - [x] Fractions: a half or a quarter of a number to 40; a quarter is half of a half (Grade 3)
 
 ## v0.4: Child-friendly app

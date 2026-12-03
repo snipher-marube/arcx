@@ -75,6 +75,13 @@ describe('visualFor shapes', () => {
     })
     expect(visualFor({ kind: 'shape-riddle', operands: [4] })).toBeNull()
   })
+
+  it('shows the cut shape whose parts to name', () => {
+    expect(visualFor({ kind: 'name-parts', operands: [0, 4, 1] })).toEqual({
+      type: 'cut-shape',
+      params: { shape: 0, parts: 4, equal: 1 },
+    })
+  })
 })
 
 describe('spokenQuestion', () => {

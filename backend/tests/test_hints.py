@@ -24,6 +24,7 @@ VISUAL_TYPES = {
     "clock",
     "week",
     "shape",
+    "cut-shape",
 }
 
 
@@ -342,3 +343,20 @@ def test_fraction_hints_share_the_things_and_teach_half_then_half_again():
         assert worked.operands[1] == parts, "the example uses the same method"
         if parts == 4:
             assert example.example.steps[0].startswith("Half of")
+
+
+def test_equal_parts_hints_number_the_parts_and_never_name_the_answer_early():
+    rng = random.Random(11)
+    skill = SKILL_MAP.get("equal-parts")
+    for _ in range(100):
+        problem = generate_problem(skill, rng)
+        shape, parts, equal = problem.operands
+        nudge, picture, example = hint_ladder(problem, skill, rng)
+        assert picture.visual.params == {
+            "shape": shape,
+            "parts": parts,
+            "equal": equal,
+            "numbers": 1,
+        }
+        for text in (nudge.text, picture.text, *example.example.steps):
+            assert answer_text(problem) not in text, (problem, text)

@@ -62,6 +62,11 @@ export function visualFor(problem) {
       return { type: 'coins', params: { coins: problem.operands } }
     case 'name-shape':
       return { type: 'shape', params: { shape: problem.operands[0], turn: problem.operands[1] } }
+    case 'name-parts':
+      return {
+        type: 'cut-shape',
+        params: { shape: problem.operands[0], parts: problem.operands[1], equal: problem.operands[2] },
+      }
     case 'count-sides':
       return { type: 'shape', params: { shape: problem.operands[0], turn: problem.operands[1] } }
     case 'read-clock':

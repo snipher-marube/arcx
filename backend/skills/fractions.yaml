@@ -19,6 +19,21 @@ skills:
       - What is half of 8? (4)
       - What is half of 14? (7)
 
+  - id: equal-parts
+    name: Halves and quarters of a shape
+    grade: 2
+    requires: [name-shapes, halves]
+    # The numbers are the shape (0 circle, 2 square, 3 rectangle), the parts it
+    # is cut into (2 or 4) and whether they are equal (1) or not (0).
+    numbers: { min: 0, max: 4 }
+    description: >
+      Look at a shape cut into parts and say whether the parts are halves
+      (2 equal parts), quarters (4 equal parts) or not equal at all. Knows that
+      2 pieces are only halves when they are the same size. Answered by tapping.
+    examples:
+      - A circle cut into 4 equal parts. What are the parts? (quarters)
+      - A square cut into 2 parts, one bigger. What are the parts? (not equal parts)
+
   - id: halves-and-quarters
     name: Find a half or a quarter
     grade: 3

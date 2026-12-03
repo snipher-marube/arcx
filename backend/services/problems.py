@@ -289,6 +289,19 @@ def _halves_and_quarters(skill: Skill, rng: random.Random) -> Problem:
     return _fraction_of(skill, parts * rng.randint(1, skill.numbers.max // parts), parts)
 
 
+PART_NAMES = ("halves", "quarters", "not equal parts")
+CUT_SHAPES = (0, 2, 3)  # circle, square, rectangle: shapes with an easy straight cut
+
+
+@generator("equal-parts")
+def _equal_parts(skill: Skill, rng: random.Random) -> Problem:
+    # About a third are cut unequally: two pieces aren't halves unless they're equal.
+    shape, parts, equal = rng.choice(CUT_SHAPES), rng.choice((2, 4)), int(rng.random() < 0.65)
+    answer = (0 if parts == 2 else 1) if equal else 2
+    question = "This shape is cut into parts. What are the parts?"
+    return Problem(skill.id, "name-parts", question, (shape, parts, equal), answer, PART_NAMES)
+
+
 # --- Time ---------------------------------------------------------------------
 
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

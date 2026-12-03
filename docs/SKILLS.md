@@ -11,7 +11,7 @@ backend/skills/
 ├── whole_numbers.yaml   counting, tens and ones
 ├── addition.yaml        add within 10, make 10, add within 20, ...
 ├── subtraction.yaml     subtract within 10, subtract within 20, ...
-├── fractions.yaml       half of a number, a half or a quarter
+├── fractions.yaml       half of a number, equal parts of a shape, a half or a quarter
 ├── money.yaml           count coins, coins and notes to KSh 100, giving change
 ├── shapes.yaml          name shapes, count sides and corners, shape riddles
 └── time.yaml            days of the week, tell the time (hour, half, quarter), how many hours
