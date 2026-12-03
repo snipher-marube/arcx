@@ -3,9 +3,10 @@
 // ask for hints, and move on. The answer is checked by the backend.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
-import { questionText, visualFor } from '../lib/counting.js'
+import { questionText, spokenQuestion, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from '../lib/speech.js'
+import ChoicePad from './ChoicePad.vue'
 import HintPanel from './HintPanel.vue'
 import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
@@ -19,6 +20,7 @@ const skill = ref(null) // { skill_id, name, grade, status, review, reason }
 const learningSkill = ref(null) // the skill being learned, not counting reviews
 const problem = ref(null) // { id, kind, question, operands, story, can_explain }
 const answer = ref('')
+const tried = ref([]) // choices tapped and wrong, for choice problems
 const result = ref(null) // last answer result from the backend
 const feedback = ref('') // what the live region announces
 const hintStart = ref(null) // set when hints are open
@@ -39,6 +41,12 @@ const canExplain = computed(
 
 // Counting and coin problems need their picture on screen to be answered.
 const question = computed(() => questionText(problem.value))
+const spoken = computed(() => spokenQuestion(problem.value))
+const choices = computed(() => problem.value?.choices ?? [])
+// What the answer box shows: the number typed, or the word chosen once it's right.
+const shownAnswer = computed(() =>
+  choices.value.length ? (solved.value ? choices.value[Number(answer.value)] : '') : answer.value,
+)
 
 const problemVisual = computed(() => visualFor(problem.value))
 
@@ -59,13 +67,14 @@ async function nextProblem() {
     skill.value = next
     problem.value = await api.newProblem(next.skill_id, props.learner.id)
     answer.value = ''
+    tried.value = []
     result.value = null
     hintStart.value = null
     explanation.value = ''
     explainTried.value = false
     const badge = next.review ? 'Quick review!' : newSkill.value ? 'New skill!' : ''
     feedback.value = badge ? `${badge} ${next.name}` : ''
-    speak(badge ? `${badge} ${question.value}` : question.value)
+    speak(badge ? `${badge} ${spoken.value}` : spoken.value)
   } catch (e) {
     error.value = e.message
   } finally {
@@ -81,7 +90,10 @@ async function check() {
     result.value = await api.answer(problem.value.id, given)
     feedback.value = result.value.feedback
     speak(result.value.feedback)
-    if (!result.value.correct) answer.value = ''
+    if (!result.value.correct) {
+      if (choices.value.length) tried.value = [...tried.value, given]
+      answer.value = ''
+    }
   } catch (e) {
     error.value = e.message
   } finally {
@@ -121,7 +133,12 @@ async function explainAnotherWay() {
 }
 
 function sayQuestion() {
-  speak(question.value, { force: true })
+  speak(spoken.value, { force: true })
+}
+
+function choose(i) {
+  answer.value = String(i)
+  check()
 }
 
 onMounted(nextProblem)
@@ -194,8 +211,13 @@ onBeforeUnmount(stop)
         :seed="problem.id"
       />
 
-      <output class="answer" :class="{ empty: !answer && !solved, solved }" aria-label="Your answer">
-        {{ answer || '?' }}<span v-if="solved" aria-label="correct"> ✓</span>
+      <output
+        v-if="!choices.length || solved"
+        class="answer"
+        :class="{ empty: !shownAnswer && !solved, solved }"
+        aria-label="Your answer"
+      >
+        {{ shownAnswer || '?' }}<span v-if="solved" aria-label="correct"> ✓</span>
       </output>
 
       <div
@@ -214,7 +236,14 @@ onBeforeUnmount(stop)
       </template>
 
       <template v-else>
-        <NumberPad v-model="answer" :disabled="busy" @submit="check" />
+        <ChoicePad
+          v-if="choices.length"
+          :choices="choices"
+          :tried="tried"
+          :disabled="busy"
+          @choose="choose"
+        />
+        <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
         <div class="help-buttons">
           <button v-if="!hintStart" type="button" class="hint-button" @click="showHints">
             💡 I need a hint

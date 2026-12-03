@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from services.problems import Problem
+from services.problems import DAYS, Problem
 
 HintStep = Literal["nudge", "picture", "worked-example"]
 
@@ -190,6 +190,16 @@ SWAPPED_TENS_ONES = Misconception(
         " tens-and-ones chart: tens on the left, ones on the right."
     ),
 )
+DAY_WRONG_DIRECTION = Misconception(
+    id="day-wrong-direction",
+    feedback="That day is on the other side. Say the days in order and listen again.",
+    hint="picture",
+    teacher_note=(
+        "Mixes up before and after with days (the day after Tuesday answered Monday). Sing "
+        "the days song, pointing to day cards in a line; say 'after' with a step forward."
+    ),
+)
+
 CLOCK_NEXT_HOUR = Misconception(
     id="clock-next-hour",
     feedback="Nearly! The short hand has only just passed the hour.",
@@ -377,6 +387,11 @@ def _forgot_to_take_ten(p: Problem, g: int) -> bool:
     return p.operands[0] >= 20 and oa < ob and g == (ta - tb) * 10 + (10 + oa - ob)
 
 
+def _chose_day(p: Problem, g: int, step: int) -> bool:
+    """The child tapped the day `step` days from the one in the question."""
+    return 0 <= g < len(p.choices) and p.choices[g] == DAYS[(p.operands[0] + step) % 7]
+
+
 def _counting_sized(p: Problem) -> bool:
     """Small enough that the child is likely counting on (single-digit numbers).
 
@@ -459,6 +474,8 @@ RULES: dict[str, list[Rule]] = {
         (SWAPPED_TENS_ONES, lambda p, g: g == p.operands[0] // 10),
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
     ],
+    "day-after": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1))],
+    "day-before": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1))],
     "read-clock": [
         (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] in (15, 30) and g == p.answer % 12 + 1),
         (CLOCK_QUARTER_TO_PASSED_HOUR, lambda p, g: p.operands[1] == 45 and g == p.operands[0]),

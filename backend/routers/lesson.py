@@ -66,6 +66,11 @@ class ProblemOut(BaseModel):
     operands: list[int] = Field(
         description="The numbers the screen shows (for visuals). The answer is never included."
     )
+    choices: list[str] = Field(
+        default_factory=list,
+        description="Words to tap instead of typing a number. Answer with the position of "
+        "the chosen word (0 for the first). Empty for number answers.",
+    )
     story: bool = Field(
         default=False, description="True when `question` is a word problem, not a plain sum"
     )
@@ -167,6 +172,7 @@ def new_problem(
         kind=p.kind,
         question=p.question,
         operands=list(p.operands),
+        choices=list(p.choices),
         story=is_story(p),
         can_explain=can_explain(p),
     )

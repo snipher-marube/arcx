@@ -10,11 +10,20 @@ import pytest
 
 from services.answer_checker import check_answer
 from services.hints import STEPS, hint_ladder
-from services.problems import Problem, generate_problem
+from services.problems import DAYS, Problem, answer_text, generate_problem
 from services.skill_map import load_skill_map
 
 SKILL_MAP = load_skill_map()
-VISUAL_TYPES = {"objects", "ten-frame", "number-line", "base-ten", "coins", "jumps", "clock"}
+VISUAL_TYPES = {
+    "objects",
+    "ten-frame",
+    "number-line",
+    "base-ten",
+    "coins",
+    "jumps",
+    "clock",
+    "week",
+}
 
 
 def _numbers_in(text: str) -> set[int]:
@@ -63,8 +72,8 @@ def test_worked_example_is_a_different_problem_of_the_same_kind(skill):
         assert example is not None
         assert example.problem.skill_id == problem.skill_id
         assert example.problem.kind == problem.kind
-        assert example.problem.answer != problem.answer, "would give the answer away"
-        assert str(example.problem.answer) in example.steps[-1], "example should finish solved"
+        assert answer_text(example.problem) != answer_text(problem), "would give it away"
+        assert answer_text(example.problem) in example.steps[-1], "should finish solved"
 
 
 def test_worked_example_uses_the_same_strategy():
@@ -270,3 +279,16 @@ def test_duration_hints_jump_to_12_first():
         "Count on 1 hour to 12 o'clock.",
         "So it's 1 hour.",
     )
+
+
+def test_day_hints_never_name_the_answer_before_the_worked_example():
+    rng = random.Random(5)
+    skill = SKILL_MAP.get("days-of-week")
+    for _ in range(100):
+        problem = generate_problem(skill, rng)
+        nudge, picture, _ = hint_ladder(problem, skill, rng)
+        for hint in (nudge, picture):
+            assert answer_text(problem) not in hint.text, (problem, hint.text)
+        assert picture.visual.params["blank"] == DAYS.index(answer_text(problem))
+        example = hint_ladder(problem, skill, rng)[2].example
+        assert answer_text(problem) not in " ".join((example.problem.question, *example.steps))

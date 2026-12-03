@@ -15,7 +15,7 @@ import random
 from dataclasses import dataclass, field
 
 from services.answer_checker import HintStep
-from services.problems import Problem, generate_problem, is_story, sum_text
+from services.problems import DAYS, Problem, answer_text, generate_problem, is_story, sum_text
 from services.skill_map import Skill
 
 STEPS: tuple[HintStep, ...] = ("nudge", "picture", "worked-example")
@@ -33,6 +33,8 @@ class Visual:
     - base-ten:     tens, ones, or a_tens, a_ones, b_tens, b_ones for two numbers.
                     With take_tens and take_ones: that many are crossed out.
     - coins:        coins, a list of coin values in shillings, in the order to draw them.
+    - week:         day (the day in the question, 0 for Monday) and blank (the day left
+                    empty for the child): the seven days in order.
     - clock:        hour, minute (the time shown). With highlight_hour: the hour hand
                     stands out and the minute hand is faded.
     - jumps:        stops, the amounts to jump between when counting up (price, next ten,
@@ -173,6 +175,10 @@ def _nudge(p: Problem) -> str:
             return f"In {p.operands[0]}, the digit on the right tells you the ones."
         case "compose-number":
             return "Count the tens in tens, then count on the ones."
+        case "day-after" | "day-before":
+            when = "after" if p.kind == "day-after" else "just before"
+            day = DAYS[p.operands[0]]
+            return f"Say the days of the week in order. Which day do you say {when} {day}?"
         case "read-clock":
             return _CLOCK_NUDGES[p.operands[1]]
         case "duration-hours":
@@ -243,6 +249,10 @@ def _visual(p: Problem) -> Visual | None:
             return Visual("base-ten", {"tens": tens, "ones": ones})
         case "count-money":
             return Visual("coins", {"coins": sorted(p.operands, reverse=True)})
+        case "day-after" | "day-before":
+            day = p.operands[0]
+            step = 1 if p.kind == "day-after" else -1
+            return Visual("week", {"day": day, "blank": (day + step) % 7})
         case "read-clock":
             hour, minute = p.operands
             return Visual("clock", {"hour": hour, "minute": minute, "highlight_hour": 1})
@@ -297,6 +307,8 @@ def _picture_text(p: Problem) -> str:
             return "Count the long sticks in tens, then count on the small cubes."
         case "count-money":
             return "Here is the money, biggest first. Count on from the first one."
+        case "day-after" | "day-before":
+            return "Here are the days of the week in order. Which day goes in the empty box?"
         case "read-clock":
             return "Look at the short hand. It shows the hour."
         case "duration-hours":
@@ -324,13 +336,15 @@ def _example_problem(problem: Problem, skill: Skill, rng: random.Random) -> Prob
     """A different problem of the same kind, with a different answer.
 
     A different answer matters: showing "8 + 4 = 12" to a child stuck on "7 + 5"
-    would give their answer away.
+    would give their answer away. A word answer must not even appear in the example
+    ("before Thursday" would hand Thursday to a child stuck on "before Friday").
     """
     for _ in range(200):
         candidate = generate_problem(skill, rng)
         if (
             candidate.kind == problem.kind
-            and candidate.answer != problem.answer
+            and answer_text(candidate) != answer_text(problem)
+            and not (problem.choices and answer_text(problem) in " ".join(_steps(candidate)))
             and _strategy(candidate) == _strategy(problem)
         ):
             return candidate
@@ -465,6 +479,14 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _change_steps(p)
         case "duration-hours":
             return _duration_steps(p)
+        case "day-after" | "day-before":
+            day, answer = DAYS[p.operands[0]], answer_text(p)
+            if p.kind == "day-after":
+                return (
+                    f"Say the days in order: {day}, {answer}.",
+                    f"So {answer} comes after {day}.",
+                )
+            return (f"Say the days in order: {answer}, {day}.", f"So {answer} comes before {day}.")
     return (_equals(p),)
 
 

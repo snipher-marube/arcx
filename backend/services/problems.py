@@ -25,7 +25,8 @@ class Problem:
     question: str  # short, read-aloud friendly text
     # the numbers in the problem, for visuals and mistake checks (coin values for money)
     operands: tuple[int, ...]
-    answer: int
+    answer: int  # for a choice problem: the position of the right choice in `choices`
+    choices: tuple[str, ...] = ()  # words to tap instead of typing a number; () for numbers
 
 
 Generator = Callable[[Skill, random.Random], Problem]
@@ -72,6 +73,11 @@ def sum_text(problem: Problem) -> str | None:
         return None
     a, b = problem.operands
     return f"{a} {sign} {b}"
+
+
+def answer_text(problem: Problem) -> str:
+    """The right answer as the child would say it: the chosen word, or the number."""
+    return problem.choices[problem.answer] if problem.choices else str(problem.answer)
 
 
 def is_story(problem: Problem) -> bool:
@@ -190,6 +196,26 @@ def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
 
 
 # --- Time ---------------------------------------------------------------------
+
+DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+@generator("days-of-week")
+def _days_of_week(skill: Skill, rng: random.Random) -> Problem:
+    day = rng.randint(0, 6)
+    after = rng.random() < 0.5
+    right, other_side = (day + 1) % 7, (day - 1) % 7
+    if not after:
+        right, other_side = other_side, right
+    # Three days to tap: the right one, the one on the other side (the usual mix-up),
+    # and one more that isn't the day in the question.
+    spare = rng.choice([d for d in range(7) if d not in (day, right, other_side)])
+    choices = [right, other_side, spare]
+    rng.shuffle(choices)
+    question = f"Which day comes {'after' if after else 'before'} {DAYS[day]}?"
+    kind = "day-after" if after else "day-before"
+    words = tuple(DAYS[d] for d in choices)
+    return Problem(skill.id, kind, question, (day,), choices.index(right), words)
 
 
 @generator("tell-time-hour-half")

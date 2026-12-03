@@ -33,7 +33,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Time: tell the time to the hour and half hour, with a clock face (Grade 2)
   - [x] Time: quarter past and quarter to (Grade 3)
   - [x] Time: how many hours from one time to another (Grade 3)
-  - [ ] Time: days of the week (Grade 1; needs answers that are words, not numbers)
+  - [x] Time: days of the week (Grade 1), answered by tapping a word
 
 ## v0.4: Child-friendly app
 - [x] Replace the Vite starter page with the lesson screen: one problem, big number buttons, instant feedback

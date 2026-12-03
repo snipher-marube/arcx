@@ -6,6 +6,18 @@ strand: measurement
 substrand: time
 
 skills:
+  - id: days-of-week
+    name: Days of the week
+    grade: 1
+    requires: [count-to-20]
+    numbers: { min: 0, max: 6 }
+    description: >
+      Say the seven days of the week in order, Monday to Sunday, and know the
+      day that comes just before or just after any day. Answered by tapping a day.
+    examples:
+      - Which day comes after Tuesday? (Monday, Wednesday or Friday)
+      - Which day comes before Sunday? (Saturday, Monday or Thursday)
+
   - id: tell-time-hour-half
     name: Tell the time to the hour and half hour
     grade: 2

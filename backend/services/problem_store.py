@@ -40,8 +40,9 @@ class ProblemStore:
         with self._db.connect() as conn:
             conn.execute(
                 """INSERT INTO problems
-                   (id, learner_id, skill_id, kind, question, operands, answer, seed, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   (id, learner_id, skill_id, kind, question, operands, answer, seed,
+                    created_at, choices)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     problem_id,
                     learner_id,
@@ -52,6 +53,7 @@ class ProblemStore:
                     problem.answer,
                     seed,
                     now(),
+                    json.dumps(list(problem.choices)) if problem.choices else None,
                 ),
             )
             if placement_id is not None:
@@ -80,6 +82,7 @@ class ProblemStore:
             question=row["question"],
             operands=tuple(json.loads(row["operands"])),
             answer=row["answer"],
+            choices=tuple(json.loads(row["choices"] or "[]")),
         )
         return StoredProblem(
             id=row["id"],

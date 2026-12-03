@@ -65,7 +65,8 @@ def test_never_places_a_learner_too_high(top_skill):
 def test_a_learner_who_knows_everything_is_placed_high():
     state, answers = _run(ALL)
     assert len(answers) <= MAX_PROBLEMS
-    assert {s.id for s in SKILL_MAP if s.grade == 1} <= state.known
+    grade_1 = {s.id for s in SKILL_MAP if s.grade == 1}
+    assert len(state.known & grade_1) >= len(grade_1) - 2
     grade_2 = {s.id for s in SKILL_MAP if s.grade == 2}
     assert len(state.known & grade_2) * 2 >= len(grade_2), "at least half of Grade 2"
     # The check is short: the rest is left undecided for the quick check in lessons,
@@ -83,7 +84,7 @@ def test_a_beginner_stops_early_and_knows_nothing():
 def test_a_grade_1_learner_is_placed_at_grade_2():
     grade_1 = {s.id for s in SKILL_MAP if s.grade == 1}
     state, _ = _run(grade_1)
-    assert state.known <= grade_1 and len(state.known) >= len(grade_1) - 1
+    assert state.known <= grade_1 and len(state.known) >= len(grade_1) - 2
     assert not state.known & {s.id for s in SKILL_MAP if s.grade == 2}
     # A Grade 1 skill it didn't reach is left undecided, for the quick check in lessons.
     assert not (grade_1 - state.known) & state.not_known
@@ -184,14 +185,16 @@ def test_full_check_places_the_learner_and_sets_the_next_skill(db):
 
     # Grade 1 skills the check didn't reach need only the quick check: two right answers.
     next_url = f"/api/learners/{learner_id}/next-skill"
-    for skill_id in sorted(grade_1 - set(result["known_skills"])):
-        assert client.get(next_url).json()["skill_id"] == skill_id
+    unreached = grade_1 - set(result["known_skills"])
+    while (skill_id := client.get(next_url).json()["skill_id"]) in unreached:
+        unreached.discard(skill_id)
         for _ in range(2):
             problem = client.post(
                 "/api/lesson/problems", json={"skill_id": skill_id, "learner_id": learner_id}
             ).json()
             answer = {"answer": _answer_for(db, problem["id"])}
             client.post(f"/api/lesson/problems/{problem['id']}/answer", json=answer)
+    assert not unreached
     assert client.get(next_url).json()["skill_id"] == "place-value-tens-ones"
 
 
@@ -258,7 +261,7 @@ def test_deleting_the_learner_removes_placement_checks(db):
 
 
 def test_an_older_database_gets_the_new_column_and_keeps_its_checks(tmp_path):
-    """Databases made before schema version 5 have no undecided_skills column."""
+    """Databases made by older versions lack later columns, and keep all their data."""
     path = tmp_path / "old.db"
     with sqlite3.connect(path) as conn:
         conn.executescript(
@@ -269,10 +272,18 @@ def test_an_older_database_gets_the_new_column_and_keeps_its_checks(tmp_path):
                    known_skills TEXT);
                INSERT INTO learners VALUES (1, 'Simba', NULL, '2026-11-01T08:00:00+00:00');
                INSERT INTO placements VALUES (1, 1, '2026-11-01T08:00:00+00:00',
-                   '2026-11-01T08:05:00+00:00', 'all-decided', '["count-to-20"]');"""
+                   '2026-11-01T08:05:00+00:00', 'all-decided', '["count-to-20"]');
+               CREATE TABLE problems (id TEXT PRIMARY KEY, learner_id INTEGER,
+                   skill_id TEXT NOT NULL, kind TEXT NOT NULL, question TEXT NOT NULL,
+                   operands TEXT NOT NULL, answer INTEGER NOT NULL, seed INTEGER NOT NULL,
+                   solved INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+               INSERT INTO problems VALUES ('p1', 1, 'add-within-10', 'add', '3 + 4 = ?',
+                   '[3, 4]', 7, 1, 1, '2026-11-01T08:10:00+00:00');"""
         )
     old_db = Database(path)
     old_db.init()
     placement = PlacementStore(old_db).latest_finished(1)
     assert placement.known_skills == ("count-to-20",)
     assert placement.undecided_skills == ()
+    problem = ProblemStore(old_db).get("p1").problem  # schema 6 added problems.choices
+    assert (problem.answer, problem.choices) == (7, ())

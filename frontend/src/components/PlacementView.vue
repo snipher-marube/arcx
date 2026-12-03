@@ -5,9 +5,10 @@
 // question and decides when to stop (see backend/services/placement.py).
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
-import { questionText, visualFor } from '../lib/counting.js'
+import { questionText, spokenQuestion, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from '../lib/speech.js'
+import ChoicePad from './ChoicePad.vue'
 import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
 
@@ -30,6 +31,8 @@ const result = computed(() => step.value?.result ?? null)
 
 // Counting and coin problems need their picture on screen to be answered.
 const question = computed(() => questionText(problem.value))
+const spoken = computed(() => spokenQuestion(problem.value))
+const choices = computed(() => problem.value?.choices ?? [])
 
 const problemVisual = computed(() => visualFor(problem.value))
 
@@ -59,7 +62,7 @@ async function run(request) {
     } else {
       stage.value = 'questions'
       announce.value = next.message
-      speak(next.message ? `${next.message} ${question.value}` : question.value)
+      speak(next.message ? `${next.message} ${spoken.value}` : spoken.value)
     }
   } catch (e) {
     error.value = e.message
@@ -84,7 +87,13 @@ function retry() {
 }
 
 function sayQuestion() {
-  speak(question.value, { force: true })
+  speak(spoken.value, { force: true })
+}
+
+// The check doesn't say whether an answer was right, so one tap answers and moves on.
+function choose(i) {
+  answer.value = String(i)
+  check()
 }
 
 onMounted(() => speak(`Hi ${props.learner.nickname}! ${INTRO}`))
@@ -167,11 +176,13 @@ onBeforeUnmount(stop)
         :seed="problem.id"
       />
 
-      <output class="answer" :class="{ empty: !answer }" aria-label="Your answer">
-        {{ answer || '?' }}
-      </output>
-
-      <NumberPad v-model="answer" :disabled="busy" @submit="check" />
+      <ChoicePad v-if="choices.length" :choices="choices" :disabled="busy" @choose="choose" />
+      <template v-else>
+        <output class="answer" :class="{ empty: !answer }" aria-label="Your answer">
+          {{ answer || '?' }}
+        </output>
+        <NumberPad v-model="answer" :disabled="busy" @submit="check" />
+      </template>
     </template>
 
     <div v-else-if="stage === 'done' && result" class="done pop">

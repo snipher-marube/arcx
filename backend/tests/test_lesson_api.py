@@ -45,7 +45,16 @@ def test_new_problem_never_includes_the_answer(client, store):
     res = client.post("/api/lesson/problems", json={"skill_id": "add-within-10"})
     assert res.status_code == 201
     body = res.json()
-    assert set(body) == {"id", "skill_id", "kind", "question", "operands", "story", "can_explain"}
+    assert set(body) == {
+        "id",
+        "skill_id",
+        "kind",
+        "question",
+        "operands",
+        "choices",
+        "story",
+        "can_explain",
+    }
     assert body["skill_id"] == "add-within-10"
     assert body["kind"] == "add"
     assert store.get(body["id"]) is not None
@@ -68,6 +77,24 @@ def test_unknown_skill_is_404(client):
 
 def _answer(client, problem_id, answer):
     return client.post(f"/api/lesson/problems/{problem_id}/answer", json={"answer": answer})
+
+
+def test_choice_problems_are_answered_with_the_position_of_the_choice(client, store):
+    body = client.post("/api/lesson/problems", json={"skill_id": "days-of-week"}).json()
+    assert len(body["choices"]) == 3 and body["operands"] == [
+        store.get(body["id"]).problem.operands[0]
+    ]
+    right = store.get(body["id"]).problem.answer
+    wrong = next(i for i in range(3) if i != right)
+    assert _answer(client, body["id"], wrong).json()["correct"] is False
+    assert _answer(client, body["id"], right).json()["correct"] is True
+    fresh = client.post("/api/lesson/problems", json={"skill_id": "days-of-week"}).json()
+    assert _answer(client, fresh["id"], 7).json()["correct"] is False  # not one of the choices
+
+
+def test_number_problems_have_no_choices(client):
+    body = client.post("/api/lesson/problems", json={"skill_id": "add-within-10"}).json()
+    assert body["choices"] == []
 
 
 def test_correct_first_try(client, store):

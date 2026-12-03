@@ -38,10 +38,12 @@ curl -X POST http://localhost:8000/api/lesson/problems \
 `learner_id` is optional. Without it, the problem is anonymous practice.
 ```json
 { "id": "4f70c7f0c8c4fe84", "skill_id": "add-within-100-with-regrouping",
-  "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "story": false,
+  "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "choices": [], "story": false,
   "can_explain": true }
 ```
 `operands` are the numbers the screen shows, for drawing visuals. For counting problems (`kind: "count"`), the operand is the number of objects to draw, which the child then counts. For coin problems (`kind: "count-money"`), the operands are the coin values in shillings, in the order to draw them. For clock problems (`kind: "read-clock"`), they are the hour and minute the clock shows; the answer is the hour said in the time, so 3:45 (quarter to 4) has answer 4.
+
+Some problems are answered by tapping a word instead of typing a number. Then `choices` lists the words (for days of the week: `"Which day comes after Tuesday?"` with `["Monday", "Wednesday", "Friday"]`), and the answer sent back is the position of the chosen word, 0 for the first. The operand is the day in the question (0 for Monday). For number problems, `choices` is `[]`.
 
 For adding and take-away skills, some problems (`STORY_SHARE`, 30% by default) are word problems that the AI wrote earlier in the background. Then `story` is `true` and `question` is the story. `kind`, `operands` and the answer are still the generated sum's, and the first hint starts by turning the story into that sum ("The story is the sum 60 + 20."). When a skill has no saved stories yet, it gets a plain sum.
 ```json
