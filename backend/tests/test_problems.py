@@ -136,6 +136,13 @@ def test_count_coins_uses_kenyan_coins_and_more_than_ones():
         assert max(p.operands) >= 5, "only KSh 1 coins would be plain counting"
 
 
+def test_count_money_to_100_needs_a_twenty_or_fifty_and_more_than_20():
+    for p in _many("count-money-to-100"):
+        assert set(p.operands) <= {1, 5, 10, 20, 50}
+        assert max(p.operands) >= 20 and len(p.operands) >= 2
+        assert 20 < p.answer <= 100
+
+
 def test_subtract_within_10_always_leaves_something():
     for p in _many("subtract-within-10"):
         a, b = p.operands

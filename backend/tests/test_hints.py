@@ -174,3 +174,19 @@ def test_coin_hints_count_on_from_the_biggest_coin():
         "Count on KSh 1: that makes KSh 16.",
         "So there are 16 shillings altogether.",
     )
+
+
+def test_money_hints_say_note_and_count_on_same_coins_together():
+    problem = Problem("count-money-to-100", "count-money", "?", (1, 20, 50, 1, 20), 92)
+    skill = SKILL_MAP.get(problem.skill_id)
+    nudge = hint_ladder(problem, skill, random.Random(1))[0]
+    assert nudge.text.startswith("Start with the biggest note, KSh 50.")
+
+    from services.hints import _steps
+
+    assert _steps(problem) == (
+        "Start with the biggest note: KSh 50.",
+        "Count on 2 KSh 20 coins: 70, 90.",
+        "Count on 2 KSh 1 coins: 91, 92.",
+        "So there are 92 shillings altogether.",
+    )

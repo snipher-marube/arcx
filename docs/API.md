@@ -160,7 +160,7 @@ Delete the learner and **everything** stored about them. Returns `204`.
 
 ## Placement check
 
-A short adaptive check (at most 12 problems) that finds where a learner really is, so they start at the right level. See [PEDAGOGY.md](PEDAGOGY.md#2-teach-at-the-right-level-not-the-right-grade). No AI is used.
+A short adaptive check (at most 14 problems) that finds where a learner really is, so they start at the right level. See [PEDAGOGY.md](PEDAGOGY.md#2-teach-at-the-right-level-not-the-right-grade). No AI is used.
 
 ### `POST /api/learners/{id}/placement`
 Start a new check. Returns `201` and the first problem. Any unfinished check for this learner is left behind.

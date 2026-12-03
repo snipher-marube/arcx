@@ -84,14 +84,23 @@ describe('other pictures', () => {
 })
 
 describe('coins', () => {
-  it('draws each coin with its value, sized by value, and says them for screen readers', () => {
+  it('draws each coin with its value, and says them for screen readers', () => {
     const w = show('coins', { coins: [10, 5, 1, 1] })
     const coins = w.findAll('.coin')
     expect(coins.map((c) => c.find('.coin-value').text())).toEqual(['10', '5', '1', '1'])
     expect(coins[0].classes()).toContain('ksh-10')
     expect(w.find('figure').attributes('role')).toBe('img')
     expect(w.find('figure').attributes('aria-label')).toBe(
-      'Coins: 10 shillings, 5 shillings, 1 shilling, 1 shilling',
+      'Money: 10 shilling coin, 5 shilling coin, 1 shilling coin, 1 shilling coin',
+    )
+  })
+
+  it('draws KSh 50 as a note', () => {
+    const w = show('coins', { coins: [50, 20] })
+    expect(w.find('.ksh-50').classes()).toContain('note')
+    expect(w.find('.ksh-20').classes()).toContain('coin')
+    expect(w.find('figure').attributes('aria-label')).toBe(
+      'Money: 50 shilling note, 20 shilling coin',
     )
   })
 })

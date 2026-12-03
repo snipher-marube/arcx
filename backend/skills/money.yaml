@@ -18,3 +18,16 @@ skills:
     examples:
       - Kamau has a KSh 10 coin and a KSh 5 coin. How much money does he have?
       - How much money is this? (picture of a KSh 5 coin and three KSh 1 coins)
+
+  - id: count-money-to-100
+    name: Count coins and notes to KSh 100
+    grade: 2
+    requires: [count-coins, add-tens]
+    numbers: { min: 0, max: 100 }
+    description: >
+      Know the KSh 20 coin and the KSh 50 note too, and find amounts up to
+      KSh 100 by starting with the biggest and counting on: in tens, then
+      fives, then ones (KSh 50, KSh 20, KSh 10 and two KSh 1 coins make KSh 82).
+    examples:
+      - Njeri has a KSh 50 note and two KSh 20 coins. How much money does she have?
+      - How much money is this? (picture of a KSh 20 coin, a KSh 10 coin and a KSh 5 coin)

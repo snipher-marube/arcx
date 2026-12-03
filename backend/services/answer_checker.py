@@ -192,7 +192,7 @@ SWAPPED_TENS_ONES = Misconception(
 )
 COUNTED_COINS = Misconception(
     id="counted-coins",
-    feedback="That's how many coins there are. Now let's count the shillings.",
+    feedback="That's how many there are. Now let's count the shillings each one is worth.",
     hint="picture",
     teacher_note=(
         "Counts the coins instead of their value (a KSh 10 and a KSh 5 coin answered 2). "
@@ -202,7 +202,7 @@ COUNTED_COINS = Misconception(
 
 LEFT_OUT_COIN = Misconception(
     id="left-out-coin",
-    feedback="Nearly! Did you count every coin? Start with the biggest one.",
+    feedback="Nearly! Did you count every one? Start with the biggest.",
     hint="picture",
     teacher_note=(
         "Leaves out one coin when adding up money (KSh 10, KSh 5 and KSh 1 counted as 11). "
