@@ -41,7 +41,7 @@ curl -X POST http://localhost:8000/api/lesson/problems \
   "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "story": false,
   "can_explain": true }
 ```
-`operands` are the numbers the screen shows, for drawing visuals. For counting problems (`kind: "count"`), the operand is the number of objects to draw, which the child then counts.
+`operands` are the numbers the screen shows, for drawing visuals. For counting problems (`kind: "count"`), the operand is the number of objects to draw, which the child then counts. For coin problems (`kind: "count-money"`), the operands are the coin values in shillings, in the order to draw them.
 
 For adding and take-away skills, some problems (`STORY_SHARE`, 30% by default) are word problems that the AI wrote earlier in the background. Then `story` is `true` and `question` is the story. `kind`, `operands` and the answer are still the generated sum's, and the first hint starts by turning the story into that sum ("The story is the sum 60 + 20."). When a skill has no saved stories yet, it gets a plain sum.
 ```json
@@ -160,7 +160,7 @@ Delete the learner and **everything** stored about them. Returns `204`.
 
 ## Placement check
 
-A short adaptive check (at most 10 problems) that finds where a learner really is, so they start at the right level. See [PEDAGOGY.md](PEDAGOGY.md#2-teach-at-the-right-level-not-the-right-grade). No AI is used.
+A short adaptive check (at most 12 problems) that finds where a learner really is, so they start at the right level. See [PEDAGOGY.md](PEDAGOGY.md#2-teach-at-the-right-level-not-the-right-grade). No AI is used.
 
 ### `POST /api/learners/{id}/placement`
 Start a new check. Returns `201` and the first problem. Any unfinished check for this learner is left behind.

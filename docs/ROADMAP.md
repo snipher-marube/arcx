@@ -27,12 +27,15 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] Spaced review of mastered skills
 - [x] Subtraction skills (Grades 1–2), misconceptions, hints and take-away pictures
 - [ ] 🟢 Add skills for other sub-strands (money, time, shapes, ...)
+  - [x] Money: count Kenyan coins (Grade 1)
+  - [ ] Money: coins and notes to KSh 100, and giving change (Grades 2–3)
 
 ## v0.4: Child-friendly app
 - [x] Replace the Vite starter page with the lesson screen: one problem, big number buttons, instant feedback
 - [x] Visual tools: counters, ten-frames, number line, base-ten blocks
 - [x] Friendly emoji to count (mangoes, goats, balls...), tapped one by one to count them
-- [ ] Visual tools: Kenyan coins, and moving counters (not just tapping)
+- [x] Visual tools: Kenyan coins
+- [ ] Visual tools: moving counters (not just tapping)
 - [x] Hint ladder in the UI
 - [x] Frontend test setup (Vitest), with tests for read-aloud text and focus handling
 - [x] Component tests (Vue Test Utils, happy-dom) for the number pad, visuals, lesson, placement and learner screens

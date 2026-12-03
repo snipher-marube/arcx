@@ -1,0 +1,20 @@
+# Skills for the CBE sub-strand "Money" (strand: Measurement).
+# Skills are listed in the order they are usually taught.
+# How to read and edit this file: see docs/SKILLS.md
+
+strand: measurement
+substrand: money
+
+skills:
+  - id: count-coins
+    name: Count Kenyan coins
+    grade: 1
+    requires: [add-within-10]
+    numbers: { min: 0, max: 20 }
+    description: >
+      Know the KSh 1, KSh 5 and KSh 10 coins, and find how much money a few
+      coins make by starting with the biggest coin and counting on
+      (KSh 10, KSh 5 and two KSh 1 coins make KSh 17).
+    examples:
+      - Kamau has a KSh 10 coin and a KSh 5 coin. How much money does he have?
+      - How much money is this? (picture of a KSh 5 coin and three KSh 1 coins)

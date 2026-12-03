@@ -3,7 +3,7 @@
 // ask for hints, and move on. The answer is checked by the backend.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
-import { questionText } from '../lib/counting.js'
+import { questionText, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from '../lib/speech.js'
 import HintPanel from './HintPanel.vue'
@@ -37,14 +37,10 @@ const canExplain = computed(
   () => problem.value?.can_explain && result.value && !result.value.correct && !explainTried.value,
 )
 
-// Counting problems need the objects on screen; the child counts them.
+// Counting and coin problems need their picture on screen to be answered.
 const question = computed(() => questionText(problem.value))
 
-const problemVisual = computed(() =>
-  problem.value?.kind === 'count'
-    ? { type: 'objects', params: { count: problem.value.operands[0] } }
-    : null,
-)
+const problemVisual = computed(() => visualFor(problem.value))
 
 async function nextProblem() {
   busy.value = true

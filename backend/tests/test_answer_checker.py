@@ -65,6 +65,10 @@ def _mistake(problem: Problem, given: int) -> str | None:
         (_p("count-ones", (47,), 7), 4, "swapped-tens-ones"),
         (_p("compose-number", (3, 4), 34), 7, "added-tens-and-ones"),
         (_p("compose-number", (3, 4), 34), 43, "reversed-digits"),
+        # Money
+        (_p("count-money", (10, 5, 1), 16), 3, "counted-coins"),
+        (_p("count-money", (10, 5, 1), 16), 6, "left-out-coin"),
+        (_p("count-money", (10, 5, 1), 16), 15, "left-out-coin"),
     ],
 )
 def test_recognises_mistake(problem, given, expected):

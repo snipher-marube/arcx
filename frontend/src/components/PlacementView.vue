@@ -5,7 +5,7 @@
 // question and decides when to stop (see backend/services/placement.py).
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
-import { questionText } from '../lib/counting.js'
+import { questionText, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from '../lib/speech.js'
 import NumberPad from './NumberPad.vue'
@@ -28,14 +28,10 @@ const busy = ref(false)
 const problem = computed(() => step.value?.problem ?? null)
 const result = computed(() => step.value?.result ?? null)
 
-// Counting problems need the objects on screen; the child counts them.
+// Counting and coin problems need their picture on screen to be answered.
 const question = computed(() => questionText(problem.value))
 
-const problemVisual = computed(() =>
-  problem.value?.kind === 'count'
-    ? { type: 'objects', params: { count: problem.value.operands[0] } }
-    : null,
-)
+const problemVisual = computed(() => visualFor(problem.value))
 
 const knownCount = computed(() => result.value?.known_skills.length ?? 0)
 

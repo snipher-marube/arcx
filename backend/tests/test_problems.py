@@ -52,6 +52,8 @@ def _expected_answer(p: Problem) -> int:
         case "compose-number":
             tens, ones = p.operands
             return tens * 10 + ones
+        case "count-money":
+            return sum(p.operands)
     raise AssertionError(f"unknown kind {p.kind!r}")
 
 
@@ -125,6 +127,13 @@ def test_with_regrouping_means_ones_add_to_10_or_more():
         a, b = p.operands
         assert 10 <= a <= 99 and 10 <= b <= 99
         assert a % 10 + b % 10 >= 10
+
+
+def test_count_coins_uses_kenyan_coins_and_more_than_ones():
+    for p in _many("count-coins"):
+        assert set(p.operands) <= {1, 5, 10}
+        assert len(p.operands) >= 2
+        assert max(p.operands) >= 5, "only KSh 1 coins would be plain counting"
 
 
 def test_subtract_within_10_always_leaves_something():

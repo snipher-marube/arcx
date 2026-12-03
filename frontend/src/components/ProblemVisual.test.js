@@ -82,3 +82,16 @@ describe('other pictures', () => {
     expect(w.find('figure').attributes('aria-label')).toBe('1 ten and 1 one')
   })
 })
+
+describe('coins', () => {
+  it('draws each coin with its value, sized by value, and says them for screen readers', () => {
+    const w = show('coins', { coins: [10, 5, 1, 1] })
+    const coins = w.findAll('.coin')
+    expect(coins.map((c) => c.find('.coin-value').text())).toEqual(['10', '5', '1', '1'])
+    expect(coins[0].classes()).toContain('ksh-10')
+    expect(w.find('figure').attributes('role')).toBe('img')
+    expect(w.find('figure').attributes('aria-label')).toBe(
+      'Coins: 10 shillings, 5 shillings, 1 shilling, 1 shilling',
+    )
+  })
+})

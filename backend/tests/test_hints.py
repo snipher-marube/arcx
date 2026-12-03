@@ -14,7 +14,7 @@ from services.problems import Problem, generate_problem
 from services.skill_map import load_skill_map
 
 SKILL_MAP = load_skill_map()
-VISUAL_TYPES = {"objects", "ten-frame", "number-line", "base-ten"}
+VISUAL_TYPES = {"objects", "ten-frame", "number-line", "base-ten", "coins"}
 
 
 def _numbers_in(text: str) -> set[int]:
@@ -50,7 +50,8 @@ def test_picture_has_a_known_visual(skill):
     for _, ladder in _ladders(skill, runs=50):
         visual = ladder[1].visual
         assert visual is not None and visual.type in VISUAL_TYPES
-        assert all(isinstance(v, int) and v >= 0 for v in visual.params.values())
+        numbers = [n for v in visual.params.values() for n in (v if isinstance(v, list) else [v])]
+        assert all(isinstance(n, int) and n >= 0 for n in numbers)
 
 
 @pytest.mark.parametrize("skill", list(SKILL_MAP), ids=lambda s: s.id)
@@ -154,3 +155,22 @@ def test_take_away_pictures():
         "take_tens": 1,
         "take_ones": 7,
     }
+
+
+def test_coin_hints_count_on_from_the_biggest_coin():
+    problem = Problem("count-coins", "count-money", "?", (1, 10, 5, 1), 17)
+    skill = SKILL_MAP.get(problem.skill_id)
+    nudge, picture, _ = hint_ladder(problem, skill, random.Random(1))
+    assert "KSh 10" in nudge.text
+    assert picture.visual.type == "coins"
+    assert picture.visual.params == {"coins": [10, 5, 1, 1]}
+
+    example = Problem("count-coins", "count-money", "?", (5, 10, 1), 16)
+    from services.hints import _steps
+
+    assert _steps(example) == (
+        "Start with the biggest coin: KSh 10.",
+        "Count on KSh 5: that makes KSh 15.",
+        "Count on KSh 1: that makes KSh 16.",
+        "So there are 16 shillings altogether.",
+    )
