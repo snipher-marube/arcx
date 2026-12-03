@@ -20,3 +20,33 @@ skills:
     examples:
       - Which shape is this? (a turned triangle; circle, triangle or square)
       - Which shape is this? (a square; square, rectangle or circle)
+
+  - id: count-sides-corners
+    name: Count sides and corners
+    grade: 2
+    requires: [name-shapes]
+    # The numbers are the shape (0 circle, 1 triangle, 2 square, 3 rectangle,
+    # 4 pentagon, 5 hexagon), its turn in steps of 15 degrees (0 to 23), and
+    # whether to count corners (1) or straight sides (0).
+    numbers: { min: 0, max: 23 }
+    description: >
+      Count the straight sides or the corners of a flat shape, going round once
+      without counting the first one twice. A circle has none. Shapes include
+      the pentagon and hexagon, so counting matters more than knowing the name.
+    examples:
+      - How many corners does this shape have? (a turned pentagon; 5)
+      - How many straight sides does this shape have? (a triangle; 3)
+
+  - id: describe-shapes
+    name: Describe shapes by sides and corners
+    grade: 3
+    requires: [count-sides-corners]
+    # The number is the shape (0 circle to 5 hexagon), as in count-sides-corners.
+    numbers: { min: 0, max: 5 }
+    description: >
+      Name a shape from what it is like: how many straight sides and corners,
+      and whether its sides are the same length. Tells a square from a
+      rectangle and a pentagon from a hexagon. Answered by tapping the name.
+    examples:
+      - I have 5 straight sides and 5 corners. What shape am I? (pentagon)
+      - I have 4 straight sides, and they are all the same length. What shape am I? (square)

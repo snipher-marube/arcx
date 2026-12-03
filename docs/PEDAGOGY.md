@@ -70,7 +70,7 @@ Many Grade 3 learners are still working at a Grade 1 level in maths. A short, fr
 
 How the placement check works (`backend/services/placement.py`):
 
-- It is **short**: at most 10 problems, and usually fewer. It starts with a Grade 1 skill, then asks about skills near the middle of what is still unknown, and moves **up** after two right answers in a row, or **down** after one wrong answer.
+- It is **short**: at most 10 problems, and usually fewer. It starts with a Grade 1 skill, then asks about skills near the middle of what is still unknown, and moves **up** after two right answers in a row, or **down** after one wrong answer: after a wrong answer it asks only below that grade while anything there is still unknown.
 - Two right answers mark the skill **and everything it needs** as known. One wrong answer marks the skill **and everything that builds on it** as not known yet.
 - It **stops early after 3 wrong answers**, so a child who is struggling isn't put off. They simply start at the beginning.
 - The child is **not told** whether each answer was right, and there are no hints. It's for finding the right level, not for marking.
@@ -140,6 +140,8 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | 8 o'clock to 11 o'clock | 4 | Counts the hour numbers, not the hours between them | One jump per hour; count the jumps | Built |
 | The day after Tuesday | Monday | Mixes up before and after | Say the days in order with day cards in a line; 'after' is a step forward | Built |
 | A square | rectangle | Mixes up squares and rectangles | Measure the sides with a strip of paper: a square's 4 sides all match | Built |
+| I have 5 straight sides | hexagon | Mixes up pentagons and hexagons | Count the sides of real things: a hexagon has 6, like a honeycomb cell | Built |
+| Corners of a pentagon | 6 | Counts the first corner again on the way round | Mark the first corner; stop when you reach the mark | Built |
 | ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children | Planned |
 
 The built rules, with their feedback, are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.

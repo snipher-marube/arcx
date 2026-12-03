@@ -197,25 +197,74 @@ def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
 
 # --- Shapes -------------------------------------------------------------------
 
-SHAPES = ("circle", "triangle", "square", "rectangle")
-_MIX_UP = {2: 3, 3: 2}  # a square and a rectangle are the usual mix-up
+SHAPES = ("circle", "triangle", "square", "rectangle", "pentagon", "hexagon")
+NAMED_IN_GRADE_1 = 4  # circle to rectangle; pentagons and hexagons come in Grade 3
+SIDES = (0, 3, 4, 4, 5, 6)  # straight sides, and so corners, of each shape
+_MIX_UP = {2: 3, 3: 2, 4: 5, 5: 4}  # square and rectangle; pentagon and hexagon
 
 
-@generator("name-shapes")
-def _name_shapes(skill: Skill, rng: random.Random) -> Problem:
-    shape = rng.randrange(len(SHAPES))
+def _turn(shape: int, rng: random.Random) -> int:
     # Turned more often than not: children who only know the "standing up"
     # picture of a shape don't know the shape yet. A circle has no turn to show.
-    turn = 0 if shape == 0 or rng.random() < 0.3 else rng.randint(1, 23)
-    others = [s for s in range(len(SHAPES)) if s != shape]
+    return 0 if shape == 0 or rng.random() < 0.3 else rng.randint(1, 23)
+
+
+def _shape_choices(shape: int, count: int, rng: random.Random) -> list[int]:
+    """The shape, its usual mix-up and one more, shuffled."""
+    others = [s for s in range(count) if s != shape]
     first = _MIX_UP.get(shape, rng.choice(others))
     second = rng.choice([s for s in others if s != first])
     choices = [shape, first, second]
     rng.shuffle(choices)
+    return choices
+
+
+@generator("name-shapes")
+def _name_shapes(skill: Skill, rng: random.Random) -> Problem:
+    shape = rng.randrange(NAMED_IN_GRADE_1)
+    choices = _shape_choices(shape, NAMED_IN_GRADE_1, rng)
     words = tuple(SHAPES[s] for s in choices)
     return Problem(
-        skill.id, "name-shape", "Which shape is this?", (shape, turn), choices.index(shape), words
+        skill.id,
+        "name-shape",
+        "Which shape is this?",
+        (shape, _turn(shape, rng)),
+        choices.index(shape),
+        words,
     )
+
+
+@generator("count-sides-corners")
+def _count_sides_corners(skill: Skill, rng: random.Random) -> Problem:
+    # A circle now and then: "no corners" is an answer too.
+    shape = 0 if rng.random() < 0.1 else rng.randint(1, len(SHAPES) - 1)
+    corners = rng.randint(0, 1)  # 1: count corners; 0: count straight sides
+    what = "corners" if corners else "straight sides"
+    question = f"How many {what} does this shape have?"
+    return Problem(
+        skill.id, "count-sides", question, (shape, _turn(shape, rng), corners), SIDES[shape]
+    )
+
+
+# What a shape says about itself in a riddle: its sides and corners, never its name.
+SHAPE_CLUES = (
+    "I am round. I have no corners and no straight sides.",
+    "I have 3 straight sides and 3 corners.",
+    "I have 4 straight sides, and they are all the same length.",
+    "I have 4 straight sides: 2 long sides and 2 short sides.",
+    "I have 5 straight sides and 5 corners.",
+    "I have 6 straight sides and 6 corners.",
+)
+assert len(SHAPE_CLUES) == len(SHAPES)
+
+
+@generator("describe-shapes")
+def _describe_shapes(skill: Skill, rng: random.Random) -> Problem:
+    shape = rng.randrange(len(SHAPES))
+    choices = _shape_choices(shape, len(SHAPES), rng)
+    question = f"{SHAPE_CLUES[shape]} What shape am I?"
+    words = tuple(SHAPES[s] for s in choices)
+    return Problem(skill.id, "shape-riddle", question, (shape,), choices.index(shape), words)
 
 
 # --- Time ---------------------------------------------------------------------

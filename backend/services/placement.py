@@ -10,7 +10,9 @@ It works on the skill map like a friendly game of "higher or lower":
 2. **Two right answers** in a row: the learner knows that skill, and every skill it
    needs (its prerequisites, all the way down). Move up.
 3. **One wrong answer**: they don't know it yet, nor any skill that builds on it.
-   Move down. One wrong answer is enough, so a child is never stuck on a skill
+   Move down: from then on, ask only below that grade while any skill there is
+   undecided (a Grade 1 child isn't asked one Grade 2 question after another,
+   and stopped as "struggling"). One wrong answer is enough, so a child is never stuck on a skill
    that is too hard.
 4. Stop when every skill is decided, after MAX_PROBLEMS problems, or early after
    MAX_WRONG wrong answers, so a child who is struggling isn't put off.
@@ -77,6 +79,7 @@ def placement_state(
     wrong = 0
     asking: str | None = None  # the skill being checked right now
     right_in_a_row = 0
+    ceiling: int | None = None  # the lowest grade answered wrong so far
 
     def undecided() -> list[str]:
         return [s for s in order if s not in known and s not in not_known]
@@ -95,6 +98,10 @@ def placement_state(
             # A gentle start: the first question is always from the lowest grade.
             lowest = min(skill_map.get(s).grade for s in candidates)
             candidates = [s for s in candidates if skill_map.get(s).grade == lowest]
+        elif ceiling is not None:
+            # Move down: after a wrong answer, ask below that grade while there is any.
+            lower = [s for s in candidates if skill_map.get(s).grade < ceiling]
+            candidates = lower or candidates
         # max() keeps the first of equal scores, so ties go to the easier skill.
         return max(candidates, key=settles) if candidates else None
 
@@ -112,6 +119,8 @@ def placement_state(
                 asking, right_in_a_row = None, 0
         else:
             wrong += 1
+            grade = skill_map.get(expected).grade
+            ceiling = grade if ceiling is None else min(ceiling, grade)
             not_known.update({expected, *above[expected]})
             asking, right_in_a_row = None, 0
 

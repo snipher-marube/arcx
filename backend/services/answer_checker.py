@@ -199,6 +199,24 @@ SQUARE_OR_RECTANGLE = Misconception(
         "Measure the sides with a strip of paper: a square's 4 sides all match."
     ),
 )
+PENTAGON_OR_HEXAGON = Misconception(
+    id="pentagon-or-hexagon",
+    feedback="Close. A pentagon has 5 sides and a hexagon has 6. How many sides does it say?",
+    hint="picture",
+    teacher_note=(
+        "Mixes up pentagons and hexagons (5 sides called a hexagon). "
+        "Count the sides of real things: a hexagon has 6, like a honeycomb cell."
+    ),
+)
+COUNTED_FIRST_TWICE = Misconception(
+    id="counted-first-twice",
+    feedback="Nearly! Did you count the first one again when you got back to it?",
+    hint="picture",
+    teacher_note=(
+        "Counts the first side or corner again on the way round (6 for a pentagon). "
+        "Put a mark on the first one and stop when you reach the mark."
+    ),
+)
 
 DAY_WRONG_DIRECTION = Misconception(
     id="day-wrong-direction",
@@ -397,10 +415,19 @@ def _forgot_to_take_ten(p: Problem, g: int) -> bool:
     return p.operands[0] >= 20 and oa < ob and g == (ta - tb) * 10 + (10 + oa - ob)
 
 
-def _chose_square_mix_up(p: Problem, g: int) -> bool:
-    """A square called a rectangle, or a rectangle called a square."""
-    mix_up = {"square": "rectangle", "rectangle": "square"}.get(SHAPES[p.operands[0]])
-    return 0 <= g < len(p.choices) and p.choices[g] == mix_up
+_FOUR_SIDES = {"square", "rectangle"}
+_SHAPE_MIX_UPS = {
+    "square": "rectangle",
+    "rectangle": "square",
+    "pentagon": "hexagon",
+    "hexagon": "pentagon",
+}
+
+
+def _chose_mix_up(p: Problem, g: int, shapes: set[str]) -> bool:
+    """The shape (one of `shapes`) called by the name of its usual mix-up."""
+    shape = SHAPES[p.operands[0]]
+    return shape in shapes and 0 <= g < len(p.choices) and p.choices[g] == _SHAPE_MIX_UPS[shape]
 
 
 def _chose_day(p: Problem, g: int, step: int) -> bool:
@@ -490,7 +517,12 @@ RULES: dict[str, list[Rule]] = {
         (SWAPPED_TENS_ONES, lambda p, g: g == p.operands[0] // 10),
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
     ],
-    "name-shape": [(SQUARE_OR_RECTANGLE, lambda p, g: _chose_square_mix_up(p, g))],
+    "name-shape": [(SQUARE_OR_RECTANGLE, lambda p, g: _chose_mix_up(p, g, _FOUR_SIDES))],
+    "count-sides": [(COUNTED_FIRST_TWICE, lambda p, g: p.answer > 0 and g == p.answer + 1)],
+    "shape-riddle": [
+        (SQUARE_OR_RECTANGLE, lambda p, g: _chose_mix_up(p, g, _FOUR_SIDES)),
+        (PENTAGON_OR_HEXAGON, lambda p, g: _chose_mix_up(p, g, {"pentagon", "hexagon"})),
+    ],
     "day-after": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1))],
     "day-before": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1))],
     "read-clock": [

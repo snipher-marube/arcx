@@ -136,7 +136,8 @@ function handsInWords({ hour, minute }) {
 const tensOnes = (tens, ones) =>
   `${tens} ${tens === 1 ? 'ten' : 'tens'} and ${ones} ${ones === 1 ? 'one' : 'ones'}`
 
-// Flat shapes, drawn round the middle of a 200 by 200 box and turned in steps of
+// Flat shapes (circle, triangle, square, rectangle, pentagon, hexagon), drawn
+// round the middle of a 200 by 200 box and turned in steps of
 // 15 degrees. The rectangle is clearly longer than it is wide, so it can't be
 // taken for a square.
 const CORNERS = [
@@ -144,6 +145,8 @@ const CORNERS = [
   [[0, -54], [62, 54], [-62, 54]], // centred top to bottom, so it sits in the middle
   [[-56, -56], [56, -56], [56, 56], [-56, 56]],
   [[-78, -40], [78, -40], [78, 40], [-78, 40]],
+  [[0, -63], [67, -15], [41, 63], [-41, 63], [-67, -15]], // pentagon
+  [[0, -70], [61, -35], [61, 35], [0, 70], [-61, 35], [-61, -35]], // hexagon
 ]
 
 const shape = computed(() => {
