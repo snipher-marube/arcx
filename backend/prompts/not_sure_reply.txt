@@ -1,0 +1,12 @@
+# What the tutor says when it can't check an answer.
+#
+# Teachers and parents can edit this file. Lines starting with # are notes and
+# are never shown. It is shown instead of the AI's explanation whenever the
+# code can't confirm the answer is right: the question isn't written as a sum
+# (word problems aren't checked yet), or the AI got it wrong. So a child never
+# sees maths that wasn't checked. Keep it short and kind.
+# Changes are used on the next question, with no restart needed.
+#
+# Never ask the child for personal details here. See docs/CHILD_SAFETY.md.
+
+I can't check that one yet. Try writing it as a sum, like 3 + 4 or 10 - 6. You can also ask your teacher!

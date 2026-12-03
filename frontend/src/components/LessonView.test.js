@@ -239,6 +239,20 @@ describe('LessonView "My path"', () => {
   })
 })
 
+describe('LessonView "Ask a question"', () => {
+  it('opens the question screen and comes back to the same problem', async () => {
+    const w = await lesson()
+    await pressDigits(w, '7')
+    await button(w, 'Ask a question').trigger('click')
+    expect(w.find('.ask').exists()).toBe(true)
+    expect(w.find('.lesson').isVisible()).toBe(false)
+    await button(w, 'Back to my lesson').trigger('click')
+    expect(w.find('.ask').exists()).toBe(false)
+    expect(api.newProblem).toHaveBeenCalledTimes(1)
+    expect(w.find('.answer').text()).toContain('7')
+  })
+})
+
 describe('LessonView celebration', () => {
   const pathWith = (status) => ({
     skills: [{ id: 'add-within-10', name: 'Add within 10', grade: 1, substrand: 'addition', status }],

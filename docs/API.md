@@ -255,7 +255,13 @@ Whether a newer version is out, for the "For teachers and parents" section. Only
 "Update now" on Windows: downloads the new installer, checks it against the release's `SHA256SUMS`, runs it over this version and closes the app; the installer starts the new version. Returns `202` and works in the background: watch `install` in `GET /api/update`. `400` where it can't work (Linux, or not the installed app), `409` when there is nothing newer or an update is already running. See `backend/services/update_installer.py`.
 
 ## `POST /api/tutor/ask`
-Ask the tutor a free maths question. This is the secondary "ask a question" mode. The main lesson API is planned (see [ROADMAP.md](ROADMAP.md)).
+Ask the tutor a free maths question. This is the "Ask a question" screen (❓ in a lesson). **Show the child `reply`**: it never contains maths that wasn't checked in code.
+
+How a question is answered, in order:
+1. **No numbers:** a fixed reply from `backend/prompts/off_topic_reply.txt`. The model isn't asked.
+2. **Not written as a sum** (a word problem, say): a fixed reply from `backend/prompts/not_sure_reply.txt` asking for a sum. Word problems can't be checked yet, so the model isn't asked.
+3. **One adding or take-away sum** (`7 + 5`, `63 - 28`): explained in code, instantly (`services/typed_sums.py`). Sums shaped like a lesson's get the lesson's method (make 10, back through 10, tens and ones); others get the answer. The model isn't asked: it took about a minute on a laptop, and its steps could be muddled even when its answer was right.
+4. **Anything else** (`3 * 4`): the model explains, and code checks its final answer. `reply` is the explanation only if the answer is right; otherwise the not-sure reply. `explanation` always has what the model wrote, for teachers and debugging.
 
 **Request**
 
@@ -267,18 +273,26 @@ Ask the tutor a free maths question. This is the secondary "ask a question" mode
 ```bash
 curl -X POST http://localhost:8000/api/tutor/ask \
   -H "Content-Type: application/json" \
-  -d '{"question": "What is 14 + 5?"}'
+  -d '{"question": "What is 7 + 5?"}'
 ```
 
 **Response `200`**
 ```json
-{ "explanation": "Let's count on from 14: 15, 16, 17, 18, 19. ... = 19" }
+{
+  "reply": "7 needs 3 more to make 10.\nTake 3 from 5. That leaves 2.\n10 + 2 = 12.\nSo 7 + 5 = 12.",
+  "explanation": "7 needs 3 more to make 10.\nTake 3 from 5. That leaves 2.\n10 + 2 = 12.\nSo 7 + 5 = 12.",
+  "model_answer": null,
+  "correct_answer": null,
+  "is_correct": null,
+  "verification_note": "An adding or take-away sum: explained in code, not by the model"
+}
 ```
 
 **No numbers in the question:** the model is not called. The reply is fixed text from `backend/prompts/off_topic_reply.txt`, still with status `200`:
 ```json
 {
-  "explanation": "I'm your maths helper! Ask me a question with numbers in it, like \"What is 7 + 5?\" ...",
+  "reply": "I'm your maths helper! Ask me a sum with numbers in it, like \"What is 7 + 5?\" ...",
+  "explanation": "I'm your maths helper! Ask me a sum with numbers in it, like \"What is 7 + 5?\" ...",
   "model_answer": null,
   "correct_answer": null,
   "is_correct": null,

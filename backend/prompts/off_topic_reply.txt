@@ -7,4 +7,4 @@
 #
 # Never ask the child for personal details here. See docs/CHILD_SAFETY.md.
 
-I'm your maths helper! Ask me a question with numbers in it, like "What is 7 + 5?" or "Amina has 3 mangoes and gets 4 more. How many does she have?"
+I'm your maths helper! Ask me a sum with numbers in it, like "What is 7 + 5?" or "What is 20 - 8?"

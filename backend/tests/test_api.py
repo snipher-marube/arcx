@@ -22,15 +22,16 @@ def test_health():
 
 def test_ask_returns_explanation(monkeypatch):
     async def fake_generate(question: str, grade: int = 2) -> str:
-        return f"Grade {grade}: 2 + 3 = 5"
+        return f"Grade {grade}: 3 * 4 = 12"
 
     monkeypatch.setattr(routers.tutor, "generate_tutor_response", fake_generate)
-    res = client.post("/api/tutor/ask", json={"question": "What is 2 + 3?"})
+    res = client.post("/api/tutor/ask", json={"question": "What is 3 * 4?"})
     assert res.status_code == 200
     assert res.json() == {
-        "explanation": "Grade 2: 2 + 3 = 5",
-        "model_answer": 5.0,
-        "correct_answer": 5.0,
+        "reply": "Grade 2: 3 * 4 = 12",
+        "explanation": "Grade 2: 3 * 4 = 12",
+        "model_answer": 12.0,
+        "correct_answer": 12.0,
         "is_correct": True,
         "verification_note": "ok",
     }
