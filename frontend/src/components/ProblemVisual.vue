@@ -422,6 +422,33 @@ const label = computed(() => {
   line-height: 1;
 }
 
+/* Phones: five counters in a row must fit, or some scroll out of sight while counting.
+   Tighter padding, and counters down to 44px: still a comfortable finger target. */
+@media (max-width: 480px) {
+  .visual {
+    padding: 0.5rem;
+  }
+
+  .things {
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .thing {
+    /* shortcut: 130px is everything beside the counters (app, page and box padding, gaps)
+       at phone sizes; recheck if those paddings change. Below 340px wide it still scrolls. */
+    --fit: clamp(44px, calc((100vw - 130px) / 5), 3rem);
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: var(--fit);
+    block-size: var(--fit);
+  }
+
+  .emoji {
+    font-size: calc(var(--fit) * 0.72);
+  }
+}
+
 .thing.counted .emoji {
   opacity: 0.55;
 }
