@@ -33,6 +33,8 @@ const newSkill = ref('')
 const allDone = ref(false)
 const error = ref('')
 const busy = ref(false)
+const celebration = ref('') // the name of a skill just learned, while its moment shows
+let celebrated = null // the skill already celebrated, so it's only celebrated once
 const showPath = ref(false) // "My path" is open; the lesson waits underneath
 
 const solved = computed(() => result.value?.correct === true)
@@ -64,6 +66,17 @@ async function nextProblem() {
     }
     // A review is a quick visit to an old skill; coming back from it isn't a new skill.
     const previous = learningSkill.value
+    if (previous && next.skill_id !== previous && previous !== celebrated) {
+      const learned = await justLearned(previous)
+      if (learned) {
+        celebrated = previous
+        celebration.value = learned
+        feedback.value = `You learned ${learned}!`
+        speak(`Well done! ${feedback.value}`)
+        return
+      }
+    }
+    celebration.value = ''
     newSkill.value = !next.review && previous && previous !== next.skill_id ? next.name : ''
     if (!next.review) learningSkill.value = next.skill_id
     skill.value = next
@@ -81,6 +94,17 @@ async function nextProblem() {
     error.value = e.message
   } finally {
     busy.value = false
+  }
+}
+
+// The skill's name if it is mastered now. The lesson moves on to another skill when
+// one is mastered, but also for a quick review, so ask rather than guess.
+async function justLearned(skillId) {
+  try {
+    const skill = (await api.path(props.learner.id)).skills.find((s) => s.id === skillId)
+    return skill?.status === 'mastered' ? skill.name : ''
+  } catch {
+    return '' // no celebration is better than a stuck lesson
   }
 }
 
@@ -183,6 +207,18 @@ onBeforeUnmount(stop)
     <div v-if="allDone" class="done pop">
       <p class="big">🎉</p>
       <h1>{{ feedback }}</h1>
+    </div>
+
+    <div v-else-if="celebration" class="done celebrate">
+      <p class="big star" aria-hidden="true">⭐</p>
+      <h1>You learned {{ celebration }}!</h1>
+      <p>You get a new star on your path.</p>
+      <div class="actions">
+        <button type="button" class="primary" :disabled="busy" @click="nextProblem">
+          Keep going →
+        </button>
+        <button type="button" @click="showPath = true">See my path</button>
+      </div>
     </div>
 
     <template v-else-if="problem">
@@ -463,6 +499,28 @@ onBeforeUnmount(stop)
 .big {
   font-size: 4rem;
   margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .star {
+    animation: star 700ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @keyframes star {
+    from {
+      transform: scale(0.3) rotate(-30deg);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.2) rotate(8deg);
+    }
+  }
 }
 
 .error {

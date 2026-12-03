@@ -238,3 +238,61 @@ describe('LessonView "My path"', () => {
     expect(w.find('.answer').text()).toContain('7')
   })
 })
+
+describe('LessonView celebration', () => {
+  const pathWith = (status) => ({
+    skills: [{ id: 'add-within-10', name: 'Add within 10', grade: 1, substrand: 'addition', status }],
+    working_on: 'make-10',
+  })
+  const solveAndNext = async (w) => {
+    await pressDigits(w, '7')
+    await button(w, 'Check').trigger('click')
+    await flushPromises()
+    await button(w, 'Next problem').trigger('click')
+    await flushPromises()
+  }
+
+  it('celebrates a skill once it is learned, then moves on to the new skill', async () => {
+    api.nextSkill
+      .mockResolvedValueOnce(skill('add-within-10', 'Add within 10'))
+      .mockResolvedValue(skill('make-10', 'Make 10'))
+    api.answer.mockResolvedValue({ correct: true, feedback: 'Well done!', next_hint: null, attempts: 1 })
+    api.path.mockResolvedValue(pathWith('mastered'))
+    const w = await lesson()
+
+    await solveAndNext(w)
+    expect(w.find('.celebrate h1').text()).toBe('You learned Add within 10!')
+    expect(api.newProblem).toHaveBeenCalledTimes(1) // the next problem waits
+
+    await button(w, 'Keep going').trigger('click')
+    await flushPromises()
+    expect(w.find('.celebrate').exists()).toBe(false)
+    expect(w.find('.new-skill').text()).toBe('New skill!')
+    expect(api.path).toHaveBeenCalledTimes(1) // celebrated once
+  })
+
+  it('opens the path from the celebration', async () => {
+    api.nextSkill
+      .mockResolvedValueOnce(skill('add-within-10', 'Add within 10'))
+      .mockResolvedValue(skill('make-10', 'Make 10'))
+    api.answer.mockResolvedValue({ correct: true, feedback: 'Well done!', next_hint: null, attempts: 1 })
+    api.path.mockResolvedValue(pathWith('mastered'))
+    const w = await lesson()
+    await solveAndNext(w)
+    await button(w, 'See my path').trigger('click')
+    await flushPromises()
+    expect(w.find('.skill-path').exists()).toBe(true)
+  })
+
+  it('does not celebrate a quick review, when the skill is not learned yet', async () => {
+    api.nextSkill
+      .mockResolvedValueOnce(skill('add-within-10', 'Add within 10'))
+      .mockResolvedValue(skill('count-to-20', 'Count objects to 20', { review: true, status: 'mastered' }))
+    api.answer.mockResolvedValue({ correct: true, feedback: 'Well done!', next_hint: null, attempts: 1 })
+    api.path.mockResolvedValue(pathWith('practising'))
+    const w = await lesson()
+    await solveAndNext(w)
+    expect(w.find('.celebrate').exists()).toBe(false)
+    expect(w.find('.review-badge').exists()).toBe(true)
+  })
+})
