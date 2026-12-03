@@ -156,3 +156,23 @@ def test_database_rejects_orphan_answers(db):
             "INSERT INTO attempts (problem_id, given, correct, created_at) "
             "VALUES ('x', 1, 0, 'now')"
         )
+
+
+# --- Skill path -----------------------------------------------------------------
+
+
+def test_path_lists_every_skill_in_order_with_its_status(db):
+    lid = _create().json()["id"]
+    path = client.get(f"/api/learners/{lid}/path").json()
+    skills = path["skills"]
+    assert [s["id"] for s in skills] == [s["id"] for s in client.get("/api/lesson/skills").json()]
+    assert {s["status"] for s in skills} == {"not-started"}
+    assert path["working_on"] == skills[0]["id"]
+
+    _practise(db, lid)
+    after = client.get(f"/api/learners/{lid}/path").json()["skills"]
+    assert {s["id"]: s["status"] for s in after}["add-within-10"] == "practising"
+
+
+def test_path_404_for_unknown_learner():
+    assert client.get("/api/learners/999/path").status_code == 404

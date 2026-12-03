@@ -5,7 +5,7 @@ import LessonView from './LessonView.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { nextSkill: vi.fn(), newProblem: vi.fn(), answer: vi.fn(), hints: vi.fn(), explain: vi.fn() },
+  api: { nextSkill: vi.fn(), newProblem: vi.fn(), answer: vi.fn(), hints: vi.fn(), explain: vi.fn(), path: vi.fn() },
 }))
 
 const LEARNER = { id: 1, nickname: 'Amani', avatar: 'zebra' }
@@ -219,5 +219,22 @@ describe('LessonView', () => {
     await button(w, 'Try again').trigger('click')
     await flushPromises()
     expect(w.find('h1.question').text()).toBe('3 + 4 = ?')
+  })
+})
+
+describe('LessonView "My path"', () => {
+  it('opens the path and comes back to the same problem', async () => {
+    api.path.mockResolvedValue({ skills: [{ id: 'add-within-10', name: 'Add within 10', grade: 1, substrand: 'addition', status: 'practising' }], working_on: 'add-within-10' })
+    const w = await lesson()
+    await pressDigits(w, '7')
+    await button(w, 'My path').trigger('click')
+    await flushPromises()
+    expect(w.find('.skill-path').exists()).toBe(true)
+    expect(w.find('.lesson').isVisible()).toBe(false)
+    await button(w, 'Back to my lesson').trigger('click')
+    expect(w.find('.skill-path').exists()).toBe(false)
+    expect(w.find('.lesson').isVisible()).toBe(true)
+    expect(api.newProblem).toHaveBeenCalledTimes(1) // still the same problem
+    expect(w.find('.answer').text()).toContain('7')
   })
 })
