@@ -140,9 +140,29 @@ def _count_coins(skill: Skill, rng: random.Random) -> Problem:
     room = skill.numbers.max - 10 * tens - 5 * fives
     ones = rng.randint(1 if tens + fives == 1 else 0, min(4, room))
     coins = [10] * tens + [5] * fives + [1] * ones
-    rng.shuffle(coins)  # the hint picture puts them biggest first
+    return _count_money(skill, coins, rng)
+
+
+@generator("count-money-to-100")
+def _count_money_to_100(skill: Skill, rng: random.Random) -> Problem:
+    # A KSh 50 note and KSh 20, 10, 5 and 1 coins: at least one KSh 50 or KSh 20, more
+    # than KSh 20 in all (less is the Grade 1 skill), and no more than the skill's biggest.
+    fifties = rng.randint(0, 1)
+    twenties = rng.randint(0 if fifties else 1, 2)
+    room = skill.numbers.max - 50 * fifties - 20 * twenties
+    tens = rng.randint(0, min(2, room // 10))
+    room -= 10 * tens
+    fives = rng.randint(0, min(1, room // 5))
+    room -= 5 * fives
+    so_far = [50] * fifties + [20] * twenties + [10] * tens + [5] * fives
+    ones = rng.randint(1 if sum(so_far) <= 20 or len(so_far) < 2 else 0, min(4, room))
+    return _count_money(skill, so_far + [1] * ones, rng)
+
+
+def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
+    rng.shuffle(money)  # the hint picture puts them biggest first
     question = "How many shillings are there altogether?"
-    return Problem(skill.id, "count-money", question, tuple(coins), sum(coins))
+    return Problem(skill.id, "count-money", question, tuple(money), sum(money))
 
 
 # --- Addition -------------------------------------------------------------------

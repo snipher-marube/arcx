@@ -4,7 +4,8 @@
 // Things to count are friendly emoji (mangoes, goats, balls...). A child can tap
 // each one to count it: it gets a number and the number is read aloud.
 // For take-away (subtraction) pictures, the things taken away are crossed out.
-// Coins are Kenyan shilling coins, drawn simply: size and colour by value.
+// Money is Kenyan shillings, drawn simply: coins sized and coloured by value,
+// and the KSh 50 note as a note.
 import { computed, ref } from 'vue'
 import { countOf, pickThing } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
@@ -98,6 +99,9 @@ const groups = computed(() => {
   return [{ tens: v.tens, ones: v.ones, takeTens, takeOnes }]
 })
 
+// "1 shilling coin", "50 shilling note"
+const moneyName = (value) => `${value} shilling ${value >= 50 ? 'note' : 'coin'}`
+
 const tensOnes = (tens, ones) =>
   `${tens} ${tens === 1 ? 'ten' : 'tens'} and ${ones} ${ones === 1 ? 'one' : 'ones'}`
 
@@ -115,7 +119,7 @@ const label = computed(() => {
     case 'number-line':
       return `A number line from ${numberLine.value[0].n} to ${numberLine.value.at(-1).n} with one empty box`
     case 'coins':
-      return `Coins: ${v.coins.map((c) => `${c} ${c === 1 ? 'shilling' : 'shillings'}`).join(', ')}`
+      return `Money: ${v.coins.map(moneyName).join(', ')}`
     case 'base-ten':
       if ('take_tens' in v) {
         return `${tensOnes(v.tens, v.ones)}. Take away ${tensOnes(v.take_tens, v.take_ones)}`
@@ -180,7 +184,11 @@ const label = computed(() => {
 
     <!-- Kenyan coins -->
     <ul v-else-if="visual.type === 'coins'" class="coins">
-      <li v-for="(coin, i) in p.coins" :key="i" class="coin" :class="`ksh-${coin}`">
+      <li
+        v-for="(coin, i) in p.coins"
+        :key="i"
+        :class="[coin >= 50 ? 'note' : 'coin', `ksh-${coin}`]"
+      >
         <span class="coin-unit">KSh</span>
         <span class="coin-value">{{ coin }}</span>
       </li>
@@ -450,7 +458,7 @@ const label = computed(() => {
   max-inline-size: 30rem;
 }
 
-/* Bigger value, bigger coin. KSh 10 is two-coloured, like the real one. */
+/* Bigger value, bigger coin. KSh 10 and KSh 20 are two-coloured, like the real ones. */
 .coin {
   --size: 3.4rem;
   --face: #c9ccd1; /* silver */
@@ -477,6 +485,25 @@ const label = computed(() => {
   --size: 4.2rem;
   --face: #e2be5a;
   --ring: #b4b8be;
+}
+
+.coin.ksh-20 {
+  --size: 4.6rem;
+  --face: #c9ccd1;
+  --ring: #d4ad45;
+}
+
+.note {
+  display: grid;
+  place-content: center;
+  inline-size: 6.4rem;
+  block-size: 3.4rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #8fbf8a 0 30%, #b9dcb2 30%);
+  border: 2px solid rgb(0 0 0 / 0.25);
+  color: #1c3a1a;
+  line-height: 1;
+  text-align: center;
 }
 
 .coin-value {

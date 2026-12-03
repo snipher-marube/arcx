@@ -3,7 +3,7 @@
 **An open-source, offline math tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
 [![CI](https://github.com/snipher-marube/math-tutor-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/snipher-marube/math-tutor-ai/actions/workflows/ci.yml)
-[![Docs](https://readthedocs.org/projects/math-tutor-ai/badge/?version=latest)](https://math-tutor-ai.readthedocs.io/)
+[![Docs](https://readthedocs.org/projects/math-tutor-ai/badge/?version=latest)](https://math-tutor-ai.readthedocs.io/en/latest/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -137,7 +137,7 @@ math-tutor-ai/
 
 ## Documentation
 
-The guides in `docs/` are also published as a website: **https://math-tutor-ai.readthedocs.io/** (preview it locally with `make docs`).
+The guides in `docs/` are also published as a website: **https://math-tutor-ai.readthedocs.io/en/latest/** (preview it locally with `make docs`).
 
 | Doc | For |
 | --- | --- |
@@ -164,7 +164,7 @@ You don't have to write code to help. We need:
 - 🎨 **Frontend developers and designers** for a child-friendly UI.
 - 🌍 **Translators** for Kiswahili support.
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled [`good first issue`](https://github.com/snipher-marube/math-tutor-ai/labels/good%20first%20issue).
+Read the full docs at https://math-tutor-ai.readthedocs.io/en/latest/ and [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled [`good first issue`](https://github.com/snipher-marube/math-tutor-ai/labels/good%20first%20issue).
 
 ## License
 

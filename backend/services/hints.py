@@ -163,7 +163,10 @@ def _nudge(p: Problem) -> str:
         case "compose-number":
             return "Count the tens in tens, then count on the ones."
         case "count-money":
-            return f"Start with the biggest coin, KSh {max(p.operands)}. Then count on the others."
+            big = max(p.operands)
+            return (
+                f"Start with the biggest {_money_word(big)}, KSh {big}. Then count on the others."
+            )
     return "Let's try it together, one small step at a time."
 
 
@@ -259,7 +262,7 @@ def _picture_text(p: Problem) -> str:
         case "compose-number":
             return "Count the long sticks in tens, then count on the small cubes."
         case "count-money":
-            return "Here are the coins, biggest first. Count on from the first coin."
+            return "Here is the money, biggest first. Count on from the first one."
     return "Look at the picture and try again."
 
 
@@ -393,13 +396,28 @@ def _steps(p: Problem) -> tuple[str, ...]:
             tens, ones = p.operands
             return (f"{tens} tens is {tens * 10}.", f"{tens * 10} and {ones} ones is {p.answer}.")
         case "count-money":
-            first, *rest = sorted(p.operands, reverse=True)
-            steps, total = [f"Start with the biggest coin: KSh {first}."], first
-            for coin in rest:
-                total += coin
-                steps.append(f"Count on KSh {coin}: that makes KSh {total}.")
-            return (*steps, f"So there are {p.answer} shillings altogether.")
+            return _money_steps(p)
     return (_equals(p),)
+
+
+def _money_word(value: int) -> str:
+    return "note" if value >= 50 else "coin"
+
+
+def _money_steps(p: Problem) -> tuple[str, ...]:
+    """Start with the biggest, then count on each value in turn: "Count on 2 KSh 1 coins: 16, 17."""
+    first, *rest = sorted(p.operands, reverse=True)
+    steps, total = [f"Start with the biggest {_money_word(first)}: KSh {first}."], first
+    for value in sorted(set(rest), reverse=True):
+        n = rest.count(value)
+        totals = [total + value * i for i in range(1, n + 1)]
+        total = totals[-1]
+        if n == 1:
+            steps.append(f"Count on KSh {value}: that makes KSh {total}.")
+        else:
+            counted = ", ".join(str(t) for t in totals)
+            steps.append(f"Count on {n} KSh {value} {_money_word(value)}s: {counted}.")
+    return (*steps, f"So there are {p.answer} shillings altogether.")
 
 
 def _equals(p: Problem) -> str:

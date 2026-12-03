@@ -69,7 +69,7 @@ Many Grade 3 learners are still working at a Grade 1 level in maths. A short, fr
 
 How the placement check works (`backend/services/placement.py`):
 
-- It is **short**: at most 12 problems, and usually fewer. It asks about a skill near the middle of the skill map, then moves **up** after two right answers in a row, or **down** after one wrong answer.
+- It is **short**: at most 14 problems, and usually fewer. It asks about a skill near the middle of the skill map, then moves **up** after two right answers in a row, or **down** after one wrong answer.
 - Two right answers mark the skill **and everything it needs** as known. One wrong answer marks the skill **and everything that builds on it** as not known yet.
 - It **stops early after 3 wrong answers**, so a child who is struggling isn't put off. They simply start at the beginning.
 - The child is **not told** whether each answer was right, and there are no hints. It's for finding the right level, not for marking.
