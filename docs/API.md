@@ -160,7 +160,7 @@ Delete the learner and **everything** stored about them. Returns `204`.
 
 ## Placement check
 
-A short adaptive check (at most 14 problems) that finds where a learner really is, so they start at the right level. See [PEDAGOGY.md](PEDAGOGY.md#2-teach-at-the-right-level-not-the-right-grade). No AI is used.
+A short adaptive check (at most 10 problems) that finds where a learner really is, so they start at the right level. See [PEDAGOGY.md](PEDAGOGY.md#2-teach-at-the-right-level-not-the-right-grade). No AI is used.
 
 ### `POST /api/learners/{id}/placement`
 Start a new check. Returns `201` and the first problem. Any unfinished check for this learner is left behind.
@@ -187,7 +187,7 @@ When finished, `problem` is `null` and `result` is set:
                               "status": "not-started", "reason": "Ready to start: all the skills it needs are mastered." } } }
 ```
 - `stop_reason`: `all-decided`, `enough-problems` (reached 10), or `struggling` (stopped early after 3 wrong answers).
-- `known_skills` count as mastered for [`next-skill`](#get-apilearnersidnext-skill).
+- `known_skills` count as mastered for [`next-skill`](#get-apilearnersidnext-skill). Skills the check didn't reach are saved too: two right answers in lessons confirm them (the quick check in [PEDAGOGY.md](PEDAGOGY.md#1-skill-map-and-mastery)).
 
 Errors: `404` if the check doesn't exist, `409` if it is already finished or `problem_id` isn't the current, unanswered problem.
 

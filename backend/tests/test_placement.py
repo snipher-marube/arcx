@@ -1,15 +1,19 @@
 """Tests for the placement check: the adaptive engine, its storage and its API."""
 
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 
 from main import app
+from services.db import Database
 from services.placement import (
     MAX_PROBLEMS,
     MAX_WRONG,
     PlacementAnswer,
     placement_state,
 )
+from services.placement_store import PlacementStore
 from services.problem_store import ProblemStore
 from services.skill_map import load_skill_map
 
@@ -78,8 +82,10 @@ def test_a_beginner_stops_early_and_knows_nothing():
 def test_a_grade_1_learner_is_placed_at_grade_2():
     grade_1 = {s.id for s in SKILL_MAP if s.grade == 1}
     state, _ = _run(grade_1)
-    assert state.known == grade_1
+    assert state.known <= grade_1 and len(state.known) >= len(grade_1) - 1
     assert not state.known & {s.id for s in SKILL_MAP if s.grade == 2}
+    # A Grade 1 skill it didn't reach is left undecided, for the quick check in lessons.
+    assert not (grade_1 - state.known) & state.not_known
 
 
 def test_two_right_answers_mark_the_skill_and_its_prerequisites_known():
@@ -172,11 +178,20 @@ def test_full_check_places_the_learner_and_sets_the_next_skill(db):
 
     assert numbers == list(range(1, len(numbers) + 1))
     result = step["result"]
-    assert set(result["known_skills"]) == grade_1
-    assert result["next_skill"]["skill_id"] == "place-value-tens-ones"
-    next_skill = client.get(f"/api/learners/{learner_id}/next-skill").json()
-    assert next_skill["skill_id"] == "place-value-tens-ones"
+    assert set(result["known_skills"]) <= grade_1
     assert client.get(f"/api/learners/{learner_id}/placement").json() == result
+
+    # Grade 1 skills the check didn't reach need only the quick check: two right answers.
+    next_url = f"/api/learners/{learner_id}/next-skill"
+    for skill_id in sorted(grade_1 - set(result["known_skills"])):
+        assert client.get(next_url).json()["skill_id"] == skill_id
+        for _ in range(2):
+            problem = client.post(
+                "/api/lesson/problems", json={"skill_id": skill_id, "learner_id": learner_id}
+            ).json()
+            answer = {"answer": _answer_for(db, problem["id"])}
+            client.post(f"/api/lesson/problems/{problem['id']}/answer", json=answer)
+    assert client.get(next_url).json()["skill_id"] == "place-value-tens-ones"
 
 
 def test_placement_problems_do_not_count_as_practice(db):
@@ -239,3 +254,24 @@ def test_deleting_the_learner_removes_placement_checks(db):
     with db.connect() as conn:
         for table in ("placements", "placement_problems", "problems", "attempts"):
             assert conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+
+
+def test_an_older_database_gets_the_new_column_and_keeps_its_checks(tmp_path):
+    """Databases made before schema version 5 have no undecided_skills column."""
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as conn:
+        conn.executescript(
+            """CREATE TABLE learners (id INTEGER PRIMARY KEY, nickname TEXT NOT NULL UNIQUE,
+                   avatar TEXT, created_at TEXT NOT NULL);
+               CREATE TABLE placements (id INTEGER PRIMARY KEY, learner_id INTEGER NOT NULL,
+                   started_at TEXT NOT NULL, finished_at TEXT, stop_reason TEXT,
+                   known_skills TEXT);
+               INSERT INTO learners VALUES (1, 'Simba', NULL, '2026-11-01T08:00:00+00:00');
+               INSERT INTO placements VALUES (1, 1, '2026-11-01T08:00:00+00:00',
+                   '2026-11-01T08:05:00+00:00', 'all-decided', '["count-to-20"]');"""
+        )
+    old_db = Database(path)
+    old_db.init()
+    placement = PlacementStore(old_db).latest_finished(1)
+    assert placement.known_skills == ("count-to-20",)
+    assert placement.undecided_skills == ()

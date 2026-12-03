@@ -172,7 +172,8 @@ def _next_step(
     state = placement_state(skill_map, answers, can_ask=has_generator)
 
     if state.stop_reason is not None:
-        placements.finish(placement.id, state.stop_reason, state.known)
+        undecided = {s.id for s in skill_map} - state.known - state.not_known
+        placements.finish(placement.id, state.stop_reason, state.known, undecided)
         finished = placements.get(placement.id)
         assert finished is not None
         return PlacementStepOut(
@@ -210,7 +211,7 @@ def _result(
     skill_map: SkillMap,
 ) -> PlacementResultOut:
     assert placement.finished_at is not None and placement.stop_reason is not None
-    statuses = learner_statuses(learners, placements, placement.learner_id)
+    statuses = learner_statuses(learners, placements, skill_map, placement.learner_id)
     return PlacementResultOut(
         placement_id=placement.id,
         finished_at=placement.finished_at,

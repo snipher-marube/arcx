@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS learners (
@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS placements (
     started_at    TEXT NOT NULL,
     finished_at   TEXT,            -- NULL while the check is still running
     stop_reason   TEXT,
-    known_skills  TEXT             -- JSON list of skill ids, set when finished
+    known_skills  TEXT,            -- JSON list of skill ids, set when finished
+    undecided_skills TEXT          -- JSON list: skills the check didn't reach (version 5)
 );
 CREATE INDEX IF NOT EXISTS placements_learner ON placements(learner_id);
 
@@ -102,6 +103,18 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+# Columns added to existing tables after their first version: (table, column, type).
+# CREATE TABLE IF NOT EXISTS doesn't add them to a database made by an older version.
+_ADDED_COLUMNS = [("placements", "undecided_skills", "TEXT")]
+
+
+def _add_missing_columns(conn: sqlite3.Connection) -> None:
+    for table, column, kind in _ADDED_COLUMNS:
+        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in columns:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+
+
 class Database:
     def __init__(self, path: Path | str):
         self.path = Path(path)
@@ -112,6 +125,7 @@ class Database:
         with self.connect() as conn:
             conn.execute("PRAGMA journal_mode = WAL")
             conn.executescript(SCHEMA)
+            _add_missing_columns(conn)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     @contextmanager

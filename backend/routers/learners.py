@@ -18,6 +18,7 @@ from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep
 from services import review
 from services.learners import AVATARS, Learner, LearnerStore, NicknameTakenError
 from services.mastery import (
+    QUICK_CHECK,
     RECENT_PROBLEMS,
     REQUIRED_CORRECT,
     REQUIRED_DAYS,
@@ -25,6 +26,7 @@ from services.mastery import (
     SkillMastery,
     Status,
     next_skill,
+    quick_checked,
     skill_mastery,
 )
 from services.placement_store import PlacementStore
@@ -65,7 +67,9 @@ class LearnerOut(BaseModel):
 
 MASTERY_RULE = (
     f"Mastered when at least {REQUIRED_CORRECT} of the last {RECENT_PROBLEMS} problems "
-    f"were right on the first try, on at least {REQUIRED_DAYS} different days."
+    f"were right on the first try, on at least {REQUIRED_DAYS} different days. "
+    f"Quick check: a skill placement didn't reach, or below the learner's level, is "
+    f"mastered after its first {QUICK_CHECK} problems are all right first try."
 )
 
 
@@ -126,31 +130,39 @@ class _Learning:
     placed: dict[str, str]  # skills trusted from the placement check -> when it finished
 
 
-def _learning(store: LearnerStore, placements: PlacementStore, learner_id: int) -> _Learning:
+def _learning(
+    store: LearnerStore, placements: PlacementStore, skill_map: SkillMap, learner_id: int
+) -> _Learning:
     """Everything the mastery and review rules need about one learner.
 
     Skills the latest placement check found known count as mastered, until the
     learner gets one of them wrong (first try) after the check. From then on, the
-    normal mastery rule decides, as for any other skill.
+    normal mastery rule decides, as for any other skill. Skills below the learner's
+    level, or that the check didn't reach, can be confirmed by the quick check
+    (services/mastery.py).
     """
     answers = store.first_answers(learner_id)
     statuses = {sid: skill_mastery(a, settings.TIMEZONE).status for sid, a in answers.items()}
     placed: dict[str, str] = {}
+    undecided: tuple[str, ...] = ()
     placement = placements.latest_finished(learner_id)
     if placement is not None and placement.finished_at is not None:
+        undecided = placement.undecided_skills
         for sid in placement.known_skills:
             after = [a for a in answers.get(sid, []) if a.answered_at >= placement.finished_at]
             if all(a.correct for a in after):
                 statuses[sid] = "mastered"
                 placed[sid] = placement.finished_at
+    for sid in quick_checked(skill_map, statuses, answers, undecided):
+        statuses[sid] = "mastered"
     return _Learning(answers, statuses, placed)
 
 
 def learner_statuses(
-    store: LearnerStore, placements: PlacementStore, learner_id: int
+    store: LearnerStore, placements: PlacementStore, skill_map: SkillMap, learner_id: int
 ) -> dict[str, Status]:
-    """Each skill's status from practice and the latest placement check."""
-    return _learning(store, placements, learner_id).statuses
+    """Each skill's status from practice, the latest placement check and the quick check."""
+    return _learning(store, placements, skill_map, learner_id).statuses
 
 
 def _plans(learning: _Learning, skill_map: SkillMap) -> list[ReviewPlan]:
@@ -244,7 +256,7 @@ def get_next_skill(
     count as mastered. A new learner with no placement check starts at the first skill.
     """
     _get_or_404(store, learner_id)
-    learning = _learning(store, placements, learner_id)
+    learning = _learning(store, placements, skill_map, learner_id)
     today = review.today(settings.TIMEZONE)
     due = [p for p in _plans(learning, skill_map) if p.is_due(today)]
     if due:
@@ -279,7 +291,7 @@ def get_reviews(
             due_on=p.due_on,
             due=p.is_due(today),
         )
-        for p in _plans(_learning(store, placements, learner_id), skill_map)
+        for p in _plans(_learning(store, placements, skill_map, learner_id), skill_map)
     ]
 
 

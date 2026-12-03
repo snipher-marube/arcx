@@ -12,6 +12,15 @@ The rule, simple enough to explain to a teacher in one sentence:
 - Mastery is based on the **most recent** problems, so a learner who starts
   getting a skill wrong again goes back to practising it.
 
+The quick check (see `quick_checked`):
+
+    A skill the placement check didn't reach, or from a lower grade than the
+    learner has already mastered, counts as mastered while all their answers on
+    it are right first try, after at least 2.
+
+So a strong learner doesn't re-master easy work over two days, when the
+placement check was too short to ask about it or it arrived in an update.
+
 See the skill map and mastery section of docs/PEDAGOGY.md.
 """
 
@@ -28,6 +37,7 @@ from services.skill_map import Skill, SkillMap
 RECENT_PROBLEMS = 5  # look at this many of the latest problems
 REQUIRED_CORRECT = 4  # this many must be right on the first try
 REQUIRED_DAYS = 2  # ...and the right answers must fall on this many different days
+QUICK_CHECK = 2  # right first answers that confirm a skill below the learner's level
 
 Status = Literal["not-started", "practising", "mastered"]
 
@@ -71,6 +81,34 @@ def skill_mastery(first_answers: Iterable[FirstAnswer], timezone: str) -> SkillM
         recent_correct=len(correct),
         correct_days=len(days),
     )
+
+
+def quick_checked(
+    skill_map: SkillMap,
+    statuses: Mapping[str, Status],
+    first_answers: Mapping[str, Iterable[FirstAnswer]],
+    undecided: Iterable[str] = (),
+) -> set[str]:
+    """Skills confirmed by the quick check.
+
+    It applies to skills the latest placement check didn't reach (`undecided`), and to
+    skills below the learner's level: a lower grade than the highest grade among skills
+    already mastered (or found known by placement). Every other skill, including new
+    skills at the learner's own level, needs the normal mastery rule.
+    """
+    undecided = set(undecided)
+    level = max((s.grade for s in skill_map if statuses.get(s.id) == "mastered"), default=0)
+    confirmed = set()
+    for skill in skill_map:
+        answers = list(first_answers.get(skill.id, []))
+        if (
+            (skill.id in undecided or skill.grade < level)
+            and statuses.get(skill.id) != "mastered"
+            and len(answers) >= QUICK_CHECK
+            and all(a.correct for a in answers)
+        ):
+            confirmed.add(skill.id)
+    return confirmed
 
 
 def next_skill(skill_map: SkillMap, statuses: Mapping[str, Status]) -> NextSkill:
