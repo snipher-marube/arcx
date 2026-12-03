@@ -58,7 +58,8 @@ def _expected_answer(p: Problem) -> int:
             price, paid = p.operands
             return paid - price
         case "read-clock":
-            return p.operands[0]
+            hour, minute = p.operands
+            return hour % 12 + 1 if minute == 45 else hour
     raise AssertionError(f"unknown kind {p.kind!r}")
 
 
@@ -164,6 +165,19 @@ def test_clock_times_are_on_the_hour_or_half_hour():
         assert ("o'clock" in p.question) == (minute == 0)
         seen.add(minute)
     assert seen == {0, 30}
+
+
+def test_quarter_hours_name_the_right_hour():
+    seen = set()
+    for p in _many("tell-time-quarters"):
+        hour, minute = p.operands
+        assert minute in (15, 45)
+        if minute == 15:
+            assert "quarter past" in p.question and p.answer == hour
+        else:  # 3:45 is quarter to 4, and 12:45 is quarter to 1
+            assert "quarter to" in p.question and p.answer == hour % 12 + 1
+        seen.add(minute)
+    assert seen == {15, 45}
 
 
 def test_subtract_within_10_always_leaves_something():

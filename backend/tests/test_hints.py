@@ -39,6 +39,8 @@ def test_ladder_has_three_steps_in_order(skill):
 def test_nudge_and_picture_never_say_the_answer(skill):
     for problem, ladder in _ladders(skill):
         already_shown = _numbers_in(problem.question) | set(problem.operands)
+        if problem.kind == "read-clock":  # where the long hand points is on screen too
+            already_shown.add(problem.operands[1] // 5 or 12)
         if problem.answer in already_shown:
             continue  # e.g. "5 + ? = 10": the 5 is in the question anyway
         for hint in ladder[:2]:
@@ -228,3 +230,18 @@ def test_clock_hints_point_to_the_short_hand():
     assert picture.visual.params == {"hour": 4, "minute": 30, "highlight_hour": 1}
     assert worked.example.problem.operands[1] == 30, "half past gets a half past example"
     assert _steps(problem)[-1] == "So it's half past 4."
+
+
+def test_quarter_to_names_the_hour_the_short_hand_is_nearly_at():
+    from services.hints import _steps
+
+    problem = Problem("tell-time-quarters", "read-clock", "?", (12, 45), 1)
+    skill = SKILL_MAP.get(problem.skill_id)
+    nudge, _, worked = hint_ladder(problem, skill, random.Random(1))
+    assert "quarter to" in nudge.text and "nearly at" in nudge.text
+    assert worked.example.problem.operands[1] == 45
+    assert _steps(problem) == (
+        "The long hand points to 9, so it's quarter to.",
+        "The short hand is nearly at 1.",
+        "So it's quarter to 1.",
+    )

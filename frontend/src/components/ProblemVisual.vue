@@ -124,7 +124,7 @@ function handsInWords({ hour, minute }) {
     minute === 0
       ? `The short hand points to ${hour}`
       : `The short hand is between ${hour} and ${(hour % 12) + 1}`
-  return `${short}. The long hand points to ${minute === 0 ? 12 : 6}.`
+  return `${short}. The long hand points to ${minute / 5 || 12}.`
 }
 
 const tensOnes = (tens, ones) =>

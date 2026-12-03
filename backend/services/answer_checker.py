@@ -192,11 +192,21 @@ SWAPPED_TENS_ONES = Misconception(
 )
 CLOCK_NEXT_HOUR = Misconception(
     id="clock-next-hour",
-    feedback="Nearly! At half past, the short hand has only just passed the hour.",
+    feedback="Nearly! The short hand has only just passed the hour.",
     hint="picture",
     teacher_note=(
-        "Reads the number the hour hand is going towards at half past (half past 3 read as "
-        "half past 4). Move a real clock's hands slowly from 3 o'clock to 4 o'clock together."
+        "Reads the number the hour hand is going towards at half past or quarter past (half "
+        "past 3 read as half past 4). Move a real clock's hands slowly from 3 to 4 o'clock."
+    ),
+)
+
+CLOCK_QUARTER_TO_PASSED_HOUR = Misconception(
+    id="clock-quarter-to-passed-hour",
+    feedback="So close! At quarter to, we name the hour the short hand is nearly at.",
+    hint="picture",
+    teacher_note=(
+        "Names the hour just passed at quarter to (3:45 read as quarter to 3). Show that "
+        "quarter to 4 means 15 minutes before 4 o'clock: move the long hand on to 12."
     ),
 )
 
@@ -430,8 +440,9 @@ RULES: dict[str, list[Rule]] = {
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
     ],
     "read-clock": [
-        (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] == 30 and g == p.answer % 12 + 1),
-        (CLOCK_SWAPPED_HANDS, lambda p, g: g == (12 if p.operands[1] == 0 else 6)),
+        (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] in (15, 30) and g == p.answer % 12 + 1),
+        (CLOCK_QUARTER_TO_PASSED_HOUR, lambda p, g: p.operands[1] == 45 and g == p.operands[0]),
+        (CLOCK_SWAPPED_HANDS, lambda p, g: g == (p.operands[1] // 5 or 12)),
     ],
     "change": [
         (CHANGE_ADDED, lambda p, g: g == sum(p.operands)),

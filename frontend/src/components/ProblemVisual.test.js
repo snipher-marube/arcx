@@ -131,6 +131,12 @@ describe('clock', () => {
     expect(w.findAll('.number').map((n) => n.text())).toHaveLength(12)
   })
 
+  it('puts the hour hand three quarters of the way at quarter to', () => {
+    const w = show('clock', { hour: 3, minute: 45 })
+    expect(handAngle(w, 'hour')).toBe(113) // 3 hours and 45 minutes: 112.5 degrees
+    expect(handAngle(w, 'minute')).toBe(270)
+  })
+
   it('puts the hour hand halfway to the next hour at half past', () => {
     const w = show('clock', { hour: 4, minute: 30 })
     expect(handAngle(w, 'hour')).toBe(135)
@@ -145,6 +151,9 @@ describe('clock', () => {
     expect(label({ hour: 12, minute: 30 })).toBe(
       'A clock. The short hand is between 12 and 1. The long hand points to 6.',
     )
-    expect(label({ hour: 4, minute: 30 })).not.toMatch(/half past|o'clock/)
+    expect(label({ hour: 3, minute: 45 })).toBe(
+      'A clock. The short hand is between 3 and 4. The long hand points to 9.',
+    )
+    expect(label({ hour: 4, minute: 30 })).not.toMatch(/half past|o'clock|quarter/)
   })
 })

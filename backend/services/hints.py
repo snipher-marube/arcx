@@ -117,7 +117,7 @@ def _strategy(p: Problem) -> str | None:
     if p.kind == "subtract":
         return _subtract_strategy(p)
     if p.kind == "read-clock":
-        return "oclock" if p.operands[1] == 0 else "half-past"
+        return {0: "oclock", 15: "quarter-past", 30: "half-past", 45: "quarter-to"}[p.operands[1]]
     if p.kind == "change":
         return "two-jumps" if len(_change_stops(*p.operands)) == 3 else "one-jump"
     return None
@@ -171,11 +171,7 @@ def _nudge(p: Problem) -> str:
         case "compose-number":
             return "Count the tens in tens, then count on the ones."
         case "read-clock":
-            if p.operands[1] == 0:
-                return "The long hand is on 12, so it's an o'clock time. Where is the short hand?"
-            return (
-                "The long hand is on 6, so it's half past. Which number has the short hand passed?"
-            )
+            return _CLOCK_NUDGES[p.operands[1]]
         case "change":
             price, paid = p.operands
             return f"Start at KSh {price}. Count up to KSh {paid}. How much did you count up?"
@@ -185,6 +181,14 @@ def _nudge(p: Problem) -> str:
                 f"Start with the biggest {_money_word(big)}, KSh {big}. Then count on the others."
             )
     return "Let's try it together, one small step at a time."
+
+
+_CLOCK_NUDGES = {
+    0: "The long hand is on 12, so it's an o'clock time. Where is the short hand?",
+    15: "The long hand is on 3, so it's quarter past. Which number has the short hand passed?",
+    30: "The long hand is on 6, so it's half past. Which number has the short hand passed?",
+    45: "The long hand is on 9, so it's quarter to. Which number is the short hand nearly at?",
+}
 
 
 # --- Step 2: picture --------------------------------------------------------------
@@ -425,17 +429,26 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _money_steps(p)
         case "read-clock":
             hour, minute = p.operands
-            if minute == 0:
-                return (
-                    "The long hand points to 12, so it's an o'clock time.",
-                    f"The short hand points to {hour}.",
-                    f"So it's {hour} o'clock.",
-                )
-            return (
-                "The long hand points to 6, so it's half past.",
-                f"The short hand has just passed {hour}.",
-                f"So it's half past {hour}.",
-            )
+            match minute:
+                case 0:
+                    return (
+                        "The long hand points to 12, so it's an o'clock time.",
+                        f"The short hand points to {hour}.",
+                        f"So it's {hour} o'clock.",
+                    )
+                case 15 | 30:
+                    name = "quarter past" if minute == 15 else "half past"
+                    return (
+                        f"The long hand points to {minute // 5}, so it's {name}.",
+                        f"The short hand has just passed {hour}.",
+                        f"So it's {name} {hour}.",
+                    )
+                case _:
+                    return (
+                        "The long hand points to 9, so it's quarter to.",
+                        f"The short hand is nearly at {p.answer}.",
+                        f"So it's quarter to {p.answer}.",
+                    )
         case "change":
             return _change_steps(p)
     return (_equals(p),)
