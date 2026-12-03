@@ -57,6 +57,9 @@ def _expected_answer(p: Problem) -> int:
         case "change":
             price, paid = p.operands
             return paid - price
+        case "duration-hours":
+            start, end = p.operands
+            return (end - start) % 12
         case "read-clock":
             hour, minute = p.operands
             return hour % 12 + 1 if minute == 45 else hour
@@ -178,6 +181,15 @@ def test_quarter_hours_name_the_right_hour():
             assert "quarter to" in p.question and p.answer == hour % 12 + 1
         seen.add(minute)
     assert seen == {15, 45}
+
+
+def test_durations_are_whole_hours_and_some_go_past_12():
+    past_12 = 0
+    for p in _many("time-durations"):
+        start, end = p.operands
+        assert 1 <= p.answer <= 8 and f"at {start} o'clock" in p.question
+        past_12 += end < start
+    assert past_12 > 0, "going past 12 o'clock is the hard part, so it must come up"
 
 
 def test_subtract_within_10_always_leaves_something():

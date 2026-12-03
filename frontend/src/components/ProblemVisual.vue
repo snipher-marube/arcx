@@ -99,6 +99,10 @@ const groups = computed(() => {
   return [{ tens: v.tens, ones: v.ones, takeTens, takeOnes }]
 })
 
+// A stop on the jumps picture: an amount of money, or a time.
+const stopText = (n) => (p.value.oclock ? `${n} o'clock` : `${n} shillings`)
+const stopLabel = (n) => (p.value.oclock ? `${n} o'clock` : `KSh ${n}`)
+
 // "1 shilling coin", "50 shilling note"
 const moneyName = (value) => `${value} shilling ${value >= 50 ? 'note' : 'coin'}`
 
@@ -147,11 +151,10 @@ const label = computed(() => {
       return `Money: ${v.coins.map(moneyName).join(', ')}`
     case 'clock':
       return `A clock. ${handsInWords(v)}`
-    case 'jumps':
-      return `Count up from ${v.stops[0]} shillings${v.stops
-        .slice(1)
-        .map((n) => ` to ${n}`)
-        .join(', then')}. How big is each jump?`
+    case 'jumps': {
+      const [first, ...rest] = v.stops.map(stopText)
+      return `Count up from ${first}${rest.map((t) => ` to ${t}`).join(', then')}. How big is each jump?`
+    }
     case 'base-ten':
       if ('take_tens' in v) {
         return `${tensOnes(v.tens, v.ones)}. Take away ${tensOnes(v.take_tens, v.take_ones)}`
@@ -267,7 +270,7 @@ const label = computed(() => {
           <span class="question">+?</span>
           <span class="arrow">⟶</span>
         </li>
-        <li class="stop">KSh {{ stop }}</li>
+        <li class="stop">{{ stopLabel(stop) }}</li>
       </template>
     </ol>
 

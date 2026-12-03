@@ -77,6 +77,8 @@ def _mistake(problem: Problem, given: int) -> str | None:
         (_p("read-clock", (3, 45), 4), 3, "clock-quarter-to-passed-hour"),
         (_p("read-clock", (3, 45), 4), 9, "clock-swapped-hands"),
         (_p("read-clock", (6, 15), 6), 3, "clock-swapped-hands"),
+        (_p("duration-hours", (8, 1), 5), 7, "duration-subtracted"),
+        (_p("duration-hours", (8, 11), 3), 4, "duration-counted-numbers"),
         (_p("change", (15, 20), 5), 35, "change-added"),
         (_p("change", (37, 100), 63), 37, "change-gave-price"),
         (_p("change", (37, 100), 63), 73, "change-off-by-ten"),

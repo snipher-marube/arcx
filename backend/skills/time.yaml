@@ -31,3 +31,16 @@ skills:
     examples:
       - What time is it? It's quarter past ?. (clock showing quarter past 2)
       - What time is it? It's quarter to ?. (clock showing quarter to 6)
+
+  - id: time-durations
+    name: How many hours from one time to another
+    grade: 3
+    requires: [tell-time-hour-half]
+    numbers: { min: 1, max: 12 }
+    description: >
+      Find how long something lasts in whole hours by counting on one hour at a
+      time, going past 12 o'clock when needed (8 o'clock to 1 o'clock is 4 hours
+      to 12 o'clock, then 1 more: 5 hours).
+    examples:
+      - School starts at 8 o'clock and ends at 3 o'clock. How many hours is that?
+      - The market opens at 7 o'clock and closes at 11 o'clock. How many hours is that?

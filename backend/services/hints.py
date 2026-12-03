@@ -37,6 +37,7 @@ class Visual:
                     stands out and the minute hand is faded.
     - jumps:        stops, the amounts to jump between when counting up (price, next ten,
                     money paid). The size of each jump is left for the child to work out.
+                    With oclock: the stops are times (o'clock), not shillings.
     """
 
     type: str
@@ -118,6 +119,8 @@ def _strategy(p: Problem) -> str | None:
         return _subtract_strategy(p)
     if p.kind == "read-clock":
         return {0: "oclock", 15: "quarter-past", 30: "half-past", 45: "quarter-to"}[p.operands[1]]
+    if p.kind == "duration-hours":
+        return "past-12" if len(_duration_stops(*p.operands)) == 3 else "same-side"
     if p.kind == "change":
         return "two-jumps" if len(_change_stops(*p.operands)) == 3 else "one-jump"
     return None
@@ -172,6 +175,9 @@ def _nudge(p: Problem) -> str:
             return "Count the tens in tens, then count on the ones."
         case "read-clock":
             return _CLOCK_NUDGES[p.operands[1]]
+        case "duration-hours":
+            start, end = p.operands
+            return f"Start at {start} o'clock. Count on one hour at a time to {end} o'clock."
         case "change":
             price, paid = p.operands
             return f"Start at KSh {price}. Count up to KSh {paid}. How much did you count up?"
@@ -242,6 +248,8 @@ def _visual(p: Problem) -> Visual | None:
             return Visual("clock", {"hour": hour, "minute": minute, "highlight_hour": 1})
         case "change":
             return Visual("jumps", {"stops": _change_stops(*p.operands)})
+        case "duration-hours":
+            return Visual("jumps", {"stops": _duration_stops(*p.operands), "oclock": 1})
     return None
 
 
@@ -291,6 +299,10 @@ def _picture_text(p: Problem) -> str:
             return "Here is the money, biggest first. Count on from the first one."
         case "read-clock":
             return "Look at the short hand. It shows the hour."
+        case "duration-hours":
+            if len(_duration_stops(*p.operands)) == 3:
+                return "Jump to 12 o'clock first, then on to the end. Add up the hours."
+            return "Count the jumps from the start to the end. Each jump is one hour."
         case "change":
             return "Jump up to the next ten, then jump to the money paid. Add up the jumps."
     return "Look at the picture and try again."
@@ -451,6 +463,8 @@ def _steps(p: Problem) -> tuple[str, ...]:
                     )
         case "change":
             return _change_steps(p)
+        case "duration-hours":
+            return _duration_steps(p)
     return (_equals(p),)
 
 
@@ -489,6 +503,27 @@ def _change_steps(p: Problem) -> tuple[str, ...]:
     if len(jumps) > 1:
         steps.append(f"{' + '.join(map(str, jumps))} = {p.answer}.")
     return (*steps, f"So the change is KSh {p.answer}.")
+
+
+def _duration_stops(start: int, end: int) -> list[int]:
+    """From the start to the end time, stopping at 12 o'clock when the time goes past it."""
+    return [start, 12, end] if end < start else [start, end]
+
+
+def _hours(n: int) -> str:
+    return f"{n} hour" if n == 1 else f"{n} hours"
+
+
+def _duration_steps(p: Problem) -> tuple[str, ...]:
+    stops = _duration_stops(*p.operands)
+    jumps = [(b - a) % 12 for a, b in zip(stops, stops[1:], strict=False)]
+    steps = [f"Start at {stops[0]} o'clock."]
+    steps += [
+        f"Count on {_hours(j)} to {to} o'clock." for j, to in zip(jumps, stops[1:], strict=True)
+    ]
+    if len(jumps) > 1:
+        steps.append(f"{' + '.join(map(str, jumps))} = {p.answer}.")
+    return (*steps, f"So it's {_hours(p.answer)}.")
 
 
 def _equals(p: Problem) -> str:

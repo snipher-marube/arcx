@@ -202,6 +202,28 @@ def _tell_time_quarters(skill: Skill, rng: random.Random) -> Problem:
     return _read_clock(skill, rng.randint(1, 12), rng.choice([15, 45]))
 
 
+# Things a child knows that start and end on the hour, with times that make sense:
+# (start wording, end wording, first and last start hour, fewest and most hours).
+_EVENTS = (
+    ("School starts", "ends", (7, 8), (5, 8)),
+    ("The market opens", "closes", (6, 9), (3, 8)),
+    ("The shop opens", "closes", (7, 10), (2, 6)),
+    ("The football match starts", "ends", (9, 11), (1, 2)),
+)
+
+
+@generator("time-durations")
+def _time_durations(skill: Skill, rng: random.Random) -> Problem:
+    # Morning starts, so many go past 12 o'clock (8 o'clock to 1 o'clock is 5 hours).
+    begins, finishes, (first, last), (fewest, most) = rng.choice(_EVENTS)
+    start, hours = rng.randint(first, last), rng.randint(fewest, most)
+    end = (start + hours - 1) % 12 + 1
+    question = (
+        f"{begins} at {start} o'clock and {finishes} at {end} o'clock. How many hours is that?"
+    )
+    return Problem(skill.id, "duration-hours", question, (start, end), hours)
+
+
 _CLOCK_QUESTIONS = {
     0: "What time is it? It's ? o'clock.",
     15: "What time is it? It's quarter past ?.",
