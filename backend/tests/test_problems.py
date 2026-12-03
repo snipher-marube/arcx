@@ -57,6 +57,8 @@ def _expected_answer(p: Problem) -> int:
         case "change":
             price, paid = p.operands
             return paid - price
+        case "read-clock":
+            return p.operands[0]
     raise AssertionError(f"unknown kind {p.kind!r}")
 
 
@@ -152,6 +154,16 @@ def test_give_change_pays_with_one_coin_or_note_for_a_real_price():
         assert paid in {20, 50, 100}
         assert paid / 2 < price < paid and price % 10
         assert f"KSh {price}" in p.question and f"KSh {paid}" in p.question
+
+
+def test_clock_times_are_on_the_hour_or_half_hour():
+    seen = set()
+    for p in _many("tell-time-hour-half"):
+        hour, minute = p.operands
+        assert 1 <= hour <= 12 and minute in (0, 30)
+        assert ("o'clock" in p.question) == (minute == 0)
+        seen.add(minute)
+    assert seen == {0, 30}
 
 
 def test_subtract_within_10_always_leaves_something():

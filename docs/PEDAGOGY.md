@@ -133,6 +133,8 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | KSh 10 + KSh 5 + KSh 1 | 11 | Leaves out a coin | Line the coins up biggest first, push each aside when counted | Built |
 | KSh 15, paid with KSh 20 | 35 | Adds the price and the money paid | Play shop: count the change back from the price | Built |
 | KSh 37, paid with KSh 100 | 73 | Ten out when finding change | Count up in two jumps: to KSh 40, then in tens to KSh 100 | Built |
+| Clock at half past 3 | 4 | Reads the number the hour hand is going towards | Move a clock's hands slowly from 3 o'clock to 4 o'clock | Built |
+| Clock at 7 o'clock | 12 | Reads the long (minute) hand as the hour | Name the hands, and read the short hand first | Built |
 | ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children | Planned |
 
 The built rules, with their feedback, are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.

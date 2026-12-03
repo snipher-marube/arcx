@@ -189,6 +189,19 @@ def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
     return Problem(skill.id, "count-money", question, tuple(money), sum(money))
 
 
+# --- Time ---------------------------------------------------------------------
+
+
+@generator("tell-time-hour-half")
+def _tell_time_hour_half(skill: Skill, rng: random.Random) -> Problem:
+    hour, minute = rng.randint(1, 12), rng.choice([0, 30])
+    if minute == 0:
+        question = "What time is it? It's ? o'clock."
+    else:
+        question = "What time is it? It's half past ?."
+    return Problem(skill.id, "read-clock", question, (hour, minute), hour)
+
+
 # --- Addition -------------------------------------------------------------------
 
 

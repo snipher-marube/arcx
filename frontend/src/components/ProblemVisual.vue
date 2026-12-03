@@ -102,6 +102,31 @@ const groups = computed(() => {
 // "1 shilling coin", "50 shilling note"
 const moneyName = (value) => `${value} shilling ${value >= 50 ? 'note' : 'coin'}`
 
+// Clock face: angles in degrees from 12 o'clock, going clockwise.
+const clock = computed(() => {
+  const { hour = 12, minute = 0 } = p.value
+  const point = (deg, length) => {
+    const rad = (deg * Math.PI) / 180
+    return { x: 100 + length * Math.sin(rad), y: 100 - length * Math.cos(rad) }
+  }
+  return {
+    numbers: range(12).map((i) => ({ n: i + 1, ...point((i + 1) * 30, 70) })),
+    ticks: range(60).map((i) => ({ i, a: point(i * 6, 92), b: point(i * 6, i % 5 ? 88 : 84) })),
+    hour: point(((hour % 12) + minute / 60) * 30, 38),
+    minute: point(minute * 6, 56),
+  }
+})
+
+// Where the hands point, in words: what a sighted child reads from the face.
+// It says where the hands are, not the time, so reading the clock is still the task.
+function handsInWords({ hour, minute }) {
+  const short =
+    minute === 0
+      ? `The short hand points to ${hour}`
+      : `The short hand is between ${hour} and ${(hour % 12) + 1}`
+  return `${short}. The long hand points to ${minute === 0 ? 12 : 6}.`
+}
+
 const tensOnes = (tens, ones) =>
   `${tens} ${tens === 1 ? 'ten' : 'tens'} and ${ones} ${ones === 1 ? 'one' : 'ones'}`
 
@@ -120,6 +145,8 @@ const label = computed(() => {
       return `A number line from ${numberLine.value[0].n} to ${numberLine.value.at(-1).n} with one empty box`
     case 'coins':
       return `Money: ${v.coins.map(moneyName).join(', ')}`
+    case 'clock':
+      return `A clock. ${handsInWords(v)}`
     case 'jumps':
       return `Count up from ${v.stops[0]} shillings${v.stops
         .slice(1)
@@ -198,6 +225,40 @@ const label = computed(() => {
         <span class="coin-value">{{ coin }}</span>
       </li>
     </ul>
+
+    <!-- Clock face. The label never says the time: reading it is the child's job. -->
+    <svg
+      v-else-if="visual.type === 'clock'"
+      class="clock"
+      :class="{ 'highlight-hour': p.highlight_hour }"
+      viewBox="0 0 200 200"
+      aria-hidden="true"
+    >
+      <circle cx="100" cy="100" r="96" class="face" />
+      <line
+        v-for="t in clock.ticks"
+        :key="t.i"
+        :x1="t.a.x"
+        :y1="t.a.y"
+        :x2="t.b.x"
+        :y2="t.b.y"
+        class="tick"
+      />
+      <text
+        v-for="num in clock.numbers"
+        :key="num.n"
+        :x="num.x"
+        :y="num.y"
+        class="number"
+        text-anchor="middle"
+        dominant-baseline="central"
+      >
+        {{ num.n }}
+      </text>
+      <line x1="100" y1="100" :x2="clock.minute.x" :y2="clock.minute.y" class="hand minute" />
+      <line x1="100" y1="100" :x2="clock.hour.x" :y2="clock.hour.y" class="hand hour" />
+      <circle cx="100" cy="100" r="5" class="pin" />
+    </svg>
 
     <!-- Counting up: stops with an unknown jump between each pair -->
     <ol v-else-if="visual.type === 'jumps'" class="jumps">
@@ -520,6 +581,53 @@ const label = computed(() => {
   color: #1c3a1a;
   line-height: 1;
   text-align: center;
+}
+
+.clock {
+  inline-size: 14rem;
+  block-size: 14rem;
+}
+
+.clock .face {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.clock .tick {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.clock .number {
+  fill: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.clock .hand {
+  stroke: var(--text);
+  stroke-linecap: round;
+}
+
+.clock .hand.hour {
+  stroke-width: 8;
+}
+
+.clock .hand.minute {
+  stroke-width: 4;
+}
+
+.clock .pin {
+  fill: var(--text);
+}
+
+.clock.highlight-hour .hand.hour {
+  stroke: var(--brand);
+}
+
+.clock.highlight-hour .hand.minute {
+  opacity: 0.3;
 }
 
 .jumps {

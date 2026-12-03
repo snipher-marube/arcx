@@ -116,3 +116,35 @@ describe('counting up', () => {
     )
   })
 })
+
+describe('clock', () => {
+  const handAngle = (w, cls) => {
+    const line = w.find(`.hand.${cls}`)
+    const [x, y] = ['x2', 'y2'].map((a) => Number(line.attributes(a)) - 100)
+    return (Math.round((Math.atan2(x, -y) * 180) / Math.PI) + 360) % 360
+  }
+
+  it("points the hands for an o'clock time", () => {
+    const w = show('clock', { hour: 3, minute: 0 })
+    expect(handAngle(w, 'hour')).toBe(90)
+    expect(handAngle(w, 'minute')).toBe(0)
+    expect(w.findAll('.number').map((n) => n.text())).toHaveLength(12)
+  })
+
+  it('puts the hour hand halfway to the next hour at half past', () => {
+    const w = show('clock', { hour: 4, minute: 30 })
+    expect(handAngle(w, 'hour')).toBe(135)
+    expect(handAngle(w, 'minute')).toBe(180)
+  })
+
+  it('describes where the hands point, never the time itself', () => {
+    const label = (params) => show('clock', params).find('figure').attributes('aria-label')
+    expect(label({ hour: 7, minute: 0 })).toBe(
+      'A clock. The short hand points to 7. The long hand points to 12.',
+    )
+    expect(label({ hour: 12, minute: 30 })).toBe(
+      'A clock. The short hand is between 12 and 1. The long hand points to 6.',
+    )
+    expect(label({ hour: 4, minute: 30 })).not.toMatch(/half past|o'clock/)
+  })
+})

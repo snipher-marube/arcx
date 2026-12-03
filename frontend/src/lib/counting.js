@@ -44,13 +44,15 @@ export function questionText(problem) {
 }
 
 // The picture a problem needs on screen to be answered at all: the things to
-// count, or the coins to add up. Null for problems that are only words and numbers.
+// count, the coins to add up, or the clock to read. Null for problems that are only words and numbers.
 export function visualFor(problem) {
   switch (problem?.kind) {
     case 'count':
       return { type: 'objects', params: { count: problem.operands[0] } }
     case 'count-money':
       return { type: 'coins', params: { coins: problem.operands } }
+    case 'read-clock':
+      return { type: 'clock', params: { hour: problem.operands[0], minute: problem.operands[1] } }
     default:
       return null
   }

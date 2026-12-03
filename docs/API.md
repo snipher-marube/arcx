@@ -41,7 +41,7 @@ curl -X POST http://localhost:8000/api/lesson/problems \
   "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "story": false,
   "can_explain": true }
 ```
-`operands` are the numbers the screen shows, for drawing visuals. For counting problems (`kind: "count"`), the operand is the number of objects to draw, which the child then counts. For coin problems (`kind: "count-money"`), the operands are the coin values in shillings, in the order to draw them.
+`operands` are the numbers the screen shows, for drawing visuals. For counting problems (`kind: "count"`), the operand is the number of objects to draw, which the child then counts. For coin problems (`kind: "count-money"`), the operands are the coin values in shillings, in the order to draw them. For clock problems (`kind: "read-clock"`), they are the hour and minute the clock shows.
 
 For adding and take-away skills, some problems (`STORY_SHARE`, 30% by default) are word problems that the AI wrote earlier in the background. Then `story` is `true` and `question` is the story. `kind`, `operands` and the answer are still the generated sum's, and the first hint starts by turning the story into that sum ("The story is the sum 60 + 20."). When a skill has no saved stories yet, it gets a plain sum.
 ```json

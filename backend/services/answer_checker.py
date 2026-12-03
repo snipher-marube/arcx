@@ -190,6 +190,26 @@ SWAPPED_TENS_ONES = Misconception(
         " tens-and-ones chart: tens on the left, ones on the right."
     ),
 )
+CLOCK_NEXT_HOUR = Misconception(
+    id="clock-next-hour",
+    feedback="Nearly! At half past, the short hand has only just passed the hour.",
+    hint="picture",
+    teacher_note=(
+        "Reads the number the hour hand is going towards at half past (half past 3 read as "
+        "half past 4). Move a real clock's hands slowly from 3 o'clock to 4 o'clock together."
+    ),
+)
+
+CLOCK_SWAPPED_HANDS = Misconception(
+    id="clock-swapped-hands",
+    feedback="That's where the long hand points. The short hand shows the hour.",
+    hint="picture",
+    teacher_note=(
+        "Reads the minute hand as the hour (7 o'clock read as 12, half past 4 read as 6). "
+        "Name the hands: short hand, hour; long hand, minutes. Read the short hand first."
+    ),
+)
+
 CHANGE_ADDED = Misconception(
     id="change-added",
     feedback="That's the price and the money put together. Change is what you get back.",
@@ -408,6 +428,10 @@ RULES: dict[str, list[Rule]] = {
     "count-ones": [
         (SWAPPED_TENS_ONES, lambda p, g: g == p.operands[0] // 10),
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
+    ],
+    "read-clock": [
+        (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] == 30 and g == p.answer % 12 + 1),
+        (CLOCK_SWAPPED_HANDS, lambda p, g: g == (12 if p.operands[1] == 0 else 6)),
     ],
     "change": [
         (CHANGE_ADDED, lambda p, g: g == sum(p.operands)),
