@@ -73,6 +73,8 @@ jobs:
         run: packaging/linux/build-deb.sh "$VERSION"
       - name: Install it and check the tutor starts
         run: |
+          # The runner's package list can be stale: its pinned versions 404 on the mirror.
+          sudo apt-get update
           sudo MATH_TUTOR_SKIP_OLLAMA=1 apt-get install -y ./dist/math-tutor_*_amd64.deb
           test -f /usr/share/applications/math-tutor.desktop
           # The voices for "Read aloud" come with it.
