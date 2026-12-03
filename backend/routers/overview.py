@@ -12,7 +12,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep
-from routers.learners import MASTERY_RULE, learner_statuses
+from routers.learners import MASTERY_RULE, CheckedBy, statuses_and_checks
 from services.answer_checker import MISCONCEPTIONS
 from services.learners import LearnerStore
 from services.mastery import Status, next_skill
@@ -49,6 +49,11 @@ class LearnerOverviewOut(BaseModel):
     )
     mastered: int = Field(description="How many skills are mastered")
     statuses: dict[str, Status] = Field(description=f"Every skill's status. {MASTERY_RULE}")
+    checked: dict[str, CheckedBy] = Field(
+        description="Mastered skills that practice hasn't mastered yet, and what confirmed "
+        "them: the placement check, or the quick check (two right first tries). Worth a look "
+        "by the teacher; skills not listed were mastered by practice, or aren't mastered."
+    )
     last_practised: str | None = Field(description="When the learner last answered a problem")
     mistakes: list[MistakeOut] = Field(
         description=f"Mistakes made on at least {MISTAKE_MIN_PROBLEMS} problems in the last "
@@ -83,7 +88,7 @@ def get_overview(
     skills = [s for s in skill_map if has_generator(s.id)]
     learners = []
     for learner in sorted(store.list(), key=lambda lr: lr.nickname.lower()):
-        statuses = learner_statuses(store, placements, skill_map, learner.id)
+        statuses, checked = statuses_and_checks(store, placements, skill_map, learner.id)
         nxt = next_skill(skill_map, statuses)
         progress = store.progress(learner.id)
         learners.append(
@@ -94,6 +99,7 @@ def get_overview(
                 working_on=nxt.skill.id if nxt.skill else None,
                 mastered=sum(statuses.get(s.id) == "mastered" for s in skills),
                 statuses={s.id: statuses.get(s.id, "not-started") for s in skills},
+                checked={s.id: checked[s.id] for s in skills if s.id in checked},
                 last_practised=progress[0].last_practised if progress else None,
                 mistakes=_mistakes(store, learner.id),
             )
