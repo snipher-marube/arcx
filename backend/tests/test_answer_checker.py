@@ -74,6 +74,17 @@ def _mistake(problem: Problem, given: int) -> str | None:
             0,
             "square-or-rectangle",
         ),
+        (Problem("t", "count-sides", "?", (4, 0, 1), 5), 6, "counted-first-twice"),
+        (
+            Problem("t", "shape-riddle", "?", (5,), 2, ("square", "pentagon", "hexagon")),
+            1,
+            "pentagon-or-hexagon",
+        ),
+        (
+            Problem("t", "shape-riddle", "?", (3,), 0, ("rectangle", "square", "circle")),
+            1,
+            "square-or-rectangle",
+        ),
         (
             Problem("t", "day-after", "?", (1,), 2, ("Monday", "Friday", "Wednesday")),
             0,

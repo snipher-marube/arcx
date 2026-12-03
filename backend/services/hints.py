@@ -17,7 +17,9 @@ from dataclasses import dataclass, field
 from services.answer_checker import HintStep
 from services.problems import (
     DAYS,
+    SHAPE_CLUES,
     SHAPES,
+    SIDES,
     Problem,
     answer_text,
     generate_problem,
@@ -187,6 +189,12 @@ def _nudge(p: Problem) -> str:
             return "Count the tens in tens, then count on the ones."
         case "name-shape":
             return "Count its straight sides, then count its corners. How many of each?"
+        case "count-sides":
+            return (
+                "Put your finger on one and count round. Stop when you get back to the first one."
+            )
+        case "shape-riddle":
+            return "Read the clue again. Draw the shape in the air as you read it."
         case "day-after" | "day-before":
             when = "after" if p.kind == "day-after" else "just before"
             day = DAYS[p.operands[0]]
@@ -264,6 +272,11 @@ def _visual(p: Problem) -> Visual | None:
         case "name-shape":
             shape, turn = p.operands
             return Visual("shape", {"shape": shape, "turn": turn, "corners": 1})
+        case "count-sides":
+            shape, turn, _ = p.operands
+            return Visual("shape", {"shape": shape, "turn": turn, "corners": 1})
+        case "shape-riddle":
+            return Visual("shape", {"shape": p.operands[0], "turn": 0, "corners": 1})
         case "day-after" | "day-before":
             day = p.operands[0]
             step = 1 if p.kind == "day-after" else -1
@@ -328,6 +341,12 @@ def _picture_text(p: Problem) -> str:
             if p.operands[0] == 1:
                 return "Each dot is a corner. Count the corners, then count the sides."
             return "Each dot is a corner. Count them. Are all the sides the same length?"
+        case "count-sides":
+            if p.operands[0] == 0:
+                return "Run your finger round the edge. Can you find a corner or a straight side?"
+            return "Each dot is a corner. Between two dots is one straight side. Count round once."
+        case "shape-riddle":
+            return "Here is a shape like the clue. Count its sides and corners. What is it called?"
         case "day-after" | "day-before":
             return "Here are the days of the week in order. Which day goes in the empty box?"
         case "read-clock":
@@ -366,6 +385,30 @@ _SHAPE_STEPS = {
     ),
 }
 assert all(SHAPES[s] in steps[-1] for s, steps in _SHAPE_STEPS.items())
+
+
+def _count_sides_steps(p: Problem) -> tuple[str, ...]:
+    shape, _, corners = p.operands
+    what = "corners" if corners else "straight sides"
+    if shape == 0:
+        return ("A circle is round all the way.", f"It has 0 {what}.")
+    counted = ", ".join(str(n) for n in range(1, SIDES[shape] + 1))
+    return (
+        "Put your finger on one and count round: " + counted + ".",
+        "The next one is the first again, so stop.",
+        f"It has {SIDES[shape]} {what}.",
+    )
+
+
+_RIDDLE_NAMES = (
+    "Round with no corners: a circle.",
+    "3 sides: a triangle.",
+    "4 sides, all the same length: a square.",
+    "4 sides, 2 long and 2 short: a rectangle.",
+    "5 sides: a pentagon.",
+    "6 sides: a hexagon.",
+)
+assert all(SHAPES[s] in step for s, step in enumerate(_RIDDLE_NAMES))
 
 
 def _example_problem(problem: Problem, skill: Skill, rng: random.Random) -> Problem:
@@ -517,6 +560,11 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _duration_steps(p)
         case "name-shape":
             return _SHAPE_STEPS[p.operands[0]]
+        case "count-sides":
+            return _count_sides_steps(p)
+        case "shape-riddle":
+            shape = p.operands[0]
+            return (SHAPE_CLUES[shape], _RIDDLE_NAMES[shape])
         case "day-after" | "day-before":
             day, answer = DAYS[p.operands[0]], answer_text(p)
             if p.kind == "day-after":

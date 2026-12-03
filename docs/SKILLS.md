@@ -12,7 +12,7 @@ backend/skills/
 ├── addition.yaml        add within 10, make 10, add within 20, ...
 ├── subtraction.yaml     subtract within 10, subtract within 20, ...
 ├── money.yaml           count coins, coins and notes to KSh 100, giving change
-├── shapes.yaml          name flat shapes: circle, triangle, square, rectangle
+├── shapes.yaml          name shapes, count sides and corners, shape riddles
 └── time.yaml            days of the week, tell the time (hour, half, quarter), how many hours
 ```
 

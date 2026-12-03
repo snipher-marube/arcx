@@ -67,6 +67,14 @@ describe('visualFor shapes', () => {
       params: { shape: 3, turn: 5 },
     })
   })
+
+  it('shows the shape whose sides or corners to count, but not for a riddle', () => {
+    expect(visualFor({ kind: 'count-sides', operands: [4, 2, 1] })).toEqual({
+      type: 'shape',
+      params: { shape: 4, turn: 2 },
+    })
+    expect(visualFor({ kind: 'shape-riddle', operands: [4] })).toBeNull()
+  })
 })
 
 describe('spokenQuestion', () => {

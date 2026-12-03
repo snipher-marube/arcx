@@ -12,6 +12,7 @@ import pytest
 import services.problems as problems
 from services.problems import (
     DAYS,
+    SHAPE_CLUES,
     SHAPES,
     Problem,
     generate_problem,
@@ -59,8 +60,12 @@ def _expected_answer(p: Problem) -> int:
         case "change":
             price, paid = p.operands
             return paid - price
-        case "name-shape":
+        case "name-shape" | "shape-riddle":
             return p.choices.index(SHAPES[p.operands[0]])
+        case "count-sides":
+            return {"circle": 0, "triangle": 3, "pentagon": 5, "hexagon": 6}.get(
+                SHAPES[p.operands[0]], 4
+            )
         case "day-after" | "day-before":
             step = 1 if p.kind == "day-after" else -1
             return p.choices.index(DAYS[(p.operands[0] + step) % 7])
@@ -218,6 +223,27 @@ def test_shapes_are_often_turned_and_squares_sit_with_rectangles():
             assert turn == 0, "a turned circle looks the same"
         turned += turn > 0
     assert turned > RUNS // 3, "a shape is still that shape when it's turned"
+
+
+def test_counting_sides_and_corners_asks_both_and_shows_every_shape():
+    problems = _many("count-sides-corners")
+    assert {p.operands[0] for p in problems} == set(range(len(SHAPES)))
+    assert {p.operands[2] for p in problems} == {0, 1}
+    for p in problems:
+        assert ("corners" in p.question) == bool(p.operands[2])
+
+
+def test_shape_riddles_never_name_a_shape_and_offer_the_mix_up():
+    for p in _many("describe-shapes"):
+        assert not any(name in p.question for name in SHAPES), p.question
+        assert p.question.startswith(SHAPE_CLUES[p.operands[0]])
+        assert len(set(p.choices)) == 3
+        if SHAPES[p.operands[0]] in ("pentagon", "hexagon"):
+            assert {"pentagon", "hexagon"} <= set(p.choices)
+
+
+def test_grade_1_names_only_the_four_grade_1_shapes():
+    assert {c for p in _many("name-shapes") for c in p.choices} == set(SHAPES[:4])
 
 
 def test_subtract_within_10_always_leaves_something():

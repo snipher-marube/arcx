@@ -53,7 +53,7 @@ export function spokenQuestion(problem) {
 }
 
 // The picture a problem needs on screen to be answered at all: the things to
-// count, the coins to add up, or the clock to read. Null for problems that are only words and numbers.
+// count, the coins to add up, the shape to look at, or the clock to read. Null for problems that are only words and numbers.
 export function visualFor(problem) {
   switch (problem?.kind) {
     case 'count':
@@ -61,6 +61,8 @@ export function visualFor(problem) {
     case 'count-money':
       return { type: 'coins', params: { coins: problem.operands } }
     case 'name-shape':
+      return { type: 'shape', params: { shape: problem.operands[0], turn: problem.operands[1] } }
+    case 'count-sides':
       return { type: 'shape', params: { shape: problem.operands[0], turn: problem.operands[1] } }
     case 'read-clock':
       return { type: 'clock', params: { hour: problem.operands[0], minute: problem.operands[1] } }

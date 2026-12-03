@@ -35,7 +35,8 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
   - [x] Time: how many hours from one time to another (Grade 3)
   - [x] Time: days of the week (Grade 1), answered by tapping a word
   - [x] Shapes: name circles, triangles, squares and rectangles, turned any way (Grade 1)
-  - [ ] Shapes: sort and describe shapes by sides and corners (Grade 3)
+  - [x] Shapes: count sides and corners, with pentagons and hexagons (Grade 2)
+  - [x] Shapes: name a shape from its sides and corners, in a riddle (Grade 3)
 
 ## v0.4: Child-friendly app
 - [x] Replace the Vite starter page with the lesson screen: one problem, big number buttons, instant feedback

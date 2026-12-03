@@ -308,3 +308,19 @@ def test_shape_hints_never_name_the_shape_before_the_worked_example():
             "turn": problem.operands[1],
             "corners": 1,
         }
+
+
+@pytest.mark.parametrize("skill_id", ["count-sides-corners", "describe-shapes"])
+def test_new_shape_hints_never_give_the_answer_before_the_worked_example(skill_id):
+    rng = random.Random(9)
+    skill = SKILL_MAP.get(skill_id)
+    for _ in range(100):
+        problem = generate_problem(skill, rng)
+        nudge, picture, example = hint_ladder(problem, skill, rng)
+        assert picture.visual.type == "shape" and picture.visual.params["corners"] == 1
+        texts = [nudge.text, picture.text]
+        if problem.choices:  # a word answer must not appear in the example either
+            texts += [example.example.problem.question, *example.example.steps]
+        for text in texts:
+            assert answer_text(problem) not in text, (problem, text)
+        assert answer_text(example.example.problem) != answer_text(problem)

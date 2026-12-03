@@ -194,4 +194,9 @@ describe('shape', () => {
     expect(round.findAll('.corner')).toHaveLength(0)
     expect(round.find('figure').attributes('aria-label')).toBe('A shape. It has no corners.')
   })
+
+  it('draws a pentagon and a hexagon with a dot on each corner', () => {
+    expect(show('shape', { shape: 4, turn: 0, corners: 1 }).findAll('.corner')).toHaveLength(5)
+    expect(show('shape', { shape: 5, turn: 7, corners: 1 }).findAll('.corner')).toHaveLength(6)
+  })
 })
