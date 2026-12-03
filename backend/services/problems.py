@@ -194,12 +194,27 @@ def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
 
 @generator("tell-time-hour-half")
 def _tell_time_hour_half(skill: Skill, rng: random.Random) -> Problem:
-    hour, minute = rng.randint(1, 12), rng.choice([0, 30])
-    if minute == 0:
-        question = "What time is it? It's ? o'clock."
-    else:
-        question = "What time is it? It's half past ?."
-    return Problem(skill.id, "read-clock", question, (hour, minute), hour)
+    return _read_clock(skill, rng.randint(1, 12), rng.choice([0, 30]))
+
+
+@generator("tell-time-quarters")
+def _tell_time_quarters(skill: Skill, rng: random.Random) -> Problem:
+    return _read_clock(skill, rng.randint(1, 12), rng.choice([15, 45]))
+
+
+_CLOCK_QUESTIONS = {
+    0: "What time is it? It's ? o'clock.",
+    15: "What time is it? It's quarter past ?.",
+    30: "What time is it? It's half past ?.",
+    45: "What time is it? It's quarter to ?.",
+}
+
+
+def _read_clock(skill: Skill, hour: int, minute: int) -> Problem:
+    """The clock shows `hour`:`minute`. The answer is the hour in the spoken time,
+    which for quarter to is the next hour (3:45 is quarter to 4)."""
+    answer = hour % 12 + 1 if minute == 45 else hour
+    return Problem(skill.id, "read-clock", _CLOCK_QUESTIONS[minute], (hour, minute), answer)
 
 
 # --- Addition -------------------------------------------------------------------

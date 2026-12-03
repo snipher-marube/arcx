@@ -18,3 +18,16 @@ skills:
     examples:
       - What time is it? It's ? o'clock. (clock showing 7 o'clock)
       - What time is it? It's half past ?. (clock showing half past 4)
+
+  - id: tell-time-quarters
+    name: Tell the time to the quarter hour
+    grade: 3
+    requires: [tell-time-hour-half]
+    numbers: { min: 0, max: 45 }
+    description: >
+      Read quarter past and quarter to. Long hand on 3 is "quarter past" the hour
+      the short hand has just passed; long hand on 9 is "quarter to" the hour the
+      short hand is nearly at.
+    examples:
+      - What time is it? It's quarter past ?. (clock showing quarter past 2)
+      - What time is it? It's quarter to ?. (clock showing quarter to 6)
