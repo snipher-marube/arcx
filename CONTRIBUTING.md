@@ -1,4 +1,4 @@
-# Contributing to Tally
+# Contributing to Tally AI
 
 Thank you for helping Kenyan learners! 🎉 Every contribution counts, whether it's a typo fix, a better explanation of subtraction, or a new feature.
 

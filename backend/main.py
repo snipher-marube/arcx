@@ -42,8 +42,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Tally API",
-    description="Tally: offline maths tutor for Kenyan Lower Primary, Grades 1-3 (CBE aligned)",
+    title="Tally AI API",
+    description="Tally AI: offline maths tutor for Kenyan Lower Primary, Grades 1-3 (CBE aligned)",
     version=VERSION,
     lifespan=lifespan,
 )
@@ -77,7 +77,7 @@ if not has_build(settings.FRONTEND_DIST):
     async def root():
         return {
             "status": "ok",
-            "message": "Tally is running. Build the app with `make start` to use it here.",
+            "message": "Tally AI is running. Build the app with `make start` to use it here.",
         }
 
 

@@ -1,6 +1,6 @@
-# Tally 🇰🇪
+# Tally AI 🇰🇪
 
-*Tally (formerly Math Tutor) is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
+*Tally AI (formerly Math Tutor) is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
 
 **An open-source, offline math tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Many Kenyan schools and homes have little or no internet. Tally runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
+Many Kenyan schools and homes have little or no internet. Tally AI runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
 
 It isn't just a chatbot. A **teaching engine** written in code decides what each child should learn next, gives problems with answers it has worked out itself, spots the specific mistake a child makes, and gives hints instead of answers. A small local AI model (through [Ollama](https://ollama.com)) helps with the language: child-friendly wording, Kenyan stories and encouragement. Read **[how it teaches](docs/PEDAGOGY.md)**.
 
@@ -170,6 +170,6 @@ Read the full docs at https://math-tutor-ai.readthedocs.io/en/latest/ and [CONTR
 
 ## License
 
-[MIT](LICENSE) © Tally contributors.
+[MIT](LICENSE) © Tally AI contributors.
 
 *This project is community-built and is not affiliated with or endorsed by the Kenya Institute of Curriculum Development (KICD) or the Ministry of Education.*

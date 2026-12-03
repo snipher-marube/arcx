@@ -1,3 +1,3 @@
-"""Tally's version. Keep it the same as `version` in pyproject.toml (a test checks)."""
+"""Tally AI's version. Keep it the same as `version` in pyproject.toml (a test checks)."""
 
 VERSION = "0.4.0"
