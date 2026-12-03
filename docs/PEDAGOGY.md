@@ -60,6 +60,7 @@ A child moves to the next skill only after **showing mastery**. The rule, simple
 - **Only the first answer to each problem counts.** Getting it right after a hint or a second try is good learning, but it doesn't show mastery yet.
 - **Two different days** shows the skill has stuck, not just been remembered for one session. Days are counted in **local time** (`TIMEZONE`, `Africa/Nairobi` by default).
 - **Only the latest 5 problems count**, so if a child starts getting a skill wrong again, it goes back to *practising*.
+- **The quick check:** a skill the placement check didn't reach, or from a **lower grade** than the child has already mastered, counts as mastered once the child gets **their first 2 problems on it right** first try (and keeps getting it right). Any wrong answer, and the normal rule applies. This catches easy skills a short placement check had no time for, and skills added in an update, so a strong child isn't held back for two days on work they already know. New skills at the child's own level always need the normal rule.
 - The tutor then offers the **next skill**: the first one in teaching order that isn't mastered yet and whose prerequisites all are. Skills the latest placement check found known count as mastered too. A new learner who hasn't done the check starts at the first skill.
 
 Mastery is per skill, not per grade. The rule is in `backend/services/mastery.py`.
@@ -69,11 +70,11 @@ Many Grade 3 learners are still working at a Grade 1 level in maths. A short, fr
 
 How the placement check works (`backend/services/placement.py`):
 
-- It is **short**: at most 14 problems, and usually fewer. It starts with a Grade 1 skill, then asks about skills near the middle of what is still unknown, and moves **up** after two right answers in a row, or **down** after one wrong answer.
+- It is **short**: at most 10 problems, and usually fewer. It starts with a Grade 1 skill, then asks about skills near the middle of what is still unknown, and moves **up** after two right answers in a row, or **down** after one wrong answer.
 - Two right answers mark the skill **and everything it needs** as known. One wrong answer marks the skill **and everything that builds on it** as not known yet.
 - It **stops early after 3 wrong answers**, so a child who is struggling isn't put off. They simply start at the beginning.
 - The child is **not told** whether each answer was right, and there are no hints. It's for finding the right level, not for marking.
-- Known skills count as **mastered**, and are reviewed the next day to confirm it. If the learner gets one wrong after the check, it goes back to the normal mastery rule. A skill the check didn't decide is taught as usual: nothing is skipped by guessing.
+- Known skills count as **mastered**, and are reviewed the next day to confirm it. If the learner gets one wrong after the check, it goes back to the normal mastery rule. A skill the check didn't reach gets the **quick check** in lessons (two right answers), so a short check costs strong learners very little. Nothing is skipped by guessing.
 - Teachers can **re-run** it at any time. The newest result replaces the one before. Placement problems don't count towards the mastery rule.
 
 ### 3. Concrete → Pictorial → Abstract (CPA)

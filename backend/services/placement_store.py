@@ -25,6 +25,7 @@ class Placement:
     finished_at: str | None
     stop_reason: str | None
     known_skills: tuple[str, ...]  # empty until finished
+    undecided_skills: tuple[str, ...] = ()  # skills it didn't reach; empty before version 5
 
 
 @dataclass(frozen=True)
@@ -79,12 +80,24 @@ class PlacementStore:
                 PlacementItem(r["id"], r["skill_id"], _bool_or_none(r["correct"])) for r in rows
             ]
 
-    def finish(self, placement_id: int, stop_reason: str, known_skills: Iterable[str]) -> None:
+    def finish(
+        self,
+        placement_id: int,
+        stop_reason: str,
+        known_skills: Iterable[str],
+        undecided_skills: Iterable[str] = (),
+    ) -> None:
         with self._db.connect() as conn:
             conn.execute(
-                """UPDATE placements SET finished_at = ?, stop_reason = ?, known_skills = ?
-                   WHERE id = ?""",
-                (now(), stop_reason, json.dumps(sorted(known_skills)), placement_id),
+                """UPDATE placements SET finished_at = ?, stop_reason = ?, known_skills = ?,
+                   undecided_skills = ? WHERE id = ?""",
+                (
+                    now(),
+                    stop_reason,
+                    json.dumps(sorted(known_skills)),
+                    json.dumps(sorted(undecided_skills)),
+                    placement_id,
+                ),
             )
 
 
@@ -105,4 +118,5 @@ def _placement(row: sqlite3.Row) -> Placement:
         finished_at=row["finished_at"],
         stop_reason=row["stop_reason"],
         known_skills=tuple(json.loads(row["known_skills"] or "[]")),
+        undecided_skills=tuple(json.loads(row["undecided_skills"] or "[]")),
     )

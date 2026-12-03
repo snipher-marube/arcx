@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 import services.problem_store as problem_store_module
 import services.review as review_module
 from main import app
-from services.mastery import FirstAnswer, next_skill, skill_mastery
+from services.mastery import FirstAnswer, next_skill, quick_checked, skill_mastery
 from services.problem_store import ProblemStore
 from services.skill_map import load_skill_map
 
@@ -153,6 +153,41 @@ def test_next_skill_always_has_its_prerequisites_mastered():
         assert all(statuses.get(r) == "mastered" for r in nxt.skill.requires)
         statuses[nxt.skill.id] = "mastered"
     assert next_skill(SKILL_MAP, statuses).skill is None
+
+
+# --- Quick check ----------------------------------------------------------------
+
+RIGHT_TWICE = _answers((True, DAY1), (True, _at(DAY1, 5)))
+GRADE_2_KNOWN = {"add-tens": "mastered"}
+
+
+def test_quick_check_confirms_a_lower_grade_skill_after_two_right_answers():
+    assert quick_checked(SKILL_MAP, GRADE_2_KNOWN, {"count-coins": RIGHT_TWICE}) == {"count-coins"}
+
+
+@pytest.mark.parametrize(
+    "answers",
+    [
+        _answers((True, DAY1)),  # only one answer so far
+        _answers((True, DAY1), (False, _at(DAY1, 5))),  # one wrong: normal practice
+        _answers((False, DAY1), (True, _at(DAY1, 5)), (True, _at(DAY1, 9))),
+    ],
+)
+def test_quick_check_needs_every_answer_right_and_at_least_two(answers):
+    assert quick_checked(SKILL_MAP, GRADE_2_KNOWN, {"count-coins": answers}) == set()
+
+
+def test_quick_check_never_applies_at_the_learners_own_level():
+    """New skills at their own grade are learned with the normal mastery rule."""
+    answers = {"count-money-to-100": RIGHT_TWICE}
+    assert quick_checked(SKILL_MAP, GRADE_2_KNOWN, answers) == set()
+    assert quick_checked(SKILL_MAP, {}, {"count-to-20": RIGHT_TWICE}) == set()
+
+
+def test_quick_check_applies_to_skills_placement_did_not_reach():
+    answers = {"count-money-to-100": RIGHT_TWICE}
+    confirmed = quick_checked(SKILL_MAP, GRADE_2_KNOWN, answers, ["count-money-to-100"])
+    assert confirmed == {"count-money-to-100"}
 
 
 # --- Through the API ------------------------------------------------------------

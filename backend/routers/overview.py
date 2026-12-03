@@ -83,7 +83,7 @@ def get_overview(
     skills = [s for s in skill_map if has_generator(s.id)]
     learners = []
     for learner in sorted(store.list(), key=lambda lr: lr.nickname.lower()):
-        statuses = learner_statuses(store, placements, learner.id)
+        statuses = learner_statuses(store, placements, skill_map, learner.id)
         nxt = next_skill(skill_map, statuses)
         progress = store.progress(learner.id)
         learners.append(
