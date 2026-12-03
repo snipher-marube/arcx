@@ -164,6 +164,30 @@ const shape = computed(() => {
   return { corners, points: corners.map((c) => c.join(',')).join(' ') }
 })
 
+// A shape cut into 2 or 4 parts, equal or not, for halves and quarters. The cuts
+// are a straight line down (and across, for 4 parts): through the middle for equal
+// parts, off to one side for unequal ones.
+const CUT_SIZES = { 0: [72, 72], 2: [56, 56], 3: [78, 40] } // half-width, half-height
+const SHAPE_NAMES = { 0: 'circle', 2: 'square', 3: 'rectangle' }
+
+const cutShape = computed(() => {
+  const { shape, parts, equal } = p.value
+  const [w, h] = CUT_SIZES[shape] ?? CUT_SIZES[2]
+  const round = shape === 0
+  const x = equal ? 0 : Math.round(w * 0.4)
+  const y = parts === 4 ? (equal ? 0 : -Math.round(h * 0.45)) : null
+  // How far a cut reaches: the edge of the box, or of the circle.
+  const reach = (offset, half) => (round ? Math.round(Math.sqrt(w * w - offset * offset)) : half)
+  const lines = [[x, -reach(x, h), x, reach(x, h)]]
+  if (y !== null) lines.push([-reach(y, w), y, reach(y, w), y])
+  // A number in the middle of each part, row by row; kept inside a circle's edge.
+  const [lw, lh] = round ? [w * 0.75, h * 0.75] : [w, h]
+  const xs = [(-lw + x) / 2, (x + lw) / 2]
+  const ys = y === null ? [0] : [(-lh + y) / 2, (y + lh) / 2]
+  const numbers = ys.flatMap((ly) => xs.map((lx) => [Math.round(lx), Math.round(ly)]))
+  return { round, w, h, lines, numbers }
+})
+
 const label = computed(() => {
   const v = p.value
   switch (props.visual.type) {
@@ -185,6 +209,9 @@ const label = computed(() => {
       return v.corners
         ? `A shape. ${shape.value.corners.length ? 'Each corner has a dot.' : 'It has no corners.'}`
         : 'A shape'
+    case 'cut-shape':
+      // Says how many parts, never whether they are equal: that's the answer.
+      return `A ${SHAPE_NAMES[v.shape] ?? 'shape'} cut into ${v.parts} parts${v.numbers ? ', each part numbered' : ''}`
     case 'week':
       return `The days of the week in order, with ${DAYS[v.day]} marked and one day left empty`
     case 'clock':
@@ -276,6 +303,23 @@ const label = computed(() => {
       <polygon v-else :points="shape.points" />
       <template v-if="p.corners">
         <circle v-for="(c, i) in shape.corners" :key="i" class="corner" :cx="c[0]" :cy="c[1]" r="9" />
+      </template>
+    </svg>
+
+    <!-- A shape cut into parts: halves, quarters, or not equal -->
+    <svg v-else-if="visual.type === 'cut-shape'" class="shape cut" viewBox="-100 -100 200 200">
+      <circle v-if="cutShape.round" :r="cutShape.w" />
+      <rect
+        v-else
+        :x="-cutShape.w"
+        :y="-cutShape.h"
+        :width="cutShape.w * 2"
+        :height="cutShape.h * 2"
+        rx="2"
+      />
+      <line v-for="(l, i) in cutShape.lines" :key="i" :x1="l[0]" :y1="l[1]" :x2="l[2]" :y2="l[3]" />
+      <template v-if="p.numbers">
+        <text v-for="(n, i) in cutShape.numbers" :key="`n${i}`" :x="n[0]" :y="n[1]">{{ i + 1 }}</text>
       </template>
     </svg>
 
@@ -694,6 +738,26 @@ const label = computed(() => {
 
 .shape .corner {
   fill: var(--accent);
+}
+
+.shape.cut rect {
+  fill: var(--brand-soft);
+  stroke: var(--brand);
+  stroke-width: 5;
+}
+
+.shape.cut line {
+  stroke: var(--text);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.shape.cut text {
+  fill: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
 }
 
 .week {

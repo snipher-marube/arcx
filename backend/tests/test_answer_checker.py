@@ -16,6 +16,9 @@ def _p(kind: str, operands: tuple[int, ...], answer: int) -> Problem:
     return Problem("test-skill", kind, "?", operands, answer)
 
 
+PARTS = ("halves", "quarters", "not equal parts")
+
+
 def _mistake(problem: Problem, given: int) -> str | None:
     result = check_answer(problem, given)
     assert not result.correct
@@ -76,6 +79,8 @@ def _mistake(problem: Problem, given: int) -> str | None:
         ),
         (Problem("t", "count-sides", "?", (4, 0, 1), 5), 6, "counted-first-twice"),
         (Problem("t", "fraction-of", "?", (8, 4), 2), 4, "half-or-quarter"),
+        (Problem("t", "name-parts", "?", (0, 2, 0), 2, PARTS), 0, "unequal-parts"),
+        (Problem("t", "name-parts", "?", (2, 4, 1), 1, PARTS), 0, "count-the-parts"),
         (Problem("t", "fraction-of", "?", (12, 2), 6), 3, "half-or-quarter"),
         (Problem("t", "fraction-of", "?", (10, 2), 5), 8, "took-away-parts"),
         (

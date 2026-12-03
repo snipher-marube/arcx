@@ -46,6 +46,8 @@ class Visual:
     - coins:        coins, a list of coin values in shillings, in the order to draw them.
     - week:         day (the day in the question, 0 for Monday) and blank (the day left
                     empty for the child): the seven days in order.
+    - cut-shape:    shape (0 circle, 2 square, 3 rectangle), parts (2 or 4), equal (1 or 0),
+                    and numbers (1 to number each part).
     - shape:        shape (0 circle, 1 triangle, 2 square, 3 rectangle), turn (steps of
                     15 degrees) and corners (1 to put a dot on each corner).
     - clock:        hour, minute (the time shown). With highlight_hour: the hour hand
@@ -192,6 +194,8 @@ def _nudge(p: Problem) -> str:
             return "Count the tens in tens, then count on the ones."
         case "name-shape":
             return "Count its straight sides, then count its corners. How many of each?"
+        case "name-parts":
+            return "Count the parts. Then check: are they all the same size?"
         case "fraction-of":
             total, parts = p.operands
             if parts == 2:
@@ -282,6 +286,11 @@ def _visual(p: Problem) -> Visual | None:
         case "name-shape":
             shape, turn = p.operands
             return Visual("shape", {"shape": shape, "turn": turn, "corners": 1})
+        case "name-parts":
+            shape, parts, equal = p.operands
+            return Visual(
+                "cut-shape", {"shape": shape, "parts": parts, "equal": equal, "numbers": 1}
+            )
         case "fraction-of":
             total, parts = p.operands
             return Visual("objects", {"total": total, "parts": parts})
@@ -354,6 +363,8 @@ def _picture_text(p: Problem) -> str:
             if p.operands[0] == 1:
                 return "Each dot is a corner. Count the corners, then count the sides."
             return "Each dot is a corner. Count them. Are all the sides the same length?"
+        case "name-parts":
+            return "Each part has a number. How many parts? Are they all the same size?"
         case "fraction-of":
             total, parts = p.operands
             return f"Here are {total}, shared into {parts} equal groups. How many in one group?"
@@ -576,6 +587,13 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _duration_steps(p)
         case "name-shape":
             return _SHAPE_STEPS[p.operands[0]]
+        case "name-parts":
+            _, parts, equal = p.operands
+            count = f"Count the parts: {', '.join(str(n) for n in range(1, parts + 1))}."
+            if not equal:
+                return (count, "Some parts are bigger than others.", "So they are not equal parts.")
+            name = "halves" if parts == 2 else "quarters"
+            return (count, "They are all the same size.", f"{parts} equal parts are {name}.")
         case "fraction-of":
             total, parts = p.operands
             half = total // 2

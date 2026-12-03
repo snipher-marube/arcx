@@ -212,3 +212,22 @@ describe('objects shared into equal groups', () => {
     expect(label).not.toMatch(/\b3\b/)
   })
 })
+
+describe('cut-shape', () => {
+  it('cuts through the middle for equal parts, and off to one side for unequal ones', () => {
+    const halves = show('cut-shape', { shape: 2, parts: 2, equal: 1 })
+    expect(halves.findAll('line')).toHaveLength(1)
+    expect(halves.find('line').attributes('x1')).toBe('0')
+    const unequal = show('cut-shape', { shape: 2, parts: 2, equal: 0 })
+    expect(unequal.find('line').attributes('x1')).not.toBe('0')
+    expect(show('cut-shape', { shape: 0, parts: 4, equal: 1 }).findAll('line')).toHaveLength(2)
+  })
+
+  it('numbers each part for the hint, and never says whether the parts are equal', () => {
+    const w = show('cut-shape', { shape: 3, parts: 4, equal: 0, numbers: 1 })
+    expect(w.findAll('text').map((t) => t.text())).toEqual(['1', '2', '3', '4'])
+    const label = w.find('figure').attributes('aria-label')
+    expect(label).toBe('A rectangle cut into 4 parts, each part numbered')
+    expect(label).not.toMatch(/equal/)
+  })
+})

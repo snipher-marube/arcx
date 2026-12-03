@@ -208,6 +208,24 @@ TOOK_AWAY_PARTS = Misconception(
         "Deal real objects into 2 piles, one each, and count one pile."
     ),
 )
+UNEQUAL_PARTS = Misconception(
+    id="unequal-parts",
+    feedback="Look again: are all the parts the same size? Halves and quarters are equal.",
+    hint="picture",
+    teacher_note=(
+        "Calls unequal pieces halves or quarters (2 pieces of different sizes called halves). "
+        "Fold a paper shape: halves match exactly when folded over."
+    ),
+)
+COUNT_THE_PARTS = Misconception(
+    id="count-the-parts",
+    feedback="Count the parts. 2 equal parts are halves, and 4 equal parts are quarters.",
+    hint="picture",
+    teacher_note=(
+        "Mixes up the names halves and quarters for equal parts (4 parts called halves). "
+        "Fold paper once for halves, twice for quarters, and count the parts."
+    ),
+)
 SQUARE_OR_RECTANGLE = Misconception(
     id="square-or-rectangle",
     feedback="Close. Look at the sides again: are all 4 sides the same length?",
@@ -550,6 +568,10 @@ RULES: dict[str, list[Rule]] = {
     ],
     "day-after": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1))],
     "day-before": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1))],
+    "name-parts": [
+        (UNEQUAL_PARTS, lambda p, g: p.operands[2] == 0 and g in (0, 1)),
+        (COUNT_THE_PARTS, lambda p, g: p.operands[2] == 1 and g in (0, 1)),
+    ],
     "fraction-of": [
         (HALF_OR_QUARTER, lambda p, g: _other_fraction(p) == g),
         (TOOK_AWAY_PARTS, lambda p, g: g == p.operands[0] - p.operands[1]),
