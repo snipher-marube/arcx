@@ -70,6 +70,7 @@ onMounted(() => {
 
 <template>
   <section class="picker">
+    <p class="brand"><span class="mark" aria-hidden="true">+</span>Math Tutor</p>
     <h1>Who is learning today?</h1>
 
     <p v-if="loadError" role="alert" class="error">
@@ -165,16 +166,42 @@ onMounted(() => {
 <style scoped>
 .picker {
   display: grid;
-  gap: 1.2rem;
+  gap: 24px;
   justify-items: center;
   text-align: center;
+}
+
+.picker h1 {
+  margin: 0;
+}
+
+/* The product name, quiet: a plus on the brand green, then the name. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--brand-text);
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
 .learners {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.8rem;
+  gap: 16px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -183,16 +210,22 @@ onMounted(() => {
 .learner {
   display: grid;
   justify-items: center;
-  gap: 0.2rem;
-  min-inline-size: 8rem;
-  padding: 0.8rem 1rem;
+  gap: 8px;
+  min-inline-size: 9.6rem;
+  padding: 20px 16px 16px;
+  border-radius: 16px;
   font-size: 1.2rem;
   font-weight: 600;
 }
 
 .avatar {
-  font-size: 2.6rem;
+  font-size: 3.2rem;
   line-height: 1;
+}
+
+/* The avatars in the "make your card" form stay their own size. */
+.avatars .avatar {
+  font-size: 2.6rem;
 }
 
 .new {
@@ -279,7 +312,7 @@ onMounted(() => {
 
 .grown-ups summary {
   cursor: pointer;
-  font-weight: 600;
+  font-size: 0.85rem;
   text-align: center;
 }
 

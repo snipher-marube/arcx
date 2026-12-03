@@ -156,12 +156,13 @@ onBeforeUnmount(stop)
         <button
           v-if="speechAvailable"
           type="button"
+          class="quiet"
           :aria-pressed="readAloud ? 'true' : 'false'"
           @click="setReadAloud(!readAloud), releaseFocusAfterPointer($event)"
         >
           <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> Read aloud
         </button>
-        <button type="button" @click="emit('change-learner')">Change learner</button>
+        <button type="button" class="quiet" @click="emit('change-learner')">Change learner</button>
       </span>
     </header>
 
@@ -185,48 +186,50 @@ onBeforeUnmount(stop)
         {{ skill.name }}
       </p>
 
-      <div class="question-row">
-        <h1
-          class="question"
-          :class="{ story: problem.story }"
-          :aria-label="`Question: ${toSpeech(question)}`"
+      <div class="page">
+        <div class="question-row">
+          <h1
+            class="question"
+            :class="{ story: problem.story }"
+            :aria-label="`Question: ${toSpeech(question)}`"
+          >
+            {{ question }}
+          </h1>
+          <button
+            v-if="speechAvailable"
+            type="button"
+            class="say"
+            aria-label="Read the question aloud"
+            @click="sayQuestion(), releaseFocusAfterPointer($event)"
+          >
+            🔊
+          </button>
+        </div>
+
+        <ProblemVisual
+          v-if="problemVisual"
+          :key="problem.id"
+          :visual="problemVisual"
+          :seed="problem.id"
+        />
+
+        <output
+          v-if="!choices.length || solved"
+          class="answer"
+          :class="{ empty: !shownAnswer && !solved, solved }"
+          aria-label="Your answer"
         >
-          {{ question }}
-        </h1>
-        <button
-          v-if="speechAvailable"
-          type="button"
-          class="say"
-          aria-label="Read the question aloud"
-          @click="sayQuestion(), releaseFocusAfterPointer($event)"
+          {{ shownAnswer || '?' }}<span v-if="solved" aria-label="correct"> ✓</span>
+        </output>
+
+        <!-- Always there, so the words appearing never push the pad down. -->
+        <p
+          class="feedback"
+          :class="result ? ['pop', result.correct ? 'good' : 'try'] : []"
+          aria-hidden="true"
         >
-          🔊
-        </button>
-      </div>
-
-      <ProblemVisual
-        v-if="problemVisual"
-        :key="problem.id"
-        :visual="problemVisual"
-        :seed="problem.id"
-      />
-
-      <output
-        v-if="!choices.length || solved"
-        class="answer"
-        :class="{ empty: !shownAnswer && !solved, solved }"
-        aria-label="Your answer"
-      >
-        {{ shownAnswer || '?' }}<span v-if="solved" aria-label="correct"> ✓</span>
-      </output>
-
-      <div
-        v-if="result"
-        class="feedback pop"
-        :class="result.correct ? 'good' : 'try'"
-        aria-hidden="true"
-      >
-        {{ result.feedback }}
+          {{ result?.feedback }}
+        </p>
       </div>
 
       <template v-if="solved">
@@ -297,11 +300,6 @@ onBeforeUnmount(stop)
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.controls button[aria-pressed='true'] {
-  border-color: var(--brand);
-  background: var(--brand-soft);
 }
 
 .question-row {
@@ -425,20 +423,19 @@ onBeforeUnmount(stop)
 }
 
 .feedback {
-  padding: 0.8rem 1rem;
-  border-radius: 16px;
+  margin: 0;
+  min-block-size: 1.45em; /* one line kept free, so the words barely move the pad */
   text-align: center;
+  text-wrap: balance;
   font-weight: 600;
   font-size: 1.15rem;
 }
 
 .feedback.good {
-  background: var(--good-soft);
   color: var(--good);
 }
 
 .feedback.try {
-  background: var(--try-soft);
   color: var(--try);
 }
 
