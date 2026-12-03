@@ -2,6 +2,8 @@
 
 *Tally AI (formerly Math Tutor) is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
 
+Tally AI is a product of [Blooming World International (BLWI)](https://blwi.org/en/tally-ai/).
+
 **An open-source, offline maths tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
 Many Kenyan schools and homes have little or no internet. Tally AI runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.

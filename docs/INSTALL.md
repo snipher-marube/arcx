@@ -10,7 +10,7 @@ Tally AI runs on your own computer. Learner data stays on it and is never sent a
 - **4 GB of RAM** at least (8 GB is better) and about **3 GB of free disk space**.
 - **The internet, once**, to download the installer, the AI helper (Ollama) and the AI model (about 1 GB). After that, it works offline.
 
-Download the installer from the **[latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest)** (under **Assets**).
+Download the installer from the **[Tally AI download page](https://blwi.org/en/tally-ai/download/)**, or from the **[latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest)** on GitHub (under **Assets**).
 
 ## Windows
 
