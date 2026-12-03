@@ -33,6 +33,8 @@ class Visual:
     - base-ten:     tens, ones, or a_tens, a_ones, b_tens, b_ones for two numbers.
                     With take_tens and take_ones: that many are crossed out.
     - coins:        coins, a list of coin values in shillings, in the order to draw them.
+    - jumps:        stops, the amounts to jump between when counting up (price, next ten,
+                    money paid). The size of each jump is left for the child to work out.
     """
 
     type: str
@@ -112,6 +114,8 @@ def _strategy(p: Problem) -> str | None:
         return _add_strategy(p)
     if p.kind == "subtract":
         return _subtract_strategy(p)
+    if p.kind == "change":
+        return "two-jumps" if len(_change_stops(*p.operands)) == 3 else "one-jump"
     return None
 
 
@@ -162,6 +166,9 @@ def _nudge(p: Problem) -> str:
             return f"In {p.operands[0]}, the digit on the right tells you the ones."
         case "compose-number":
             return "Count the tens in tens, then count on the ones."
+        case "change":
+            price, paid = p.operands
+            return f"Start at KSh {price}. Count up to KSh {paid}. How much did you count up?"
         case "count-money":
             big = max(p.operands)
             return (
@@ -216,6 +223,8 @@ def _visual(p: Problem) -> Visual | None:
             return Visual("base-ten", {"tens": tens, "ones": ones})
         case "count-money":
             return Visual("coins", {"coins": sorted(p.operands, reverse=True)})
+        case "change":
+            return Visual("jumps", {"stops": _change_stops(*p.operands)})
     return None
 
 
@@ -263,6 +272,8 @@ def _picture_text(p: Problem) -> str:
             return "Count the long sticks in tens, then count on the small cubes."
         case "count-money":
             return "Here is the money, biggest first. Count on from the first one."
+        case "change":
+            return "Jump up to the next ten, then jump to the money paid. Add up the jumps."
     return "Look at the picture and try again."
 
 
@@ -397,6 +408,8 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return (f"{tens} tens is {tens * 10}.", f"{tens * 10} and {ones} ones is {p.answer}.")
         case "count-money":
             return _money_steps(p)
+        case "change":
+            return _change_steps(p)
     return (_equals(p),)
 
 
@@ -418,6 +431,23 @@ def _money_steps(p: Problem) -> tuple[str, ...]:
             counted = ", ".join(str(t) for t in totals)
             steps.append(f"Count on {n} KSh {value} {_money_word(value)}s: {counted}.")
     return (*steps, f"So there are {p.answer} shillings altogether.")
+
+
+def _change_stops(price: int, paid: int) -> list[int]:
+    """Count up from the price to the next ten (if it isn't already one), then to the money paid."""
+    next_ten = -(-price // 10) * 10
+    return [price, next_ten, paid] if price < next_ten < paid else [price, paid]
+
+
+def _change_steps(p: Problem) -> tuple[str, ...]:
+    price, paid = p.operands
+    stops = _change_stops(price, paid)
+    jumps = [b - a for a, b in zip(stops, stops[1:], strict=False)]
+    steps = [f"Start at KSh {price}."]
+    steps += [f"Count up {j} to KSh {to}." for j, to in zip(jumps, stops[1:], strict=True)]
+    if len(jumps) > 1:
+        steps.append(f"{' + '.join(map(str, jumps))} = {p.answer}.")
+    return (*steps, f"So the change is KSh {p.answer}.")
 
 
 def _equals(p: Problem) -> str:

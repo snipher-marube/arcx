@@ -190,6 +190,36 @@ SWAPPED_TENS_ONES = Misconception(
         " tens-and-ones chart: tens on the left, ones on the right."
     ),
 )
+CHANGE_ADDED = Misconception(
+    id="change-added",
+    feedback="That's the price and the money put together. Change is what you get back.",
+    hint="nudge",
+    teacher_note=(
+        "Adds the price and the money paid (KSh 15 paid with KSh 20 answered 35). Play shop "
+        "with real coins: hand over the coin, then count the change back from the price."
+    ),
+)
+
+CHANGE_GAVE_PRICE = Misconception(
+    id="change-gave-price",
+    feedback="That's what it costs. How much do you get back?",
+    hint="nudge",
+    teacher_note=(
+        "Gives the price instead of the change (KSh 37 paid with KSh 100 answered 37). "
+        "Ask what the shopkeeper keeps and what comes back to the buyer."
+    ),
+)
+
+CHANGE_OFF_BY_TEN = Misconception(
+    id="change-off-by-ten",
+    feedback="Nearly! Count up to the next ten first, then check the tens.",
+    hint="picture",
+    teacher_note=(
+        "Ten too many or too few when finding change from KSh 50 or KSh 100 (KSh 100 − 37 "
+        "answered 73 or 53). Count up in two jumps: to the next ten, then in tens."
+    ),
+)
+
 COUNTED_COINS = Misconception(
     id="counted-coins",
     feedback="That's how many there are. Now let's count the shillings each one is worth.",
@@ -378,6 +408,11 @@ RULES: dict[str, list[Rule]] = {
     "count-ones": [
         (SWAPPED_TENS_ONES, lambda p, g: g == p.operands[0] // 10),
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
+    ],
+    "change": [
+        (CHANGE_ADDED, lambda p, g: g == sum(p.operands)),
+        (CHANGE_GAVE_PRICE, lambda p, g: g == p.operands[0]),
+        (CHANGE_OFF_BY_TEN, lambda p, g: p.operands[1] >= 50 and abs(g - p.answer) == 10),
     ],
     "count-money": [
         (COUNTED_COINS, lambda p, g: g == len(p.operands)),
