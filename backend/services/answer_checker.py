@@ -190,6 +190,26 @@ SWAPPED_TENS_ONES = Misconception(
         " tens-and-ones chart: tens on the left, ones on the right."
     ),
 )
+COUNTED_COINS = Misconception(
+    id="counted-coins",
+    feedback="That's how many coins there are. Now let's count the shillings.",
+    hint="picture",
+    teacher_note=(
+        "Counts the coins instead of their value (a KSh 10 and a KSh 5 coin answered 2). "
+        "Use real coins: say each coin's value aloud, then count on from the biggest."
+    ),
+)
+
+LEFT_OUT_COIN = Misconception(
+    id="left-out-coin",
+    feedback="Nearly! Did you count every coin? Start with the biggest one.",
+    hint="picture",
+    teacher_note=(
+        "Leaves out one coin when adding up money (KSh 10, KSh 5 and KSh 1 counted as 11). "
+        "Line the coins up, biggest first, and push each one aside as it is counted on."
+    ),
+)
+
 GAVE_WHOLE_NUMBER = Misconception(
     id="gave-whole-number",
     feedback="That's the whole number. Let's find just the tens or just the ones.",
@@ -358,6 +378,10 @@ RULES: dict[str, list[Rule]] = {
     "count-ones": [
         (SWAPPED_TENS_ONES, lambda p, g: g == p.operands[0] // 10),
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
+    ],
+    "count-money": [
+        (COUNTED_COINS, lambda p, g: g == len(p.operands)),
+        (LEFT_OUT_COIN, lambda p, g: g in {p.answer - coin for coin in p.operands}),
     ],
     "compose-number": [
         (ADDED_TENS_AND_ONES, lambda p, g: g == sum(p.operands)),

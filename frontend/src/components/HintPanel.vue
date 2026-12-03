@@ -2,6 +2,7 @@
 // Shows the hint ladder one step at a time: nudge, picture, worked example.
 import { ref, watch } from 'vue'
 import { api } from '../lib/api.js'
+import { visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { speak } from '../lib/speech.js'
 import ProblemVisual from './ProblemVisual.vue'
@@ -46,8 +47,8 @@ watch(shown, (n) => {
       <div v-if="hint.example" class="example">
         <p class="example-question">{{ hint.example.question }}</p>
         <ProblemVisual
-          v-if="hint.example.kind === 'count'"
-          :visual="{ type: 'objects', params: { count: hint.example.operands[0] } }"
+          v-if="visualFor(hint.example)"
+          :visual="visualFor(hint.example)"
           :seed="`${problemId}-example`"
         />
         <ol>

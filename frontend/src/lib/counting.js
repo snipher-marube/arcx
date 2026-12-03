@@ -42,3 +42,16 @@ export function questionText(problem) {
   if (problem?.kind !== 'count') return problem?.question ?? ''
   return `How many ${pickThing(problem.id).many} are there?`
 }
+
+// The picture a problem needs on screen to be answered at all: the things to
+// count, or the coins to add up. Null for problems that are only words and numbers.
+export function visualFor(problem) {
+  switch (problem?.kind) {
+    case 'count':
+      return { type: 'objects', params: { count: problem.operands[0] } }
+    case 'count-money':
+      return { type: 'coins', params: { coins: problem.operands } }
+    default:
+      return null
+  }
+}

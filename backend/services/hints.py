@@ -32,10 +32,11 @@ class Visual:
     - number-line:  start, end (labels shown), blank (the position left empty for the child)
     - base-ten:     tens, ones, or a_tens, a_ones, b_tens, b_ones for two numbers.
                     With take_tens and take_ones: that many are crossed out.
+    - coins:        coins, a list of coin values in shillings, in the order to draw them.
     """
 
     type: str
-    params: dict[str, int] = field(default_factory=dict)
+    params: dict[str, int | list[int]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -161,6 +162,8 @@ def _nudge(p: Problem) -> str:
             return f"In {p.operands[0]}, the digit on the right tells you the ones."
         case "compose-number":
             return "Count the tens in tens, then count on the ones."
+        case "count-money":
+            return f"Start with the biggest coin, KSh {max(p.operands)}. Then count on the others."
     return "Let's try it together, one small step at a time."
 
 
@@ -208,6 +211,8 @@ def _visual(p: Problem) -> Visual | None:
         case "compose-number":
             tens, ones = p.operands
             return Visual("base-ten", {"tens": tens, "ones": ones})
+        case "count-money":
+            return Visual("coins", {"coins": sorted(p.operands, reverse=True)})
     return None
 
 
@@ -253,6 +258,8 @@ def _picture_text(p: Problem) -> str:
             return "Count the small cubes. Each cube is one."
         case "compose-number":
             return "Count the long sticks in tens, then count on the small cubes."
+        case "count-money":
+            return "Here are the coins, biggest first. Count on from the first coin."
     return "Look at the picture and try again."
 
 
@@ -385,6 +392,13 @@ def _steps(p: Problem) -> tuple[str, ...]:
         case "compose-number":
             tens, ones = p.operands
             return (f"{tens} tens is {tens * 10}.", f"{tens * 10} and {ones} ones is {p.answer}.")
+        case "count-money":
+            first, *rest = sorted(p.operands, reverse=True)
+            steps, total = [f"Start with the biggest coin: KSh {first}."], first
+            for coin in rest:
+                total += coin
+                steps.append(f"Count on KSh {coin}: that makes KSh {total}.")
+            return (*steps, f"So there are {p.answer} shillings altogether.")
     return (_equals(p),)
 
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { THINGS, countOf, pickThing, questionText } from './counting.js'
+import { THINGS, countOf, pickThing, questionText, visualFor } from './counting.js'
 
 describe('pickThing', () => {
   it('always picks the same thing for the same problem', () => {
@@ -32,5 +32,23 @@ describe('questionText', () => {
 
   it('leaves other questions as they are', () => {
     expect(questionText({ id: 'abc', kind: 'add', question: '3 + 4 = ?' })).toBe('3 + 4 = ?')
+  })
+})
+
+describe('visualFor', () => {
+  it('shows the things to count, or the coins to add up', () => {
+    expect(visualFor({ kind: 'count', operands: [7] })).toEqual({
+      type: 'objects',
+      params: { count: 7 },
+    })
+    expect(visualFor({ kind: 'count-money', operands: [1, 10, 5] })).toEqual({
+      type: 'coins',
+      params: { coins: [1, 10, 5] },
+    })
+  })
+
+  it('shows nothing for problems that are only numbers', () => {
+    expect(visualFor({ kind: 'add', operands: [3, 4] })).toBeNull()
+    expect(visualFor(null)).toBeNull()
   })
 })

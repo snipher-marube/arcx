@@ -99,7 +99,7 @@ class AnswerOut(BaseModel):
 
 class VisualOut(BaseModel):
     type: str
-    params: dict[str, int]
+    params: dict[str, int | list[int]]
 
 
 class WorkedExampleOut(BaseModel):

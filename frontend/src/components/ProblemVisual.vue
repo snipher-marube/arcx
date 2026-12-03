@@ -4,6 +4,7 @@
 // Things to count are friendly emoji (mangoes, goats, balls...). A child can tap
 // each one to count it: it gets a number and the number is read aloud.
 // For take-away (subtraction) pictures, the things taken away are crossed out.
+// Coins are Kenyan shilling coins, drawn simply: size and colour by value.
 import { computed, ref } from 'vue'
 import { countOf, pickThing } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
@@ -113,6 +114,8 @@ const label = computed(() => {
       return `A ten-frame with ${v.filled} dots${v.extra ? ` and ${v.extra} more dots` : ''}`
     case 'number-line':
       return `A number line from ${numberLine.value[0].n} to ${numberLine.value.at(-1).n} with one empty box`
+    case 'coins':
+      return `Coins: ${v.coins.map((c) => `${c} ${c === 1 ? 'shilling' : 'shillings'}`).join(', ')}`
     case 'base-ten':
       if ('take_tens' in v) {
         return `${tensOnes(v.tens, v.ones)}. Take away ${tensOnes(v.take_tens, v.take_ones)}`
@@ -174,6 +177,14 @@ const label = computed(() => {
         <span v-else class="question" aria-hidden="true">?</span>
       </li>
     </ol>
+
+    <!-- Kenyan coins -->
+    <ul v-else-if="visual.type === 'coins'" class="coins">
+      <li v-for="(coin, i) in p.coins" :key="i" class="coin" :class="`ksh-${coin}`">
+        <span class="coin-unit">KSh</span>
+        <span class="coin-value">{{ coin }}</span>
+      </li>
+    </ul>
 
     <!-- Base-ten blocks -->
     <div v-else-if="visual.type === 'base-ten'" class="base-ten">
@@ -426,5 +437,55 @@ const label = computed(() => {
   block-size: 0.9rem;
   background: var(--accent);
   border-radius: 2px;
+}
+.coins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-inline-size: 30rem;
+}
+
+/* Bigger value, bigger coin. KSh 10 is two-coloured, like the real one. */
+.coin {
+  --size: 3.4rem;
+  --face: #c9ccd1; /* silver */
+  --ring: #a4a8ae;
+  display: grid;
+  place-content: center;
+  inline-size: var(--size);
+  block-size: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--face) 58%, var(--ring) 60%);
+  border: 2px solid rgb(0 0 0 / 0.25);
+  color: #222;
+  line-height: 1;
+  text-align: center;
+}
+
+.coin.ksh-5 {
+  --size: 3.8rem;
+  --face: #e2be5a; /* gold */
+  --ring: #c9a23c;
+}
+
+.coin.ksh-10 {
+  --size: 4.2rem;
+  --face: #e2be5a;
+  --ring: #b4b8be;
+}
+
+.coin-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.coin-unit {
+  font-size: 0.65rem;
+  font-weight: 700;
 }
 </style>

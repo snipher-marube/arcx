@@ -23,7 +23,8 @@ class Problem:
     skill_id: str
     kind: str  # what type of problem this is, e.g. "add", "subtract" or "missing-addend"
     question: str  # short, read-aloud friendly text
-    operands: tuple[int, ...]  # the numbers in the problem, for visuals and mistake checks
+    # the numbers in the problem, for visuals and mistake checks (coin values for money)
+    operands: tuple[int, ...]
     answer: int
 
 
@@ -125,6 +126,23 @@ def _place_value(skill: Skill, rng: random.Random) -> Problem:
                 (tens, ones),
                 n,
             )
+
+
+# --- Money --------------------------------------------------------------------
+
+
+@generator("count-coins")
+def _count_coins(skill: Skill, rng: random.Random) -> Problem:
+    # KSh 10, 5 and 1 coins: at least one KSh 10 or KSh 5 (only KSh 1 coins is plain
+    # counting), at least two coins, and no more than the skill's biggest amount.
+    tens = rng.randint(0, 1)
+    fives = rng.randint(0 if tens else 1, 2)
+    room = skill.numbers.max - 10 * tens - 5 * fives
+    ones = rng.randint(1 if tens + fives == 1 else 0, min(4, room))
+    coins = [10] * tens + [5] * fives + [1] * ones
+    rng.shuffle(coins)  # the hint picture puts them biggest first
+    question = "How many shillings are there altogether?"
+    return Problem(skill.id, "count-money", question, tuple(coins), sum(coins))
 
 
 # --- Addition -------------------------------------------------------------------
