@@ -195,6 +195,29 @@ def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
     return Problem(skill.id, "count-money", question, tuple(money), sum(money))
 
 
+# --- Shapes -------------------------------------------------------------------
+
+SHAPES = ("circle", "triangle", "square", "rectangle")
+_MIX_UP = {2: 3, 3: 2}  # a square and a rectangle are the usual mix-up
+
+
+@generator("name-shapes")
+def _name_shapes(skill: Skill, rng: random.Random) -> Problem:
+    shape = rng.randrange(len(SHAPES))
+    # Turned more often than not: children who only know the "standing up"
+    # picture of a shape don't know the shape yet. A circle has no turn to show.
+    turn = 0 if shape == 0 or rng.random() < 0.3 else rng.randint(1, 23)
+    others = [s for s in range(len(SHAPES)) if s != shape]
+    first = _MIX_UP.get(shape, rng.choice(others))
+    second = rng.choice([s for s in others if s != first])
+    choices = [shape, first, second]
+    rng.shuffle(choices)
+    words = tuple(SHAPES[s] for s in choices)
+    return Problem(
+        skill.id, "name-shape", "Which shape is this?", (shape, turn), choices.index(shape), words
+    )
+
+
 # --- Time ---------------------------------------------------------------------
 
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

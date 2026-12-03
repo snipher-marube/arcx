@@ -12,6 +12,7 @@ import pytest
 import services.problems as problems
 from services.problems import (
     DAYS,
+    SHAPES,
     Problem,
     generate_problem,
     has_generator,
@@ -58,6 +59,8 @@ def _expected_answer(p: Problem) -> int:
         case "change":
             price, paid = p.operands
             return paid - price
+        case "name-shape":
+            return p.choices.index(SHAPES[p.operands[0]])
         case "day-after" | "day-before":
             step = 1 if p.kind == "day-after" else -1
             return p.choices.index(DAYS[(p.operands[0] + step) % 7])
@@ -202,6 +205,19 @@ def test_days_offer_three_different_days_including_the_mix_up():
         assert len(set(p.choices)) == 3 and DAYS[day] not in p.choices
         other_side = DAYS[(day - 1) % 7] if p.kind == "day-after" else DAYS[(day + 1) % 7]
         assert other_side in p.choices, "the before/after mix-up should be a choice"
+
+
+def test_shapes_are_often_turned_and_squares_sit_with_rectangles():
+    turned = 0
+    for p in _many("name-shapes"):
+        shape, turn = p.operands
+        assert len(set(p.choices)) == 3 and SHAPES[shape] in p.choices
+        if SHAPES[shape] in ("square", "rectangle"):
+            assert {"square", "rectangle"} <= set(p.choices), "the usual mix-up must be a choice"
+        if shape == 0:
+            assert turn == 0, "a turned circle looks the same"
+        turned += turn > 0
+    assert turned > RUNS // 3, "a shape is still that shape when it's turned"
 
 
 def test_subtract_within_10_always_leaves_something():

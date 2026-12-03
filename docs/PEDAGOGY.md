@@ -139,6 +139,7 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | 8 o'clock to 1 o'clock | 7 | Takes away across 12 o'clock | Count on round a clock face: to 12, then on to 1 | Built |
 | 8 o'clock to 11 o'clock | 4 | Counts the hour numbers, not the hours between them | One jump per hour; count the jumps | Built |
 | The day after Tuesday | Monday | Mixes up before and after | Say the days in order with day cards in a line; 'after' is a step forward | Built |
+| A square | rectangle | Mixes up squares and rectangles | Measure the sides with a strip of paper: a square's 4 sides all match | Built |
 | ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children | Planned |
 
 The built rules, with their feedback, are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.

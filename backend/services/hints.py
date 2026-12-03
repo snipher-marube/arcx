@@ -15,7 +15,15 @@ import random
 from dataclasses import dataclass, field
 
 from services.answer_checker import HintStep
-from services.problems import DAYS, Problem, answer_text, generate_problem, is_story, sum_text
+from services.problems import (
+    DAYS,
+    SHAPES,
+    Problem,
+    answer_text,
+    generate_problem,
+    is_story,
+    sum_text,
+)
 from services.skill_map import Skill
 
 STEPS: tuple[HintStep, ...] = ("nudge", "picture", "worked-example")
@@ -35,6 +43,8 @@ class Visual:
     - coins:        coins, a list of coin values in shillings, in the order to draw them.
     - week:         day (the day in the question, 0 for Monday) and blank (the day left
                     empty for the child): the seven days in order.
+    - shape:        shape (0 circle, 1 triangle, 2 square, 3 rectangle), turn (steps of
+                    15 degrees) and corners (1 to put a dot on each corner).
     - clock:        hour, minute (the time shown). With highlight_hour: the hour hand
                     stands out and the minute hand is faded.
     - jumps:        stops, the amounts to jump between when counting up (price, next ten,
@@ -175,6 +185,8 @@ def _nudge(p: Problem) -> str:
             return f"In {p.operands[0]}, the digit on the right tells you the ones."
         case "compose-number":
             return "Count the tens in tens, then count on the ones."
+        case "name-shape":
+            return "Count its straight sides, then count its corners. How many of each?"
         case "day-after" | "day-before":
             when = "after" if p.kind == "day-after" else "just before"
             day = DAYS[p.operands[0]]
@@ -249,6 +261,9 @@ def _visual(p: Problem) -> Visual | None:
             return Visual("base-ten", {"tens": tens, "ones": ones})
         case "count-money":
             return Visual("coins", {"coins": sorted(p.operands, reverse=True)})
+        case "name-shape":
+            shape, turn = p.operands
+            return Visual("shape", {"shape": shape, "turn": turn, "corners": 1})
         case "day-after" | "day-before":
             day = p.operands[0]
             step = 1 if p.kind == "day-after" else -1
@@ -307,6 +322,12 @@ def _picture_text(p: Problem) -> str:
             return "Count the long sticks in tens, then count on the small cubes."
         case "count-money":
             return "Here is the money, biggest first. Count on from the first one."
+        case "name-shape":
+            if p.operands[0] == 0:
+                return "Run your finger round the edge. Can you find a corner or a straight side?"
+            if p.operands[0] == 1:
+                return "Each dot is a corner. Count the corners, then count the sides."
+            return "Each dot is a corner. Count them. Are all the sides the same length?"
         case "day-after" | "day-before":
             return "Here are the days of the week in order. Which day goes in the empty box?"
         case "read-clock":
@@ -330,6 +351,21 @@ def _worked_example_hint(problem: Problem, skill: Skill, rng: random.Random) -> 
         "Here's one I solved. Now you try yours the same way.",
         example=WorkedExample(example, _steps(example)),
     )
+
+
+_SHAPE_STEPS = {
+    0: ("This shape has no corners and no straight sides.", "A round shape is a circle."),
+    1: ("Count the corners: 1, 2, 3. It has 3 straight sides.", "3 sides: it's a triangle."),
+    2: (
+        "Count the corners: 1, 2, 3, 4. It has 4 straight sides.",
+        "All 4 sides are the same length, so it's a square.",
+    ),
+    3: (
+        "Count the corners: 1, 2, 3, 4. It has 4 straight sides.",
+        "2 sides are long and 2 are short, so it's a rectangle.",
+    ),
+}
+assert all(SHAPES[s] in steps[-1] for s, steps in _SHAPE_STEPS.items())
 
 
 def _example_problem(problem: Problem, skill: Skill, rng: random.Random) -> Problem:
@@ -479,6 +515,8 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _change_steps(p)
         case "duration-hours":
             return _duration_steps(p)
+        case "name-shape":
+            return _SHAPE_STEPS[p.operands[0]]
         case "day-after" | "day-before":
             day, answer = DAYS[p.operands[0]], answer_text(p)
             if p.kind == "day-after":

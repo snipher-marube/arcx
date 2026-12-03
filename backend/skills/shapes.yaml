@@ -1,0 +1,22 @@
+# Skills for the CBE sub-strand "Shapes" (strand: Geometry).
+# Skills are listed in the order they are usually taught.
+# How to read and edit this file: see docs/SKILLS.md
+
+strand: geometry
+substrand: shapes
+
+skills:
+  - id: name-shapes
+    name: Name flat shapes
+    grade: 1
+    requires: [count-to-20]
+    # The numbers are the shape (0 circle, 1 triangle, 2 square, 3 rectangle) and
+    # how far it is turned, in steps of 15 degrees (0 to 23).
+    numbers: { min: 0, max: 23 }
+    description: >
+      Know a circle, a triangle, a square and a rectangle by their sides and
+      corners, whatever their size and however they are turned. A triangle
+      pointing down is still a triangle. Answered by tapping the shape's name.
+    examples:
+      - Which shape is this? (a turned triangle; circle, triangle or square)
+      - Which shape is this? (a square; square, rectangle or circle)

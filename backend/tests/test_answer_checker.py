@@ -70,6 +70,11 @@ def _mistake(problem: Problem, given: int) -> str | None:
         (_p("count-money", (10, 5, 1), 16), 6, "left-out-coin"),
         (_p("count-money", (10, 5, 1), 16), 15, "left-out-coin"),
         (
+            Problem("t", "name-shape", "?", (2, 3), 1, ("rectangle", "square", "circle")),
+            0,
+            "square-or-rectangle",
+        ),
+        (
             Problem("t", "day-after", "?", (1,), 2, ("Monday", "Friday", "Wednesday")),
             0,
             "day-wrong-direction",

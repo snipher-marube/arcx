@@ -60,6 +60,15 @@ describe('visualFor', () => {
   })
 })
 
+describe('visualFor shapes', () => {
+  it('shows the shape to name', () => {
+    expect(visualFor({ kind: 'name-shape', operands: [3, 5] })).toEqual({
+      type: 'shape',
+      params: { shape: 3, turn: 5 },
+    })
+  })
+})
+
 describe('spokenQuestion', () => {
   it('reads the choices after the question', () => {
     const problem = {

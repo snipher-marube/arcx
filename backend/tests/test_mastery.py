@@ -130,6 +130,8 @@ def test_follows_teaching_order_across_sub_strands():
     done = {s: "mastered" for s in addition}
     assert next_skill(SKILL_MAP, done).skill.id == "count-coins"
     done["count-coins"] = "mastered"
+    assert next_skill(SKILL_MAP, done).skill.id == "name-shapes"
+    done["name-shapes"] = "mastered"
     assert next_skill(SKILL_MAP, done).skill.id == "subtract-within-10"
     done |= {"subtract-within-10": "mastered", "subtract-within-20": "mastered"}
     assert next_skill(SKILL_MAP, done).skill.id == "days-of-week"

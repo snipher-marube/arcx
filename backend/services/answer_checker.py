@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from services.problems import DAYS, Problem
+from services.problems import DAYS, SHAPES, Problem
 
 HintStep = Literal["nudge", "picture", "worked-example"]
 
@@ -190,6 +190,16 @@ SWAPPED_TENS_ONES = Misconception(
         " tens-and-ones chart: tens on the left, ones on the right."
     ),
 )
+SQUARE_OR_RECTANGLE = Misconception(
+    id="square-or-rectangle",
+    feedback="Close. Look at the sides again: are all 4 sides the same length?",
+    hint="picture",
+    teacher_note=(
+        "Mixes up squares and rectangles (a square with 4 equal sides called a rectangle). "
+        "Measure the sides with a strip of paper: a square's 4 sides all match."
+    ),
+)
+
 DAY_WRONG_DIRECTION = Misconception(
     id="day-wrong-direction",
     feedback="That day is on the other side. Say the days in order and listen again.",
@@ -387,6 +397,12 @@ def _forgot_to_take_ten(p: Problem, g: int) -> bool:
     return p.operands[0] >= 20 and oa < ob and g == (ta - tb) * 10 + (10 + oa - ob)
 
 
+def _chose_square_mix_up(p: Problem, g: int) -> bool:
+    """A square called a rectangle, or a rectangle called a square."""
+    mix_up = {"square": "rectangle", "rectangle": "square"}.get(SHAPES[p.operands[0]])
+    return 0 <= g < len(p.choices) and p.choices[g] == mix_up
+
+
 def _chose_day(p: Problem, g: int, step: int) -> bool:
     """The child tapped the day `step` days from the one in the question."""
     return 0 <= g < len(p.choices) and p.choices[g] == DAYS[(p.operands[0] + step) % 7]
@@ -474,6 +490,7 @@ RULES: dict[str, list[Rule]] = {
         (SWAPPED_TENS_ONES, lambda p, g: g == p.operands[0] // 10),
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
     ],
+    "name-shape": [(SQUARE_OR_RECTANGLE, lambda p, g: _chose_square_mix_up(p, g))],
     "day-after": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1))],
     "day-before": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1))],
     "read-clock": [
