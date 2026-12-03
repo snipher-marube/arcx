@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS learners (
@@ -30,10 +30,11 @@ CREATE TABLE IF NOT EXISTS problems (
     kind        TEXT NOT NULL,
     question    TEXT NOT NULL,
     operands    TEXT NOT NULL,   -- JSON list of integers
-    answer      INTEGER NOT NULL,
+    answer      INTEGER NOT NULL,  -- for choice problems: the position of the right choice
     seed        INTEGER NOT NULL,
     solved      INTEGER NOT NULL DEFAULT 0,
-    created_at  TEXT NOT NULL
+    created_at  TEXT NOT NULL,
+    choices     TEXT             -- JSON list of words to tap, or NULL (version 6)
 );
 CREATE INDEX IF NOT EXISTS problems_learner_skill ON problems(learner_id, skill_id);
 
@@ -105,7 +106,10 @@ def now() -> str:
 
 # Columns added to existing tables after their first version: (table, column, type).
 # CREATE TABLE IF NOT EXISTS doesn't add them to a database made by an older version.
-_ADDED_COLUMNS = [("placements", "undecided_skills", "TEXT")]
+_ADDED_COLUMNS = [
+    ("placements", "undecided_skills", "TEXT"),
+    ("problems", "choices", "TEXT"),
+]
 
 
 def _add_missing_columns(conn: sqlite3.Connection) -> None:

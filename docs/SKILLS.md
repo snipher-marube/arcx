@@ -12,7 +12,7 @@ backend/skills/
 ├── addition.yaml        add within 10, make 10, add within 20, ...
 ├── subtraction.yaml     subtract within 10, subtract within 20, ...
 ├── money.yaml           count coins, coins and notes to KSh 100, giving change
-└── time.yaml            tell the time (hour, half hour, quarter hour), how many hours
+└── time.yaml            days of the week, tell the time (hour, half, quarter), how many hours
 ```
 
 There is **one file per CBE sub-strand**. The files are in [YAML](https://yaml.org), a simple text format where indentation (spaces at the start of a line) matters.

@@ -165,3 +165,16 @@ describe('clock', () => {
     expect(label({ hour: 4, minute: 30 })).not.toMatch(/half past|o'clock|quarter/)
   })
 })
+
+describe('week', () => {
+  it('shows the days in order, marks the day asked about and hides the answer', () => {
+    const w = show('week', { day: 1, blank: 2 })
+    const days = w.findAll('.week li')
+    expect(days.map((d) => d.text())).toEqual(['Mon', 'Tue', '?', 'Thu', 'Fri', 'Sat', 'Sun'])
+    expect(days[1].classes()).toContain('marked')
+    expect(w.text()).not.toContain('Wed')
+    expect(w.find('figure').attributes('aria-label')).toBe(
+      'The days of the week in order, with Tuesday marked and one day left empty',
+    )
+  })
+})

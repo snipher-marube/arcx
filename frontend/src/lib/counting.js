@@ -43,6 +43,15 @@ export function questionText(problem) {
   return `How many ${pickThing(problem.id).many} are there?`
 }
 
+// The question as it is read aloud. Choices are read too, for children who can't
+// read the words on the buttons yet: "... Monday, Wednesday or Friday?"
+export function spokenQuestion(problem) {
+  const text = questionText(problem)
+  const choices = problem?.choices ?? []
+  if (choices.length < 2) return text
+  return `${text} ${choices.slice(0, -1).join(', ')} or ${choices.at(-1)}?`
+}
+
 // The picture a problem needs on screen to be answered at all: the things to
 // count, the coins to add up, or the clock to read. Null for problems that are only words and numbers.
 export function visualFor(problem) {

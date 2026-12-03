@@ -69,6 +69,16 @@ def _mistake(problem: Problem, given: int) -> str | None:
         (_p("count-money", (10, 5, 1), 16), 3, "counted-coins"),
         (_p("count-money", (10, 5, 1), 16), 6, "left-out-coin"),
         (_p("count-money", (10, 5, 1), 16), 15, "left-out-coin"),
+        (
+            Problem("t", "day-after", "?", (1,), 2, ("Monday", "Friday", "Wednesday")),
+            0,
+            "day-wrong-direction",
+        ),
+        (
+            Problem("t", "day-before", "?", (6,), 0, ("Saturday", "Monday", "Thursday")),
+            1,
+            "day-wrong-direction",
+        ),
         (_p("read-clock", (3, 30), 3), 4, "clock-next-hour"),
         (_p("read-clock", (12, 30), 12), 1, "clock-next-hour"),
         (_p("read-clock", (7, 0), 7), 12, "clock-swapped-hands"),
@@ -161,6 +171,8 @@ def test_feedback_is_short_and_kind(m):
 @pytest.mark.parametrize("m", ALL_MISCONCEPTIONS.values(), ids=lambda m: m.id)
 def test_teacher_note_shows_the_mistake_and_what_helps(m):
     """The class view shows this note: an example in brackets, then what to do about it."""
-    assert re.search(r"\(.*\d.*\)", m.teacher_note), "give an example, like (7 + 5 = 75)"
+    # A number for sums, a day for days of the week, and so on.
+    example = re.search(r"\(([^)]*)\)", m.teacher_note)
+    assert example and re.search(r"\d|day", example[1]), "give an example, like (7 + 5 = 75)"
     after_example = m.teacher_note.rsplit(")", 1)[1]
     assert re.search(r"[A-Z][^.]*\.$", after_example), "end with a sentence saying what helps"

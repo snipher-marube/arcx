@@ -11,6 +11,7 @@ import pytest
 
 import services.problems as problems
 from services.problems import (
+    DAYS,
     Problem,
     generate_problem,
     has_generator,
@@ -57,6 +58,9 @@ def _expected_answer(p: Problem) -> int:
         case "change":
             price, paid = p.operands
             return paid - price
+        case "day-after" | "day-before":
+            step = 1 if p.kind == "day-after" else -1
+            return p.choices.index(DAYS[(p.operands[0] + step) % 7])
         case "duration-hours":
             start, end = p.operands
             return (end - start) % 12
@@ -190,6 +194,14 @@ def test_durations_are_whole_hours_and_some_go_past_12():
         assert 1 <= p.answer <= 8 and f"at {start} o'clock" in p.question
         past_12 += end < start
     assert past_12 > 0, "going past 12 o'clock is the hard part, so it must come up"
+
+
+def test_days_offer_three_different_days_including_the_mix_up():
+    for p in _many("days-of-week"):
+        day = p.operands[0]
+        assert len(set(p.choices)) == 3 and DAYS[day] not in p.choices
+        other_side = DAYS[(day - 1) % 7] if p.kind == "day-after" else DAYS[(day + 1) % 7]
+        assert other_side in p.choices, "the before/after mix-up should be a choice"
 
 
 def test_subtract_within_10_always_leaves_something():

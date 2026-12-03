@@ -121,6 +121,8 @@ const clock = computed(() => {
   }
 })
 
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
 // Where the hands point, in words: what a sighted child reads from the face.
 // It says where the hands are, not the time, so reading the clock is still the task.
 function handsInWords({ hour, minute }) {
@@ -149,6 +151,8 @@ const label = computed(() => {
       return `A number line from ${numberLine.value[0].n} to ${numberLine.value.at(-1).n} with one empty box`
     case 'coins':
       return `Money: ${v.coins.map(moneyName).join(', ')}`
+    case 'week':
+      return `The days of the week in order, with ${DAYS[v.day]} marked and one day left empty`
     case 'clock':
       return `A clock. ${handsInWords(v)}`
     case 'jumps': {
@@ -228,6 +232,18 @@ const label = computed(() => {
         <span class="coin-value">{{ coin }}</span>
       </li>
     </ul>
+
+    <!-- The week in order: the day in the question marked, the answer left empty -->
+    <ol v-else-if="visual.type === 'week'" class="week">
+      <li
+        v-for="(day, i) in DAYS"
+        :key="day"
+        :class="{ marked: i === p.day, blank: i === p.blank }"
+      >
+        <span v-if="i !== p.blank">{{ day.slice(0, 3) }}</span>
+        <span v-else class="question" aria-hidden="true">?</span>
+      </li>
+    </ol>
 
     <!-- Clock face. The label never says the time: reading it is the child's job. -->
     <svg
@@ -584,6 +600,37 @@ const label = computed(() => {
   color: #1c3a1a;
   line-height: 1;
   text-align: center;
+}
+
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week li {
+  display: grid;
+  place-items: center;
+  min-inline-size: 3.4rem;
+  min-block-size: 3rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.week li.marked {
+  border-color: var(--text);
+  background: var(--brand);
+  color: var(--brand-text);
+}
+
+.week li.blank {
+  border: 3px dashed var(--brand);
 }
 
 .clock {

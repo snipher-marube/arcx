@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { THINGS, countOf, pickThing, questionText, visualFor } from './counting.js'
+import { THINGS, countOf, pickThing, questionText, spokenQuestion, visualFor } from './counting.js'
 
 describe('pickThing', () => {
   it('always picks the same thing for the same problem', () => {
@@ -57,5 +57,22 @@ describe('visualFor', () => {
   it('shows nothing for problems that are only numbers', () => {
     expect(visualFor({ kind: 'add', operands: [3, 4] })).toBeNull()
     expect(visualFor(null)).toBeNull()
+  })
+})
+
+describe('spokenQuestion', () => {
+  it('reads the choices after the question', () => {
+    const problem = {
+      kind: 'day-after',
+      question: 'Which day comes after Tuesday?',
+      choices: ['Monday', 'Wednesday', 'Friday'],
+    }
+    expect(spokenQuestion(problem)).toBe(
+      'Which day comes after Tuesday? Monday, Wednesday or Friday?',
+    )
+  })
+
+  it('reads number questions as they are', () => {
+    expect(spokenQuestion({ kind: 'add', question: '3 + 4 = ?', choices: [] })).toBe('3 + 4 = ?')
   })
 })

@@ -30,6 +30,34 @@ beforeEach(() => {
   api.hints.mockResolvedValue([{ step: 'nudge', text: 'Start at 4. Count on 3 more.', visual: null, example: null }])
 })
 
+describe('LessonView with choices', () => {
+  const DAYS_PROBLEM = {
+    ...problem('d1', 'Which day comes after Tuesday?', 'day-after', [1]),
+    choices: ['Monday', 'Wednesday', 'Friday'],
+  }
+
+  it('shows word buttons instead of the number pad, and tries again after a wrong tap', async () => {
+    api.newProblem.mockResolvedValue(DAYS_PROBLEM)
+    api.answer
+      .mockResolvedValueOnce({ correct: false, feedback: 'That day is on the other side.', next_hint: 'picture', attempts: 1 })
+      .mockResolvedValueOnce({ correct: true, feedback: 'Well done!', next_hint: null, attempts: 2 })
+    const w = await lesson()
+    expect(w.find('.pad').exists()).toBe(false)
+    expect(w.find('output').exists()).toBe(false)
+
+    await button(w, 'Monday').trigger('click')
+    await flushPromises()
+    expect(api.answer).toHaveBeenLastCalledWith('d1', 0)
+    expect(button(w, 'Monday').classes()).toContain('tried')
+
+    await button(w, 'Wednesday').trigger('click')
+    await flushPromises()
+    expect(api.answer).toHaveBeenLastCalledWith('d1', 1)
+    expect(w.find('output').text()).toBe('Wednesday ✓')
+    expect(button(w, 'Next problem')).toBeTruthy()
+  })
+})
+
 describe('LessonView', () => {
   it('shows the skill and the question', async () => {
     const w = await lesson()

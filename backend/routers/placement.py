@@ -42,6 +42,10 @@ class PlacementProblemOut(BaseModel):
     kind: str
     question: str
     operands: list[int] = Field(description="The numbers the screen shows. Never the answer.")
+    choices: list[str] = Field(
+        default_factory=list,
+        description="Words to tap. Answer with the chosen word's position. Empty for numbers.",
+    )
 
 
 class PlacementResultOut(BaseModel):
@@ -198,6 +202,7 @@ def _next_step(
             kind=problem.kind,
             question=problem.question,
             operands=list(problem.operands),
+            choices=list(problem.choices),
         ),
         problem_number=state.problems + 1,
         result=None,
