@@ -10,6 +10,7 @@
   --muted: #5b564b;
   --border: #d9d2c3;
   --rule: #b3a993; /* the empty answer slot, like a ruled box in an exercise book */
+  --margin: #e9a49b; /* the red margin line of an exercise book page */
   --surface-hover: #f5efe2;
   --brand: #0b7a53;
   --brand-text: #ffffff;
@@ -38,6 +39,7 @@
     --muted: #bdb6a6;
     --border: #3d3a32;
     --rule: #6b6556;
+    --margin: #7a3d36;
     --surface-hover: #2a2721;
     --brand: #4fd1a1;
     --brand-text: #0b2a1f;
@@ -144,13 +146,48 @@ button.primary:disabled {
   white-space: nowrap;
 }
 
+/* The problem sits on an exercise book page: paper, a hairline edge, and the red
+   margin line every Kenyan child knows from their maths book. */
+.page {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 24px 24px 20px 48px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background:
+    linear-gradient(to right, transparent 27px, var(--margin) 27px 29px, transparent 29px),
+    var(--surface);
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 20px 12px 16px 32px;
+    background:
+      linear-gradient(to right, transparent 17px, var(--margin) 17px 19px, transparent 19px),
+      var(--surface);
+  }
+}
+
+/* Header buttons for grown-ups: there when needed, quieter than the lesson. */
+button.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+button.quiet[aria-pressed='true'] {
+  color: var(--text);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .pop {
-    animation: pop 300ms ease-out;
+    animation: pop 240ms cubic-bezier(0.2, 0, 0, 1);
   }
   @keyframes pop {
     from {
-      transform: scale(0.9);
+      transform: translateY(4px);
       opacity: 0;
     }
   }

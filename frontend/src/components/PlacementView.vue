@@ -17,7 +17,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['done', 'change-learner'])
 
-const INTRO = "Let's see what you already know. Some questions are easy and some are hard. Just try your best!"
+const INTRO =
+  "Let's see what you already know. Some questions are easy and some are hard. Just try your best!"
 
 const stage = ref('intro') // 'intro' | 'questions' | 'done'
 const step = ref(null) // the latest response from the backend
@@ -111,12 +112,13 @@ onBeforeUnmount(stop)
         <button
           v-if="speechAvailable"
           type="button"
+          class="quiet"
           :aria-pressed="readAloud ? 'true' : 'false'"
           @click="setReadAloud(!readAloud), releaseFocusAfterPointer($event)"
         >
           <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> Read aloud
         </button>
-        <button type="button" @click="emit('change-learner')">Change learner</button>
+        <button type="button" class="quiet" @click="emit('change-learner')">Change learner</button>
       </span>
     </header>
 
@@ -154,44 +156,47 @@ onBeforeUnmount(stop)
 
       <p v-if="step.message" class="thanks pop" aria-hidden="true">{{ step.message }}</p>
 
-      <div class="question-row">
-        <h1 class="question" :aria-label="`Question: ${toSpeech(question)}`">
-          {{ question }}
-        </h1>
-        <button
-          v-if="speechAvailable"
-          type="button"
-          class="say"
-          aria-label="Read the question aloud"
-          @click="sayQuestion(), releaseFocusAfterPointer($event)"
+      <div class="page">
+        <div class="question-row">
+          <h1 class="question" :aria-label="`Question: ${toSpeech(question)}`">
+            {{ question }}
+          </h1>
+          <button
+            v-if="speechAvailable"
+            type="button"
+            class="say"
+            aria-label="Read the question aloud"
+            @click="sayQuestion(), releaseFocusAfterPointer($event)"
+          >
+            🔊
+          </button>
+        </div>
+
+        <ProblemVisual
+          v-if="problemVisual"
+          :key="problem.id"
+          :visual="problemVisual"
+          :seed="problem.id"
+        />
+        <output
+          v-if="!choices.length"
+          class="answer"
+          :class="{ empty: !answer }"
+          aria-label="Your answer"
         >
-          🔊
-        </button>
-      </div>
-
-      <ProblemVisual
-        v-if="problemVisual"
-        :key="problem.id"
-        :visual="problemVisual"
-        :seed="problem.id"
-      />
-
-      <ChoicePad v-if="choices.length" :choices="choices" :disabled="busy" @choose="choose" />
-      <template v-else>
-        <output class="answer" :class="{ empty: !answer }" aria-label="Your answer">
           {{ answer || '?' }}
         </output>
-        <NumberPad v-model="answer" :disabled="busy" @submit="check" />
-      </template>
+      </div>
+
+      <ChoicePad v-if="choices.length" :choices="choices" :disabled="busy" @choose="choose" />
+      <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
     </template>
 
     <div v-else-if="stage === 'done' && result" class="done pop">
       <p class="big" aria-hidden="true">🎉</p>
       <h1>All done, {{ learner.nickname }}!</h1>
       <p class="lead">{{ doneMessage }}</p>
-      <button type="button" class="primary wide" @click="emit('done')">
-        Start learning →
-      </button>
+      <button type="button" class="primary wide" @click="emit('done')">Start learning →</button>
     </div>
   </section>
 </template>
@@ -214,11 +219,6 @@ onBeforeUnmount(stop)
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.controls button[aria-pressed='true'] {
-  border-color: var(--brand);
-  background: var(--brand-soft);
 }
 
 .who {

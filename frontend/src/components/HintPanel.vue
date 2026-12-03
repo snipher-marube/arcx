@@ -72,12 +72,14 @@ watch(shown, (n) => {
   gap: 0.8rem;
 }
 
+/* Help is calm paper, not the amber of "not quite yet": it isn't a correction. */
 .hint {
   display: grid;
-  gap: 0.6rem;
-  padding: 0.8rem 1rem;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--try-soft);
+  background: var(--surface);
 }
 
 .hint-text {
@@ -86,9 +88,9 @@ watch(shown, (n) => {
 }
 
 .example {
-  background: var(--surface);
+  background: var(--bg);
   border-radius: 12px;
-  padding: 0.6rem 1rem;
+  padding: 12px 20px;
 }
 
 .example-question {
