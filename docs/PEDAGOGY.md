@@ -70,9 +70,12 @@ Many Grade 3 learners are still working at a Grade 1 level in maths. A short, fr
 
 How the placement check works (`backend/services/placement.py`):
 
-- It is **short**: at most 10 problems, and usually fewer. It starts with a Grade 1 skill, then asks about skills near the middle of what is still unknown, and moves **up** after two right answers in a row, or **down** after one wrong answer: after a wrong answer it asks only below that grade while anything there is still unknown.
-- Two right answers mark the skill **and everything it needs** as known. One wrong answer marks the skill **and everything that builds on it** as not known yet.
-- It **stops early after 3 wrong answers**, so a child who is struggling isn't put off. They simply start at the beginning.
+- It is **short**: at most 12 problems, and fewer for a child who is struggling. It has two parts, so **every topic gets a look**, not only the biggest one:
+  1. **Number skills** (counting, adding, taking away, tens and ones), at most 5 questions. It starts with a Grade 1 skill, then asks about skills near the middle of what is still unknown. After a wrong answer it asks only below that grade.
+  2. **One question per topic** (money, time, shapes, fractions, patterns), at the child's level from the number skills, or a grade higher if they got none of those wrong. The number skills only go up to Grade 2, so only the topics can show a child is at Grade 3. After a wrong topic answer, the next topics are asked a grade lower. Then, while there is room: an easier question in each topic answered wrong, and a harder one in each answered right.
+- One right answer marks the skill **and everything it needs** as known. For a word to tap (one of three), **two right answers** are needed, because a lucky guess is easy.
+- One wrong answer marks **only that skill** as not known yet. The skills built on it aren't asked about, and get the quick check in lessons. So a careless slip costs a strong learner a few quick checks, not a re-teach of everything above it.
+- A child who gets **none of the first 3 right** stops there, so a child who is struggling isn't put off. They simply start at the beginning. The check also ends after 5 wrong answers in all.
 - The child is **not told** whether each answer was right, and there are no hints. It's for finding the right level, not for marking.
 - Known skills count as **mastered**, and are reviewed the next day to confirm it. If the learner gets one wrong after the check, it goes back to the normal mastery rule. A skill the check didn't reach gets the **quick check** in lessons (two right answers), so a short check costs strong learners very little. Nothing is skipped by guessing.
 - Teachers can **re-run** it at any time. The newest result replaces the one before. Placement problems don't count towards the mastery rule.

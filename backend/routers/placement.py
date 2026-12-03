@@ -24,7 +24,7 @@ from services.learners import LearnerStore
 from services.placement import MAX_PROBLEMS, PlacementAnswer, StopReason, placement_state
 from services.placement_store import Placement, PlacementStore, answered
 from services.problem_store import ProblemStore
-from services.problems import generate_problem, has_generator
+from services.problems import answered_by_tapping, generate_problem, has_generator
 from services.skill_map import SkillMap
 
 router = APIRouter(prefix="/api", tags=["placement"])
@@ -173,7 +173,12 @@ def _next_step(
     skill_map: SkillMap,
     message: str,
 ) -> PlacementStepOut:
-    state = placement_state(skill_map, answers, can_ask=has_generator)
+    state = placement_state(
+        skill_map,
+        answers,
+        can_ask=has_generator,
+        needs_two=lambda sid: answered_by_tapping(skill_map.get(sid)),
+    )
 
     if state.stop_reason is not None:
         undecided = {s.id for s in skill_map} - state.known - state.not_known

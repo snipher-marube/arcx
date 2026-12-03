@@ -284,7 +284,8 @@ onBeforeUnmount(stop)
 
 .dots {
   display: inline-flex;
-  gap: 0.4rem;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 
 .dot {

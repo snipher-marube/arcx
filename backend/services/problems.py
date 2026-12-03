@@ -49,6 +49,12 @@ def has_generator(skill_id: str) -> bool:
     return skill_id in _GENERATORS
 
 
+def answered_by_tapping(skill: Skill) -> bool:
+    """True if the skill's problems are answered by tapping a word (one of three),
+    so a single right answer could be a guess."""
+    return bool(generate_problem(skill, random.Random(0)).choices)
+
+
 def generate_problem(skill: Skill, rng: random.Random | None = None) -> Problem:
     """Make one new problem for `skill`. Pass a seeded `rng` for repeatable problems."""
     try:
