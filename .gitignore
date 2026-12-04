@@ -21,6 +21,9 @@ node_modules/
 dist/
 .vite/
 
+# AI evaluation replies (make eval)
+eval-results.jsonl
+
 # OS
 .DS_Store
 # Desktop packages (make package-linux)

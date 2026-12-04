@@ -91,6 +91,13 @@ def check_model_sum(reply: str, numbers: list[int], sign: str) -> str | None:
     return f"{a} {sign} {b}"
 
 
+async def ask_for_sum(story: str) -> str:
+    """The model's reply when asked for the story's sum, unchecked."""
+    return await chat(
+        load_prompt("story_to_sum"), f"Story: {story}\nSum:", max_tokens=MAX_SUM_TOKENS
+    )
+
+
 async def explain_story(story: str) -> str | None:
     """Steps for a word problem, starting with its sum; None if it can't be checked.
 
@@ -101,10 +108,7 @@ async def explain_story(story: str) -> str | None:
     if found is None:
         return None
     numbers, sign = found
-    reply = await chat(
-        load_prompt("story_to_sum"), f"Story: {story}\nSum:", max_tokens=MAX_SUM_TOKENS
-    )
-    total = check_model_sum(reply, numbers, sign)
+    total = check_model_sum(await ask_for_sum(story), numbers, sign)
     if total is None:
         return None
     steps = explain_typed_sum(total)
