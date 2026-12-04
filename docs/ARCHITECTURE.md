@@ -83,6 +83,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/feedback_store.py` | Saved feedback lines in the `feedback_lines` table, without repeats. Re-checks each line when handing it out and deletes any that fail newer checks; falls back to the fixed lines |
 | `prompts/feedback_line.txt` | The model's instructions for writing a feedback line |
 | `services/story_store.py` | Saved stories in the `stories` table, each with the sum and answer it was written from. Hands out the least-used story first |
+| `eval/cases.yaml`, `eval/run.py` | The evaluation set: word problems with their sums, and sums the model answers, Grades 1–3. `make eval` asks the model about each (plus stories and feedback lines) and reports how often its replies pass the app's checks, and how long they take |
 | `services/math_verifier.py` | Works out the answer to simple arithmetic questions in code and checks the model's answer |
 | `services/skill_map.py` | Loads and checks the skill map in `skills/*.yaml` |
 | `services/problems.py` | One problem generator per skill. Answers are computed in code |

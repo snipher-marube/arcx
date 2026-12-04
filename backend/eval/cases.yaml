@@ -1,0 +1,133 @@
+# The evaluation set: maths the AI model is asked about, with the right answers.
+#
+# `python -m eval.run` asks the model about every case and reports how often its
+# reply passes the same checks the app uses (see eval/run.py). Teachers can add
+# cases: tests/test_eval_cases.py checks each one is well formed.
+#
+# story_sums: a child's word problem in "Ask a question", and the sum it is.
+#   The model writes the sum; the app shows it only if code agrees
+#   (services/story_sums.py). Each story has exactly two numbers and adding or
+#   take-away words, or the app would never ask the model.
+# questions: sums code doesn't explain itself (times, sharing, three numbers),
+#   so the model answers and code checks the number after "=" (routers/tutor.py).
+
+story_sums:
+  # Grade 1: adding and taking away to 20
+  - {grade: 1, story: "Wanjiru has 3 mangoes and gets 4 more. How many mangoes does she have?", sum: "3 + 4"}
+  - {grade: 1, story: "Otieno had 9 sweets. He ate 2. How many sweets are left?", sum: "9 - 2"}
+  - {grade: 1, story: "There are 5 goats in the shamba and 3 more come. How many goats are there altogether?", sum: "5 + 3"}
+  - {grade: 1, story: "Amina had 8 pencils. She lost 3. How many pencils does she have left?", sum: "8 - 3"}
+  - {grade: 1, story: "Kiprop picked 6 oranges and Chebet picked 4 oranges. How many oranges did they pick in all?", sum: "6 + 4"}
+  - {grade: 1, story: "A hen laid 7 eggs. Mama used 5 eggs. How many eggs remain?", sum: "7 - 5"}
+  - {grade: 1, story: "Juma has 2 balls. He finds 7 more balls. How many balls does he have now?", sum: "2 + 7"}
+  - {grade: 1, story: "Njeri had 10 bananas and sold 6. How many bananas are left?", sum: "10 - 6"}
+  - {grade: 1, story: "Baraka has 4 marbles and Zawadi gives him 5 more. How many marbles does Baraka have?", sum: "4 + 5"}
+  - {grade: 1, story: "There were 6 birds on a tree. 4 flew away. How many birds are left?", sum: "6 - 4"}
+  - {grade: 1, story: "Achieng bought 8 mandazi and then bought 3 more. How many mandazi did she buy altogether?", sum: "8 + 3"}
+  - {grade: 1, story: "Mutua had 12 chapatis. The family ate 5. How many chapatis are left?", sum: "12 - 5"}
+  - {grade: 1, story: "A class has 9 boys and 8 girls. How many children are there in total?", sum: "9 + 8"}
+  - {grade: 1, story: "Wairimu had 15 beads. She lost 7 beads. How many beads does she have left?", sum: "15 - 7"}
+  - {grade: 1, story: "Omondi has 7 books and gets 6 more books. How many books does he have?", sum: "7 + 6"}
+  - {grade: 1, story: "There were 14 cows. 6 cows went away to drink water. How many cows remain?", sum: "14 - 6"}
+  - {grade: 1, story: "Kamau found 5 stones and then found 9 more. How many stones did he find in all?", sum: "5 + 9"}
+  - {grade: 1, story: "Akinyi had 18 sweets. She gave away 9. How many sweets are left?", sum: "18 - 9"}
+  - {grade: 1, story: "Hassan has 11 chickens and Mama buys 4 more. How many chickens are there now?", sum: "11 + 4"}
+  - {grade: 1, story: "There were 13 children on a bus. 5 children got off. How many children are on the bus now?", sum: "13 - 5"}
+  - {grade: 1, story: "Zawadi has 9 pencils and Juma has 3 pencils. How many more pencils does Zawadi have?", sum: "9 - 3"}
+  - {grade: 1, story: "Chebet has 6 cups and Njeri has 10 cups. How many fewer cups does Chebet have?", sum: "10 - 6"}
+  - {grade: 1, story: "Otieno needs 12 bottle tops. He has 8. How many more does he need?", sum: "12 - 8"}
+  - {grade: 1, story: "Amina read 7 pages today and 7 pages yesterday. How many pages did she read altogether?", sum: "7 + 7"}
+  - {grade: 1, story: "Baraka had 16 eggs in a tray. He broke 3. How many eggs are left?", sum: "16 - 3"}
+  - {grade: 1, story: "There are 8 mangoes in a basket. Kiprop adds 8 more. How many mangoes are in the basket now?", sum: "8 + 8"}
+  - {grade: 1, story: "Wanjiru had KSh 20. She spent KSh 5 on sweets. How much money is left?", sum: "20 - 5"}
+  - {grade: 1, story: "Mutua has KSh 10 and gets KSh 5 more from his uncle. How much money does he have?", sum: "10 + 5"}
+
+  # Grade 2: adding and taking away to 100
+  - {grade: 2, story: "Juma had 24 marbles and won 13 more. How many marbles does he have now?", sum: "24 + 13"}
+  - {grade: 2, story: "A farmer had 56 chickens. He sold 21. How many chickens are left?", sum: "56 - 21"}
+  - {grade: 2, story: "There are 30 boys and 40 girls at a school assembly. How many children are there altogether?", sum: "30 + 40"}
+  - {grade: 2, story: "Njeri had 80 beads. She used 30 to make a necklace. How many beads remain?", sum: "80 - 30"}
+  - {grade: 2, story: "Achieng picked 38 coffee berries in the morning and 25 more in the afternoon. How many did she pick in total?", sum: "38 + 25"}
+  - {grade: 2, story: "A shop had 72 loaves of bread. It sold 45. How many loaves are left?", sum: "72 - 45"}
+  - {grade: 2, story: "Kamau has KSh 50 and his mother gives him KSh 20 more. How many shillings does he have?", sum: "50 + 20"}
+  - {grade: 2, story: "Wairimu had KSh 65. She spent KSh 40 on a book. How much money does she have left?", sum: "65 - 40"}
+  - {grade: 2, story: "A matatu carried 14 people. At the next stage 9 more people got in. How many people are in the matatu now?", sum: "14 + 9"}
+  - {grade: 2, story: "There were 47 children in the field. 18 children went to class. How many children remain in the field?", sum: "47 - 18"}
+  - {grade: 2, story: "Omondi has 29 stickers and Akinyi has 34 stickers. How many stickers do they have together?", sum: "29 + 34"}
+  - {grade: 2, story: "Hassan has 63 sweets and Zawadi has 41 sweets. How many more sweets does Hassan have than Zawadi?", sum: "63 - 41"}
+  - {grade: 2, story: "A tank had 90 litres of water. The family used 35 litres. How many litres are left?", sum: "90 - 35"}
+  - {grade: 2, story: "Chebet planted 45 trees and her brother planted 27 trees. How many trees did they plant altogether?", sum: "45 + 27"}
+  - {grade: 2, story: "Kiprop had 52 exercise books to sell. He sold 26. How many exercise books does he have left?", sum: "52 - 26"}
+  - {grade: 2, story: "There are 18 goats in a small pen and 23 goats in a big pen. How many goats are there in total?", sum: "18 + 23"}
+  - {grade: 2, story: "Mutua needs 60 stones to build a wall. He has 42 stones. How many more stones does he need?", sum: "60 - 42"}
+  - {grade: 2, story: "Wanjiru bought 36 oranges and then bought 36 more. How many oranges did she buy altogether?", sum: "36 + 36"}
+  - {grade: 2, story: "A bus had 58 passengers. 19 passengers got off at the market. How many passengers are on the bus now?", sum: "58 - 19"}
+  - {grade: 2, story: "Amina saved KSh 45 in January and KSh 38 in February. How much did she save altogether?", sum: "45 + 38"}
+  - {grade: 2, story: "Baraka had 100 bottle tops. He gave away 25. How many bottle tops does he have left?", sum: "100 - 25"}
+  - {grade: 2, story: "Class A has 33 learners and class B has 37 learners. How many learners are there in all?", sum: "33 + 37"}
+  - {grade: 2, story: "Njeri had 75 mangoes. Monkeys took 28 mangoes. How many mangoes are left?", sum: "75 - 28"}
+  - {grade: 2, story: "Otieno scored 46 points and then got 17 more points. How many points does he have now?", sum: "46 + 17"}
+  - {grade: 2, story: "Akinyi is 54 cm tall and her sister is 70 cm tall. How many cm shorter is Akinyi than her sister?", sum: "70 - 54"}
+  - {grade: 2, story: "A school has 61 desks. The headteacher buys 19 more desks. How many desks does the school have?", sum: "61 + 19"}
+  - {grade: 2, story: "Kamau had 43 sweets. He ate 7 of them. How many sweets remain?", sum: "43 - 7"}
+  - {grade: 2, story: "Hassan collected 27 eggs on Monday and 15 eggs on Tuesday. How many eggs did he collect in total?", sum: "27 + 15"}
+
+  # Grade 3: adding and taking away to 1000, money and time
+  - {grade: 3, story: "A school has 245 boys and 230 girls. How many learners are there altogether?", sum: "245 + 230"}
+  - {grade: 3, story: "A farmer had 500 kg of maize. He sold 275 kg. How many kg of maize are left?", sum: "500 - 275"}
+  - {grade: 3, story: "Wairimu had KSh 100. She spent KSh 65 on bread. How much money is left?", sum: "100 - 65"}
+  - {grade: 3, story: "Chebet had KSh 200 and spent KSh 120 on a school bag. How much money is left?", sum: "200 - 120"}
+  - {grade: 3, story: "A library had 318 books and got 150 more books. How many books does the library have now?", sum: "318 + 150"}
+  - {grade: 3, story: "Juma walked 350 metres to the shop and 350 metres back home. How many metres did he walk in total?", sum: "350 + 350"}
+  - {grade: 3, story: "A tank holds 800 litres of water. 425 litres were used. How many litres remain?", sum: "800 - 425"}
+  - {grade: 3, story: "There were 156 people at a church in the morning and 189 people in the afternoon. How many people came altogether?", sum: "156 + 189"}
+  - {grade: 3, story: "A shop had 640 eggs. It sold 380 eggs. How many eggs are left?", sum: "640 - 380"}
+  - {grade: 3, story: "Mutua got KSh 85 for milk and KSh 60 for eggs. How much money did he get altogether?", sum: "85 + 60"}
+  - {grade: 3, story: "Lessons went on for 4 hours in the morning and 2 hours in the afternoon. How many hours of lessons were there in total?", sum: "4 + 2"}
+  - {grade: 3, story: "Amina travelled for 3 hours on Saturday and 5 hours on Sunday. How many hours did she travel altogether?", sum: "3 + 5"}
+  - {grade: 3, story: "The market opened at 6 o'clock and closed at 11 o'clock. What is the difference in hours?", sum: "11 - 6"}
+  - {grade: 3, story: "Baraka has 432 marbles and Kiprop has 215 marbles. How many more marbles does Baraka have than Kiprop?", sum: "432 - 215"}
+  - {grade: 3, story: "A matatu travelled 275 km on Monday and 198 km on Tuesday. How many km did it travel in total?", sum: "275 + 198"}
+  - {grade: 3, story: "A school needs 900 chairs. It has 655 chairs. How many more chairs does it need?", sum: "900 - 655"}
+  - {grade: 3, story: "Njeri had KSh 50. Her grandmother gave her KSh 45 more. How much money does she have now?", sum: "50 + 45"}
+  - {grade: 3, story: "Otieno had KSh 100 and spent KSh 35 on a pen. How much money does he have left?", sum: "100 - 35"}
+  - {grade: 3, story: "A farmer planted 460 cabbages and 285 more later. How many cabbages did he plant in all?", sum: "460 + 285"}
+  - {grade: 3, story: "There were 720 bottles in a crate store. 390 bottles were sold. How many bottles remain?", sum: "720 - 390"}
+
+questions:
+  # Times, sharing and three numbers: code doesn't explain these, so the model does.
+  - {grade: 2, question: "What is 2 * 3?", answer: 6}
+  - {grade: 2, question: "What is 5 * 2?", answer: 10}
+  - {grade: 2, question: "What is 4 * 2?", answer: 8}
+  - {grade: 2, question: "What is 10 * 3?", answer: 30}
+  - {grade: 2, question: "What is 3 * 3?", answer: 9}
+  - {grade: 2, question: "What is 5 * 4?", answer: 20}
+  - {grade: 2, question: "What is 2 * 9?", answer: 18}
+  - {grade: 2, question: "What is 10 / 2?", answer: 5}
+  - {grade: 2, question: "What is 8 / 2?", answer: 4}
+  - {grade: 2, question: "What is 12 / 3?", answer: 4}
+  - {grade: 2, question: "What is 2 + 3 + 4?", answer: 9}
+  - {grade: 2, question: "What is 5 + 5 + 5?", answer: 15}
+  - {grade: 2, question: "What is 10 + 20 + 30?", answer: 60}
+  - {grade: 2, question: "What is 9 - 3 - 2?", answer: 4}
+  - {grade: 2, question: "What is 20 - 5 - 5?", answer: 10}
+  - {grade: 3, question: "What is 6 * 4?", answer: 24}
+  - {grade: 3, question: "What is 7 * 3?", answer: 21}
+  - {grade: 3, question: "What is 8 * 5?", answer: 40}
+  - {grade: 3, question: "What is 9 * 4?", answer: 36}
+  - {grade: 3, question: "What is 6 * 6?", answer: 36}
+  - {grade: 3, question: "What is 7 * 8?", answer: 56}
+  - {grade: 3, question: "What is 10 * 10?", answer: 100}
+  - {grade: 3, question: "What is 20 / 4?", answer: 5}
+  - {grade: 3, question: "What is 18 / 3?", answer: 6}
+  - {grade: 3, question: "What is 24 / 6?", answer: 4}
+  - {grade: 3, question: "What is 30 / 5?", answer: 6}
+  - {grade: 3, question: "What is 36 / 4?", answer: 9}
+  - {grade: 3, question: "What is 40 / 8?", answer: 5}
+  - {grade: 3, question: "What is 100 / 10?", answer: 10}
+  - {grade: 3, question: "What is 12 + 15 + 20?", answer: 47}
+  - {grade: 3, question: "What is 100 - 30 - 20?", answer: 50}
+  - {grade: 3, question: "What is 45 + 25 - 10?", answer: 60}
+  - {grade: 3, question: "What is 3 * 4 + 2?", answer: 14}
+  - {grade: 3, question: "What is 2 * 5 + 2 * 5?", answer: 20}
+  - {grade: 3, question: "What is (6 + 4) * 3?", answer: 30}

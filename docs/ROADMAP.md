@@ -68,8 +68,8 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] Varied, warm feedback: AI-written lines for praise and "not yet", checked in code
 - [ ] Kiswahili prompts, audio and UI
 - [x] Teacher and parent view: progress per skill, suggested groups, mistakes each learner keeps making ("See class progress" in the teachers' and parents' section)
-- [ ] Evaluation set: 100+ problems with answers across all strands and grades (`backend/eval/`)
-- [ ] 🟢 Script to run the eval set against a model and report how well it follows the rules
+- [x] Evaluation set: 100+ cases with answers across Grades 1–3 for each job the model does: word problems to sums, and sums code doesn't explain (`backend/eval/cases.yaml`). Money, time and shapes are worked out in code, so the model is never asked about them
+- [x] Script to run the eval set against a model and report how often its replies pass the app's checks, with stories and feedback lines too (`make eval`)
 - [x] "Ask a question" mode: AI turns word problems into a sum, code checks it against the story, then calculates and explains
 - [ ] Compare small models (qwen2.5 0.5b/1.5b, llama3.2:1b, gemma3:1b) and document the results
 - [ ] Fine-tune a small model on teacher-reviewed explanations (only after the evaluation set exists, and never on learner data). See the [FAQ](PEDAGOGY.md#will-the-model-be-fine-tuned-on-what-children-type)
