@@ -27,7 +27,7 @@ from dependencies import (
     SkillMapDep,
     StoryStoreDep,
 )
-from services.answer_checker import HintStep, check_answer
+from services.answer_checker import RULES, HintStep, check_answer
 from services.explanations import can_explain, explanation
 from services.hints import hint_ladder
 from services.problem_store import ProblemStore, StoredProblem
@@ -49,6 +49,16 @@ class SkillOut(BaseModel):
     requires: list[str]
     description: str
     examples: list[str]
+    has_problems: bool = Field(description="False for skills with no problem generator yet")
+
+
+class MistakeOut(BaseModel):
+    id: str
+    teacher_note: str
+
+
+class SolutionOut(BaseModel):
+    answer: str = Field(description="The answer as shown: a number, or the right choice's word")
 
 
 class NewProblemIn(BaseModel):
@@ -137,9 +147,45 @@ async def list_skills(skill_map: SkillMapDep) -> list[SkillOut]:
             requires=list(s.requires),
             description=s.description,
             examples=list(s.examples),
+            has_problems=has_generator(s.id),
         )
         for s in skill_map
     ]
+
+
+@router.get(
+    "/skills/{skill_id}/mistakes",
+    response_model=list[MistakeOut],
+    responses={404: {"description": "Unknown skill"}},
+)
+def skill_mistakes(skill_id: str, skill_map: SkillMapDep) -> list[MistakeOut]:
+    """The mistakes the app recognises for a skill, with what helps. For teachers."""
+    if skill_id not in skill_map:
+        raise HTTPException(404, f"Unknown skill: {skill_id}")
+    if skill_id not in _MISTAKES:
+        _MISTAKES[skill_id] = _possible_mistakes(skill_map.get(skill_id))
+    return [MistakeOut(id=i, teacher_note=note) for i, note in _MISTAKES[skill_id]]
+
+
+_MISTAKES: dict[str, tuple[tuple[str, str], ...]] = {}  # skills don't change while running
+
+
+def _possible_mistakes(skill) -> tuple[tuple[str, str], ...]:
+    """(id, teacher note) of each mistake a skill's own problems can show, in rule order.
+
+    Rules are filed by problem kind, so "add" rules include regrouping, which can't happen
+    in Add within 10: a rule counts only if some wrong answer to a sample problem matches.
+    """
+    if not has_generator(skill.id):
+        return ()
+    # shortcut: 30 sample problems and answers below 10000; widen if a rare mistake is missed.
+    rng = random.Random(0)
+    found: dict[str, str] = {}
+    for p in (generate_problem(skill, rng) for _ in range(30)):
+        for m, matches in RULES.get(p.kind, []):
+            if m.id not in found and any(g != p.answer and matches(p, g) for g in range(10000)):
+                found[m.id] = m.teacher_note
+    return tuple(found.items())
 
 
 @router.post(
@@ -259,6 +305,23 @@ def get_hints(
         )
         for h in ladder
     ]
+
+
+@router.get(
+    "/problems/{problem_id}/solution",
+    response_model=SolutionOut,
+    responses={
+        403: {"description": "The problem is a learner's: they must work it out themselves"},
+        404: {"description": "Problem not found"},
+    },
+)
+def get_solution(problem_id: str, store: ProblemStoreDep) -> SolutionOut:
+    """The answer, for Teach mode on the class screen. Only for problems with no learner."""
+    stored = _get_or_404(store, problem_id)
+    if stored.learner_id is not None:
+        raise HTTPException(403, "This is a learner's problem, so the answer stays hidden.")
+    p = stored.problem
+    return SolutionOut(answer=p.choices[p.answer] if p.choices else str(p.answer))
 
 
 @router.post(

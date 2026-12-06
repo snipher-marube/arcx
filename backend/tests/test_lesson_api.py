@@ -253,3 +253,57 @@ def test_problems_and_answers_survive_a_restart(db):
 def test_store_ids_are_unique(store):
     ids = {store.add(SEVEN_PLUS_FIVE).id for _ in range(500)}
     assert len(ids) == 500
+
+
+# --- Teach mode: answers and mistakes for the class screen ----------------------
+
+
+def test_skills_say_whether_they_have_problems(client):
+    skills = {s["id"]: s for s in client.get("/api/lesson/skills").json()}
+    assert skills["add-within-10"]["has_problems"] is True
+
+
+def test_solution_shows_the_answer_of_a_class_problem(client, store):
+    assert client.get(f"/api/lesson/problems/{_plant(store, SEVEN_PLUS_FIVE)}/solution").json() == {
+        "answer": "12"
+    }
+
+
+def test_solution_of_a_choice_problem_is_the_word(client, store):
+    days = Problem(
+        "days-of-week",
+        "day-after",
+        "Which day comes after Monday?",
+        (0,),
+        1,
+        ("Sunday", "Tuesday", "Friday"),
+    )
+    res = client.get(f"/api/lesson/problems/{_plant(store, days)}/solution")
+    assert res.json() == {"answer": "Tuesday"}
+
+
+def test_solution_stays_hidden_for_a_learners_problem(client, store, db):
+    learner = LearnerStore(db).create("Amani", "lion")
+    problem_id = store.add(SEVEN_PLUS_FIVE, learner_id=learner.id).id
+    assert client.get(f"/api/lesson/problems/{problem_id}/solution").status_code == 403
+
+
+def test_solution_of_an_unknown_problem_is_404(client):
+    assert client.get("/api/lesson/problems/nope/solution").status_code == 404
+
+
+def test_mistakes_list_what_helps_for_a_skill(client):
+    mistakes = client.get("/api/lesson/skills/add-within-20/mistakes").json()
+    ids = [m["id"] for m in mistakes]
+    assert "joined-digits" in ids
+    assert len(ids) == len(set(ids))
+    assert all(m["teacher_note"] for m in mistakes)
+
+
+def test_mistakes_are_only_those_the_skills_problems_can_show(client):
+    within_20 = [m["id"] for m in client.get("/api/lesson/skills/add-within-20/mistakes").json()]
+    assert "forgot-to-regroup" not in within_20  # no two-digit sums in Add within 20
+
+
+def test_mistakes_of_an_unknown_skill_is_404(client):
+    assert client.get("/api/lesson/skills/nope/mistakes").status_code == 404

@@ -98,7 +98,10 @@ describe('LearnerPicker', () => {
   it('opens the new learner form straight away on a new device', async () => {
     const w = await picker([])
     expect(w.find('form.new').exists()).toBe(true)
-    expect(w.find('details.grown-ups').exists()).toBe(false)
+    // Teachers can still teach the class; there's no class progress to see yet.
+    const section = w.find('details.grown-ups')
+    expect(section.text()).toContain('Teach the class')
+    expect(section.text()).not.toContain('See class progress')
   })
 
   it('keeps "Check level" in a closed section for teachers and parents', async () => {
@@ -117,6 +120,13 @@ describe('LearnerPicker', () => {
     const button = w.find('details.grown-ups').findAll('button').find((b) => b.text() === 'See class progress')
     await button.trigger('click')
     expect(w.emitted('class-progress')).toHaveLength(1)
+  })
+
+  it('opens Teach mode from the teachers and parents section', async () => {
+    const w = await picker()
+    const button = w.find('details.grown-ups').findAll('button').find((b) => b.text().includes('Teach the class'))
+    await button.trigger('click')
+    expect(w.emitted('teach')).toHaveLength(1)
   })
 
   it('creates a learner card with a nickname and an animal', async () => {
