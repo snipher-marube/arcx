@@ -767,7 +767,7 @@ wheels = [
 
 [[package]]
 name = "math-tutor-backend"
-version = "0.13.0"
+version = "0.13.1"
 source = { virtual = "." }
 dependencies = [
     { name = "fastapi", extra = ["standard"] },
