@@ -39,6 +39,8 @@ _ADDING = re.compile(
     r"|finds?|found|picks?|picked|joins?|joined|adds?|added|comes?|came)\b",
     re.IGNORECASE,
 )
+# "How much change" is taking away; only here, since story writing doesn't use it.
+_CHANGE = re.compile(r"\bchange\b", re.IGNORECASE)
 _MODEL_SUM = re.compile(r"^\s*(\d+)\s*([+\-−])\s*(\d+)\s*\.?\s*$")
 MAX_SUM_TOKENS = 12  # "12 + 7" is a few tokens: a short cap keeps the model quick
 
@@ -59,10 +61,19 @@ def story_numbers(story: str) -> list[int]:
 def story_sign(story: str) -> str | None:
     """ "+" or "-" from the story's words, or None if they say both or neither."""
     getting_off = re.compile(r"\b(?:got|gets?|getting) (?:off|out)\b", re.I)
-    taking = _TAKE_AWAY.search(story) or _NOT_ADDING.search(story) or getting_off.search(story)
-    # "How many more ... than" asks for a difference, so its "more" isn't adding;
-    # "got off the bus" is taking away, so its "got" isn't either.
-    adding = _ADDING.search(getting_off.sub(" ", re.sub(r"how many more", " ", story, flags=re.I)))
+    taking = (
+        _TAKE_AWAY.search(story)
+        or _NOT_ADDING.search(story)
+        or getting_off.search(story)
+        or _CHANGE.search(story)
+    )
+    # These words aren't adding here: "How many more ... than" asks for a difference,
+    # "got off the bus" is taking away, "Find the difference" is an instruction, and
+    # in "bought a pen ... how much change does he get" neither word adds.
+    not_adding = [r"how many more", getting_off.pattern, r"(?:^|[.?!]\s*)find\b"]
+    if _CHANGE.search(story):
+        not_adding.append(r"\b(?:buys?|bought|gets?)\b")
+    adding = _ADDING.search(re.sub("|".join(not_adding), " ", story, flags=re.I))
     if bool(taking) == bool(adding):
         return None
     return "-" if taking else "+"

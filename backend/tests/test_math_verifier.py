@@ -20,6 +20,19 @@ def test_extract_expression_from_question():
     assert extract_expression("What is 14 + 5?") == "14 + 5"
 
 
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("What is 3 × 4?", "3 * 4"),
+        ("3 x 4", "3 * 4"),
+        ("12 ÷ 4", "12 / 4"),
+        ("Six boxes x 2", None),  # an x that isn't between two numbers stays a letter
+    ],
+)
+def test_extract_expression_reads_times_and_sharing_signs(question, expected):
+    assert extract_expression(question) == expected
+
+
 def test_extract_expression_word_problem_without_operator():
     assert extract_expression("Wanjiru has 5 mangoes and buys 3 more") is None
 

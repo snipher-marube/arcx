@@ -93,6 +93,8 @@ story_sums:
   - {grade: 3, story: "Otieno had KSh 100 and spent KSh 35 on a pen. How much money does he have left?", sum: "100 - 35"}
   - {grade: 3, story: "A farmer planted 460 cabbages and 285 more later. How many cabbages did he plant in all?", sum: "460 + 285"}
   - {grade: 3, story: "There were 720 bottles in a crate store. 390 bottles were sold. How many bottles remain?", sum: "720 - 390"}
+  - {grade: 3, story: "Find the difference between 85 and 40.", sum: "85 - 40"}
+  - {grade: 3, story: "Ali had KSh 50. He bought a book for KSh 35. How much change did he get?", sum: "50 - 35"}
 
 questions:
   # Times, sharing and three numbers: code doesn't explain these, so the model does.
@@ -131,3 +133,7 @@ questions:
   - {grade: 3, question: "What is 3 * 4 + 2?", answer: 14}
   - {grade: 3, question: "What is 2 * 5 + 2 * 5?", answer: 20}
   - {grade: 3, question: "What is (6 + 4) * 3?", answer: 30}
+  # How children write times and sharing: ×, x and ÷.
+  - {grade: 2, question: "What is 3 × 5?", answer: 15}
+  - {grade: 3, question: "4 x 6", answer: 24}
+  - {grade: 3, question: "What is 15 ÷ 3?", answer: 5}

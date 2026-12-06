@@ -32,6 +32,8 @@ def extract_final_answer(text: str):
 
 def extract_expression(question: str):
     """Strip words, keep only a simple arithmetic expression from the question."""
+    # Children write times and sharing as ×, x and ÷: make them Python's * and /
+    question = re.sub(r"(?<=\d)\s*[×xX]\s*(?=\d)", " * ", question).replace("÷", "/")
     # Keep digits, operators, dots, and spaces
     cleaned = re.sub(r"[^0-9+\-*/().\s]", " ", question)
     # Collapse whitespace
