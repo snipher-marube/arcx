@@ -122,7 +122,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 ## Known limitations (v0.2)
 
 - The lesson screen has no Kiswahili or rewards yet. Read-aloud needs an English voice installed on the device.
-- The verifier only checks questions written with symbols ("What is 14 + 5?"), not word problems.
+- Word problems in "Ask a question" are checked only when they have two numbers and clear adding or take-away words. Others (three numbers, sharing, "gave") get the not-sure reply.
 - Free questions have no conversation memory. Each question stands alone.
 - The background story writer and free questions share one model. While a story is being written, a free question waits for it to finish (a few seconds on CPU, longer on a slow machine).
 - Free questions are only roughly kept on maths. A question with no numbers gets a fixed reply in code and never reaches the model, but a question with a number can still be off topic ("I am 7, what is your name?"). Those rely on the prompt, which small models don't follow reliably. Number words are checked in English only.

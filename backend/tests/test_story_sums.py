@@ -30,6 +30,10 @@ def test_finds_the_numbers_in_digits_or_words(story, numbers):
         ("Juma had 12 sweets. He ate 5. How many are left?", "-"),
         ("Kip has 15 balls and Ali has 9. How many more balls does Kip have than Ali?", "-"),
         ("A bus had 40 people. 13 got off. How many are on the bus?", "-"),
+        ("Find the difference between 9 and 4.", "-"),
+        ("Juma found 4 shells, then found 6 more. How many shells?", "+"),
+        ("Wanjiru gave Ali 4 sweets.", None),  # giving can be adding or taking away
+        ("Ali had 20 shillings. He bought a pen for 15. How much change does he get?", "-"),
         ("Juma had 5 sweets left and got 3 more.", None),  # says both
         ("There are 5 cats and 3 dogs.", None),  # says neither
     ],
