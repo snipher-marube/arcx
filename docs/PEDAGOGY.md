@@ -203,12 +203,10 @@ That depends on the mode:
 
 - **Lesson mode (the main experience):** the tutor asks the questions and the child answers. Every question comes from the engine, so there are no "unknown" questions.
 - **"Ask a question" mode:** the child types or says their own question. This mode **uses the AI model**, so open questions still get a helpful answer. The work is split:
-  1. **The AI translates.** It turns a word problem ("Wanjiru has 5 mangoes and buys 3 more") into a sum: `5 + 3`.
-  2. **The code calculates.** It works out `8` and checks the AI's explanation against it.
-  3. **If the code can't check it** (for example, a "why" question about shapes), the AI still answers, and the answer is marked as unchecked.
-  4. **If the question is above Grade 3, or not about maths,** the tutor gently says so and steers back.
-
-Today the verifier only checks questions written with symbols ("What is 14 + 5?"). Having the AI turn word problems into sums is on the [roadmap](ROADMAP.md).
+  1. **The AI translates.** It turns a word problem ("Wanjiru has 5 mangoes and buys 3 more") into a sum: `5 + 3`. Code uses the sum only if it has the story's two numbers and the sign the story's words give.
+  2. **The code calculates.** It works out `8` and explains the steps. Adding and take-away sums the child types are explained in code without the AI. For other sums (`3 × 4`, `12 ÷ 3`) the AI explains, and code checks its answer.
+  3. **If the code can't check it** (three numbers in a story, halves, sharing, or the AI's answer is wrong), the child gets a kind "I'm not sure, ask your teacher" reply. Unchecked maths is never shown.
+  4. **If the question has no numbers,** the tutor gently steers back to maths without asking the AI.
 
 ### So is the AI being removed?
 No. The AI is given the job it's good at, **language**, and kept away from the job it's bad at, **reliable arithmetic**.
