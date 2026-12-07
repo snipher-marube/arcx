@@ -64,7 +64,9 @@ def test_stories_code_cant_check_never_reach_the_model(story):
         ("7", None),  # the answer, not the sum
         ("3 + 5", None),  # a number not in the story
         ("3 - 4", None),  # the wrong sign
-        ("3 + 4 = 7", None),
+        ("3 + 4 = 7", "3 + 4"),  # the answer is dropped: code works it out
+        ("3 + 4 = 8", "3 + 4"),  # even a wrong one, which is never shown
+        ("3 + 4 = seven", None),
         ("Sure! The sum is 3 + 4.", None),  # words are never passed through
         ("What is your name? 3 + 4", None),
     ],

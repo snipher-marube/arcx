@@ -41,7 +41,8 @@ _ADDING = re.compile(
 )
 # "How much change" is taking away; only here, since story writing doesn't use it.
 _CHANGE = re.compile(r"\bchange\b", re.IGNORECASE)
-_MODEL_SUM = re.compile(r"^\s*(\d+)\s*([+\-−])\s*(\d+)\s*\.?\s*$")
+# "3 + 4 = 7" counts as "3 + 4": the answer after "=" is never shown, code works it out.
+_MODEL_SUM = re.compile(r"^\s*(\d+)\s*([+\-−])\s*(\d+)\s*(?:=\s*\d+\s*)?\.?\s*$")
 MAX_SUM_TOKENS = 12  # "12 + 7" is a few tokens: a short cap keeps the model quick
 
 

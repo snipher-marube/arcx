@@ -41,6 +41,8 @@ Why the CPU only (`OLLAMA_NUM_GPU=0`): on this laptop, Ollama on the MX130 slows
 
 All four runs together took 33 minutes.
 
+**Since 0.14.1** the app also accepts a sum written with its answer (`3 + 4 = 7`) and drops the answer, because code works the answer out. That was 9 of `qwen2.5:0.5b`'s failed word problems. Run again on 2026-12-07, word problem → sum: `qwen2.5:1.5b` 99%, `gemma3:1b` 99%, `qwen2.5:0.5b` 49%, `llama3.2:1b` 10%. The one `qwen2.5:1.5b` miss was a wrong sum (`8 + 4` for "needs 12, has 8"). The model doesn't always give the same reply: on the first run it wrote `12 - 8`. The decision below doesn't change.
+
 ## What went wrong
 
 - **`qwen2.5:0.5b` and `llama3.2:1b`** mostly answered a word problem with a number ("7") instead of writing the sum. The app needs the sum to check the story, so it shows nothing (28 of 48 failures for `qwen2.5:0.5b`, 47 of 69 for `llama3.2:1b`). Their stories often didn't end with one question, or used "gave" for a take-away with no clear take-away word.
