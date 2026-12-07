@@ -6,7 +6,7 @@ This page compares four small models on the [evaluation set](https://github.com/
 
 ## Results
 
-Run on 2026-12-07 with `make eval` (Tally AI 0.14.0), one model at a time, on the CPU only (`OLLAMA_NUM_GPU=0`), on a laptop with an Intel Core i5-10210U (4 cores, 2019) and 12 GB of memory. A pass means the app would show the reply.
+Run on 2026-12-07 with `make eval` (Tally AI 0.14.0), one model at a time, on the CPU only, on the laptop described in [The test computer](#the-test-computer). A pass means the app would show the reply.
 
 | Model | Download | Word problem → sum (78) | Questions (38) | Stories (30) | Feedback lines (30) |
 | --- | --- | --- | --- | --- | --- |
@@ -24,6 +24,23 @@ What the jobs are:
 - **Stories:** a short Kenyan word problem for a sum the lesson made, checked for the right numbers and words.
 - **Feedback lines:** a short praise or "not yet" line, checked for length and for praising effort, not being clever or fast.
 
+## The test computer
+
+A mid-range laptop from 2019, close to what many schools and teachers have:
+
+| Part | Spec |
+| --- | --- |
+| Processor | Intel Core i5-10210U (10th generation, 2019): 4 cores, 8 threads, 1.6 GHz base, up to 4.2 GHz, 6 MB cache |
+| Memory | 12 GB |
+| Graphics | Intel UHD Graphics (built in) and NVIDIA GeForce MX130. **Not used:** the runs were on the CPU only |
+| Storage | 256 GB SATA SSD (SanDisk) |
+| System | Kali Linux (rolling, kernel 7.2), plugged in to power |
+| Ollama | 0.40.18 |
+
+Why the CPU only (`OLLAMA_NUM_GPU=0`): on this laptop, Ollama on the MX130 slows to under 1 token a second within minutes and its GPU runner can run out of memory, while the CPU gives a steady speed. A teacher's laptop often has no separate graphics card at all, so CPU numbers are the fairer guide.
+
+All four runs together took 33 minutes.
+
 ## What went wrong
 
 - **`qwen2.5:0.5b` and `llama3.2:1b`** mostly answered a word problem with a number ("7") instead of writing the sum. The app needs the sum to check the story, so it shows nothing (28 of 48 failures for `qwen2.5:0.5b`, 47 of 69 for `llama3.2:1b`). Their stories often didn't end with one question, or used "gave" for a take-away with no clear take-away word.
@@ -39,7 +56,7 @@ What the jobs are:
 Caveats:
 
 - The prompts were written and tuned on `qwen2.5:1.5b`, so the others start at a disadvantage. Prompt changes could help `gemma3:1b` most.
-- Speeds are from one laptop and change with what else is running. A school laptop with a GPU may be faster; one with 4 GB of memory may be slower.
+- Speeds are from this one laptop and change with what else is running. A computer with less memory or an older processor will be slower; we haven't measured one yet.
 - The other models pass feedback lines a little more often (83–87% against 73%). Feedback is the least important job: a failed line is replaced by one of the app's own.
 
 ## Running it yourself
