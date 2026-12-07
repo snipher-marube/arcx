@@ -14,6 +14,7 @@ import { needsPlacement } from './lib/placement.js'
 const learner = ref(null)
 const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class' | 'teach'
 const error = ref('')
+const teachStart = ref(null) // { skillId, worksheet } when opened from a class group
 
 async function choose(chosen) {
   error.value = ''
@@ -54,8 +55,17 @@ function changeLearner() {
       :learner="learner"
       @change-learner="changeLearner"
     />
-    <ClassView v-else-if="screen === 'class'" @back="screen = 'pick'" />
-    <TeachView v-else-if="screen === 'teach'" @back="screen = 'pick'" />
+    <ClassView
+      v-else-if="screen === 'class'"
+      @back="screen = 'pick'"
+      @teach="((teachStart = $event), (screen = 'teach'))"
+    />
+    <!-- Back returns to where Teach the class was opened from. -->
+    <TeachView
+      v-else-if="screen === 'teach'"
+      :start="teachStart"
+      @back="((screen = teachStart ? 'class' : 'pick'), (teachStart = null))"
+    />
     <LearnerPicker
       v-else
       @chosen="choose"

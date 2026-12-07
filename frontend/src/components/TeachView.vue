@@ -11,6 +11,8 @@ import HintPanel from './HintPanel.vue'
 import ProblemVisual from './ProblemVisual.vue'
 import WorksheetView from './WorksheetView.vue'
 
+// start: { skillId, worksheet } opens straight on a skill, from a group in the class view.
+const props = defineProps({ start: { type: Object, default: null } })
 const emit = defineEmits(['back'])
 
 const skills = ref([])
@@ -41,6 +43,13 @@ async function load() {
     skills.value = (await api.skills()).filter((s) => s.has_problems)
   } catch (e) {
     error.value = e.message
+    return
+  }
+  // A skill with no problems yet isn't listed: then the teacher picks one.
+  const first = props.start && skills.value.find((s) => s.id === props.start.skillId)
+  if (first) {
+    await choose(first)
+    printing.value = Boolean(props.start.worksheet)
   }
 }
 

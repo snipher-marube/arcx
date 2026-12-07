@@ -8,12 +8,18 @@ vi.mock('./lib/placement.js', () => ({ needsPlacement: vi.fn() }))
 const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra' }
 // The screens are tested on their own; here we only check which one shows.
 const stubs = {
-  LearnerPicker: { template: '<div class="picker" />', emits: ['chosen', 'check-level'] },
+  LearnerPicker: {
+    template: '<div class="picker" />',
+    emits: ['chosen', 'check-level', 'class-progress', 'teach'],
+  },
   PlacementView: { template: '<div class="placement" />', emits: ['done', 'change-learner'] },
   LessonView: { template: '<div class="lesson" />', emits: ['change-learner'] },
+  ClassView: { template: '<div class="class" />', emits: ['back', 'teach'] },
+  TeachView: { template: '<div class="teach" />', props: ['start'], emits: ['back'] },
 }
 const app = () => mount(App, { global: { stubs } })
-const screen = (w) => ['picker', 'placement', 'lesson'].find((s) => w.find(`.${s}`).exists())
+const screen = (w) =>
+  ['picker', 'placement', 'lesson', 'class', 'teach'].find((s) => w.find(`.${s}`).exists())
 
 beforeEach(() => vi.resetAllMocks())
 
@@ -55,5 +61,28 @@ describe('App screens', () => {
     await flushPromises()
     expect(screen(w)).toBe('picker')
     expect(w.find('[role="alert"]').text()).toBe("Can't reach the tutor.")
+  })
+
+  it('teaches a class group, then goes back to the class view', async () => {
+    const w = app()
+    w.findComponent(stubs.LearnerPicker).vm.$emit('class-progress')
+    await flushPromises()
+    w.findComponent(stubs.ClassView).vm.$emit('teach', { skillId: 'add-within-10' })
+    await flushPromises()
+    expect(screen(w)).toBe('teach')
+    expect(w.findComponent(stubs.TeachView).props('start')).toEqual({ skillId: 'add-within-10' })
+    w.findComponent(stubs.TeachView).vm.$emit('back')
+    await flushPromises()
+    expect(screen(w)).toBe('class')
+  })
+
+  it('opened from the learner screen, Teach the class picks a skill and goes back there', async () => {
+    const w = app()
+    w.findComponent(stubs.LearnerPicker).vm.$emit('teach')
+    await flushPromises()
+    expect(w.findComponent(stubs.TeachView).props('start')).toBeNull()
+    w.findComponent(stubs.TeachView).vm.$emit('back')
+    await flushPromises()
+    expect(screen(w)).toBe('picker')
   })
 })
