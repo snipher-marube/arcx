@@ -8,6 +8,7 @@ import { speak } from '../lib/speech.js'
 const emit = defineEmits(['back'])
 
 const groups = ref(4)
+const names = ref([]) // what the teacher typed for each group; blank means "Group N"
 const minutes = ref(10)
 const turn = ref(null) // index of the group whose turn it is; null before Start
 const left = ref(0) // milliseconds left in this turn
@@ -19,7 +20,7 @@ const clock = computed(() => {
   const seconds = Math.ceil(left.value / 1000)
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 })
-const name = (i) => `Group ${i + 1}`
+const name = (i) => names.value[i]?.trim() || `Group ${i + 1}`
 
 // Counted from the clock, not by adding up ticks, so a busy laptop doesn't drift.
 function run(ms) {
@@ -83,6 +84,18 @@ onUnmounted(halt)
           <option v-for="n in [2, 3, 4, 5, 6]" :key="n" :value="n">{{ n }}</option>
         </select>
       </label>
+      <fieldset class="names">
+        <legend>Names (you can leave them as they are)</legend>
+        <input
+          v-for="i in groups"
+          :key="i"
+          v-model="names[i - 1]"
+          type="text"
+          maxlength="20"
+          :placeholder="`Group ${i}`"
+          :aria-label="`Name of group ${i}`"
+        />
+      </fieldset>
       <label>
         Minutes each
         <select v-model.number="minutes">
@@ -148,6 +161,28 @@ onUnmounted(halt)
   font: inherit;
   color: inherit;
   min-block-size: var(--target-size);
+  padding: 0 0.6rem;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.names legend {
+  margin-block-end: 0.4rem;
+  font-weight: 600;
+}
+
+.names input {
+  inline-size: 10rem;
   padding: 0 0.6rem;
   border: 2px solid var(--border);
   border-radius: 14px;
