@@ -1,3 +1,3 @@
 """Tally AI's version. Keep it the same as `version` in pyproject.toml (a test checks)."""
 
-VERSION = "0.13.1"
+VERSION = "0.14.0"
