@@ -2,7 +2,12 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../lib/api.js'
 import ClassView from './ClassView.vue'
+import { saveCsv } from '../lib/classCsv.js'
 
+vi.mock('../lib/classCsv.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  saveCsv: vi.fn(),
+}))
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
   api: { overview: vi.fn() },
@@ -112,6 +117,17 @@ describe('ClassView', () => {
 
   it('shows no mistake groups when no mistake is shared', async () => {
     expect((await view()).text()).not.toContain('Same mistake')
+  })
+
+  it('downloads the class progress as a CSV file', async () => {
+    const w = await view()
+    await w
+      .findAll('button')
+      .find((b) => b.text().includes('Download'))
+      .trigger('click')
+    const [text, filename] = saveCsv.mock.calls[0]
+    expect(text).toContain('"Amani","Add within 10"')
+    expect(filename).toMatch(/^tally-class-progress-\d{4}-\d{2}-\d{2}\.csv$/)
   })
 
   it('shows each learner with what they are working on', async () => {
