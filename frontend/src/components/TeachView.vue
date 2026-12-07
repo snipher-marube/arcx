@@ -18,6 +18,8 @@ const problem = ref(null)
 const mistakes = ref([])
 const answer = ref('')
 const showHow = ref(false)
+// How many of the class got it: 'most', 'some' or 'few'. Only shapes the advice; never saved.
+const got = ref(null)
 const error = ref('')
 
 const grades = computed(() => {
@@ -28,6 +30,8 @@ const grades = computed(() => {
 const visual = computed(() => visualFor(problem.value))
 // The skill before this one, for a class that isn't ready yet.
 const stepBack = computed(() => skills.value.find((s) => skill.value?.requires.includes(s.id)))
+// The skill that builds on this one, for a class that is ready to move on.
+const stepOn = computed(() => skills.value.find((s) => s.requires.includes(skill.value?.id)))
 
 async function load() {
   error.value = ''
@@ -53,6 +57,7 @@ async function nextProblem(event) {
   error.value = ''
   answer.value = ''
   showHow.value = false
+  got.value = null
   try {
     problem.value = await api.newProblem(skill.value.id)
   } catch (e) {
@@ -142,6 +147,40 @@ onMounted(load)
           Go back a step: {{ stepBack.name }}
         </button>
       </div>
+
+      <section v-if="answer" class="check" aria-label="Class check">
+        <p class="check-ask">How many got it?</p>
+        <div class="actions" role="group" aria-label="How many got it?">
+          <button
+            v-for="[value, label] in [
+              ['most', 'Most'],
+              ['some', 'Some'],
+              ['few', 'Few'],
+            ]"
+            :key="value"
+            type="button"
+            :aria-pressed="got === value"
+            @click="got = value"
+          >
+            {{ label }}
+          </button>
+        </div>
+        <p v-if="got === 'most'" class="advice" aria-live="polite">
+          The class is getting it. Try one more to be sure, then move on.
+          <button v-if="stepOn" type="button" @click="choose(stepOn)">
+            Move on: {{ stepOn.name }}
+          </button>
+        </p>
+        <p v-else-if="got === 'some'" class="advice" aria-live="polite">
+          Go through it together with "Show how", then try another problem. Ask a child who got it
+          to explain.
+        </p>
+        <p v-else-if="got === 'few'" class="advice" aria-live="polite">
+          <template v-if="stepBack">Go back a step and build it up again.</template>
+          <template v-else>Use real objects: count them out together, then try another.</template>
+          <template v-if="mistakes.length"> Check the mistakes to watch for below.</template>
+        </p>
+      </section>
 
       <HintPanel v-if="showHow" :key="problem.id" :problem-id="problem.id" />
 
@@ -240,6 +279,19 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+
+.check-ask {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+}
+
+.check [aria-pressed='true'] {
+  outline: 3px solid var(--good);
+}
+
+.advice {
+  margin: 0.6rem 0 0;
 }
 
 .watch summary {

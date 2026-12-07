@@ -120,4 +120,27 @@ describe('TeachView', () => {
     const w = await teach('Add within 10')
     expect(w.findAll('.choices li').map((li) => li.text())).toEqual(['Sunday', 'Tuesday'])
   })
+
+  it('asks how many got it once the answer shows, and suggests a next step', async () => {
+    api.solution.mockResolvedValue({ answer: '12' })
+    const w = await teach('Add within 20')
+    expect(w.find('.check').exists()).toBe(false)
+    await button(w, 'Show the answer').trigger('click')
+    await flushPromises()
+
+    await button(w, 'Few').trigger('click')
+    expect(w.find('.advice').text()).toContain('Go back a step')
+    expect(button(w, 'Few').attributes('aria-pressed')).toBe('true')
+
+    await button(w, 'Some').trigger('click')
+    expect(w.find('.advice').text()).toContain('Show how')
+
+    await button(w, 'Most').trigger('click')
+    await button(w, 'Move on').trigger('click')
+    await flushPromises()
+    expect(api.newProblem).toHaveBeenLastCalledWith('add-within-100')
+    expect(w.find('h1').text()).toBe('Add within 100')
+    expect(w.find('.check').exists()).toBe(false) // a new problem starts unanswered
+    expect(api.solution).toHaveBeenCalledTimes(1) // nothing sent about the class
+  })
 })
