@@ -6,7 +6,7 @@ import { AVATARS, api } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
 import UpdateNotice from './UpdateNotice.vue'
 
-const emit = defineEmits(['chosen', 'check-level', 'class-progress', 'teach'])
+const emit = defineEmits(['chosen', 'check-level', 'class-progress', 'teach', 'timer'])
 
 const learners = ref([])
 const loadError = ref('')
@@ -110,6 +110,9 @@ onMounted(() => {
       </div>
       <button type="button" class="primary" @click="emit('teach')">
         <span aria-hidden="true">🧑‍🏫</span> Teach the class
+      </button>
+      <button type="button" @click="emit('timer')">
+        <span aria-hidden="true">⏱️</span> Station timer
       </button>
       <template v-if="learners.length">
         <button type="button" class="primary" @click="emit('class-progress')">
