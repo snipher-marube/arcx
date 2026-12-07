@@ -64,6 +64,7 @@ Type: files; Name: "{autoprograms}\Math Tutor - Install the AI helper.lnk"
 Name: "{autoprograms}\Tally AI"; Filename: "{app}\math-tutor.exe"
 Name: "{autodesktop}\Tally AI"; Filename: "{app}\math-tutor.exe"; Tasks: desktopicon
 Name: "{autoprograms}\Tally AI - Install the AI helper"; Filename: "{app}\math-tutor.exe"; Parameters: "--install-ai"
+Name: "{autoprograms}\Tally AI - Measure this computer"; Filename: "{app}\math-tutor.exe"; Parameters: "--benchmark"
 
 [Run]
 Filename: "{app}\math-tutor.exe"; Description: "Start Tally AI now"; Flags: nowait postinstall skipifsilent
