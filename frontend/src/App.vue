@@ -1,17 +1,18 @@
 <script setup>
 // The app's screens: choose a learner, then (for a new learner) the placement
 // check, then the lesson. From the learner screen, teachers and parents can re-run
-// the check or see the whole class's progress.
+// the check, see the whole class's progress, or teach the class on one screen.
 import { ref } from 'vue'
 import ClassView from './components/ClassView.vue'
 import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
 import PlacementView from './components/PlacementView.vue'
+import TeachView from './components/TeachView.vue'
 import { api } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
 
 const learner = ref(null)
-const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class'
+const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class' | 'teach'
 const error = ref('')
 
 async function choose(chosen) {
@@ -38,7 +39,7 @@ function changeLearner() {
 </script>
 
 <template>
-  <main class="app">
+  <main class="app" :class="{ wide: screen === 'teach' }">
     <p v-if="error" role="alert" class="error">{{ error }}</p>
     <PlacementView
       v-if="learner && screen === 'placement'"
@@ -54,11 +55,13 @@ function changeLearner() {
       @change-learner="changeLearner"
     />
     <ClassView v-else-if="screen === 'class'" @back="screen = 'pick'" />
+    <TeachView v-else-if="screen === 'teach'" @back="screen = 'pick'" />
     <LearnerPicker
       v-else
       @chosen="choose"
       @check-level="checkLevel"
       @class-progress="screen = 'class'"
+      @teach="screen = 'teach'"
     />
   </main>
 </template>
@@ -68,6 +71,11 @@ function changeLearner() {
   inline-size: min(100% - 2rem, 40rem);
   margin-inline: auto;
   padding-block: 1.6rem 3.2rem;
+}
+
+/* Teach mode is shown on a projector or TV: use the width. */
+.app.wide {
+  inline-size: min(100% - 2rem, 72rem);
 }
 
 .error {

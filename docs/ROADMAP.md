@@ -68,6 +68,9 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] Varied, warm feedback: AI-written lines for praise and "not yet", checked in code
 - [ ] Kiswahili prompts, audio and UI
 - [x] Teacher and parent view: progress per skill, suggested groups, mistakes each learner keeps making ("See class progress" in the teachers' and parents' section)
+- [x] Teach the class: one screen (laptop, projector or TV) for the whole class. The teacher picks a skill; big problems with their pictures, "Show how" (the hint ladder), "Show the answer", "Go back a step", and the mistakes to watch for. Nothing about children is saved
+- [ ] Teach the class: "Most / some / few got it" suggests what to do next
+- [ ] Printable worksheets per skill, with an answer key that names the mistake behind common wrong answers
 - [x] Evaluation set: 100+ cases with answers across Grades 1–3 for each job the model does: word problems to sums, and sums code doesn't explain (`backend/eval/cases.yaml`). Money, time and shapes are worked out in code, so the model is never asked about them
 - [x] Script to run the eval set against a model and report how often its replies pass the app's checks, with stories and feedback lines too (`make eval`)
 - [x] "Ask a question" mode: AI turns word problems into a sum, code checks it against the story, then calculates and explains

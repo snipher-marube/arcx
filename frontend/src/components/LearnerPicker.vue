@@ -6,7 +6,7 @@ import { AVATARS, api } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
 import UpdateNotice from './UpdateNotice.vue'
 
-const emit = defineEmits(['chosen', 'check-level', 'class-progress'])
+const emit = defineEmits(['chosen', 'check-level', 'class-progress', 'teach'])
 
 const learners = ref([])
 const loadError = ref('')
@@ -91,8 +91,9 @@ onMounted(() => {
       I'm new here
     </button>
 
-    <!-- Kept closed and out of the lesson, so children don't open it by accident. -->
-    <details v-if="learners.length" class="grown-ups">
+    <!-- Kept closed and out of the lesson, so children don't open it by accident.
+         Shown with no learners too: a teacher may only ever use Teach the class. -->
+    <details v-if="!loadError" class="grown-ups">
       <summary>
         For teachers and parents<span v-if="updateStatus" class="update-flag"> · update available</span>
       </summary>
@@ -107,24 +108,29 @@ onMounted(() => {
           the app menu. Read aloud doesn't work in Snap or Flatpak browsers.
         </p>
       </div>
-      <button type="button" class="primary" @click="emit('class-progress')">
-        See class progress
+      <button type="button" class="primary" @click="emit('teach')">
+        <span aria-hidden="true">🧑‍🏫</span> Teach the class
       </button>
-      <p class="hint">
-        Run the placement check again to find where a learner should start. The new result
-        replaces the old one.
-      </p>
-      <ul>
-        <li v-for="learner in learners" :key="learner.id">
-          <span>
-            <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
-            {{ learner.nickname }}
-          </span>
-          <button type="button" @click="emit('check-level', learner)">
-            Check level<span class="visually-hidden"> for {{ learner.nickname }}</span>
-          </button>
-        </li>
-      </ul>
+      <template v-if="learners.length">
+        <button type="button" class="primary" @click="emit('class-progress')">
+          See class progress
+        </button>
+        <p class="hint">
+          Run the placement check again to find where a learner should start. The new result
+          replaces the old one.
+        </p>
+        <ul>
+          <li v-for="learner in learners" :key="learner.id">
+            <span>
+              <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
+              {{ learner.nickname }}
+            </span>
+            <button type="button" @click="emit('check-level', learner)">
+              Check level<span class="visually-hidden"> for {{ learner.nickname }}</span>
+            </button>
+          </li>
+        </ul>
+      </template>
     </details>
 
     <form v-if="adding" class="new" novalidate @submit.prevent="add">

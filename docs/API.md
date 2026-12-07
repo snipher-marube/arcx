@@ -26,7 +26,16 @@ The teaching engine: problems, answer checking and hints. No AI is used. The ans
 All skills, in teaching order (prerequisites first).
 ```json
 [{ "id": "count-to-20", "name": "Count objects to 20", "grade": 1, "strand": "numbers",
-   "substrand": "whole-numbers", "requires": [], "description": "...", "examples": ["..."] }, ...]
+   "substrand": "whole-numbers", "requires": [], "description": "...", "examples": ["..."],
+   "has_problems": true }, ...]
+```
+`has_problems` is `false` for a skill with no problem generator yet.
+
+### `GET /api/lesson/skills/{skill_id}/mistakes`
+The mistakes the app recognises for a skill, with what helps, for the "Watch for these mistakes" list in Teach mode. Only mistakes the skill's own problems can show: Add within 20 has no regrouping mistakes. `404` for an unknown skill.
+```json
+[{ "id": "joined-digits",
+   "teacher_note": "Writes the two numbers next to each other (7 + 5 = 75). Revisit what '+' means." }, ...]
 ```
 
 ### `POST /api/lesson/problems`
@@ -92,6 +101,11 @@ The hint ladder, from `start` (`nudge`, `picture` or `worked-example`) onwards. 
 Visual types and their `params` are listed in `backend/services/hints.py` (`Visual`). For a `number-line`, `blank` is the position the child fills in, so **always draw that box empty**.
 
 Errors: `404` if the problem isn't known, `422` for an invalid `start`.
+
+### `GET /api/lesson/problems/{id}/solution`
+The answer, for **Teach the class**: the teacher shows it on the class screen when they choose. `{"answer": "12"}`; for a choice problem it is the right word (`"Tuesday"`).
+
+Only for a problem asked for **without** a `learner_id`. A learner's problem (lessons and placement checks) returns `403`, so a child can never use this to skip working it out. `404` if the problem isn't known.
 
 ## Learners
 

@@ -45,6 +45,9 @@ export const api = {
   latestPlacement: (learnerId) => request('GET', `/learners/${learnerId}/placement`),
   ask: (question) => request('POST', '/tutor/ask', { question }),
   explain: (problemId) => request('POST', `/lesson/problems/${problemId}/explain`),
+  skills: () => request('GET', '/lesson/skills'),
+  mistakes: (skillId) => request('GET', `/lesson/skills/${encodeURIComponent(skillId)}/mistakes`),
+  solution: (problemId) => request('GET', `/lesson/problems/${problemId}/solution`),
   hints: (problemId, start) =>
     request('GET', `/lesson/problems/${problemId}/hints?start=${encodeURIComponent(start)}`),
 }
