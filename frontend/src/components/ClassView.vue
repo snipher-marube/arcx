@@ -4,6 +4,7 @@
 // each learner keeps making.
 import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
+import { classCsv, csvFilename, saveCsv } from '../lib/classCsv.js'
 import { lastPractised } from '../lib/dates.js'
 
 // teach: { skillId, worksheet } opens Teach the class on a group's skill.
@@ -48,6 +49,8 @@ async function load() {
     error.value = e.message
   }
 }
+
+const download = () => saveCsv(classCsv(overview.value), csvFilename())
 
 onMounted(load)
 </script>
@@ -122,6 +125,14 @@ onMounted(load)
             </li>
           </ul>
         </template>
+
+        <section class="export">
+          <button type="button" @click="download">⬇️ Download as a spreadsheet (CSV)</button>
+          <p class="hint">
+            Saved on this computer, for Excel, LibreOffice or Google Sheets. It has the learners'
+            nicknames, so keep it with your class records and don't share it publicly.
+          </p>
+        </section>
 
         <h2>Each learner</h2>
         <p class="legend" aria-hidden="true">
@@ -246,6 +257,17 @@ h3 {
 }
 
 .note {
+  margin: 0;
+}
+
+.export {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  margin-block-start: 1.2rem;
+}
+
+.export .hint {
   margin: 0;
 }
 
