@@ -67,7 +67,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] "Explain it another way": a second method for a stuck child, written in code. Tried with the AI first: on `qwen2.5:1.5b` it nearly always worked out the answer, and some explanations had wrong maths
 - [x] Varied, warm feedback: AI-written lines for praise and "not yet", checked in code
 - [ ] Kiswahili prompts, audio and UI
-- [x] Teacher and parent view: progress per skill, suggested groups, mistakes each learner keeps making ("See class progress" in the teachers' and parents' section). Each group opens Teach the class or a worksheet on its skill
+- [x] Teacher and parent view: progress per skill, suggested groups, mistakes each learner keeps making ("See class progress" in the teachers' and parents' section). Each group opens Teach the class or a worksheet on its skill, and learners who keep making the same mistake are grouped too
 - [x] Teach the class: one screen (laptop, projector or TV) for the whole class. The teacher picks a skill; big problems with their pictures, "Show how" (the hint ladder), "Show the answer", "Go back a step", and the mistakes to watch for. Nothing about children is saved
 - [x] Teach the class: after the answer, the teacher taps "Most / Some / Few got it" and Tally suggests what to do next (move on, go through it together, or go back a step). Nothing is saved
 - [x] Printable worksheets per skill (🖨️ Worksheet in Teach the class): 10 problems with their pictures, then an answer key whose wrong answers point to a lettered list of what each mistake means and what helps

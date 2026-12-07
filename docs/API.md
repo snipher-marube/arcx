@@ -238,19 +238,24 @@ Every learner's progress on one page, for teachers and parents, and suggested gr
       "checked": { "count-to-20": "placement" },
       "last_practised": "2026-11-29T10:12:00+00:00",
       "mistakes": [
-        { "id": "joined-digits", "problems": 3,
+        { "id": "joined-digits", "problems": 3, "skill_id": "add-within-10",
           "note": "Writes the two numbers next to each other (7 + 5 = 75). Revisit what '+' means." }
       ] }
   ],
   "groups": [
     { "skill_id": "make-10", "name": "Make 10", "grade": 1, "learner_ids": [2, 3] }
+  ],
+  "mistake_groups": [
+    { "id": "joined-digits", "note": "Writes the two numbers next to each other ...",
+      "skill_id": "add-within-10", "learner_ids": [2, 5] }
   ] }
 ```
 - `skills` are in teaching order. `learners` are sorted by nickname, and `statuses` has every skill.
 - `checked` lists mastered skills that practice hasn't mastered yet, and what confirmed them: `placement` (the placement check found it known) or `quick-check` (the first 2 problems right first try). A teacher may want to look at these. Skills mastered by practice, and skills not mastered, aren't listed.
 - `working_on` is the skill the learner is learning now, not counting quick reviews. It is `null` when every skill is mastered.
-- `mistakes` are the recognised mistakes the learner keeps making: made on at least 2 problems in their last 40 answers (not counting placement checks), most often first. `problems` counts each problem once, however many times it was retried. `note` says what the mistake looks like and what helps, for the teacher.
+- `mistakes` are the recognised mistakes the learner keeps making: made on at least 2 problems in their last 40 answers (not counting placement checks), most often first. `problems` counts each problem once, however many times it was retried. `note` says what the mistake looks like and what helps, for the teacher. `skill_id` is the skill it was last made on.
 - `groups` are in teaching order and only include skills someone is working on. Learners who have mastered everything are in a last group with `skill_id: null` ("Mastered every skill").
+- `mistake_groups` are mistakes that 2 or more learners keep making (as in their `mistakes`), the most learners first. `skill_id` is the skill to teach it with: the one most of them last made it on.
 
 ## `GET /api/update`
 

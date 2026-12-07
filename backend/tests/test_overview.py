@@ -122,6 +122,7 @@ def test_a_mistake_made_on_two_problems_is_shown_with_the_teacher_note(db):
     (learner,) = _overview()["learners"]
     (mistake,) = learner["mistakes"]
     assert mistake["id"] == "joined-digits" and mistake["problems"] == 2
+    assert mistake["skill_id"] == "add-within-10"
     assert mistake["note"].startswith("Writes the two numbers next to each other")
 
 
@@ -191,3 +192,48 @@ def test_skills_confirmed_by_a_check_are_marked_for_the_teacher(db):
 def test_a_new_learner_has_nothing_checked(db):
     _learner(db, "Simba")
     assert _overview()["learners"][0]["checked"] == {}
+
+
+# --- Groups by mistake ------------------------------------------------------------
+
+ADD_17_5 = Problem("add-within-20", "add", "17 + 5", (17, 5), 22)
+
+
+def test_a_mistake_is_marked_with_the_skill_it_was_last_made_on(db):
+    lid = _learner(db, "Simba")
+    _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    _mistake(db, lid, ADD_17_5, 175, "joined-digits")
+    (mistake,) = _overview()["learners"][0]["mistakes"]
+    assert mistake["skill_id"] == "add-within-20"
+
+
+def test_learners_who_keep_making_the_same_mistake_are_grouped(db):
+    amani, baraka, chebet = (_learner(db, n) for n in ("Amani", "Baraka", "Chebet"))
+    for lid in (amani, baraka, chebet):
+        for _ in range(2):
+            _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    for _ in range(2):
+        _mistake(db, chebet, ADD_17_5, 175, "joined-digits")  # Chebet's latest is in add-within-20
+        _mistake(db, amani, ADD_7_5, 11, "counted-start")  # only Amani: no group
+    (group,) = _overview()["mistake_groups"]
+    assert group["id"] == "joined-digits"
+    assert group["learner_ids"] == [amani, baraka, chebet]
+    assert group["skill_id"] == "add-within-10"  # where most of them made it last
+    assert group["note"].startswith("Writes the two numbers next to each other")
+
+
+def test_mistake_groups_with_more_learners_come_first(db):
+    amani, baraka, chebet = (_learner(db, n) for n in ("Amani", "Baraka", "Chebet"))
+    for lid in (amani, baraka):
+        for _ in range(2):
+            _mistake(db, lid, ADD_7_5, 11, "counted-start")
+    for lid in (amani, baraka, chebet):
+        for _ in range(2):
+            _mistake(db, lid, ADD_7_5, 75, "joined-digits")
+    ids = [g["id"] for g in _overview()["mistake_groups"]]
+    assert ids == ["joined-digits", "counted-start"]
+
+
+def test_no_mistake_groups_without_shared_mistakes(db):
+    _learner(db, "Simba")
+    assert _overview()["mistake_groups"] == []

@@ -26,9 +26,10 @@ FIRST_ANSWERS_SQL = f"""
 
 # The mistakes recognised in a learner's latest practice answers. Each problem counts
 # once per mistake, so retrying the same problem with the same mistake isn't counted twice.
+# skill_id comes from the row with MAX(attempt_id): SQLite takes bare columns from it.
 RECENT_MISTAKES_SQL = f"""
-    SELECT misconception, COUNT(DISTINCT problem_id) AS problems
-    FROM (SELECT a.misconception, a.problem_id
+    SELECT misconception, COUNT(DISTINCT problem_id) AS problems, skill_id, MAX(attempt_id)
+    FROM (SELECT a.id AS attempt_id, a.misconception, a.problem_id, p.skill_id
           FROM attempts a JOIN problems p ON p.id = a.problem_id
           WHERE p.learner_id = ? AND {NOT_PLACEMENT}
           ORDER BY a.id DESC
@@ -129,12 +130,12 @@ class LearnerStore:
                 )
         return by_skill
 
-    def recent_mistakes(self, learner_id: int, answers: int) -> dict[str, int]:
-        """Mistake id -> how many problems it was made on, in the learner's last `answers`
-        practice answers (not placement checks)."""
+    def recent_mistakes(self, learner_id: int, answers: int) -> dict[str, tuple[int, str]]:
+        """Mistake id -> (how many problems it was made on, the skill it was last made on),
+        in the learner's last `answers` practice answers (not placement checks)."""
         with self._db.connect() as conn:
             rows = conn.execute(RECENT_MISTAKES_SQL, (learner_id, answers))
-            return {r["misconception"]: r["problems"] for r in rows}
+            return {r["misconception"]: (r["problems"], r["skill_id"]) for r in rows}
 
 
 def _learner(row: sqlite3.Row) -> Learner:

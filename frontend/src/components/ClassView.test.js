@@ -48,6 +48,7 @@ const OVERVIEW = {
     { skill_id: 'count-to-20', name: 'Count objects to 20', grade: 1, learner_ids: [3] },
     { skill_id: 'add-within-10', name: 'Add within 10', grade: 1, learner_ids: [1, 2] },
   ],
+  mistake_groups: [],
 }
 
 async function view() {
@@ -82,6 +83,35 @@ describe('ClassView', () => {
       [{ skillId: 'add-within-10' }],
       [{ skillId: 'add-within-10', worksheet: true }],
     ])
+  })
+
+  it('groups learners by a mistake they keep making, to teach or print for', async () => {
+    api.overview.mockResolvedValue({
+      ...OVERVIEW,
+      mistake_groups: [
+        {
+          id: 'joined-digits',
+          note: 'Writes the two numbers next to each other.',
+          skill_id: 'add-within-10',
+          learner_ids: [1, 3],
+        },
+      ],
+    })
+    const w = await view()
+    const group = w.findAll('.group').find((g) => g.text().includes('next to each other'))
+    expect(group.findAll('.names li').map((li) => li.text())).toEqual(['🦁 Amani', '🦁 Chebet'])
+    const button = (text) => group.findAll('button').find((b) => b.text().includes(text))
+    expect(button('Teach with').text()).toContain('Add within 10')
+    await button('Teach with').trigger('click')
+    await button('Worksheet').trigger('click')
+    expect(w.emitted('teach')).toEqual([
+      [{ skillId: 'add-within-10' }],
+      [{ skillId: 'add-within-10', worksheet: true }],
+    ])
+  })
+
+  it('shows no mistake groups when no mistake is shared', async () => {
+    expect((await view()).text()).not.toContain('Same mistake')
   })
 
   it('shows each learner with what they are working on', async () => {
