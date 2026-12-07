@@ -9,6 +9,7 @@ import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { speak, speechAvailable } from '../lib/speech.js'
 import HintPanel from './HintPanel.vue'
 import ProblemVisual from './ProblemVisual.vue'
+import WorksheetView from './WorksheetView.vue'
 
 const emit = defineEmits(['back'])
 
@@ -21,6 +22,7 @@ const showHow = ref(false)
 // How many of the class got it: 'most', 'some' or 'few'. Only shapes the advice; never saved.
 const got = ref(null)
 const error = ref('')
+const printing = ref(false)
 
 const grades = computed(() => {
   const byGrade = {}
@@ -43,6 +45,7 @@ async function load() {
 }
 
 async function choose(chosen) {
+  printing.value = false
   skill.value = chosen
   mistakes.value = []
   await nextProblem()
@@ -76,6 +79,7 @@ async function reveal() {
 }
 
 function changeSkill() {
+  printing.value = false
   skill.value = null
   problem.value = null
 }
@@ -85,8 +89,9 @@ onMounted(load)
 
 <template>
   <section class="teach">
-    <header class="top">
+    <header class="top no-print">
       <h1>{{ skill ? skill.name : 'Teach the class' }}</h1>
+      <button v-if="skill && !printing" type="button" @click="printing = true">🖨️ Worksheet</button>
       <button v-if="skill" type="button" @click="changeSkill">Change skill</button>
       <button type="button" @click="emit('back')">← Back</button>
     </header>
@@ -110,6 +115,8 @@ onMounted(load)
         </ul>
       </section>
     </template>
+
+    <WorksheetView v-else-if="printing" :skill="skill" @back="printing = false" />
 
     <template v-else-if="problem">
       <div class="page">
@@ -302,5 +309,11 @@ onMounted(load)
 .error {
   color: var(--try);
   font-weight: 600;
+}
+
+@media print {
+  .no-print {
+    display: none;
+  }
 }
 </style>

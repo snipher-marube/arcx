@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import random
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from config import settings
@@ -27,7 +27,7 @@ from dependencies import (
     SkillMapDep,
     StoryStoreDep,
 )
-from services.answer_checker import RULES, HintStep, check_answer
+from services.answer_checker import RULES, HintStep, check_answer, wrong_answers
 from services.explanations import can_explain, explanation
 from services.hints import hint_ladder
 from services.problem_store import ProblemStore, StoredProblem
@@ -59,6 +59,20 @@ class MistakeOut(BaseModel):
 
 class SolutionOut(BaseModel):
     answer: str = Field(description="The answer as shown: a number, or the right choice's word")
+
+
+class WrongAnswerOut(BaseModel):
+    answers: list[str] = Field(description="Wrong answers that point to this mistake")
+    teacher_note: str
+
+
+class WorksheetProblemOut(BaseModel):
+    kind: str
+    question: str
+    operands: list[int] = Field(description="The problem's numbers, for drawing its visual")
+    choices: list[str]
+    answer: str
+    mistakes: list[WrongAnswerOut]
 
 
 class NewProblemIn(BaseModel):
@@ -186,6 +200,50 @@ def _possible_mistakes(skill) -> tuple[tuple[str, str], ...]:
             if m.id not in found and any(g != p.answer and matches(p, g) for g in range(10000)):
                 found[m.id] = m.teacher_note
     return tuple(found.items())
+
+
+@router.get(
+    "/skills/{skill_id}/worksheet",
+    response_model=list[WorksheetProblemOut],
+    responses={404: {"description": "Unknown skill, or no problems for this skill yet"}},
+)
+def worksheet(
+    skill_id: str, skill_map: SkillMapDep, count: int = Query(default=10, ge=1, le=30)
+) -> list[WorksheetProblemOut]:
+    """Problems to print for the class, with an answer key that names the mistake behind
+    common wrong answers. Plain sums, never word problems; nothing is saved."""
+    if skill_id not in skill_map:
+        raise HTTPException(404, f"Unknown skill: {skill_id}")
+    if not has_generator(skill_id):
+        raise HTTPException(404, f"No problems for skill {skill_id} yet")
+    skill = skill_map.get(skill_id)
+    problems: dict[tuple, Problem] = {}
+    for _ in range(count * 5):  # small skills have few different problems: allow repeats
+        p = generate_problem(skill)
+        problems.setdefault((p.question, p.operands), p)
+        if len(problems) == count:
+            break
+    picked = list(problems.values())
+    while len(picked) < count:
+        picked.append(generate_problem(skill))
+
+    def shown(p: Problem, n: int) -> str:
+        return p.choices[n] if p.choices else str(n)
+
+    return [
+        WorksheetProblemOut(
+            kind=p.kind,
+            question=p.question,
+            operands=list(p.operands),
+            choices=list(p.choices),
+            answer=shown(p, p.answer),
+            mistakes=[
+                WrongAnswerOut(answers=[shown(p, g) for g in gs], teacher_note=m.teacher_note)
+                for m, gs in wrong_answers(p)
+            ],
+        )
+        for p in picked
+    ]
 
 
 @router.post(

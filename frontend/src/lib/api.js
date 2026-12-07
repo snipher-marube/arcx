@@ -47,6 +47,8 @@ export const api = {
   explain: (problemId) => request('POST', `/lesson/problems/${problemId}/explain`),
   skills: () => request('GET', '/lesson/skills'),
   mistakes: (skillId) => request('GET', `/lesson/skills/${encodeURIComponent(skillId)}/mistakes`),
+  worksheet: (skillId, count = 10) =>
+    request('GET', `/lesson/skills/${encodeURIComponent(skillId)}/worksheet?count=${count}`),
   solution: (problemId) => request('GET', `/lesson/problems/${problemId}/solution`),
   hints: (problemId, start) =>
     request('GET', `/lesson/problems/${problemId}/hints?start=${encodeURIComponent(start)}`),

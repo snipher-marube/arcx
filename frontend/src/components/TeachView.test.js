@@ -11,6 +11,7 @@ vi.mock('../lib/api.js', async (importOriginal) => ({
     mistakes: vi.fn(),
     solution: vi.fn(),
     hints: vi.fn(),
+    worksheet: vi.fn(),
   },
 }))
 
@@ -142,5 +143,16 @@ describe('TeachView', () => {
     expect(w.find('h1').text()).toBe('Add within 100')
     expect(w.find('.check').exists()).toBe(false) // a new problem starts unanswered
     expect(api.solution).toHaveBeenCalledTimes(1) // nothing sent about the class
+  })
+
+  it('opens a worksheet for the skill and comes back', async () => {
+    api.worksheet.mockResolvedValue([])
+    const w = await teach('Add within 20')
+    await button(w, 'Worksheet').trigger('click')
+    await flushPromises()
+    expect(api.worksheet).toHaveBeenCalledWith('add-within-20')
+    expect(w.find('.question').exists()).toBe(false)
+    await button(w, 'Back to teaching').trigger('click')
+    expect(w.find('.question').text()).toBe('7 + 5 = ?')
   })
 })

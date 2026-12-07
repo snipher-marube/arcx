@@ -45,6 +45,19 @@ def check_answer(problem: Problem, given: int) -> CheckResult:
     return CheckResult(correct=False)
 
 
+def wrong_answers(problem: Problem) -> list[tuple[Misconception, list[int]]]:
+    """Each mistake this problem can show, with the wrong answers that point to it.
+
+    For a worksheet's answer key. Answers above 9999 aren't tried.
+    """
+    found: dict[Misconception, list[int]] = {}
+    for given in range(len(problem.choices) or 10_000):
+        m = check_answer(problem, given).misconception
+        if m is not None:
+            found.setdefault(m, []).append(given)
+    return list(found.items())
+
+
 # --- Helpers ----------------------------------------------------------------------
 
 

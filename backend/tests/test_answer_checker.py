@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from services.answer_checker import RULES, check_answer
+from services.answer_checker import RULES, check_answer, wrong_answers
 from services.problems import Problem, generate_problem
 from services.skill_map import load_skill_map
 
@@ -204,3 +204,10 @@ def test_teacher_note_shows_the_mistake_and_what_helps(m):
     assert example and re.search(r"\d|day", example[1]), "give an example, like (7 + 5 = 75)"
     after_example = m.teacher_note.rsplit(")", 1)[1]
     assert re.search(r"[A-Z][^.]*\.$", after_example), "end with a sentence saying what helps"
+
+
+def test_wrong_answers_name_the_mistake_behind_each_answer():
+    found = {m.id: answers for m, answers in wrong_answers(_p("add", (7, 5), 12))}
+    assert found["joined-digits"] == [75]
+    assert found["reversed-digits"] == [21]
+    assert all(12 not in answers for answers in found.values())
