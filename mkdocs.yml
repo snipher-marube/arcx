@@ -39,6 +39,7 @@ nav:
       - Curriculum: CURRICULUM.md
       - Skills: SKILLS.md
       - Child safety: CHILD_SAFETY.md
+      - AI model: MODELS.md
   - Develop:
       - Setup: SETUP.md
       - Architecture: ARCHITECTURE.md
