@@ -307,3 +307,40 @@ def test_mistakes_are_only_those_the_skills_problems_can_show(client):
 
 def test_mistakes_of_an_unknown_skill_is_404(client):
     assert client.get("/api/lesson/skills/nope/mistakes").status_code == 404
+
+
+# --- Worksheets -------------------------------------------------------------------
+
+
+def test_worksheet_has_answers_and_the_mistakes_behind_wrong_answers(client):
+    sheet = client.get("/api/lesson/skills/add-within-20/worksheet?count=8").json()
+    assert len(sheet) == 8
+    assert len({(p["question"], tuple(p["operands"])) for p in sheet}) == 8  # all different
+    for p in sheet:
+        a, b = p["operands"]
+        assert p["answer"] == str(a + b)
+        joined = [m for m in p["mistakes"] if m["answers"] == [f"{a}{b}"]]
+        assert joined and "next to each other" in joined[0]["teacher_note"]
+
+
+def test_worksheet_answers_of_choice_problems_are_words(client):
+    sheet = client.get("/api/lesson/skills/days-of-week/worksheet?count=3").json()
+    for p in sheet:
+        assert p["answer"] in p["choices"]
+        assert all(a in p["choices"] for m in p["mistakes"] for a in m["answers"])
+
+
+def test_worksheet_works_for_every_skill_with_problems(client):
+    for s in client.get("/api/lesson/skills").json():
+        if s["has_problems"]:
+            assert len(client.get(f"/api/lesson/skills/{s['id']}/worksheet?count=2").json()) == 2
+
+
+@pytest.mark.parametrize("count", [0, 31])
+def test_worksheet_size_is_limited(client, count):
+    res = client.get(f"/api/lesson/skills/add-within-20/worksheet?count={count}")
+    assert res.status_code == 422
+
+
+def test_worksheet_of_an_unknown_skill_is_404(client):
+    assert client.get("/api/lesson/skills/nope/worksheet").status_code == 404

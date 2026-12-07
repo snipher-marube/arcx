@@ -38,6 +38,14 @@ The mistakes the app recognises for a skill, with what helps, for the "Watch for
    "teacher_note": "Writes the two numbers next to each other (7 + 5 = 75). Revisit what '+' means." }, ...]
 ```
 
+### `GET /api/lesson/skills/{skill_id}/worksheet?count=10`
+Problems to print for the class (`count` 1 to 30, default 10), with their answers and the mistake behind common wrong answers, for the worksheet in Teach mode. Plain sums, never word problems; nothing is saved. `operands` and `choices` are as in `POST /api/lesson/problems`; `answer` and `answers` are shown as printed (a number, or the word for a choice problem). `404` for an unknown skill or one with no problems yet.
+```json
+[{ "kind": "add", "question": "7 + 5 = ?", "operands": [7, 5], "choices": [], "answer": "12",
+   "mistakes": [{ "answers": ["75"],
+                  "teacher_note": "Writes the two numbers next to each other (7 + 5 = 75). ..." }, ...] }, ...]
+```
+
 ### `POST /api/lesson/problems`
 A new problem for a skill. Returns `201`.
 ```bash
