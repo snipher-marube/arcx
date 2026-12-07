@@ -7,7 +7,7 @@ Tally AI runs on your own computer. Learner data stays on it and is never sent a
 ## What you need
 
 - **Windows 10 or 11 (64-bit)**, or **Ubuntu, Debian or Linux Mint (64-bit)**. macOS isn't supported yet.
-- **4 GB of RAM** at least (8 GB is better) and about **3 GB of free disk space**.
+- **4 GB of RAM** at least (8 GB is better) and about **3 GB of free disk space**. See [Older computers](#older-computers) for what this is based on.
 - **The internet, once**, to download the installer, the AI helper (Ollama) and the AI model (about 1 GB). After that, it works offline.
 
 Download the installer from the **[Tally AI download page](https://blwi.org/en/tally-ai/download/)**, or from the **[latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest)** on GitHub (under **Assets**).
@@ -55,6 +55,36 @@ To add the AI later:
   ```bash
   curl -fsSL https://ollama.com/install.sh | sh
   ```
+
+## Older computers
+
+Measured on 2026-12-07 with Tally AI 0.15.0 and the default model, `qwen2.5:1.5b`, on the laptop described in [Choosing the AI model](MODELS.md#the-test-computer) (Intel Core i5-10210U, 12 GB of memory, CPU only).
+
+**Memory while Tally AI is in use:**
+
+| Part | Memory |
+| --- | --- |
+| The AI model, while loaded | about 1.2 GB |
+| Ollama, the AI helper | about 40 MB |
+| Tally AI, after lessons and worksheets for every skill | about 70 MB |
+| The browser window showing Tally AI (Chromium) | about 400 MB |
+| **In all** | **about 1.7 GB** |
+
+That is on top of what the computer's system already uses. Windows 10 and 11 typically use 2 to 3 GB by themselves, so with **4 GB** Tally AI works if other programs are closed, and **8 GB** leaves room to spare. Ollama unloads the model after 5 minutes without AI use, giving back its 1.2 GB.
+
+**Speed with fewer processor cores.** Ollama was limited to fewer CPU threads, to act like a smaller processor. The table shows the median seconds per reply (the eval set, `make eval`):
+
+| CPU threads | Word problem → sum | Question | Story | Feedback line |
+| --- | --- | --- | --- | --- |
+| 8 (all of this laptop) | 1.2 s | 5.4 s | 4.1 s | 2.0 s |
+| 4 | 1.1 s | 5.8 s | 4.0 s | 2.1 s |
+| 2 | 1.9 s | 7.1 s | 6.1 s | 3.3 s |
+
+With 2 threads, replies took about 1.5 times as long, and none timed out. Four threads were as fast as eight. Children don't wait for stories or feedback lines: Tally AI writes those in the background, between answers. Only ❓ Ask a question waits for the AI, here a few seconds. Lessons never wait for it.
+
+What wasn't measured: this laptop's cores are fast even when fewer are used, so an older or cheaper processor (a Celeron, Pentium or Atom) will be slower than the 2-thread row; and Tally AI hasn't been tried on a Raspberry Pi yet.
+
+**If a computer is too slow or short of memory:** close other programs first. Everything except the AI extras works [without the AI](#without-the-ai), so on a very old computer, leave Ollama out (or uninstall it). Lessons, Teach the class, worksheets and the station timer all still work.
 
 ## Where learner progress is kept
 
