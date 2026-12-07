@@ -25,6 +25,8 @@ after `npm run build` in `frontend/`.
 - `--install-ai` installs Ollama later, for when the installer couldn't (no internet,
   or it was closed part way). The download picks up where it stopped. On Windows the
   Start Menu has an "Install the AI helper" shortcut for this. See `install_ai()`.
+- `--benchmark` measures this computer and the AI's speed, and prints a report to send
+  back (Windows: "Measure this computer" in the Start Menu). See eval/benchmark.py.
 """
 
 from __future__ import annotations
@@ -348,9 +350,21 @@ def wait_until_closed(ports: list[int], wait: float = 30.0) -> None:
         time.sleep(0.5)
 
 
+def _benchmark_command() -> None:
+    """The "Measure this computer" shortcut: measure, report, and wait before closing."""
+    from eval import benchmark
+
+    benchmark.main()
+    if sys.stdin and sys.stdin.isatty():
+        input("Press Enter to close this window.")
+
+
 def main() -> None:
     if "--install-ai" in sys.argv[1:]:
         _install_ai_command()
+        return
+    if "--benchmark" in sys.argv[1:]:
+        _benchmark_command()
         return
     after_update = "--after-update" in sys.argv[1:]
     port = int(os.environ.get("MATH_TUTOR_PORT", DEFAULT_PORT))

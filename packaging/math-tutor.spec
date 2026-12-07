@@ -26,13 +26,15 @@ a = Analysis(  # noqa: F821
     datas=[
         (str(BACKEND / "skills"), "skills"),
         (str(BACKEND / "prompts"), "prompts"),
+        # The evaluation set, for `math-tutor --benchmark` (eval/benchmark.py).
+        (str(BACKEND / "eval" / "cases.yaml"), "eval"),
         (str(DIST), "frontend/dist"),
         # Time zones for the mastery rule's "different days" (Windows has no system copy).
         *collect_data_files("tzdata"),
     ],
     # The app is imported inside launcher.main(), after the data paths are set.
     # Uvicorn picks its event loop and protocols by name at run time.
-    hiddenimports=["main", *collect_submodules("uvicorn")],
+    hiddenimports=["main", "eval.benchmark", *collect_submodules("uvicorn")],
     excludes=["pytest", "ruff", "tkinter"],
 )
 pyz = PYZ(a.pure)  # noqa: F821

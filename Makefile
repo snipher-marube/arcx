@@ -1,5 +1,5 @@
 # Common developer tasks. Run `make help` to list them.
-.PHONY: help setup model backend frontend start test lint format build skills problems package-linux docs eval
+.PHONY: help setup model backend frontend start test lint format build skills problems package-linux docs eval benchmark
 
 OLLAMA_MODEL ?= qwen2.5:1.5b
 
@@ -41,6 +41,9 @@ problems: ## Print sample problems for every skill
 
 eval: ## Score the AI model on the evaluation set (slow; needs Ollama). See backend/eval/run.py
 	cd backend && uv run python -m eval.run
+
+benchmark: ## Measure this computer and the AI's speed (a few minutes; needs Ollama)
+	cd backend && uv run python -m eval.benchmark
 
 build: ## Build the frontend for production
 	cd frontend && npm run build

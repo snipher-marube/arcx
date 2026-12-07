@@ -84,6 +84,13 @@ With 2 threads, replies took about 1.5 times as long, and none timed out. Four t
 
 What wasn't measured: this laptop's cores are fast even when fewer are used, so an older or cheaper processor (a Celeron, Pentium or Atom) will be slower than the 2-thread row; and Tally AI hasn't been tried on a Raspberry Pi yet.
 
+**Measure a computer yourself.** Tally AI can measure the computer it's installed on, in a few minutes. It reads the processor and memory, then asks the AI 5 questions of each kind and times the replies. Nothing is sent anywhere, and no learner data is read.
+
+- **Windows:** open **Tally AI - Measure this computer** from the Start menu.
+- **Linux:** run `math-tutor --benchmark` in a terminal.
+
+A black window shows the report between two dashed lines. Please send it to the Tally AI team (on [GitHub](https://github.com/snipher-marube/math-tutor-ai/issues) or through BLWI), especially from older laptops: it helps us say which computers work. Without the AI it still reports the processor and memory.
+
 **If a computer is too slow or short of memory:** close other programs first. Everything except the AI extras works [without the AI](#without-the-ai), so on a very old computer, leave Ollama out (or uninstall it). Lessons, Teach the class, worksheets and the station timer all still work.
 
 ## Where learner progress is kept
