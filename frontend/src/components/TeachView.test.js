@@ -155,4 +155,26 @@ describe('TeachView', () => {
     await button(w, 'Back to teaching').trigger('click')
     expect(w.find('.question').text()).toBe('7 + 5 = ?')
   })
+
+  it('opens straight on a skill from a class group', async () => {
+    const w = mount(TeachView, { props: { start: { skillId: 'add-within-20' } } })
+    await flushPromises()
+    expect(w.find('h1').text()).toBe('Add within 20')
+    expect(w.find('.question').text()).toBe('7 + 5 = ?')
+  })
+
+  it('opens straight on a worksheet from a class group', async () => {
+    api.worksheet.mockResolvedValue([])
+    const w = mount(TeachView, { props: { start: { skillId: 'add-within-20', worksheet: true } } })
+    await flushPromises()
+    expect(api.worksheet).toHaveBeenCalledWith('add-within-20')
+    expect(w.find('.question').exists()).toBe(false)
+  })
+
+  it('shows the skill list when the group skill has no problems yet', async () => {
+    const w = mount(TeachView, { props: { start: { skillId: 'measure-length' } } })
+    await flushPromises()
+    expect(w.find('h1').text()).toBe('Teach the class')
+    expect(api.newProblem).not.toHaveBeenCalled()
+  })
 })

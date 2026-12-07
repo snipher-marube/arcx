@@ -6,7 +6,8 @@ import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
 import { lastPractised } from '../lib/dates.js'
 
-const emit = defineEmits(['back'])
+// teach: { skillId, worksheet } opens Teach the class on a group's skill.
+const emit = defineEmits(['back', 'teach'])
 
 const overview = ref(null)
 const error = ref('')
@@ -81,6 +82,17 @@ onMounted(load)
                 {{ learnersById[id].nickname }}
               </li>
             </ul>
+            <p v-if="group.skill_id" class="group-actions">
+              <button type="button" @click="emit('teach', { skillId: group.skill_id })">
+                🧑‍🏫 Teach this group
+              </button>
+              <button
+                type="button"
+                @click="emit('teach', { skillId: group.skill_id, worksheet: true })"
+              >
+                🖨️ Worksheet
+              </button>
+            </p>
           </li>
         </ul>
 
@@ -204,6 +216,13 @@ h3 {
 .learners {
   display: grid;
   gap: 0.6rem;
+}
+
+.group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
 }
 
 .group,

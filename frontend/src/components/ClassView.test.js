@@ -72,6 +72,18 @@ describe('ClassView', () => {
     expect(groups[1].findAll('.names li').map((li) => li.text())).toEqual(['🦁 Amani', '🦁 Baraka'])
   })
 
+  it('opens Teach the class or a worksheet for a group', async () => {
+    const w = await view()
+    const group = w.findAll('.group')[1]
+    const button = (text) => group.findAll('button').find((b) => b.text().includes(text))
+    await button('Teach this group').trigger('click')
+    await button('Worksheet').trigger('click')
+    expect(w.emitted('teach')).toEqual([
+      [{ skillId: 'add-within-10' }],
+      [{ skillId: 'add-within-10', worksheet: true }],
+    ])
+  })
+
   it('shows each learner with what they are working on', async () => {
     const w = await view()
     const amani = w.findAll('.learner')[0]
