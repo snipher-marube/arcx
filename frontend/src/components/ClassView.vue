@@ -96,6 +96,33 @@ onMounted(load)
           </li>
         </ul>
 
+        <template v-if="overview.mistake_groups?.length">
+          <h2>Same mistake</h2>
+          <p class="hint">Learners who keep making the same mistake, with what helps.</p>
+          <ul class="groups">
+            <li v-for="group in overview.mistake_groups" :key="group.id" class="group">
+              <p class="note">{{ group.note }}</p>
+              <ul class="names">
+                <li v-for="id in group.learner_ids" :key="id">
+                  <span aria-hidden="true">{{ AVATARS[learnersById[id].avatar] ?? '🙂' }}</span>
+                  {{ learnersById[id].nickname }}
+                </li>
+              </ul>
+              <p class="group-actions">
+                <button type="button" @click="emit('teach', { skillId: group.skill_id })">
+                  🧑‍🏫 Teach with {{ skillNames[group.skill_id] ?? 'this skill' }}
+                </button>
+                <button
+                  type="button"
+                  @click="emit('teach', { skillId: group.skill_id, worksheet: true })"
+                >
+                  🖨️ Worksheet
+                </button>
+              </p>
+            </li>
+          </ul>
+        </template>
+
         <h2>Each learner</h2>
         <p class="legend" aria-hidden="true">
           <span v-for="(s, key) in STATUS" :key="key">
@@ -216,6 +243,10 @@ h3 {
 .learners {
   display: grid;
   gap: 0.6rem;
+}
+
+.note {
+  margin: 0;
 }
 
 .group-actions {

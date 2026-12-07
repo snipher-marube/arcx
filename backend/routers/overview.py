@@ -8,6 +8,8 @@ docs/PEDAGOGY.md ("Visible progress for teachers and parents").
 
 from __future__ import annotations
 
+from collections import Counter
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
@@ -37,6 +39,14 @@ class MistakeOut(BaseModel):
     id: str
     note: str = Field(description="What the mistake looks like and what helps, for the teacher")
     problems: int = Field(description="How many recent problems it was made on")
+    skill_id: str = Field(description="The skill it was last made on")
+
+
+class MistakeGroupOut(BaseModel):
+    id: str
+    note: str
+    skill_id: str = Field(description="The skill to teach it with: where most made it last")
+    learner_ids: list[int]
 
 
 class LearnerOverviewOut(BaseModel):
@@ -74,6 +84,9 @@ class OverviewOut(BaseModel):
     groups: list[GroupOut] = Field(
         description="Learners working on the same skill, in teaching order. Only skills "
         "someone is working on."
+    )
+    mistake_groups: list[MistakeGroupOut] = Field(
+        description="Learners who keep making the same mistake (2 or more), most learners first"
     )
 
 
@@ -123,14 +136,34 @@ def get_overview(
         skills=[SkillOut(id=s.id, name=s.name, grade=s.grade) for s in skills],
         learners=learners,
         groups=groups,
+        mistake_groups=_mistake_groups(learners),
     )
+
+
+def _mistake_groups(learners: list[LearnerOverviewOut]) -> list[MistakeGroupOut]:
+    """Mistakes two or more learners keep making, to teach together."""
+    by_mistake: dict[str, list[tuple[int, str]]] = {}
+    for lr in learners:
+        for m in lr.mistakes:
+            by_mistake.setdefault(m.id, []).append((lr.id, m.skill_id))
+    groups = [
+        MistakeGroupOut(
+            id=mid,
+            note=MISCONCEPTIONS[mid].teacher_note,
+            skill_id=Counter(skill for _, skill in made).most_common(1)[0][0],
+            learner_ids=[lid for lid, _ in made],
+        )
+        for mid, made in by_mistake.items()
+        if len(made) >= 2
+    ]
+    return sorted(groups, key=lambda g: (-len(g.learner_ids), g.id))
 
 
 def _mistakes(store: LearnerStore, learner_id: int) -> list[MistakeOut]:
     counts = store.recent_mistakes(learner_id, RECENT_ANSWERS)
     mistakes = [
-        MistakeOut(id=mid, note=MISCONCEPTIONS[mid].teacher_note, problems=n)
-        for mid, n in counts.items()
+        MistakeOut(id=mid, note=MISCONCEPTIONS[mid].teacher_note, problems=n, skill_id=skill)
+        for mid, (n, skill) in counts.items()
         # Skip ids no longer in the rules (renamed or removed since the answer was stored).
         if n >= MISTAKE_MIN_PROBLEMS and mid in MISCONCEPTIONS
     ]
