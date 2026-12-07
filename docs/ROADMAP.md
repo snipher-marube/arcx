@@ -71,6 +71,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] Teach the class: one screen (laptop, projector or TV) for the whole class. The teacher picks a skill; big problems with their pictures, "Show how" (the hint ladder), "Show the answer", "Go back a step", and the mistakes to watch for. Nothing about children is saved
 - [x] Teach the class: after the answer, the teacher taps "Most / Some / Few got it" and Tally suggests what to do next (move on, go through it together, or go back a step). Nothing is saved
 - [x] Printable worksheets per skill (🖨️ Worksheet in Teach the class): 10 problems with their pictures, then an answer key whose wrong answers point to a lettered list of what each mistake means and what helps
+- [x] Station timer: a big countdown per group's turn for station rotation on one device, calling the next group aloud
 - [x] Evaluation set: 100+ cases with answers across Grades 1–3 for each job the model does: word problems to sums, and sums code doesn't explain (`backend/eval/cases.yaml`). Money, time and shapes are worked out in code, so the model is never asked about them
 - [x] Script to run the eval set against a model and report how often its replies pass the app's checks, with stories and feedback lines too (`make eval`)
 - [x] "Ask a question" mode: AI turns word problems into a sum, code checks it against the story, then calculates and explains

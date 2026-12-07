@@ -10,16 +10,17 @@ const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra' }
 const stubs = {
   LearnerPicker: {
     template: '<div class="picker" />',
-    emits: ['chosen', 'check-level', 'class-progress', 'teach'],
+    emits: ['chosen', 'check-level', 'class-progress', 'teach', 'timer'],
   },
   PlacementView: { template: '<div class="placement" />', emits: ['done', 'change-learner'] },
   LessonView: { template: '<div class="lesson" />', emits: ['change-learner'] },
   ClassView: { template: '<div class="class" />', emits: ['back', 'teach'] },
   TeachView: { template: '<div class="teach" />', props: ['start'], emits: ['back'] },
+  StationTimer: { template: '<div class="timer" />', emits: ['back'] },
 }
 const app = () => mount(App, { global: { stubs } })
 const screen = (w) =>
-  ['picker', 'placement', 'lesson', 'class', 'teach'].find((s) => w.find(`.${s}`).exists())
+  ['picker', 'placement', 'lesson', 'class', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
 
 beforeEach(() => vi.resetAllMocks())
 
@@ -82,6 +83,16 @@ describe('App screens', () => {
     await flushPromises()
     expect(w.findComponent(stubs.TeachView).props('start')).toBeNull()
     w.findComponent(stubs.TeachView).vm.$emit('back')
+    await flushPromises()
+    expect(screen(w)).toBe('picker')
+  })
+
+  it('opens the station timer from the learner screen and goes back', async () => {
+    const w = app()
+    w.findComponent(stubs.LearnerPicker).vm.$emit('timer')
+    await flushPromises()
+    expect(screen(w)).toBe('timer')
+    w.findComponent(stubs.StationTimer).vm.$emit('back')
     await flushPromises()
     expect(screen(w)).toBe('picker')
   })

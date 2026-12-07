@@ -45,7 +45,7 @@ On Linux the tutor opens in its own window when Chrome, Chromium, Brave or Edge 
 
 ## Without the AI
 
-Lessons, hints, placement checks, the teacher's class view and Teach the class all work without Ollama or the internet. The AI only adds extras. If Ollama couldn't be installed, the black window says so, and the tutor runs without them.
+Lessons, hints, placement checks, the teacher's class view, Teach the class and the station timer all work without Ollama or the internet. The AI only adds extras. If Ollama couldn't be installed, the black window says so, and the tutor runs without them.
 
 To add the AI later:
 
