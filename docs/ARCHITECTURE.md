@@ -91,7 +91,8 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/answer_checker.py` | Marks an answer and names the likely mistake, with child feedback and a hint step |
 | `services/hints.py` | Builds the hint ladder for a problem: nudge, picture (a visual for the frontend) and worked example |
 | `services/explanations.py` | "Explain it another way": the same adding or take-away problem taught with a second method, different from the first hint (count on, count up, jump in tens then ones). Written in code; only the problem's own numbers, never a result |
-| `services/db.py` | The local SQLite database: one file, created on first start. Tables: `learners`, `problems`, `attempts`, `placements`, `placement_problems` |
+| `services/db.py` | The local SQLite database: one file, created on first start. Tables: `learners`, `problems`, `attempts`, `placements`, `placement_problems`, `stories`, `feedback_lines` |
+| `services/migrations/` | Schema changes, in order. `baseline.py` is the schema at version 6 (v0.18.0); each later change is a numbered file (`0007_*.py` onward). At start, pending ones run in one transaction (all or nothing), after copying the database to `<file>.bak-<old version>` |
 | `services/problem_store.py` | Saves problems handed out and every answer, so answers are checked on the server |
 | `services/learners.py` | Learners (nickname and avatar only) and per-skill progress, with reset and delete |
 | `services/mastery.py` | The mastery rule and choosing a learner's next skill |
