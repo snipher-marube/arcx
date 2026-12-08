@@ -32,6 +32,7 @@ from datetime import datetime
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from services.messages import msg
 from services.skill_map import Skill, SkillMap
 
 RECENT_PROBLEMS = 5  # look at this many of the latest problems
@@ -122,12 +123,12 @@ def next_skill(skill_map: SkillMap, statuses: Mapping[str, Status]) -> NextSkill
             continue
         if all(statuses.get(req) == "mastered" for req in skill.requires):
             return NextSkill(skill, status, _reason(skill, status))
-    return NextSkill(None, None, "Every skill is mastered. Well done!")
+    return NextSkill(None, None, msg("next-skill.all-mastered"))
 
 
 def _reason(skill: Skill, status: Status) -> str:
     if status == "practising":
-        return "Keep practising: not mastered yet."
+        return msg("next-skill.keep-practising")
     if not skill.requires:
-        return "Start here: this skill doesn't need any other skills first."
-    return "Ready to start: all the skills it needs are mastered."
+        return msg("next-skill.start-here")
+    return msg("next-skill.ready")

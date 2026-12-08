@@ -31,6 +31,7 @@ from routers.learners import NextSkillOut, learner_statuses, next_skill_out
 from routers.lesson import ALREADY_SAVED, AttemptIn
 from services.answer_checker import check_answer
 from services.learners import LearnerStore
+from services.messages import msg
 from services.placement import MAX_PROBLEMS, PlacementAnswer, StopReason, placement_state
 from services.placement_store import Placement, PlacementStore, answered
 from services.problem_store import DuplicateAttemptError, ProblemStore
@@ -38,9 +39,6 @@ from services.problems import answered_by_tapping, generate_problem, has_generat
 from services.skill_map import SkillMap
 
 router = APIRouter(prefix="/api", tags=["placement"])
-
-THANKS = "Thank you! Here is the next one."
-ALL_DONE = "All done. Thank you! Now let's start learning."
 
 
 # --- Models -----------------------------------------------------------------------
@@ -156,7 +154,7 @@ def answer_placement(
         problems,
         learners,
         skill_map,
-        message=THANKS,
+        message=msg("placement.thanks"),
     )
 
 
@@ -207,7 +205,7 @@ def _next_step(
         return PlacementStepOut(
             placement_id=placement.id,
             finished=True,
-            message=ALL_DONE,
+            message=msg("placement.all-done"),
             problem=None,
             problem_number=None,
             result=_result(finished, placements, learners, skill_map),

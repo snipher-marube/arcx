@@ -15,6 +15,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from services.messages import msg, names
 from services.skill_map import Skill, SkillMap, load_skill_map
 
 
@@ -108,7 +109,7 @@ def _subtract(skill: Skill, a: int, b: int) -> Problem:
 @generator("count-to-20")
 def _count_to_20(skill: Skill, rng: random.Random) -> Problem:
     n = rng.randint(max(1, skill.numbers.min), skill.numbers.max)
-    return Problem(skill.id, "count", "Count the objects. How many are there?", (n,), n)
+    return Problem(skill.id, "count", msg("problem.count"), (n,), n)
 
 
 @generator("count-to-100")
@@ -116,9 +117,9 @@ def _count_to_100(skill: Skill, rng: random.Random) -> Problem:
     lo, hi = skill.numbers.min, skill.numbers.max
     if rng.random() < 0.5:
         n = rng.randint(lo, hi - 1)
-        return Problem(skill.id, "number-after", f"What number comes after {n}?", (n,), n + 1)
+        return Problem(skill.id, "number-after", msg("problem.number-after", n=n), (n,), n + 1)
     n = rng.randint(lo + 1, hi)
-    return Problem(skill.id, "number-before", f"What number comes before {n}?", (n,), n - 1)
+    return Problem(skill.id, "number-before", msg("problem.number-before", n=n), (n,), n - 1)
 
 
 @generator("place-value-tens-ones")
@@ -127,14 +128,14 @@ def _place_value(skill: Skill, rng: random.Random) -> Problem:
     tens, ones = divmod(n, 10)
     match rng.choice(["tens", "ones", "compose"]):
         case "tens":
-            return Problem(skill.id, "count-tens", f"How many tens are in {n}?", (n,), tens)
+            return Problem(skill.id, "count-tens", msg("problem.count-tens", n=n), (n,), tens)
         case "ones":
-            return Problem(skill.id, "count-ones", f"How many ones are in {n}?", (n,), ones)
+            return Problem(skill.id, "count-ones", msg("problem.count-ones", n=n), (n,), ones)
         case _:
             return Problem(
                 skill.id,
                 "compose-number",
-                f"{tens} tens and {ones} ones make what number?",
+                msg("problem.compose-number", tens=tens, ones=ones),
                 (tens, ones),
                 n,
             )
@@ -172,10 +173,11 @@ def _count_money_to_100(skill: Skill, rng: random.Random) -> Problem:
 
 
 # What you can buy with each coin or note, so the price makes sense for the item.
+# Keys of problem.shop in backend/locales.
 _SHOP = {
     20: ("mandazi", "mango", "pencil", "rubber"),
-    50: ("exercise book", "ruler", "bunch of sukuma wiki", "packet of milk"),
-    100: ("loaf of bread", "box of crayons", "skipping rope", "pair of socks"),
+    50: ("exercise-book", "ruler", "sukuma-wiki", "milk"),
+    100: ("bread", "crayons", "skipping-rope", "socks"),
 }
 
 
@@ -186,24 +188,20 @@ def _give_change(skill: Skill, rng: random.Random) -> Problem:
     paid = rng.choice([p for p in _SHOP if p <= skill.numbers.max])
     price = rng.choice([n for n in range(paid // 2 + 1, paid) if n % 10])
     item = rng.choice(_SHOP[paid])
-    money = "note" if paid >= 50 else "coin"
-    article = "An" if item[0] in "aeiou" else "A"
-    question = (
-        f"{article} {item} costs KSh {price}. You pay with a KSh {paid} {money}. "
-        "How much change do you get?"
-    )
+    key = "problem.change-note" if paid >= 50 else "problem.change-coin"
+    question = msg(key, item=msg(f"problem.shop.{item}"), price=price, paid=paid)
     return Problem(skill.id, "change", question, (price, paid), paid - price)
 
 
 def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
     rng.shuffle(money)  # the hint picture puts them biggest first
-    question = "How many shillings are there altogether?"
+    question = msg("problem.count-money")
     return Problem(skill.id, "count-money", question, tuple(money), sum(money))
 
 
 # --- Shapes -------------------------------------------------------------------
 
-SHAPES = ("circle", "triangle", "square", "rectangle", "pentagon", "hexagon")
+SHAPES = names("shapes")
 NAMED_IN_GRADE_1 = 4  # circle to rectangle; pentagons and hexagons come in Grade 3
 SIDES = (0, 3, 4, 4, 5, 6)  # straight sides, and so corners, of each shape
 _MIX_UP = {2: 3, 3: 2, 4: 5, 5: 4}  # square and rectangle; pentagon and hexagon
@@ -233,7 +231,7 @@ def _name_shapes(skill: Skill, rng: random.Random) -> Problem:
     return Problem(
         skill.id,
         "name-shape",
-        "Which shape is this?",
+        msg("problem.name-shape"),
         (shape, _turn(shape, rng)),
         choices.index(shape),
         words,
@@ -245,22 +243,14 @@ def _count_sides_corners(skill: Skill, rng: random.Random) -> Problem:
     # A circle now and then: "no corners" is an answer too.
     shape = 0 if rng.random() < 0.1 else rng.randint(1, len(SHAPES) - 1)
     corners = rng.randint(0, 1)  # 1: count corners; 0: count straight sides
-    what = "corners" if corners else "straight sides"
-    question = f"How many {what} does this shape have?"
+    question = msg("problem.count-corners" if corners else "problem.count-sides")
     return Problem(
         skill.id, "count-sides", question, (shape, _turn(shape, rng), corners), SIDES[shape]
     )
 
 
 # What a shape says about itself in a riddle: its sides and corners, never its name.
-SHAPE_CLUES = (
-    "I am round. I have no corners and no straight sides.",
-    "I have 3 straight sides and 3 corners.",
-    "I have 4 straight sides, and they are all the same length.",
-    "I have 4 straight sides: 2 long sides and 2 short sides.",
-    "I have 5 straight sides and 5 corners.",
-    "I have 6 straight sides and 6 corners.",
-)
+SHAPE_CLUES = names("shape-clues")
 assert len(SHAPE_CLUES) == len(SHAPES)
 
 
@@ -268,18 +258,16 @@ assert len(SHAPE_CLUES) == len(SHAPES)
 def _describe_shapes(skill: Skill, rng: random.Random) -> Problem:
     shape = rng.randrange(len(SHAPES))
     choices = _shape_choices(shape, len(SHAPES), rng)
-    question = f"{SHAPE_CLUES[shape]} What shape am I?"
+    question = msg("problem.shape-riddle", clue=SHAPE_CLUES[shape])
     words = tuple(SHAPES[s] for s in choices)
     return Problem(skill.id, "shape-riddle", question, (shape,), choices.index(shape), words)
 
 
 # --- Fractions ------------------------------------------------------------------
 
-FRACTION_WORDS = {2: "half of", 4: "one quarter of"}
-
 
 def _fraction_of(skill: Skill, total: int, parts: int) -> Problem:
-    question = f"What is {FRACTION_WORDS[parts]} {total}?"
+    question = msg("problem.half-of" if parts == 2 else "problem.quarter-of", total=total)
     return Problem(skill.id, "fraction-of", question, (total, parts), total // parts)
 
 
@@ -295,7 +283,7 @@ def _halves_and_quarters(skill: Skill, rng: random.Random) -> Problem:
     return _fraction_of(skill, parts * rng.randint(1, skill.numbers.max // parts), parts)
 
 
-PART_NAMES = ("halves", "quarters", "not equal parts")
+PART_NAMES = names("parts")
 CUT_SHAPES = (0, 2, 3)  # circle, square, rectangle: shapes with an easy straight cut
 
 
@@ -304,7 +292,7 @@ def _equal_parts(skill: Skill, rng: random.Random) -> Problem:
     # About a third are cut unequally: two pieces aren't halves unless they're equal.
     shape, parts, equal = rng.choice(CUT_SHAPES), rng.choice((2, 4)), int(rng.random() < 0.65)
     answer = (0 if parts == 2 else 1) if equal else 2
-    question = "This shape is cut into parts. What are the parts?"
+    question = msg("problem.name-parts")
     return Problem(skill.id, "name-parts", question, (shape, parts, equal), answer, PART_NAMES)
 
 
@@ -319,9 +307,8 @@ def _lines(skill: Skill, rng: random.Random) -> Problem:
     places = rng.sample(range(total), rng.randint(1, total - 1))
     curved = sum(1 << i for i in places)
     ask = rng.randint(0, 1)  # 1: count the curved lines; 0: the straight ones
-    kind = "curved" if ask else "straight"
     answer = len(places) if ask else total - len(places)
-    question = f"How many {kind} lines are there?"
+    question = msg("problem.count-curved" if ask else "problem.count-straight")
     return Problem(skill.id, "count-lines", question, (curved, total, ask), answer)
 
 
@@ -350,7 +337,7 @@ def _pattern(skill: Skill, rng: random.Random, steps: tuple[int, ...], down: int
     terms = pattern_terms(p)
     shown = ", ".join("?" if i == blank else str(n) for i, n in enumerate(terms))
     return Problem(
-        skill.id, "pattern", f"What number is missing? {shown}", p.operands, terms[blank]
+        skill.id, "pattern", msg("problem.pattern", shown=shown), p.operands, terms[blank]
     )
 
 
@@ -366,7 +353,7 @@ def _number_patterns_up_and_down(skill: Skill, rng: random.Random) -> Problem:
 
 # --- Time ---------------------------------------------------------------------
 
-DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+DAYS = names("days")
 
 
 @generator("days-of-week")
@@ -381,8 +368,8 @@ def _days_of_week(skill: Skill, rng: random.Random) -> Problem:
     spare = rng.choice([d for d in range(7) if d not in (day, right, other_side)])
     choices = [right, other_side, spare]
     rng.shuffle(choices)
-    question = f"Which day comes {'after' if after else 'before'} {DAYS[day]}?"
     kind = "day-after" if after else "day-before"
+    question = msg(f"problem.{kind}", day=DAYS[day])
     words = tuple(DAYS[d] for d in choices)
     return Problem(skill.id, kind, question, (day,), choices.index(right), words)
 
@@ -398,40 +385,32 @@ def _tell_time_quarters(skill: Skill, rng: random.Random) -> Problem:
 
 
 # Things a child knows that start and end on the hour, with times that make sense:
-# (start wording, end wording, first and last start hour, fewest and most hours).
+# (key of problem.duration, first and last start hour, fewest and most hours).
 _EVENTS = (
-    ("School starts", "ends", (7, 8), (5, 8)),
-    ("The market opens", "closes", (6, 9), (3, 8)),
-    ("The shop opens", "closes", (7, 10), (2, 6)),
-    ("The football match starts", "ends", (9, 11), (1, 2)),
+    ("school", (7, 8), (5, 8)),
+    ("market", (6, 9), (3, 8)),
+    ("shop", (7, 10), (2, 6)),
+    ("football", (9, 11), (1, 2)),
 )
 
 
 @generator("time-durations")
 def _time_durations(skill: Skill, rng: random.Random) -> Problem:
     # Morning starts, so many go past 12 o'clock (8 o'clock to 1 o'clock is 5 hours).
-    begins, finishes, (first, last), (fewest, most) = rng.choice(_EVENTS)
+    event, (first, last), (fewest, most) = rng.choice(_EVENTS)
     start, hours = rng.randint(first, last), rng.randint(fewest, most)
     end = (start + hours - 1) % 12 + 1
-    question = (
-        f"{begins} at {start} o'clock and {finishes} at {end} o'clock. How many hours is that?"
-    )
+    question = msg(f"problem.duration.{event}", start=start, end=end)
     return Problem(skill.id, "duration-hours", question, (start, end), hours)
-
-
-_CLOCK_QUESTIONS = {
-    0: "What time is it? It's ? o'clock.",
-    15: "What time is it? It's quarter past ?.",
-    30: "What time is it? It's half past ?.",
-    45: "What time is it? It's quarter to ?.",
-}
 
 
 def _read_clock(skill: Skill, hour: int, minute: int) -> Problem:
     """The clock shows `hour`:`minute`. The answer is the hour in the spoken time,
     which for quarter to is the next hour (3:45 is quarter to 4)."""
     answer = hour % 12 + 1 if minute == 45 else hour
-    return Problem(skill.id, "read-clock", _CLOCK_QUESTIONS[minute], (hour, minute), answer)
+    return Problem(
+        skill.id, "read-clock", msg(f"problem.read-clock.{minute}"), (hour, minute), answer
+    )
 
 
 # --- Addition -------------------------------------------------------------------

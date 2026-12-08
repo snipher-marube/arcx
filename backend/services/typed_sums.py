@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 
 from services.hints import worked_steps
+from services.messages import msg
 from services.problems import Problem
 
 MAX_NUMBER = 1000  # the biggest numbers in Grades 1-3
@@ -32,7 +33,7 @@ def explain_typed_sum(expression: str) -> str | None:
             return "\n".join(worked_steps(problem))
         return f"{a} + {b} = {a + b}."
     if b > a:
-        return f"We can't take away {b} from {a}: {b} is more than {a}. Try {b} - {a}!"
+        return msg("ask.too-big-to-take", a=a, b=b)
     problem = Problem("ask", "subtract", f"{a} - {b} = ?", (a, b), a - b)
     if _taught_like_a_lesson(problem):
         return "\n".join(worked_steps(problem))
