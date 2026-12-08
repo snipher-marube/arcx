@@ -5,7 +5,7 @@ Vue 3 + Vite web app for learners: pick or create a nickname, then practise one 
 | File | What it does |
 | --- | --- |
 | `src/App.vue` | Choose a learner, then the placement check (new learners only), then the lesson |
-| `src/components/LearnerPicker.vue` | List learners, or make a learner card (nickname and animal). "For teachers and parents" re-runs a learner's placement check |
+| `src/components/LearnerPicker.vue` | List learners, or make a learner card (nickname and animal). From 7 learners, a child taps the first letter of their name (or a teacher types it, Enter opens the only match) to find their card. "For teachers and parents" re-runs a learner's placement check |
 | `src/components/PlacementView.vue` | The placement check: a few questions to find where a new learner should start |
 | `src/components/LessonView.vue` | One problem at a time: answer, feedback, hints, next problem |
 | `src/components/NumberPad.vue` | Big number buttons (laptop number keys, Backspace and Enter work too) |
