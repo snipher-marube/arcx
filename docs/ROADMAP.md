@@ -1,6 +1,6 @@
 # Roadmap
 
-This is a living plan. Each item should become a GitHub issue. Items marked 🟢 are good first issues.
+This is a living plan. Each item should become a GitHub issue. The step-by-step plan for scaling to school hubs and county pilots, split into small pull requests, is in [BUILD_PLAN.md](BUILD_PLAN.md). Items marked 🟢 are good first issues.
 
 The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in code) drives learning, and the **AI model** helps with language. The free-question chat that exists today stays as a secondary "ask a question" mode.
 
