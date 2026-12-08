@@ -156,40 +156,45 @@ onBeforeUnmount(stop)
 
       <p v-if="step.message" class="thanks pop" aria-hidden="true">{{ step.message }}</p>
 
-      <div class="page">
-        <div class="question-row">
-          <h1 class="question" :aria-label="t('app.question', { question: toSpeech(question) })">
-            {{ question }}
-          </h1>
-          <button
-            v-if="speechAvailable"
-            type="button"
-            class="say"
-            :aria-label="t('app.readQuestion')"
-            @click="sayQuestion(), releaseFocusAfterPointer($event)"
-          >
-            <Icon name="volume-on" :size="28" />
-          </button>
+      <div class="work">
+        <div class="side">
+          <div class="page">
+            <div class="question-row">
+              <h1 class="question" :aria-label="t('app.question', { question: toSpeech(question) })">
+                {{ question }}
+              </h1>
+              <button
+                v-if="speechAvailable"
+                type="button"
+                class="say"
+                :aria-label="t('app.readQuestion')"
+                @click="sayQuestion(), releaseFocusAfterPointer($event)"
+              >
+                <Icon name="volume-on" :size="28" />
+              </button>
+            </div>
+
+            <ProblemVisual
+              v-if="problemVisual"
+              :key="problem.id"
+              :visual="problemVisual"
+              :seed="problem.id"
+            />
+          </div>
         </div>
-
-        <ProblemVisual
-          v-if="problemVisual"
-          :key="problem.id"
-          :visual="problemVisual"
-          :seed="problem.id"
-        />
-        <output
-          v-if="!choices.length"
-          class="answer"
-          :class="{ empty: !answer }"
-          :aria-label="t('app.yourAnswer')"
-        >
-          {{ answer || '?' }}
-        </output>
+        <div class="side">
+          <output
+            v-if="!choices.length"
+            class="answer"
+            :class="{ empty: !answer }"
+            :aria-label="t('app.yourAnswer')"
+          >
+            {{ answer || '?' }}
+          </output>
+          <ChoicePad v-if="choices.length" :choices="choices" :disabled="busy" @choose="choose" />
+          <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
+        </div>
       </div>
-
-      <ChoicePad v-if="choices.length" :choices="choices" :disabled="busy" @choose="choose" />
-      <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
     </template>
 
     <div v-else-if="stage === 'done' && result" class="done pop">
@@ -337,7 +342,7 @@ onBeforeUnmount(stop)
   align-items: center;
   justify-content: center;
   min-inline-size: 7rem;
-  min-block-size: 4.4rem;
+  min-block-size: var(--answer-size, 4.4rem);
   padding: 0 1rem;
   border: 2px solid var(--rule);
   border-radius: 16px;
@@ -355,5 +360,15 @@ onBeforeUnmount(stop)
 .error {
   color: var(--try);
   font-weight: 600;
+}
+/* Laptops: sized to the screen's height, so the page and the pad fit without scrolling. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .question {
+    font-size: clamp(2rem, 7vh, 3.4rem);
+  }
+  .page {
+    gap: 12px;
+    padding-block: 16px;
+  }
 }
 </style>

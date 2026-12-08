@@ -5,7 +5,7 @@ Vue 3 + Vite web app for learners: pick or create a nickname, then practise one 
 | File | What it does |
 | --- | --- |
 | `src/App.vue` | Choose a learner, then the placement check (new learners only), then the lesson |
-| `src/components/LearnerPicker.vue` | List learners, or make a learner card (nickname and animal). "For teachers and parents" re-runs a learner's placement check |
+| `src/components/LearnerPicker.vue` | List learners, or make a learner card (nickname and animal). From 7 learners, a child taps the first letter of their name (or a teacher types it, Enter opens the only match) to find their card. "For teachers and parents" re-runs a learner's placement check |
 | `src/components/PlacementView.vue` | The placement check: a few questions to find where a new learner should start |
 | `src/components/LessonView.vue` | One problem at a time: answer, feedback, hints, next problem |
 | `src/components/NumberPad.vue` | Big number buttons (laptop number keys, Backspace and Enter work too) |
@@ -41,6 +41,7 @@ VITE_API_TARGET=http://localhost:8001 npm run dev
 Rules for this app:
 - **Offline only:** no CDNs, remote fonts or remote images. Bundle every asset.
 - **For children aged 6–9:** big touch targets (at least 48px, 56px on touch screens), high contrast, light and dark mode, and short text.
+- **No scrolling on a laptop.** The learner picker, the lesson, the placement check, My path, Teach the class and the station timer fit one laptop screen. Class progress and the worksheet are documents and scroll. The lesson and the placement check fit one laptop screen (checked at 1366×768 and 1280×720): from 900px wide in landscape, `.work` in `src/style.css` puts the problem on the left and the answer and pad on the right, with keys and the question sized from the screen height. Phones and portrait tablets get one column that scrolls, since scrolling by touch is easy.
 - **Two densities, one set of tokens** (`src/style.css`): the children's screens use 20px type and big buttons; the grown-ups' screens sit in `.frame` (15px type, 36px controls, 44px on touch screens, hairline borders). Colour goes into content (the marks, the counting pictures), not into the chrome.
 - **Never show the answer before the child gives it.** A number line's `blank` box stays empty, and `misconception` ids are for teachers, not children.
 - **Accessible:** real `<button>`s and labelled inputs, one polite live region for feedback, and visible focus outlines.

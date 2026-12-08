@@ -233,105 +233,116 @@ onBeforeUnmount(stop)
     </div>
 
     <template v-else-if="problem">
-      <p class="skill">
-        <span v-if="skill.review" class="review-badge pop">{{ t('lesson.review') }}</span>
-        <span v-else-if="newSkill" class="new-skill pop">{{ t('lesson.newSkill') }}</span>
-        {{ skill.name }}
-      </p>
+      <div class="work">
+        <div class="side">
+          <p class="skill">
+            <span v-if="skill.review" class="review-badge pop">{{ t('lesson.review') }}</span>
+            <span v-else-if="newSkill" class="new-skill pop">{{ t('lesson.newSkill') }}</span>
+            {{ skill.name }}
+          </p>
 
-      <div class="page">
-        <div class="question-row">
-          <h1
-            class="question"
-            :class="{ story: problem.story }"
-            :aria-label="t('app.question', { question: toSpeech(question) })"
-          >
-            {{ question }}
-          </h1>
-          <button
-            v-if="speechAvailable"
-            type="button"
-            class="say"
-            :aria-label="t('app.readQuestion')"
-            @click="sayQuestion(), releaseFocusAfterPointer($event)"
-          >
-            <Icon name="volume-on" :size="28" />
-          </button>
+          <div class="page">
+            <div class="question-row">
+              <h1
+                class="question"
+                :class="{ story: problem.story }"
+                :aria-label="t('app.question', { question: toSpeech(question) })"
+              >
+                {{ question }}
+              </h1>
+              <button
+                v-if="speechAvailable"
+                type="button"
+                class="say"
+                :aria-label="t('app.readQuestion')"
+                @click="sayQuestion(), releaseFocusAfterPointer($event)"
+              >
+                <Icon name="volume-on" :size="28" />
+              </button>
+            </div>
+
+            <ProblemVisual
+              v-if="problemVisual"
+              :key="problem.id"
+              :visual="problemVisual"
+              :seed="problem.id"
+            />
+
+            <!-- Always there, so the words appearing never push anything down. -->
+            <p
+              class="feedback"
+              :class="result ? ['pop', result.correct ? 'good' : saved ? '' : 'try'] : []"
+              aria-hidden="true"
+            >
+              {{ result?.feedback }}
+            </p>
+          </div>
+
+          <div v-if="explanation && !solved && !saved" ref="explanationBox" class="explanation later pop">
+            <!-- Announced through the live region; hidden here so it isn't read twice. -->
+            <p aria-hidden="true">{{ explanation }}</p>
+            <button
+              v-if="speechAvailable"
+              type="button"
+              class="say"
+              :aria-label="t('lesson.readExplanation')"
+              @click="speak(explanation, { force: true }), releaseFocusAfterPointer($event)"
+            >
+              <Icon name="volume-on" :size="28" />
+            </button>
+          </div>
+          <HintPanel
+            v-if="hintStart && !solved && !saved"
+            class="later"
+            :problem-id="problem.id"
+            :start="hintStart"
+          />
         </div>
 
-        <ProblemVisual
-          v-if="problemVisual"
-          :key="problem.id"
-          :visual="problemVisual"
-          :seed="problem.id"
-        />
+        <!-- The answer box sits over the pad, like a calculator's display. -->
+        <div class="side">
+          <output
+            v-if="!choices.length || solved"
+            class="answer"
+            :class="{ empty: !shownAnswer && !solved, solved }"
+            :aria-label="t('app.yourAnswer')"
+          >
+            {{ shownAnswer || '?' }}<span v-if="solved" :aria-label="t('lesson.correct')"> ✓</span>
+          </output>
 
-        <output
-          v-if="!choices.length || solved"
-          class="answer"
-          :class="{ empty: !shownAnswer && !solved, solved }"
-          :aria-label="t('app.yourAnswer')"
-        >
-          {{ shownAnswer || '?' }}<span v-if="solved" :aria-label="t('lesson.correct')"> ✓</span>
-        </output>
+          <button v-if="solved || saved" type="button" class="primary next" :disabled="busy" @click="nextProblem">
+            {{ t('lesson.next') }}
+          </button>
 
-        <!-- Always there, so the words appearing never push the pad down. -->
-        <p
-          class="feedback"
-          :class="result ? ['pop', result.correct ? 'good' : saved ? '' : 'try'] : []"
-          aria-hidden="true"
-        >
-          {{ result?.feedback }}
-        </p>
+          <template v-else>
+            <ChoicePad
+              v-if="choices.length"
+              :choices="choices"
+              :tried="tried"
+              :disabled="busy"
+              @choose="choose"
+            />
+            <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
+            <div class="help-buttons">
+              <button v-if="!hintStart" type="button" class="hint-button" @click="showHints">
+                <Icon name="lightbulb" :size="22" />
+                {{ t('lesson.hint') }}
+              </button>
+              <button
+                v-if="canExplain || explaining"
+                type="button"
+                class="explain-button"
+                :disabled="explaining"
+                :aria-busy="explaining ? 'true' : 'false'"
+                @click="explainAnotherWay"
+              >
+                <Icon name="message" :size="22" />
+                {{ explaining ? t('lesson.explaining') : t('lesson.explain') }}
+              </button>
+            </div>
+          </template>
+        </div>
       </div>
-
-      <template v-if="solved || saved">
-        <button type="button" class="primary next" :disabled="busy" @click="nextProblem">
-          {{ t('lesson.next') }}
-        </button>
-      </template>
-
-      <template v-else>
-        <ChoicePad
-          v-if="choices.length"
-          :choices="choices"
-          :tried="tried"
-          :disabled="busy"
-          @choose="choose"
-        />
-        <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
-        <div class="help-buttons">
-          <button v-if="!hintStart" type="button" class="hint-button" @click="showHints">
-            <Icon name="lightbulb" :size="22" />
-            {{ t('lesson.hint') }}
-          </button>
-          <button
-            v-if="canExplain || explaining"
-            type="button"
-            class="explain-button"
-            :disabled="explaining"
-            :aria-busy="explaining ? 'true' : 'false'"
-            @click="explainAnotherWay"
-          >
-            <Icon name="message" :size="22" />
-            {{ explaining ? t('lesson.explaining') : t('lesson.explain') }}
-          </button>
-        </div>
-        <div v-if="explanation" ref="explanationBox" class="explanation pop">
-          <!-- Announced through the live region; hidden here so it isn't read twice. -->
-          <p aria-hidden="true">{{ explanation }}</p>
-          <button
-            v-if="speechAvailable"
-            type="button"
-            class="say"
-            :aria-label="t('lesson.readExplanation')"
-            @click="speak(explanation, { force: true }), releaseFocusAfterPointer($event)"
-          >
-            <Icon name="volume-on" :size="28" />
-          </button>
-        </div>
-        <HintPanel v-if="hintStart" :problem-id="problem.id" :start="hintStart" />
-      </template>
     </template>
   </section>
 </template>
@@ -454,7 +465,7 @@ onBeforeUnmount(stop)
   justify-content: center;
   gap: 0.2em;
   min-inline-size: 7rem;
-  min-block-size: 4.4rem;
+  min-block-size: var(--answer-size, 4.4rem);
   padding: 0 1rem;
   border: 2px solid var(--rule);
   border-radius: 16px;
@@ -538,5 +549,15 @@ onBeforeUnmount(stop)
 .error {
   color: var(--try);
   font-weight: 600;
+}
+/* Laptops: sized to the screen's height, so the page and the pad fit without scrolling. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .question {
+    font-size: clamp(2rem, 7vh, 3.4rem);
+  }
+  .page {
+    gap: 12px;
+    padding-block: 16px;
+  }
 }
 </style>

@@ -12,7 +12,7 @@ vi.mock('../lib/speech.js', async (importOriginal) => {
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn(), classes: vi.fn() },
+  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn(), classes: vi.fn(), aiStatus: vi.fn() },
 }))
 
 const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra', created_at: '' }
@@ -48,7 +48,7 @@ describe('LearnerPicker', () => {
     // The test browser has no speech voices, like many Linux browsers.
     const w = await picker()
     const note = w.find('details.grown-ups .no-voice')
-    expect(note.text()).toContain('Read aloud is off')
+    expect(note.text()).toContain('no English voice')
     expect(note.find('code').text()).toBe('sudo apt install speech-dispatcher-espeak-ng')
   })
 
@@ -245,5 +245,108 @@ describe('LearnerPicker', () => {
       expect(w.find('.classes').exists()).toBe(false)
       expect(names(w)).toEqual(['🦓 Amani'])
     })
+  })
+})
+
+describe('LearnerPicker finding a card', () => {
+  const CLASS = ['Amina', 'Baraka', 'Kamau', 'Neema', 'Otieno', 'Wanjiru', 'Zawadi', 'Ábaro'].map(
+    (nickname, i) => ({ id: i + 1, nickname, avatar: 'lion', created_at: '' }),
+  )
+  const names = (w) => w.findAll('.learners .learner').map((b) => b.text().replace(/^\S+\s+/, ''))
+  const letter = (w, l) => w.findAll('.letters button').find((b) => b.text() === l)
+
+  it('has no search for a handful of learners, who all fit at a glance', async () => {
+    const w = await picker(CLASS.slice(0, 6))
+    expect(w.find('.find').exists()).toBe(false)
+  })
+
+  it('offers a button per first letter, and the letter shows only those names', async () => {
+    const w = await picker(CLASS)
+    // "Ábaro" files under A, with Amina.
+    expect(w.findAll('.letters button').map((b) => b.text())).toEqual(['All', 'A', 'B', 'K', 'N', 'O', 'W', 'Z'])
+    await letter(w, 'A').trigger('click')
+    expect(names(w)).toEqual(['Amina', 'Ábaro'])
+    expect(letter(w, 'A').attributes('aria-pressed')).toBe('true')
+    await letter(w, 'A').trigger('click') // again: everyone
+    expect(names(w)).toHaveLength(8)
+  })
+
+  it('finds names by typing, ignoring capitals and accents', async () => {
+    const w = await picker(CLASS)
+    await w.find('.search input').setValue('ANI')
+    expect(names(w)).toEqual([])
+    await w.find('.search input').setValue('wan')
+    expect(names(w)).toEqual(['Wanjiru'])
+    await w.find('.search input').setValue('aba')
+    expect(names(w)).toEqual(['Ábaro']) // the accent doesn't matter
+  })
+
+  it('opens the only name left on Enter', async () => {
+    const w = await picker(CLASS)
+    const input = w.find('.search input')
+    await input.setValue('a')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('chosen')).toBeUndefined() // several names: Enter does nothing
+    await input.setValue('zaw')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('chosen')).toEqual([[CLASS[6]]])
+  })
+
+  it('says kindly when no name matches, and All brings everyone back', async () => {
+    const w = await picker(CLASS)
+    await w.find('.search input').setValue('xyz')
+    expect(w.find('.no-match').text()).toContain('Tap All')
+    await letter(w, 'All').trigger('click')
+    expect(names(w)).toHaveLength(8)
+    expect(w.find('.search input').element.value).toBe('')
+  })
+})
+
+describe('LearnerPicker AI helper status', () => {
+  async function opened(status) {
+    if (status instanceof Error) api.aiStatus.mockRejectedValue(status)
+    else api.aiStatus.mockResolvedValue({ status, model: 'qwen2.5:1.5b' })
+    const w = await picker()
+    const details = w.find('details.grown-ups')
+    details.element.open = true
+    await details.trigger('toggle')
+    await flushPromises()
+    return w
+  }
+  const row = (w) => w.findAll('.status .row')[0]
+
+  it('checks the helper when the section opens, not before', async () => {
+    api.aiStatus.mockResolvedValue({ status: 'on', model: 'qwen2.5:1.5b' })
+    await picker()
+    expect(api.aiStatus).not.toHaveBeenCalled()
+  })
+
+  it('says the helper is on, with no fix and no button', async () => {
+    const w = await opened('on')
+    expect(row(w).find('.state').text()).toBe('On')
+    expect(row(w).find('code').exists()).toBe(false)
+    expect(row(w).find('button').exists()).toBe(false)
+  })
+
+  it('says how to start it when it is off, and checks again', async () => {
+    const w = await opened('off')
+    expect(row(w).find('.state').text()).toBe('Off')
+    expect(row(w).text()).toContain('open Ollama from the Start menu')
+    expect(row(w).find('code').text()).toBe('sudo systemctl start ollama')
+    api.aiStatus.mockResolvedValue({ status: 'on', model: 'qwen2.5:1.5b' })
+    await row(w).find('button').trigger('click')
+    await flushPromises()
+    expect(row(w).find('.state').text()).toBe('On')
+  })
+
+  it('names the model to download when Ollama has not got it', async () => {
+    const w = await opened('no-model')
+    expect(row(w).find('.state').text()).toBe('Model not downloaded')
+    expect(row(w).text()).toContain('downloads qwen2.5:1.5b')
+  })
+
+  it('counts the helper as off when the hub cannot be asked', async () => {
+    const w = await opened(new Error('offline'))
+    expect(row(w).find('.state').text()).toBe('Off')
   })
 })

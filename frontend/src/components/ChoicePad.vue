@@ -42,7 +42,7 @@ function choose(i, event) {
 }
 
 .choices button {
-  min-block-size: 4rem;
+  min-block-size: var(--key-size, 4rem);
   font-size: 1.6rem;
   font-weight: 600;
 }

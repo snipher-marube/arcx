@@ -1,16 +1,25 @@
-"""The grown-ups PIN: does this hub need one, and swap the PIN for a token."""
+"""The hub: does it need a grown-ups PIN (and swap the PIN for a token), and is the
+AI helper ready."""
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from config import settings
 from services import hub_pin
+from services.ollama_client import AiStatus, ai_status
 
 router = APIRouter(prefix="/api/hub", tags=["hub"])
 
 
 class HubOut(BaseModel):
     pin_required: bool
+
+
+class AiOut(BaseModel):
+    status: AiStatus = Field(
+        description="on, no-model (Ollama runs but the model isn't downloaded) or off"
+    )
+    model: str = Field(description="The AI model this hub uses (OLLAMA_MODEL)")
 
 
 class UnlockIn(BaseModel):
@@ -25,6 +34,13 @@ class UnlockOut(BaseModel):
 @router.get("", response_model=HubOut)
 def hub_status() -> HubOut:
     return HubOut(pin_required=settings.ARCX_ADMIN_PIN is not None)
+
+
+@router.get("/ai", response_model=AiOut)
+async def ai() -> AiOut:
+    """Whether "Ask a question" and the other AI extras can work, for the grown-ups'
+    section. Lessons never need the AI."""
+    return AiOut(status=await ai_status(), model=settings.OLLAMA_MODEL)
 
 
 @router.post(

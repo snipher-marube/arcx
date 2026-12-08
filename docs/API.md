@@ -311,6 +311,9 @@ When `ARCX_ADMIN_PIN` is set, endpoints marked 🔒 return `401` unless the requ
 ### `GET /api/hub`
 `{"pin_required": true}` when this tutor has a grown-ups PIN.
 
+### `GET /api/hub/ai`
+Whether the AI helper is ready, for the "This computer" part of the teachers' and parents' section: `{"status": "on", "model": "qwen2.5:1.5b"}`. `status` is `on`, `no-model` (Ollama runs but hasn't got `OLLAMA_MODEL`) or `off` (Ollama can't be reached, or didn't answer within 2 seconds). Open to everyone, like `GET /api/hub`: it tells nothing about learners. Lessons never need the AI. See `ai_status` in `backend/services/ollama_client.py`.
+
 ### `POST /api/hub/unlock`
 Body `{"pin": "2580"}`. Returns `{"token": "...", "expires_in": 28800}`; the token works for 8 hours, or until the tutor restarts. `401` for a wrong PIN, `404` when no PIN is set, and `429` (with `Retry-After`) after 5 wrong PINs in a row from one device.
 

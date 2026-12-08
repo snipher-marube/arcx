@@ -65,6 +65,7 @@ export const startSendingOutbox = () => startOutbox(sendQueued)
 export const api = {
   listLearners: () => request('GET', '/learners'),
   hubStatus: () => request('GET', '/hub'),
+  aiStatus: () => request('GET', '/hub/ai'),
   unlockHub: async (pin) => {
     grownUps.token = (await request('POST', '/hub/unlock', { pin })).token
   },
