@@ -5,10 +5,11 @@ See services/updates.py (the check) and services/update_installer.py ("Update no
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
 from config import settings
+from dependencies import require_grown_up
 from services import update_installer, updates
 from version import VERSION
 
@@ -58,7 +59,9 @@ def update_status() -> UpdateStatus:
     )
 
 
-@router.post("/install", status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/install", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_grown_up)]
+)
 def install_update() -> dict[str, str]:
     """Download, check and run the new installer. Watch progress with GET /api/update."""
     if not update_installer.can_install():

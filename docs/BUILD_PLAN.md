@@ -104,7 +104,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** default behaviour unchanged; with `ARCX_HOST=0.0.0.0` and no PIN, the launcher exits with that message; with a PIN, a second device on the same network can open the app and complete a lesson.
 - **Tests:** settings parsing; launcher uses the configured host (unit test with the bind call mocked); non-loopback host without a PIN is refused.
 
-### [ ] PR-02 Grown-ups PIN for hub mode (M)
+### [x] PR-02 Grown-ups PIN for hub mode (M)
 
 - **Depends on:** none. **Branch:** `feat/pr-02-grownups-pin`
 - **Why:** once PR-01 lets other devices connect, any child on the hub's Wi-Fi could open class progress or delete learners. The PIN must exist before the hub is reachable.

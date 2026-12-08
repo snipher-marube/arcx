@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from dependencies import get_db, get_skill_map
 from frontend import has_build, serve_frontend
+from routers.hub import router as hub_router
 from routers.learners import router as learners_router
 from routers.lesson import router as lesson_router
 from routers.overview import router as overview_router
@@ -57,6 +58,7 @@ app.add_middleware(
     allow_methods=["*"],
 )
 
+app.include_router(hub_router)
 app.include_router(learners_router)
 app.include_router(overview_router)
 app.include_router(lesson_router)

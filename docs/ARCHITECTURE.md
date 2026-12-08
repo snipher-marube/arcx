@@ -71,6 +71,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `routers/learners.py` | HTTP layer for learners: `/api/learners/*` (create, list, progress, next skill, reviews, reset, delete) |
 | `routers/overview.py` | HTTP layer for the class overview: `/api/overview`, every learner's progress, recurring mistakes and suggested groups for teachers and parents |
 | `routers/placement.py` | HTTP layer for the placement check: start, answer, latest result |
+| `routers/hub.py` | HTTP layer for the grown-ups PIN: `/api/hub` (is a PIN set) and `/api/hub/unlock` (PIN for a token). `require_grown_up` in `dependencies.py` guards the teacher and destructive endpoints |
 | `dependencies.py` | Shared FastAPI dependencies (database, stores). Tests swap in a temporary database |
 | `routers/tutor.py` | HTTP layer for free questions: request validation, response models, and `/api/tutor/*` |
 | `services/ollama_client.py` | Calls the local model through Ollama with the system prompt, with timeout and error handling |
@@ -97,6 +98,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/review.py` | Spaced review: when each mastered skill should come back |
 | `services/placement.py` | The adaptive placement check: which skill to ask next, and when to stop |
 | `services/placement_store.py` | Saves placement checks and their results |
+| `services/hub_pin.py` | The grown-ups PIN: signed short-lived tokens (HMAC, standard library) and a per-device lockout after wrong PINs |
 | `skills/` | Skill map data files, one per CBE sub-strand ([SKILLS.md](SKILLS.md)) |
 | `tests/` | Pytest suite. The model is always faked |
 

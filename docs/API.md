@@ -185,17 +185,17 @@ The review schedule for each mastered skill, soonest first. For teachers and par
 - `streak_days`: days with right first answers in a row. The gap after `last_seen` is 1, 3, 7, 14 or 30 days.
 
 ### `DELETE /api/learners/{id}/progress`
-Delete all of the learner's problems, answers and placement checks, but keep the learner. Returns `204`.
+Delete all of the learner's problems, answers and placement checks, but keep the learner. Returns `204`. 🔒 Needs the [grown-ups PIN](#grown-ups-pin) when one is set.
 
 ### `DELETE /api/learners/{id}`
-Delete the learner and **everything** stored about them. Returns `204`.
+Delete the learner and **everything** stored about them. Returns `204`. 🔒 Needs the [grown-ups PIN](#grown-ups-pin) when one is set.
 
 ## Placement check
 
 A short adaptive check (at most 12 problems) that finds where a learner really is, so they start at the right level. See [PEDAGOGY.md](PEDAGOGY.md#2-teach-at-the-right-level-not-the-right-grade). No AI is used.
 
 ### `POST /api/learners/{id}/placement`
-Start a new check. Returns `201` and the first problem. Any unfinished check for this learner is left behind.
+Start a new check. Returns `201` and the first problem. Any unfinished check for this learner is left behind. A learner's first check is open; 🔒 re-running one after a finished check needs the [grown-ups PIN](#grown-ups-pin) when one is set.
 ```json
 { "placement_id": 1, "finished": false, "message": "",
   "problem": { "id": "3f9c2a1b7d4e5f60", "skill_id": "make-10", "kind": "missing-addend",
@@ -229,7 +229,7 @@ The learner's latest finished check (the `result` object above). Re-running the 
 ## Class overview
 
 ### `GET /api/overview`
-Every learner's progress on one page, for teachers and parents, and suggested groups: learners working on the same skill, so a teacher can teach them together. It uses the same mastery and next-skill rules as lessons.
+Every learner's progress on one page, for teachers and parents, and suggested groups: learners working on the same skill, so a teacher can teach them together. It uses the same mastery and next-skill rules as lessons. 🔒 Needs the [grown-ups PIN](#grown-ups-pin) when one is set.
 ```json
 { "skills": [{ "id": "count-to-20", "name": "Count objects to 20", "grade": 1 }, ...],
   "learners": [
@@ -279,7 +279,17 @@ Whether a newer version is out, for the "For teachers and parents" section. Only
 
 ## `POST /api/update/install`
 
-"Update now" on Windows: downloads the new installer, checks it against the release's `SHA256SUMS`, runs it over this version and closes the app; the installer starts the new version. Returns `202` and works in the background: watch `install` in `GET /api/update`. `400` where it can't work (Linux, or not the installed app), `409` when there is nothing newer or an update is already running. See `backend/services/update_installer.py`.
+"Update now" on Windows: downloads the new installer, checks it against the release's `SHA256SUMS`, runs it over this version and closes the app; the installer starts the new version. Returns `202` and works in the background: watch `install` in `GET /api/update`. `400` where it can't work (Linux, or not the installed app), `409` when there is nothing newer or an update is already running. 🔒 Needs the [grown-ups PIN](#grown-ups-pin) when one is set. See `backend/services/update_installer.py`.
+
+## Grown-ups PIN
+
+When `ARCX_ADMIN_PIN` is set, endpoints marked 🔒 return `401` unless the request sends `Authorization: Bearer <token>`. With no PIN set, nothing is locked. See `backend/services/hub_pin.py`.
+
+### `GET /api/hub`
+`{"pin_required": true}` when this tutor has a grown-ups PIN.
+
+### `POST /api/hub/unlock`
+Body `{"pin": "2580"}`. Returns `{"token": "...", "expires_in": 28800}`; the token works for 8 hours, or until the tutor restarts. `401` for a wrong PIN, `404` when no PIN is set, and `429` (with `Retry-After`) after 5 wrong PINs in a row from one device.
 
 ## `POST /api/tutor/ask`
 Ask the tutor a free maths question. This is the "Ask a question" screen (❓ in a lesson). **Show the child `reply`**: it never contains maths that wasn't checked in code.
@@ -362,3 +372,4 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `FRONTEND_DIST` | `frontend/dist` | The built web app. Served at `/` when it contains `index.html` |
 | `ARCX_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
+| `ARCX_ADMIN_PIN` | unset | Grown-ups PIN, 4 to 8 digits. Locks the 🔒 endpoints (class progress, re-running placement, reset, delete, update install). Unset = no PIN |

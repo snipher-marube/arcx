@@ -1,12 +1,12 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, api } from '../lib/api.js'
+import { ApiError, api, grownUps } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
 import LearnerPicker from './LearnerPicker.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn() },
+  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn() },
 }))
 
 const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra', created_at: '' }
@@ -159,5 +159,34 @@ describe('LearnerPicker', () => {
     await flushPromises()
     expect(w.find('#nickname-error').text()).toContain('That nickname is already used')
     expect(w.find('#nickname').attributes('aria-invalid')).toBe('true')
+  })
+
+  it('asks for the grown-ups PIN before showing the section when the hub has one', async () => {
+    api.hubStatus.mockResolvedValue({ pin_required: true })
+    const w = await picker()
+    const section = w.find('details.grown-ups')
+    expect(section.find('#grown-ups-pin').exists()).toBe(true)
+    expect(section.text()).not.toContain('See class progress')
+    await section.findComponent({ name: 'PinPad' }).vm.$emit('unlocked')
+    expect(section.find('#grown-ups-pin').exists()).toBe(false)
+    expect(section.text()).toContain('See class progress')
+  })
+
+  it('does not ask again in a tab that already typed the PIN', async () => {
+    api.hubStatus.mockResolvedValue({ pin_required: true })
+    grownUps.token = 'abc'
+    try {
+      const w = await picker()
+      expect(w.find('#grown-ups-pin').exists()).toBe(false)
+    } finally {
+      grownUps.token = null
+    }
+  })
+
+  it('shows the section straight away when the hub has no PIN', async () => {
+    api.hubStatus.mockResolvedValue({ pin_required: false })
+    const w = await picker()
+    expect(w.find('#grown-ups-pin').exists()).toBe(false)
+    expect(w.find('details.grown-ups').text()).toContain('See class progress')
   })
 })
