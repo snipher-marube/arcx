@@ -48,7 +48,9 @@ export const api = {
   unlockHub: async (pin) => {
     grownUps.token = (await request('POST', '/hub/unlock', { pin })).token
   },
-  createLearner: (nickname, avatar) => request('POST', '/learners', { nickname, avatar }),
+  createLearner: (nickname, avatar, classId = null) =>
+    request('POST', '/learners', { nickname, avatar, class_id: classId }),
+  classes: () => request('GET', '/classes'),
   nextSkill: (learnerId) => request('GET', `/learners/${learnerId}/next-skill`),
   newProblem: (skillId, learnerId) =>
     request('POST', '/lesson/problems', { skill_id: skillId, learner_id: learnerId }),
@@ -59,7 +61,8 @@ export const api = {
   startPlacement: (learnerId) => request('POST', `/learners/${learnerId}/placement`),
   answerPlacement: (placementId, problemId, answer) =>
     request('POST', `/placement/${placementId}/answer`, { problem_id: problemId, answer }),
-  overview: () => request('GET', '/overview'),
+  overview: (classId = null) =>
+    request('GET', classId ? `/overview?class_id=${classId}` : '/overview'),
   updateStatus: () => request('GET', '/update'),
   installUpdate: () => request('POST', '/update/install'),
   latestPlacement: (learnerId) => request('GET', `/learners/${learnerId}/placement`),

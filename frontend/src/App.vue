@@ -17,6 +17,7 @@ const learner = ref(null)
 const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class' | 'teach' | 'timer'
 const error = ref('')
 const teachStart = ref(null) // { skillId, worksheet } when opened from a class group
+const progressClass = ref(null) // the class shown in class progress, when there are several
 
 async function choose(chosen) {
   error.value = ''
@@ -59,6 +60,7 @@ function changeLearner() {
     />
     <ClassView
       v-else-if="screen === 'class'"
+      :school-class="progressClass"
       @back="screen = 'pick'"
       @teach="((teachStart = $event), (screen = 'teach'))"
     />
@@ -73,7 +75,7 @@ function changeLearner() {
       v-else
       @chosen="choose"
       @check-level="checkLevel"
-      @class-progress="screen = 'class'"
+      @class-progress="((progressClass = $event ?? null), (screen = 'class'))"
       @teach="screen = 'teach'"
       @timer="screen = 'timer'"
     />

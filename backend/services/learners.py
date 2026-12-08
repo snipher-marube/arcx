@@ -51,6 +51,7 @@ class Learner:
     nickname: str
     avatar: str | None
     created_at: str
+    class_id: int
 
 
 @dataclass(frozen=True)
@@ -66,21 +67,33 @@ class LearnerStore:
     def __init__(self, db: Database):
         self._db = db
 
-    def create(self, nickname: str, avatar: str | None = None) -> Learner:
+    def create(
+        self, nickname: str, avatar: str | None = None, class_id: int | None = None
+    ) -> Learner:
+        """Add a learner to the class (the first class when none is given, as before
+        classes existed). The caller checks that the class exists."""
         created_at = now()
-        try:
-            with self._db.connect() as conn:
-                cur = conn.execute(
-                    "INSERT INTO learners (nickname, avatar, created_at) VALUES (?, ?, ?)",
-                    (nickname, avatar, created_at),
-                )
-        except sqlite3.IntegrityError as e:
-            raise NicknameTakenError(nickname) from e
-        return Learner(cur.lastrowid, nickname, avatar, created_at)
-
-    def list(self) -> list[Learner]:
         with self._db.connect() as conn:
-            rows = conn.execute("SELECT * FROM learners ORDER BY nickname COLLATE NOCASE")
+            if class_id is None:
+                class_id = conn.execute("SELECT MIN(id) FROM classes").fetchone()[0]
+            try:
+                cur = conn.execute(
+                    """INSERT INTO learners (nickname, avatar, created_at, class_id)
+                       VALUES (?, ?, ?, ?)""",
+                    (nickname, avatar, created_at, class_id),
+                )
+            except sqlite3.IntegrityError as e:
+                raise NicknameTakenError(nickname) from e
+        return Learner(cur.lastrowid, nickname, avatar, created_at, class_id)
+
+    def list(self, class_id: int | None = None) -> list[Learner]:
+        """Every learner, or only those in one class."""
+        with self._db.connect() as conn:
+            rows = conn.execute(
+                """SELECT * FROM learners WHERE ? IS NULL OR class_id = ?
+                   ORDER BY nickname COLLATE NOCASE""",
+                (class_id, class_id),
+            )
             return [_learner(r) for r in rows]
 
     def get(self, learner_id: int) -> Learner | None:
@@ -139,4 +152,4 @@ class LearnerStore:
 
 
 def _learner(row: sqlite3.Row) -> Learner:
-    return Learner(row["id"], row["nickname"], row["avatar"], row["created_at"])
+    return Learner(row["id"], row["nickname"], row["avatar"], row["created_at"], row["class_id"])

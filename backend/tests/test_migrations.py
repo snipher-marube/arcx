@@ -24,9 +24,8 @@ def _fail(conn):
 
 def _version_6_database(path):
     """A database as v0.18.0 left it, with one learner, problem and answer."""
-    db = Database(path)
-    db.init()
-    with db.connect() as conn:
+    migrations.upgrade(path, [])  # the baseline only
+    with Database(path).connect() as conn:
         conn.execute("INSERT INTO learners VALUES (1, 'Simba', 'lion', '2026-11-01')")
         conn.execute(
             """INSERT INTO problems (id, learner_id, skill_id, kind, question, operands,

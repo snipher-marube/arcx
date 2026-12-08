@@ -1,7 +1,7 @@
 <script setup>
 // Choose who is learning, or add a new learner (nickname + animal picture).
 // Nicknames only, never real names. See docs/CHILD_SAFETY.md.
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { AVATARS, api, grownUps } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
 import PinPad from './PinPad.vue'
@@ -9,7 +9,23 @@ import UpdateNotice from './UpdateNotice.vue'
 
 const emit = defineEmits(['chosen', 'check-level', 'class-progress', 'teach', 'timer'])
 
-const learners = ref([])
+const allLearners = ref([])
+// With more than one class, each device remembers the class it was last used for.
+const CLASS_KEY = 'arcx-class'
+const classes = ref([])
+const classId = ref(Number(localStorage.getItem(CLASS_KEY)) || null)
+const chosenClass = computed(() =>
+  classes.value.length > 1 ? (classes.value.find((c) => c.id === classId.value) ?? null) : null,
+)
+const learners = computed(() =>
+  chosenClass.value
+    ? allLearners.value.filter((l) => l.class_id === chosenClass.value.id)
+    : allLearners.value,
+)
+watch(classId, (id) => {
+  localStorage.setItem(CLASS_KEY, String(id))
+  adding.value = learners.value.length === 0
+})
 const loadError = ref('')
 const adding = ref(false)
 const nickname = ref('')
@@ -45,7 +61,10 @@ const describedBy = computed(() => (formError.value ? 'nickname-hint nickname-er
 async function load() {
   loadError.value = ''
   try {
-    learners.value = await api.listLearners()
+    const [list, found] = await Promise.all([api.listLearners(), api.classes()])
+    allLearners.value = list
+    classes.value = found ?? []
+    if (classes.value.length > 1 && !chosenClass.value) classId.value = classes.value[0].id
     adding.value = learners.value.length === 0
   } catch (e) {
     loadError.value = e.message
@@ -60,7 +79,11 @@ async function add(event) {
   }
   saving.value = true
   try {
-    const learner = await api.createLearner(nickname.value.trim(), avatar.value)
+    const learner = await api.createLearner(
+      nickname.value.trim(),
+      avatar.value,
+      chosenClass.value?.id ?? null,
+    )
     emit('chosen', learner)
   } catch (e) {
     formError.value =
@@ -97,6 +120,18 @@ onMounted(() => {
       </svg>
     </p>
     <h1>Who is learning today?</h1>
+
+    <div v-if="classes.length > 1" class="classes" role="group" aria-label="Class">
+      <button
+        v-for="c in classes"
+        :key="c.id"
+        type="button"
+        :aria-pressed="c.id === classId ? 'true' : 'false'"
+        @click="classId = c.id"
+      >
+        {{ c.name }}
+      </button>
+    </div>
 
     <p v-if="loadError" role="alert" class="error">
       {{ loadError }}
@@ -142,7 +177,7 @@ onMounted(() => {
           <span aria-hidden="true">⏱️</span> Station timer
         </button>
         <template v-if="learners.length">
-          <button type="button" class="primary" @click="emit('class-progress')">
+          <button type="button" class="primary" @click="emit('class-progress', chosenClass)">
             See class progress
           </button>
           <p class="hint">
@@ -201,6 +236,19 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.classes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.classes button[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  font-weight: 600;
+}
+
 .picker {
   display: grid;
   gap: 24px;

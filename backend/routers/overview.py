@@ -97,12 +97,16 @@ ALL_DONE = "Mastered every skill"
 
 @router.get("", response_model=OverviewOut)
 def get_overview(
-    store: LearnerStoreDep, placements: PlacementStoreDep, skill_map: SkillMapDep
+    store: LearnerStoreDep,
+    placements: PlacementStoreDep,
+    skill_map: SkillMapDep,
+    class_id: int | None = None,
 ) -> OverviewOut:
-    """Every learner's progress, and suggested groups for teaching together."""
+    """Every learner's progress (in one class, with `class_id`), and suggested groups
+    for teaching together."""
     skills = [s for s in skill_map if has_generator(s.id)]
     learners = []
-    for learner in sorted(store.list(), key=lambda lr: lr.nickname.lower()):
+    for learner in sorted(store.list(class_id), key=lambda lr: lr.nickname.lower()):
         statuses, checked = statuses_and_checks(store, placements, skill_map, learner.id)
         nxt = next_skill(skill_map, statuses)
         progress = store.progress(learner.id)

@@ -130,18 +130,19 @@ Written in code, not by the AI model, so it is instant and works without a model
 ### `POST /api/learners`
 Create a learner. Returns `201`.
 ```json
-{ "nickname": "Simba", "avatar": "lion" }
+{ "nickname": "Simba", "avatar": "lion", "class_id": 1 }
 ```
 ```json
-{ "id": 1, "nickname": "Simba", "avatar": "lion", "created_at": "2026-11-26T11:57:25+00:00" }
+{ "id": 1, "nickname": "Simba", "avatar": "lion", "created_at": "2026-11-26T11:57:25+00:00", "class_id": 1 }
 ```
 - `nickname`: **a nickname, never a real full name.** 1–20 letters (any language), with single spaces, hyphens or apostrophes between words. Digits and symbols aren't allowed, so phone numbers and email addresses can't be used. Must be unique on the device, ignoring case.
 - `avatar` (optional): one of `lion`, `elephant`, `giraffe`, `zebra`, `cheetah`, `rhino`, `hippo`, `monkey`.
+- `class_id` (optional): the learner's [class](#classes). Unset puts them in the first class.
 
-Errors: `409` if the nickname is taken, `422` for an invalid nickname or avatar.
+Errors: `404` if the class doesn't exist, `409` if the nickname is taken, `422` for an invalid nickname or avatar.
 
 ### `GET /api/learners` and `GET /api/learners/{id}`
-List all learners (by nickname), or get one.
+List all learners (by nickname), or get one. `?class_id=1` lists only that class.
 
 ### `GET /api/learners/{id}/progress`
 Totals and mastery for each skill the learner has practised, most recent first.
@@ -226,9 +227,23 @@ Errors: `404` if the check doesn't exist, `409` if it is already finished or `pr
 ### `GET /api/learners/{id}/placement`
 The learner's latest finished check (the `result` object above). Re-running the check replaces it. `404` if there is none yet.
 
+## Classes
+
+A hub can serve several classes. Every database starts with one, "My class", and an upgrade puts all existing learners in it, so a single-class install looks as before. The learner picker only shows a class choice when there is more than one.
+
+### `GET /api/classes`
+Every class, by grade then name: `[{"id": 1, "code": "my-class", "name": "My class", "grade": null, "year": null}]`. Open to everyone (the learner picker needs it).
+
+### `POST /api/classes` and `PUT /api/classes/{id}`
+🔒 Add or rename a class. Body `{"name": "Grade 2 East", "grade": 2, "year": 2027}`; `grade` (1–3) and `year` are optional. `code` is made from the name. `201`/`200`, `409` if a class already has that name, `404` for an unknown class.
+
+### `DELETE /api/classes/{id}`
+🔒 Delete an empty class. `204`; `409` if it still has learners or is the only class.
+
 ## Class overview
 
 ### `GET /api/overview`
+`?class_id=1` shows only that class.
 Every learner's progress on one page, for teachers and parents, and suggested groups: learners working on the same skill, so a teacher can teach them together. It uses the same mastery and next-skill rules as lessons. 🔒 Needs the [grown-ups PIN](#grown-ups-pin) when one is set.
 ```json
 { "skills": [{ "id": "count-to-20", "name": "Count objects to 20", "grade": 1 }, ...],

@@ -6,7 +6,7 @@ import LearnerPicker from './LearnerPicker.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn() },
+  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn(), classes: vi.fn() },
 }))
 
 const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra', created_at: '' }
@@ -137,7 +137,7 @@ describe('LearnerPicker', () => {
     await w.find('#nickname').setValue('  Baraka ')
     await w.find('form.new').trigger('submit')
     await flushPromises()
-    expect(api.createLearner).toHaveBeenCalledWith('Baraka', 'lion')
+    expect(api.createLearner).toHaveBeenCalledWith('Baraka', 'lion', null)
     expect(w.emitted('chosen')[0]).toEqual([created])
   })
 
@@ -188,5 +188,56 @@ describe('LearnerPicker', () => {
     const w = await picker()
     expect(w.find('#grown-ups-pin').exists()).toBe(false)
     expect(w.find('details.grown-ups').text()).toContain('See class progress')
+  })
+
+  describe('with more than one class', () => {
+    const CLASSES = [
+      { id: 1, code: 'g1', name: 'Grade 1', grade: 1, year: 2027 },
+      { id: 2, code: 'g2', name: 'Grade 2', grade: 2, year: 2027 },
+    ]
+    const BARAKA = { id: 2, nickname: 'Baraka', avatar: 'lion', created_at: '', class_id: 2 }
+
+    afterEach(() => localStorage.clear())
+
+    async function twoClasses() {
+      api.classes.mockResolvedValue(CLASSES)
+      return picker([{ ...AMANI, class_id: 1 }, BARAKA])
+    }
+    const names = (w) => w.findAll('.learners .learner').map((b) => b.text().trim())
+
+    it('shows one class at a time, and remembers the choice on this device', async () => {
+      const w = await twoClasses()
+      expect(names(w)).toEqual(['🦓 Amani'])
+      await w.findAll('.classes button')[1].trigger('click')
+      expect(names(w)).toEqual(['🦁 Baraka'])
+      expect(localStorage.getItem('arcx-class')).toBe('2')
+      expect(names(await twoClasses())).toEqual(['🦁 Baraka'])
+    })
+
+    it('adds a new learner to the chosen class', async () => {
+      browserAcceptsNickname()
+      localStorage.setItem('arcx-class', '2')
+      api.createLearner.mockResolvedValue(BARAKA)
+      const w = await twoClasses()
+      await w.find('.primary').trigger('click') // "I'm new here"
+      await w.find('#nickname').setValue('Zawadi')
+      await w.find('form.new').trigger('submit')
+      await flushPromises()
+      expect(api.createLearner).toHaveBeenCalledWith('Zawadi', 'lion', 2)
+    })
+
+    it('opens class progress for the chosen class', async () => {
+      const w = await twoClasses()
+      const buttons = w.find('details.grown-ups').findAll('button')
+      await buttons.find((b) => b.text() === 'See class progress').trigger('click')
+      expect(w.emitted('class-progress')[0]).toEqual([CLASSES[0]])
+    })
+
+    it('shows no class choice with one class', async () => {
+      api.classes.mockResolvedValue(CLASSES.slice(0, 1))
+      const w = await picker([{ ...AMANI, class_id: 1 }])
+      expect(w.find('.classes').exists()).toBe(false)
+      expect(names(w)).toEqual(['🦓 Amani'])
+    })
   })
 })
