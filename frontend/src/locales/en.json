@@ -46,7 +46,12 @@
     "nicknameRule": "Use letters only, like Simba or Wa-Njeri (up to 20).",
     "nicknameTaken": "That nickname is already used. Try another one.",
     "pickAnimal": "Pick your animal",
-    "start": "Let's start!"
+    "start": "Let's start!",
+    "find": "Find your name",
+    "letters": "Names starting with a letter",
+    "all": "All",
+    "startsWith": "Names starting with {letter}",
+    "noMatch": "No name like that yet. Tap All to see everyone."
   },
   "pin": {
     "label": "Grown-ups PIN",

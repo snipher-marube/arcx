@@ -28,7 +28,42 @@ const learners = computed(() =>
 watch(classId, (id) => {
   localStorage.setItem(CLASS_KEY, String(id))
   adding.value = learners.value.length === 0
+  clearSearch()
 })
+
+// Finding your card in a big class: tap the first letter of your name (easy for a
+// six-year-old), or type it (easier for a teacher). Only shown when there are more
+// cards than fit at a glance.
+const SEARCH_FROM = 7
+const query = ref('')
+const letter = ref('')
+// Lower case without accents, so "zawadi" finds "Zawadi" and "e" finds "É".
+const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
+const letters = computed(() =>
+  [...new Set(learners.value.map((l) => plain(l.nickname).charAt(0).toLocaleUpperCase()))].sort(),
+)
+const shown = computed(() => {
+  if (letter.value) {
+    return learners.value.filter((l) => plain(l.nickname).startsWith(plain(letter.value)))
+  }
+  const q = plain(query.value.trim())
+  return q ? learners.value.filter((l) => plain(l.nickname).includes(q)) : learners.value
+})
+
+function chooseLetter(l) {
+  query.value = ''
+  letter.value = letter.value === l ? '' : l
+}
+
+function clearSearch() {
+  query.value = ''
+  letter.value = ''
+}
+
+// Enter with one name left opens it, so a teacher can type a name and press Enter.
+function searchEnter() {
+  if (shown.value.length === 1) emit('chosen', shown.value[0])
+}
 const loadError = ref('')
 const adding = ref(false)
 const nickname = ref('')
@@ -132,8 +167,48 @@ onMounted(() => {
       <button type="button" @click="load">{{ t('app.tryAgain') }}</button>
     </p>
 
-    <ul v-if="learners.length" class="learners">
-      <li v-for="learner in learners" :key="learner.id">
+    <div v-if="learners.length >= SEARCH_FROM" class="find">
+      <label class="search">
+        <Icon name="search" :size="22" />
+        <span class="visually-hidden">{{ t('picker.find') }}</span>
+        <input
+          v-model="query"
+          type="search"
+          autocomplete="off"
+          enterkeyhint="go"
+          :placeholder="t('picker.find')"
+          @input="letter = ''"
+          @keydown.enter.prevent="searchEnter"
+          @keydown.esc="clearSearch"
+        />
+      </label>
+      <div class="letters" role="group" :aria-label="t('picker.letters')">
+        <button
+          type="button"
+          :aria-pressed="!letter && !query ? 'true' : 'false'"
+          @click="clearSearch"
+        >
+          {{ t('picker.all') }}
+        </button>
+        <button
+          v-for="l in letters"
+          :key="l"
+          type="button"
+          :aria-pressed="letter === l ? 'true' : 'false'"
+          :aria-label="t('picker.startsWith', { letter: l })"
+          @click="chooseLetter(l)"
+        >
+          {{ l }}
+        </button>
+      </div>
+    </div>
+
+    <p v-if="learners.length && !shown.length" class="no-match" role="status">
+      {{ t('picker.noMatch') }}
+    </p>
+
+    <ul v-if="shown.length" class="learners">
+      <li v-for="learner in shown" :key="learner.id">
         <button type="button" class="learner" @click="emit('chosen', learner)">
           <span class="avatar" aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
           {{ learner.nickname }}
@@ -440,6 +515,65 @@ onMounted(() => {
   outline: 4px solid var(--focus);
   outline-offset: 2px;
 }
+/* Finding a card: a search box, and big first-letter buttons for children. */
+.find {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  inline-size: 100%;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: min(100%, 24rem);
+  min-block-size: var(--target-size);
+  padding-inline: 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.search:focus-within {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.search input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+}
+
+.letters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.letters button {
+  min-inline-size: var(--target-size);
+  padding-inline: 12px;
+  font-weight: 600;
+}
+
+.letters button[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.no-match {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
 /* Laptops: the cards spread wider than the reading column, so a class fits on one
    screen without scrolling. */
 @media (min-width: 900px) and (orientation: landscape) {
@@ -453,10 +587,23 @@ onMounted(() => {
     margin-inline: calc((100% - var(--wide)) / 2);
   }
   .learner {
-    padding: 12px 16px;
+    min-inline-size: 8rem;
+    padding: 10px 12px;
+    gap: 4px;
   }
   .learner .avatar {
-    font-size: 2.6rem;
+    font-size: 2.4rem;
+  }
+  /* The search box and the letters share one row. */
+  .find {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 16px;
+  }
+  .search {
+    inline-size: 18rem;
   }
 }
 </style>
