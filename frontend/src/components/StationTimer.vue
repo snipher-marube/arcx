@@ -179,7 +179,7 @@ h1 {
 .now {
   display: grid;
   gap: 8px;
-  padding-block: 40px;
+  padding-block: 24px;
   text-align: center;
 }
 
@@ -193,7 +193,7 @@ h1 {
 }
 
 .clock {
-  font-size: clamp(80px, 16vw, 200px);
+  font-size: clamp(80px, min(16vw, 26vh), 200px);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;

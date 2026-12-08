@@ -119,7 +119,13 @@ onMounted(load)
     </p>
 
     <template v-if="!skill">
-      <section v-for="[grade, list] in grades" :key="grade" class="panel grade">
+      <div class="grades">
+      <section
+        v-for="[grade, list] in grades"
+        :key="grade"
+        class="panel grade"
+        :class="{ long: list.length > 10 }"
+      >
         <h2>{{ t('app.grade', { grade }) }}</h2>
         <ul class="skills">
           <li v-for="s in list" :key="s.id">
@@ -127,86 +133,92 @@ onMounted(load)
           </li>
         </ul>
       </section>
+      </div>
     </template>
 
     <WorksheetView v-else-if="printing" :skill="skill" @back="printing = false" />
 
     <template v-else-if="problem">
-      <div class="page">
-        <div class="question-row">
-          <p class="question" :class="{ story: problem.story }">
-            {{ questionText(problem) }}
-          </p>
-          <button
-            v-if="speechAvailable"
-            type="button"
-            class="say"
-            :aria-label="t('app.readQuestion')"
-            @click="
-              (speak(spokenQuestion(problem), { force: true }), releaseFocusAfterPointer($event))
-            "
-          >
-            <Icon name="volume-on" :size="28" />
-          </button>
+      <div class="work">
+        <div class="side">
+          <div class="page">
+            <div class="question-row">
+              <p class="question" :class="{ story: problem.story }">
+                {{ questionText(problem) }}
+              </p>
+              <button
+                v-if="speechAvailable"
+                type="button"
+                class="say"
+                :aria-label="t('app.readQuestion')"
+                @click="
+                  (speak(spokenQuestion(problem), { force: true }), releaseFocusAfterPointer($event))
+                "
+              >
+                <Icon name="volume-on" :size="28" />
+              </button>
+            </div>
+            <ProblemVisual v-if="visual" :key="problem.id" :visual="visual" :seed="problem.id" />
+            <ol v-if="problem.choices.length" class="choices">
+              <li v-for="c in problem.choices" :key="c">{{ c }}</li>
+            </ol>
+            <p class="answer" :class="{ empty: !answer }" aria-live="polite">
+              <template v-if="answer">{{ t('teach.answer', { answer }) }}</template>
+              <template v-else>?</template>
+            </p>
+          </div>
+          <HintPanel v-if="showHow" :key="problem.id" class="later" :problem-id="problem.id" />
         </div>
-        <ProblemVisual v-if="visual" :key="problem.id" :visual="visual" :seed="problem.id" />
-        <ol v-if="problem.choices.length" class="choices">
-          <li v-for="c in problem.choices" :key="c">{{ c }}</li>
-        </ol>
-        <p class="answer" :class="{ empty: !answer }" aria-live="polite">
-          <template v-if="answer">{{ t('teach.answer', { answer }) }}</template>
-          <template v-else>?</template>
-        </p>
-      </div>
+        <div class="side">
+          <div class="actions">
+            <button v-if="!showHow" type="button" @click="showHow = true">
+              <Icon name="lightbulb" />
+              {{ t('teach.showHow') }}
+            </button>
+            <button v-if="!answer" type="button" @click="reveal">{{ t('teach.showAnswer') }}</button>
+            <button type="button" class="primary" @click="nextProblem">{{ t('lesson.next') }}</button>
+            <button v-if="stepBack" type="button" @click="choose(stepBack)">
+              {{ t('teach.stepBack', { skill: stepBack.name }) }}
+            </button>
+          </div>
 
-      <div class="actions">
-        <button v-if="!showHow" type="button" @click="showHow = true">
-          <Icon name="lightbulb" />
-          {{ t('teach.showHow') }}
-        </button>
-        <button v-if="!answer" type="button" @click="reveal">{{ t('teach.showAnswer') }}</button>
-        <button type="button" class="primary" @click="nextProblem">{{ t('lesson.next') }}</button>
-        <button v-if="stepBack" type="button" @click="choose(stepBack)">
-          {{ t('teach.stepBack', { skill: stepBack.name }) }}
-        </button>
-      </div>
+          <section v-if="answer" class="panel check" :aria-label="t('teach.classCheck')">
+            <p class="check-ask">{{ t('teach.howMany') }}</p>
+            <div class="actions" role="group" :aria-label="t('teach.howMany')">
+              <button
+                v-for="value in ['most', 'some', 'few']"
+                :key="value"
+                type="button"
+                :aria-pressed="got === value"
+                @click="got = value"
+              >
+                {{ t(`teach.${value}`) }}
+              </button>
+            </div>
+            <p v-if="got === 'most'" class="advice" aria-live="polite">
+              {{ t('teach.adviceMost') }}
+              <button v-if="stepOn" type="button" @click="choose(stepOn)">
+                {{ t('teach.moveOn', { skill: stepOn.name }) }}
+              </button>
+            </p>
+            <p v-else-if="got === 'some'" class="advice" aria-live="polite">
+              {{ t('teach.adviceSome') }}
+            </p>
+            <p v-else-if="got === 'few'" class="advice" aria-live="polite">
+              {{ stepBack ? t('teach.adviceBack') : t('teach.adviceObjects')
+              }}{{ mistakes.length ? t('teach.adviceMistakes') : '' }}
+            </p>
+          </section>
 
-      <section v-if="answer" class="panel check" :aria-label="t('teach.classCheck')">
-        <p class="check-ask">{{ t('teach.howMany') }}</p>
-        <div class="actions" role="group" :aria-label="t('teach.howMany')">
-          <button
-            v-for="value in ['most', 'some', 'few']"
-            :key="value"
-            type="button"
-            :aria-pressed="got === value"
-            @click="got = value"
-          >
-            {{ t(`teach.${value}`) }}
-          </button>
+
+          <details v-if="mistakes.length" class="panel watch later">
+            <summary>{{ t('teach.watch') }}</summary>
+            <ul>
+              <li v-for="m in mistakes" :key="m.id">{{ m.teacher_note }}</li>
+            </ul>
+          </details>
         </div>
-        <p v-if="got === 'most'" class="advice" aria-live="polite">
-          {{ t('teach.adviceMost') }}
-          <button v-if="stepOn" type="button" @click="choose(stepOn)">
-            {{ t('teach.moveOn', { skill: stepOn.name }) }}
-          </button>
-        </p>
-        <p v-else-if="got === 'some'" class="advice" aria-live="polite">
-          {{ t('teach.adviceSome') }}
-        </p>
-        <p v-else-if="got === 'few'" class="advice" aria-live="polite">
-          {{ stepBack ? t('teach.adviceBack') : t('teach.adviceObjects')
-          }}{{ mistakes.length ? t('teach.adviceMistakes') : '' }}
-        </p>
-      </section>
-
-      <HintPanel v-if="showHow" :key="problem.id" :problem-id="problem.id" />
-
-      <details v-if="mistakes.length" class="panel watch">
-        <summary>{{ t('teach.watch') }}</summary>
-        <ul>
-          <li v-for="m in mistakes" :key="m.id">{{ m.teacher_note }}</li>
-        </ul>
-      </details>
+      </div>
     </template>
   </section>
 </template>
@@ -260,6 +272,11 @@ h2 {
   border: 1px solid var(--hairline);
   border-radius: 14px;
   background: var(--surface);
+}
+
+.grades {
+  display: grid;
+  gap: 16px;
 }
 
 .grade {
@@ -374,6 +391,44 @@ h2 {
 @media print {
   .no-print {
     display: none;
+  }
+}
+/* Laptops and projectors: the skill list's grades side by side, and the problem
+   beside its controls, sized from the screen's height, so nothing needs scrolling. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .grades {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .grade {
+    gap: 8px;
+    padding: 16px;
+  }
+  /* A grade with many skills gets two columns' room, so its names pair up. */
+  .grade.long {
+    grid-column: span 2;
+  }
+  .skills {
+    gap: 6px;
+  }
+  .skills button {
+    min-block-size: 32px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .question {
+    font-size: clamp(40px, 9vh, 88px);
+  }
+  .answer {
+    font-size: clamp(32px, 7vh, 60px);
+  }
+  .work {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .work .actions > * {
+    flex: 1 1 auto;
   }
 }
 </style>

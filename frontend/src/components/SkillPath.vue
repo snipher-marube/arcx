@@ -76,6 +76,7 @@ onMounted(load)
         {{ learned ? t('path.learned', { count: learned }) : t('path.firstComing') }}
       </p>
 
+      <div class="grades">
       <section v-for="g in grades" :key="g.grade" class="grade">
         <h2>{{ t('path.grade', { grade: g.grade }) }}</h2>
         <ol class="stones">
@@ -96,6 +97,7 @@ onMounted(load)
           </li>
         </ol>
       </section>
+      </div>
 
       <p v-if="!path.working_on" class="summary">{{ t('path.allLearned') }}</p>
     </template>
@@ -214,5 +216,52 @@ onMounted(load)
 .error {
   color: var(--try);
   font-weight: 600;
+}
+/* Laptops: the grades side by side and the stones closer together, so the whole
+   path fits one screen. The stones are a list, not buttons, so they can be small. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .summary {
+    margin-block: 0.25rem 0;
+    font-size: 1.1rem;
+  }
+  .grades {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0 1.5rem;
+    align-items: start;
+  }
+  .grade h2 {
+    margin-block: 0.75rem 0.4rem;
+    font-size: 1.1rem;
+  }
+  .stones {
+    gap: 2px;
+  }
+  .stones::before {
+    inset-inline-start: 0.7rem;
+  }
+  .stone {
+    min-block-size: 0;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+  .mark,
+  .here .mark {
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    margin-inline-start: 0;
+    border-width: 2px;
+    font-size: 0.75rem;
+  }
+  .name {
+    padding-block: 0.1rem;
+  }
+  .you {
+    display: inline-block;
+    margin: 0 0 0 0.4rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+  }
 }
 </style>

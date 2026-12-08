@@ -440,4 +440,23 @@ onMounted(() => {
   outline: 4px solid var(--focus);
   outline-offset: 2px;
 }
+/* Laptops: the cards spread wider than the reading column, so a class fits on one
+   screen without scrolling. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .picker {
+    gap: 16px;
+  }
+  .learners {
+    --wide: min(100vw - 4rem, 68rem);
+    justify-self: start;
+    inline-size: var(--wide);
+    margin-inline: calc((100% - var(--wide)) / 2);
+  }
+  .learner {
+    padding: 12px 16px;
+  }
+  .learner .avatar {
+    font-size: 2.6rem;
+  }
+}
 </style>

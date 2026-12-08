@@ -111,7 +111,7 @@ function changeLearner() {
     inline-size: min(100% - 4rem, 68rem);
     padding-block: 0.5rem;
   }
-  .app.roomy > :deep(:not(.lesson, .placement)),
+  .app.roomy > :deep(:not(.lesson, .placement, .skill-path)),
   .app.roomy :deep(:is(.lesson, .placement) > :not(.work, .top)) {
     inline-size: 100%;
     max-inline-size: 40rem;
