@@ -564,3 +564,43 @@ def test_if_the_window_cannot_open_the_default_browser_is_used(monkeypatch):
     monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
     launcher.open_tutor("http://127.0.0.1:8765/")
     assert opened == ["http://127.0.0.1:8765/"]
+
+
+# --- Hub mode: listening on the network ----------------------------------------------
+
+
+def _start(monkeypatch, capsys, **env) -> dict:
+    """Run main() with these settings and return what uvicorn.run was given."""
+    for key in ("ARCX_HOST", "ARCX_ADMIN_PIN"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("ARCX_PORT", str(launcher.free_port()))
+    started = {}
+    monkeypatch.setattr(launcher, "open_when_ready", lambda port: None)
+    monkeypatch.setattr(launcher, "ensure_model", lambda *a, **k: None)
+    monkeypatch.setattr(launcher, "lan_addresses", lambda: ["192.168.1.20"])
+    monkeypatch.setattr("uvicorn.run", lambda app, host, port, **k: started.update(host=host))
+    launcher.main()
+    return started
+
+
+def test_by_default_it_listens_on_this_computer_only(monkeypatch, capsys):
+    assert _start(monkeypatch, capsys) == {"host": "127.0.0.1"}
+    assert "Other devices" not in capsys.readouterr().out
+
+
+def test_hub_mode_without_a_pin_refuses_to_start(monkeypatch, capsys):
+    monkeypatch.setattr("uvicorn.run", lambda *a, **k: pytest.fail("started without a PIN"))
+    with pytest.raises(SystemExit, match="ARCX_ADMIN_PIN"):
+        _start(monkeypatch, capsys, ARCX_HOST="0.0.0.0")
+
+
+def test_hub_mode_with_a_pin_listens_on_the_network_and_says_where(monkeypatch, capsys):
+    started = _start(monkeypatch, capsys, ARCX_HOST="0.0.0.0", ARCX_ADMIN_PIN="2580")
+    assert started == {"host": "0.0.0.0"}
+    assert "http://192.168.1.20:" in capsys.readouterr().out
+
+
+def test_lan_addresses_never_lists_loopback():
+    assert all(not a.startswith("127.") for a in launcher.lan_addresses())

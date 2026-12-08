@@ -96,7 +96,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 
 ## M1 Foundations
 
-### [ ] PR-01 Hub mode: configurable host and LAN access (S)
+### [x] PR-01 Hub mode: configurable host and LAN access (S)
 
 - **Depends on:** PR-02 (build PR-02 first). **Branch:** `feat/pr-01-hub-host-setting`
 - **Why:** `backend/launcher.py` binds to `127.0.0.1`, so other devices can't connect.

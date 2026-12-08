@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, field_validator
@@ -47,6 +48,13 @@ class Settings(BaseSettings):
     # re-running placement and installing updates ask for it first. Unset = no PIN.
     # Needed before other devices may connect (hub mode). See services/hub_pin.py.
     ARCX_ADMIN_PIN: str | None = Field(default=None, pattern=r"^\d{4,8}$")
+    # Where the app listens. 127.0.0.1 = this computer only. 0.0.0.0 = hub mode:
+    # tablets and phones on the same network can connect (needs ARCX_ADMIN_PIN).
+    # shortcut: no single-interface addresses yet; add one if a hub needs it.
+    ARCX_HOST: Literal["127.0.0.1", "0.0.0.0"] = "127.0.0.1"
+    # The port the desktop app listens on (`make start` uses 8000). If it's taken by
+    # another program, the desktop app picks a free one.
+    ARCX_PORT: int = Field(default=8765, ge=1, le=65535)
 
     @field_validator("TIMEZONE")
     @classmethod

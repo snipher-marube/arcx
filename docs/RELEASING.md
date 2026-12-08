@@ -92,6 +92,7 @@ uv run python launcher.py
 | `/LOG=install.log` | Windows installer | Writes a log |
 | `ARCX_SKIP_OLLAMA=1` | `.deb` (`sudo ARCX_SKIP_OLLAMA=1 apt install ...`) | Doesn't install Ollama |
 | `ARCX_PORT` | Launcher | The port to use (default 8765) |
+| `ARCX_HOST` | Launcher | `0.0.0.0` lets other devices connect (hub mode); needs `ARCX_ADMIN_PIN` |
 | `BROWSER=true` (Linux), `BROWSER='cmd /c exit'` (Windows) | Launcher | Doesn't open a browser |
 
 ## Good to know

@@ -8,7 +8,9 @@ after `npm run build` in `frontend/`.
   can't be written to. See `data_dir()`.
 - Opening the app again while it runs just opens the browser again, instead of
   starting a second server on the same database.
-- The server only listens on this computer (127.0.0.1), never the network.
+- The server only listens on this computer (127.0.0.1), unless ARCX_HOST=0.0.0.0
+  (hub mode: tablets and phones on the same Wi-Fi connect). Hub mode refuses to
+  start without a grown-ups PIN (ARCX_ADMIN_PIN). See `main()`.
 - If Ollama is installed but the AI model isn't, the model is downloaded in the
   background (about 1 GB, once). Lessons work meanwhile: only the AI extras
   (word problems, varied feedback, "Ask me a maths question") wait for it.
@@ -44,13 +46,12 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
+from services import hub_pin
 from services.downloads import download
 
 APP_ID = "arcx"
+# Where this computer finds the tutor. In hub mode it also listens on the network.
 HOST = "127.0.0.1"
-# A fixed port, so the address stays the same between runs. Used unless it's taken
-# by another program; then any free port is used.
-DEFAULT_PORT = 8765
 
 OLLAMA_WINDOWS_SETUP = "https://ollama.com/download/OllamaSetup.exe"
 OLLAMA_LINUX_COMMAND = "curl -fsSL https://ollama.com/install.sh | sh"
@@ -87,23 +88,39 @@ def is_tutor_running(port: int, timeout: float = 1.0) -> bool:
         return False
 
 
-def port_is_free(port: int) -> bool:
+def port_is_free(port: int, host: str = HOST) -> bool:
     with socket.socket() as s:
         if sys.platform != "win32":
             # As uvicorn binds: a port only lingering after a recent server (TIME_WAIT)
             # is free. On Windows this option means something else, so it's left off.
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
-            s.bind((HOST, port))
+            s.bind((host, port))
         except OSError:
             return False
     return True
 
 
-def free_port() -> int:
+def free_port(host: str = HOST) -> int:
     with socket.socket() as s:
-        s.bind((HOST, 0))
+        s.bind((host, 0))
         return s.getsockname()[1]
+
+
+def lan_addresses() -> list[str]:
+    """This computer's addresses on the local network, for other devices to type in."""
+    found = set()
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:  # picks the address of the default route; a UDP connect sends nothing
+            s.connect(("10.255.255.255", 1))
+            found.add(s.getsockname()[0])
+        except OSError:
+            pass
+    try:
+        found.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    return sorted(a for a in found if not a.startswith("127."))
 
 
 def port_file() -> Path:
@@ -366,8 +383,18 @@ def main() -> None:
     if "--benchmark" in sys.argv[1:]:
         _benchmark_command()
         return
+    # Settings are read when `config` is imported, so set the paths first. A value the
+    # user set themselves wins.
+    os.environ.setdefault("DATABASE_PATH", str(data_dir() / "arcx.db"))
+    os.environ.setdefault("FRONTEND_DIST", str(frontend_dist()))
+    from config import Settings
+
+    settings = Settings()  # read now, so ARCX_* set after import still count
+    host, port = settings.ARCX_HOST, settings.ARCX_PORT
+    if refusal := hub_pin.lan_refusal(host, settings.ARCX_ADMIN_PIN):
+        sys.exit(refusal)
+
     after_update = "--after-update" in sys.argv[1:]
-    port = int(os.environ.get("ARCX_PORT", DEFAULT_PORT))
     ports = list(dict.fromkeys(p for p in (saved_port(), port) if p))
     if after_update:
         wait_until_closed(ports)
@@ -375,26 +402,25 @@ def main() -> None:
         if is_tutor_running(running):
             open_tutor(f"http://{HOST}:{running}/")
             return
-    if not port_is_free(port):
-        port = free_port()
+    if not port_is_free(port, host):
+        port = free_port(host)
     port_file().parent.mkdir(parents=True, exist_ok=True)
     port_file().write_text(str(port))
-
-    # Settings are read when `main` is imported, so set the paths first. A value the
-    # user set themselves wins.
-    os.environ.setdefault("DATABASE_PATH", str(data_dir() / "arcx.db"))
-    os.environ.setdefault("FRONTEND_DIST", str(frontend_dist()))
 
     import uvicorn
 
     from main import app
 
     print(f"ARCx is running at http://{HOST}:{port}/", flush=True)
+    if host != HOST:
+        addresses = lan_addresses()
+        for address in addresses:
+            print(f"Other devices on this network can open http://{address}:{port}/", flush=True)
+        if not addresses:
+            print("Other devices: use this computer's network address, port", port, flush=True)
     print("Keep this window open while learners use the tutor. Close it to stop.", flush=True)
     if not after_update:  # after an update, the open tab reloads itself
         threading.Thread(target=open_when_ready, args=(port,), daemon=True).start()
-    from config import settings
-
     threading.Thread(
         target=ensure_model,
         args=(settings.OLLAMA_BASE_URL, settings.OLLAMA_MODEL),
@@ -408,7 +434,7 @@ def main() -> None:
             kwargs={"say": lambda line: print(line, flush=True)},
             daemon=True,
         ).start()
-    uvicorn.run(app, host=HOST, port=port, log_level="warning")
+    uvicorn.run(app, host=host, port=port, log_level="warning")
 
 
 if __name__ == "__main__":

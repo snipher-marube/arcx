@@ -2,6 +2,9 @@
 .PHONY: help setup model backend frontend start test lint format build skills problems package-linux docs eval benchmark
 
 OLLAMA_MODEL ?= qwen2.5:1.5b
+# Where `make start` listens. ARCX_HOST=0.0.0.0 is hub mode (needs ARCX_ADMIN_PIN).
+ARCX_HOST ?= 127.0.0.1
+ARCX_PORT ?= 8000
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -49,7 +52,8 @@ build: ## Build the frontend for production
 	cd frontend && npm run build
 
 start: build ## Build the app and run everything on http://localhost:8000 (one process)
-	cd backend && uv run fastapi run main.py --host 127.0.0.1 --port 8000
+	cd backend && ARCX_HOST=$(ARCX_HOST) ARCX_PORT=$(ARCX_PORT) \
+		uv run fastapi run main.py --host $(ARCX_HOST) --port $(ARCX_PORT)
 
 # Version for packages: VERSION=0.5.0 make package-linux. Defaults to backend/pyproject.toml.
 VERSION ?= $(shell sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml)

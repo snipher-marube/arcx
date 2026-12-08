@@ -65,7 +65,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | --- | --- |
 | `main.py` | Creates the FastAPI app, configures CORS, registers routers, serves `/health`, and serves the built web app at `/` |
 | `frontend.py` | Serves `frontend/dist` after the API routes, so the tutor runs as one process (`make start`) |
-| `launcher.py` | Desktop entry point for the installed app: keeps learner data in the user's data folder, starts the server on 127.0.0.1 and opens the browser. A second launch only opens the browser again. Downloads the AI model in the background if Ollama doesn't have it yet |
+| `launcher.py` | Desktop entry point for the installed app: keeps learner data in the user's data folder, starts the server on 127.0.0.1 (or the network in hub mode, `ARCX_HOST=0.0.0.0`, only with a grown-ups PIN) and opens the browser. A second launch only opens the browser again. Downloads the AI model in the background if Ollama doesn't have it yet |
 | `config.py` | `Settings` class (pydantic-settings). Reads env vars and `.env` |
 | `routers/lesson.py` | HTTP layer for the teaching engine: `/api/lesson/*` (skills, problems, answers, hints) |
 | `routers/learners.py` | HTTP layer for learners: `/api/learners/*` (create, list, progress, next skill, reviews, reset, delete) |

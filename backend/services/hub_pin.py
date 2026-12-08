@@ -38,6 +38,17 @@ def token_valid(token: str, now: float | None = None, secret: bytes = _SECRET) -
     return (time.time() if now is None else now) < int(expires)
 
 
+def lan_refusal(host: str, pin: str | None) -> str | None:
+    """Why the app must not listen on the network, or None when it may."""
+    if host == "127.0.0.1" or pin is not None:
+        return None
+    return (
+        f"ARCX_HOST={host} lets other devices connect, so a grown-ups PIN is needed first: "
+        "without one, any child on the Wi-Fi could open class progress or delete learners. "
+        "Set ARCX_ADMIN_PIN (4 to 8 digits) and start again. See docs/SETUP.md."
+    )
+
+
 def pin_matches(given: str, pin: str) -> bool:
     return hmac.compare_digest(given.encode(), pin.encode())
 

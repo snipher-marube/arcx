@@ -15,10 +15,14 @@ from routers.overview import router as overview_router
 from routers.placement import router as placement_router
 from routers.tutor import router as tutor_router
 from routers.updates import router as updates_router
-from services import background_writer
+from services import background_writer, hub_pin
 from services.feedback_store import FeedbackStore
 from services.story_store import StoryStore
 from version import VERSION
+
+# `make start` and `fastapi run` bind ARCX_HOST too: never on the network without a PIN.
+if refusal := hub_pin.lan_refusal(settings.ARCX_HOST, settings.ARCX_ADMIN_PIN):
+    raise SystemExit(refusal)
 
 
 @contextlib.asynccontextmanager
