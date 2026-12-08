@@ -12,7 +12,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from services.problems import DAYS, SHAPES, Problem, pattern_terms
+from services.messages import names
+from services.problems import SHAPES, Problem, pattern_terms
 
 HintStep = Literal["nudge", "picture", "worked-example"]
 
@@ -511,8 +512,10 @@ _SHAPE_MIX_UPS = {
 
 def _chose_mix_up(p: Problem, g: int, shapes: set[str]) -> bool:
     """The shape (one of `shapes`) called by the name of its usual mix-up."""
-    shape = SHAPES[p.operands[0]]
-    return shape in shapes and 0 <= g < len(p.choices) and p.choices[g] == _SHAPE_MIX_UPS[shape]
+    shape = SHAPES[p.operands[0]]  # English ids; the choices are in the learner's language
+    if shape not in shapes or not 0 <= g < len(p.choices):
+        return False
+    return p.choices[g] == names("shapes")[SHAPES.index(_SHAPE_MIX_UPS[shape])]
 
 
 def _before_blank(p: Problem) -> int:
@@ -529,7 +532,7 @@ def _other_fraction(p: Problem) -> int | None:
 
 def _chose_day(p: Problem, g: int, step: int) -> bool:
     """The child tapped the day `step` days from the one in the question."""
-    return 0 <= g < len(p.choices) and p.choices[g] == DAYS[(p.operands[0] + step) % 7]
+    return 0 <= g < len(p.choices) and p.choices[g] == names("days")[(p.operands[0] + step) % 7]
 
 
 def _counting_sized(p: Problem) -> bool:

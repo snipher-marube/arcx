@@ -9,8 +9,10 @@ entry with "one" and "other" picks by `count`. A key missing from a language fal
 back to English, and a key missing from English is an error, so a typo fails a test.
 Same format as the web app's catalogue (frontend/src/locales/en.json).
 
-Only English exists for now; Kiswahili comes in PR-11 and the learner's own
-language in PR-10d. Feedback for a recognised mistake moves to PR-12's
+The language is the learner's (`learners.language`): a route that knows the learner
+wraps its work in `with speaking(learner.language):`, and every msg() and names()
+inside uses it. Without that, English. Only English exists for now; Kiswahili
+comes in PR-11. Feedback for a recognised mistake moves to PR-12's
 misconceptions files, and the AI model's own wording isn't here: its prompts are
 in backend/prompts/.
 """
@@ -19,12 +21,35 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import cache
 from pathlib import Path
 
 LOCALES_DIR = Path(__file__).resolve().parent.parent / "locales"
 DEFAULT = "en"
 _BLANK = re.compile(r"\{(\w+)\}")
+_language: ContextVar[str] = ContextVar("language", default=DEFAULT)
+
+
+def languages() -> list[str]:
+    """The languages with a catalogue: what a learner can choose."""
+    return sorted(p.stem for p in LOCALES_DIR.glob("*.json"))
+
+
+def current_language() -> str:
+    return _language.get()
+
+
+@contextmanager
+def speaking(language: str) -> Iterator[None]:
+    """msg() and names() use `language` inside this block (per request, thread-safe)."""
+    token = _language.set(language)
+    try:
+        yield
+    finally:
+        _language.reset(token)
 
 
 @cache
@@ -51,8 +76,8 @@ def _entry(key: str, language: str):
     return entry
 
 
-def msg(key: str, language: str = DEFAULT, /, **params: object) -> str:
-    entry = _entry(key, language)
+def msg(key: str, language: str | None = None, /, **params: object) -> str:
+    entry = _entry(key, language or _language.get())
     if isinstance(entry, dict) and "other" in entry:
         entry = entry["one"] if params.get("count") == 1 else entry["other"]
     if not isinstance(entry, str):
@@ -66,9 +91,9 @@ def msg(key: str, language: str = DEFAULT, /, **params: object) -> str:
     return _BLANK.sub(fill, entry)
 
 
-def names(key: str, language: str = DEFAULT) -> tuple[str, ...]:
+def names(key: str, language: str | None = None) -> tuple[str, ...]:
     """A list of words, in order: days of the week, shape names."""
-    entry = _entry(key, language)
+    entry = _entry(key, language or _language.get())
     if not isinstance(entry, list):
         raise KeyError(f'"{key}" is not a list')
     return tuple(entry)

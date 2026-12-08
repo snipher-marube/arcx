@@ -30,7 +30,10 @@ from dependencies import (
 )
 from services.answer_checker import RULES, HintStep, check_answer, wrong_answers
 from services.explanations import can_explain, explanation
+from services.feedback_store import FeedbackStore
 from services.hints import hint_ladder
+from services.learners import LearnerStore
+from services.messages import current_language, speaking
 from services.problem_store import (
     AttemptSource,
     DuplicateAttemptError,
@@ -301,7 +304,8 @@ def new_problem(
     if body.learner_id is not None and learner is None:
         raise HTTPException(404, f"Unknown learner: {body.learner_id}")
 
-    problem = _pick_problem(body.skill_id, skill_map, stories)
+    with speaking(learner.language if learner else "en"):
+        problem = _pick_problem(body.skill_id, skill_map, stories)
     stored = store.add(problem, learner_id=learner.id if learner else None)
     p = stored.problem
     return ProblemOut(
@@ -320,8 +324,9 @@ _rng = random.Random()
 
 
 def _pick_problem(skill_id: str, skill_map, stories: StoryStore) -> Problem:
-    """Sometimes a saved word problem (STORY_SHARE of the time), otherwise a new sum."""
-    if _rng.random() < settings.STORY_SHARE:
+    """Sometimes a saved word problem (STORY_SHARE of the time), otherwise a new sum.
+    The AI writes its stories in English, so other languages get the sum."""
+    if _rng.random() < settings.STORY_SHARE and current_language() == "en":
         story = stories.take(skill_id)
         if story is not None:
             return story.problem
@@ -337,7 +342,11 @@ def _pick_problem(skill_id: str, skill_map, stories: StoryStore) -> Problem:
     },
 )
 def answer_problem(
-    problem_id: str, body: AnswerIn, store: ProblemStoreDep, feedback: FeedbackStoreDep
+    problem_id: str,
+    body: AnswerIn,
+    store: ProblemStoreDep,
+    feedback: FeedbackStoreDep,
+    learners: LearnerStoreDep,
 ) -> AnswerOut:
     """Check the child's answer. Wrong answers get kind feedback and a hint step.
 
@@ -346,6 +355,14 @@ def answer_problem(
     A recognised mistake always gets its own fixed feedback, which names the mistake.
     """
     stored = _get_or_404(store, problem_id)
+    with speaking(_language(stored, learners)):
+        return _answer(stored, body, store, feedback)
+
+
+def _answer(
+    stored: StoredProblem, body: AnswerIn, store: ProblemStore, feedback: FeedbackStore
+) -> AnswerOut:
+    problem_id = stored.id
     result = check_answer(stored.problem, body.answer)
     m = result.misconception
     try:
@@ -381,12 +398,14 @@ def get_hints(
     problem_id: str,
     store: ProblemStoreDep,
     skill_map: SkillMapDep,
+    learners: LearnerStoreDep,
     start: HintStep = "nudge",
 ) -> list[HintOut]:
     """The hint ladder for a problem, from `start` onwards. Same hints every time."""
     stored = _get_or_404(store, problem_id)
     skill = skill_map.get(stored.problem.skill_id)
-    ladder = hint_ladder(stored.problem, skill, random.Random(stored.seed), start=start)
+    with speaking(_language(stored, learners)):
+        ladder = hint_ladder(stored.problem, skill, random.Random(stored.seed), start=start)
     return [
         HintOut(
             step=h.step,
@@ -436,6 +455,12 @@ def explain_problem(problem_id: str, store: ProblemStoreDep) -> ExplanationOut:
     """
     stored = _get_or_404(store, problem_id)
     return ExplanationOut(text=explanation(stored.problem))
+
+
+def _language(stored: StoredProblem, learners: LearnerStore) -> str:
+    """The language of the problem's learner. Teach mode problems have none: English."""
+    learner = learners.get(stored.learner_id) if stored.learner_id is not None else None
+    return learner.language if learner else "en"
 
 
 def _get_or_404(store: ProblemStore, problem_id: str) -> StoredProblem:

@@ -4,6 +4,12 @@ import { ApiError, api, grownUps } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
 import LearnerPicker from './LearnerPicker.vue'
 
+// A plain ref, so a test can say whether this device has a voice.
+vi.mock('../lib/speech.js', async (importOriginal) => {
+  const { ref } = await import('vue')
+  return { ...(await importOriginal()), speechAvailable: ref(false) }
+})
+
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
   api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn(), classes: vi.fn() },

@@ -12,6 +12,7 @@ import StationTimer from './components/StationTimer.vue'
 import TeachView from './components/TeachView.vue'
 import { api } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
+import { setLanguage } from './lib/i18n.js'
 
 const learner = ref(null)
 const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class' | 'teach' | 'timer'
@@ -23,6 +24,7 @@ async function choose(chosen) {
   error.value = ''
   try {
     screen.value = (await needsPlacement(api, chosen.public_id)) ? 'placement' : 'lesson'
+    setLanguage(chosen.language)
     learner.value = chosen
   } catch (e) {
     error.value = e.message
@@ -32,11 +34,14 @@ async function choose(chosen) {
 // From the teachers' and parents' section: re-run the placement check.
 function checkLevel(chosen) {
   error.value = ''
+  setLanguage(chosen.language)
   learner.value = chosen
   screen.value = 'placement'
 }
 
+// The picker and the grown-ups' screens are shared, so they stay in English.
 function changeLearner() {
+  setLanguage('en')
   learner.value = null
   screen.value = 'pick'
 }

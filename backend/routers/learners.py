@@ -11,7 +11,7 @@ from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from config import settings
 from dependencies import (
@@ -36,6 +36,7 @@ from services.mastery import (
     quick_checked,
     skill_mastery,
 )
+from services.messages import languages, msg, speaking
 from services.placement_store import PlacementStore
 from services.problems import has_generator
 from services.review import GAPS_DAYS, ReviewPlan, review_plans
@@ -68,6 +69,17 @@ class NewLearnerIn(BaseModel):
     class_id: int | None = Field(
         default=None, description="The learner's class; the first one if unset"
     )
+    language: str = Field(
+        default="en",
+        description="The words they read and hear: a catalogue in backend/locales, like en",
+    )
+
+    @field_validator("language")
+    @classmethod
+    def _known_language(cls, code: str) -> str:
+        if code not in languages():
+            raise ValueError(f"Unknown language {code!r}; known: {', '.join(languages())}")
+        return code
 
 
 class LearnerOut(BaseModel):
@@ -78,6 +90,7 @@ class LearnerOut(BaseModel):
     class_id: int
     public_id: str = Field(description="Use this id in requests; `id` is deprecated")
     learner_code: str = Field(description="6 characters, for signing in on another device")
+    language: str = Field(description="The words they read and hear, like en")
 
 
 MASTERY_RULE = (
@@ -220,8 +233,9 @@ def _plans(learning: _Learning, skill_map: SkillMap) -> list[ReviewPlan]:
 
 def _review_reason(plan: ReviewPlan, today: date) -> str:
     days = (today - plan.last_seen).days
-    when = "yesterday" if days == 1 else f"{days} days ago"
-    return f"Quick review: last seen {when}, so it stays strong."
+    if days == 1:
+        return msg("next-skill.review-yesterday")
+    return msg("next-skill.review", days=days)
 
 
 def next_skill_out(skill_map: SkillMap, statuses: dict[str, Status]) -> NextSkillOut:
@@ -257,7 +271,7 @@ def create_learner(
     if body.class_id is not None and classes.get(body.class_id) is None:
         raise HTTPException(404, "Class not found")
     try:
-        return _out(store.create(body.nickname, body.avatar, body.class_id))
+        return _out(store.create(body.nickname, body.avatar, body.class_id, body.language))
     except NicknameTakenError:
         raise HTTPException(409, "That nickname is already used. Try another one.") from None
 
@@ -309,8 +323,14 @@ def get_next_skill(
     prerequisites are all mastered. Skills the latest placement check found known
     count as mastered. A new learner with no placement check starts at the first skill.
     """
-    _get_or_404(store, learner_id)
-    learning = _learning(store, placements, skill_map, learner_id)
+    learner = _get_or_404(store, learner_id)
+    with speaking(learner.language):
+        return _next_skill(
+            learning=_learning(store, placements, skill_map, learner_id), skill_map=skill_map
+        )
+
+
+def _next_skill(learning: _Learning, skill_map: SkillMap) -> NextSkillOut:
     today = review.today(settings.TIMEZONE)
     due = [p for p in _plans(learning, skill_map) if p.is_due(today)]
     if due:

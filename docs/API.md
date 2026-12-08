@@ -131,11 +131,11 @@ Written in code, not by the AI model, so it is instant and works without a model
 ### `POST /api/learners`
 Create a learner. Returns `201`.
 ```json
-{ "nickname": "Simba", "avatar": "lion", "class_id": 1 }
+{ "nickname": "Simba", "avatar": "lion", "class_id": 1, "language": "en" }
 ```
 ```json
 { "id": 1, "nickname": "Simba", "avatar": "lion", "created_at": "2026-11-26T11:57:25+00:00", "class_id": 1,
-  "public_id": "1b4e28ba-2fa1-41d2-883f-0016d3cca427", "learner_code": "K7MQ2D" }
+  "public_id": "1b4e28ba-2fa1-41d2-883f-0016d3cca427", "learner_code": "K7MQ2D", "language": "en" }
 ```
 - `public_id`: a random UUID that never changes and is safe to use between devices. **Use it wherever a route says `{id}`.**
 - `id` (deprecated): the integer id. Routes still accept it for one more release (until v0.20), then only `public_id`. Integer ids differ between devices, so they can't be synced.
@@ -143,6 +143,7 @@ Create a learner. Returns `201`.
 - `nickname`: **a nickname, never a real full name.** 1–20 letters (any language), with single spaces, hyphens or apostrophes between words. Digits and symbols aren't allowed, so phone numbers and email addresses can't be used. Must be unique in the learner's class, ignoring case: two classes can each have an Amina.
 - `avatar` (optional): one of `lion`, `elephant`, `giraffe`, `zebra`, `cheetah`, `rhino`, `hippo`, `monkey`.
 - `class_id` (optional): the learner's [class](#classes). Unset puts them in the first class.
+- `language` (optional, default `en`): the language of the words this learner reads and hears: their problems, feedback, hints, next-skill reasons and placement messages, and the read-aloud voice. One of the catalogues in `backend/locales/` (only `en` for now); anything else is `422`. Teach mode problems have no learner, so they are English. Feedback lines and word problems written by the AI model are English only, so other languages get the fixed lines and plain sums.
 
 Errors: `404` if the class doesn't exist, `409` if the nickname is taken in that class, `422` for an invalid nickname or avatar.
 

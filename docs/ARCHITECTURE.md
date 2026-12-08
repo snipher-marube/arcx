@@ -97,7 +97,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/migrations/` | Schema changes, in order. `baseline.py` is the schema at version 6 (v0.18.0); each later change is a numbered file (`0007_*.py` onward). At start, pending ones run in one transaction (all or nothing), after copying the database to `<file>.bak-<old version>` |
 | `frontend/public/sw.js` | The offline app: a hand-written service worker that keeps the page and built files on the device (never `/api`). Lesson answers that can't reach the hub wait in `src/lib/outbox.js` |
 | `services/problem_store.py` | Saves problems handed out and every answer, so answers are checked on the server. Answers (`attempts`) are append-only and carry `device_id`, `session_id` and `seq`; a repeated `device_id` + `seq` is saved once. `attempts.misconception` is the checker's misconception id |
-| `services/learners.py` | Learners (nickname and avatar only, plus a random `public_id` UUID and 6-character `learner_code`) and per-skill progress, with reset and delete. Nicknames are unique per class |
+| `services/learners.py` | Learners (nickname and avatar only, plus a random `public_id` UUID, 6-character `learner_code` and their `language`) and per-skill progress, with reset and delete. Nicknames are unique per class |
 | `services/mastery.py` | The mastery rule and choosing a learner's next skill |
 | `services/review.py` | Spaced review: when each mastered skill should come back |
 | `services/placement.py` | The adaptive placement check: which skill to ask next, and when to stop |

@@ -64,6 +64,7 @@ class Learner:
     class_id: int
     public_id: str  # UUID4: the id to use between devices (integer ids are per hub)
     learner_code: str  # shortcut: unique per hub, which is per school while a hub has one
+    language: str = "en"  # a catalogue in backend/locales: the words they read and hear
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,11 @@ class LearnerStore:
         self._db = db
 
     def create(
-        self, nickname: str, avatar: str | None = None, class_id: int | None = None
+        self,
+        nickname: str,
+        avatar: str | None = None,
+        class_id: int | None = None,
+        language: str = "en",
     ) -> Learner:
         """Add a learner to the class (the first class when none is given, as before
         classes existed). The caller checks that the class exists."""
@@ -93,15 +98,18 @@ class LearnerStore:
                 try:
                     cur = conn.execute(
                         """INSERT INTO learners
-                           (nickname, avatar, created_at, class_id, public_id, learner_code)
-                           VALUES (?, ?, ?, ?, ?, ?)""",
-                        (nickname, avatar, created_at, class_id, public_id, code),
+                           (nickname, avatar, created_at, class_id, public_id, learner_code,
+                            language)
+                           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                        (nickname, avatar, created_at, class_id, public_id, code, language),
                     )
                     break
                 except sqlite3.IntegrityError as e:
                     if "learner_code" not in str(e):  # a code clash: try another code
                         raise NicknameTakenError(nickname) from e
-        return Learner(cur.lastrowid, nickname, avatar, created_at, class_id, public_id, code)
+        return Learner(
+            cur.lastrowid, nickname, avatar, created_at, class_id, public_id, code, language
+        )
 
     def list(self, class_id: int | None = None) -> list[Learner]:
         """Every learner, or only those in one class."""

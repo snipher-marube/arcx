@@ -368,5 +368,14 @@
     "windowsSteps": ", then open it and follow the steps. It installs over this version.",
     "linuxSteps": ", then run in a terminal:",
     "whatsNew": "What's new in {version}"
+  },
+  "speech": {
+    "plus": "plus",
+    "minus": "minus",
+    "equals": "equals",
+    "what": "what",
+    "half": "a half",
+    "quarter": "a quarter",
+    "shillings": "{n} shillings"
   }
 }
