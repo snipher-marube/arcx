@@ -149,7 +149,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** 100 kill cycles lose no acknowledged answer and never corrupt the database.
 - **Tests:** the script runs in CI on Linux (reduced to 20 cycles).
 
-### [ ] PR-08 Load test for a classroom (S)
+### [x] PR-08 Load test for a classroom (S)
 
 - **Depends on:** PR-01. **Branch:** `test/pr-08-load-test`
 - **Scope:** `scripts/load_test.py` using `httpx` async: N simulated learners (default 40) each pick a learner, get problems, answer (some wrong), ask hints, with think time. Reports p50/p95 latency and errors. Document results for a laptop and, when available, a Pi 5 in `docs/INSTALL.md`.
