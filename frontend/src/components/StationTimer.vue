@@ -6,8 +6,6 @@ import { computed, onUnmounted, ref } from 'vue'
 import { t } from '../lib/i18n.js'
 import { speak } from '../lib/speech.js'
 
-const emit = defineEmits(['back'])
-
 const groups = ref(4)
 const names = ref([]) // what the teacher typed for each group; blank means "Group N"
 const minutes = ref(10)
@@ -69,15 +67,12 @@ onUnmounted(halt)
 
 <template>
   <section class="timer">
-    <header class="top">
+    <header>
       <h1>{{ t('timer.title') }}</h1>
-      <button type="button" @click="emit('back')">{{ t('app.back') }}</button>
+      <p class="sub">{{ t('timer.hint') }}</p>
     </header>
 
-    <form v-if="turn === null" class="setup" @submit.prevent="start">
-      <p class="hint">
-        {{ t('timer.hint') }}
-      </p>
+    <form v-if="turn === null" class="panel setup" @submit.prevent="start">
       <label>
         {{ t('timer.groups') }}
         <select v-model.number="groups">
@@ -106,7 +101,7 @@ onUnmounted(halt)
     </form>
 
     <template v-else>
-      <div class="now">
+      <div class="panel now">
         <p class="who" aria-live="assertive">{{ t('timer.yourTurn', { name: name(turn) }) }}</p>
         <p class="clock" :class="{ paused }" role="timer">{{ clock }}</p>
         <p class="next">{{ t('timer.next', { name: name((turn + 1) % groups) }) }}</p>
@@ -124,72 +119,67 @@ onUnmounted(halt)
 <style scoped>
 .timer {
   display: grid;
-  gap: 1.2rem;
+  gap: 24px;
 }
 
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.top h1 {
-  margin: 0 auto 0 0;
-  font-size: 1.4rem;
-}
-
-.hint {
-  color: var(--muted);
+h1 {
   margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.sub {
+  max-inline-size: 64ch;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface);
 }
 
 .setup {
   display: grid;
   justify-items: start;
-  gap: 0.8rem;
+  gap: 20px;
+  max-inline-size: 720px;
 }
 
 .setup label {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-weight: 600;
-}
-
-.setup select {
-  font: inherit;
-  color: inherit;
-  min-block-size: var(--target-size);
-  padding: 0 0.6rem;
-  border: 2px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
+  gap: 12px;
+  font-weight: 500;
 }
 
 .names {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .names legend {
-  margin-block-end: 0.4rem;
-  font-weight: 600;
+  margin-block-end: 8px;
+  font-weight: 500;
 }
 
 .names input {
-  inline-size: 10rem;
-  padding: 0 0.6rem;
-  border: 2px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
+  inline-size: 160px;
 }
 
+/* The turn: big enough to read from across a classroom. */
 .now {
+  display: grid;
+  gap: 8px;
+  padding-block: 40px;
   text-align: center;
 }
 
@@ -197,17 +187,16 @@ onUnmounted(halt)
   margin: 0;
 }
 
-/* Big enough to read from across a classroom. */
 .who {
-  font-size: clamp(1.8rem, 5vw, 3.4rem);
-  font-weight: 600;
+  font-size: clamp(32px, 4.5vw, 56px);
+  font-weight: 500;
 }
 
 .clock {
-  font-size: clamp(4rem, 18vw, 11rem);
-  font-weight: 600;
+  font-size: clamp(80px, 16vw, 200px);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .clock.paused {
@@ -216,13 +205,13 @@ onUnmounted(halt)
 
 .next {
   color: var(--muted);
-  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-size: clamp(20px, 2.5vw, 28px);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 8px;
 }
 </style>

@@ -234,7 +234,15 @@ button.quiet[aria-pressed='true'] {
   font-weight: 500;
 }
 
-.frame :where(button, input, a):focus-visible {
+.frame :where(select, input[type='text']) {
+  min-block-size: var(--target-size);
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.frame :where(button, input, select, a):focus-visible {
   outline-width: 2px;
   outline-offset: 2px;
 }

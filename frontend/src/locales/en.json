@@ -10,7 +10,6 @@
     "error": "Error",
     "somethingWrong": "Something went wrong",
     "cantReach": "Can't reach the tutor. Is the backend running?",
-    "back": "← Back",
     "grade": "Grade {grade}",
     "worksheet": "Worksheet"
   },
@@ -320,7 +319,7 @@
     "changeSkill": "Change skill",
     "hint": "Show problems on this screen, a projector or a TV. The class answers on slates or aloud. Nothing about the children is saved.",
     "answer": "Answer: {answer}",
-    "showHow": "💡 Show how",
+    "showHow": "Show how",
     "showAnswer": "Show the answer",
     "stepBack": "Go back a step: {skill}",
     "classCheck": "Class check",
@@ -337,9 +336,9 @@
     "watch": "Watch for these mistakes"
   },
   "worksheet": {
-    "print": "🖨️ Print",
+    "print": "Print",
     "new": "New problems",
-    "back": "← Back to teaching",
+    "back": "Back to teaching",
     "hint": "Prints two pages: the problems for the class, then the answer key for you.",
     "name": "Name:",
     "circle": "Circle one:",
@@ -363,7 +362,7 @@
     "next": "Next: {name}",
     "carryOn": "Carry on",
     "pause": "Pause",
-    "nextGroup": "Next group →",
+    "nextGroup": "Next group",
     "stop": "Stop"
   },
   "update": {

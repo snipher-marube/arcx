@@ -193,7 +193,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 One look for two kinds of user: the children's screens stay big, warm and simple; the grown-ups' screens get a dense app frame. Icons are inline line drawings (`components/Icon.vue`), never emoji; counting pictures and avatars stay emoji, as content. No web fonts or remote files.
 
 - [x] **UI-1** Shared tokens and icons, the grown-ups' frame (sidebar), and the Class progress dashboard with the mark book
-- [ ] **UI-2** Teach the class, Station timer and Worksheet inside the frame (drop their own Back buttons)
+- [x] **UI-2** Teach the class, Station timer and Worksheet inside the frame (drop their own Back buttons)
 - [ ] **UI-3** Learner screens: picker, lesson, placement, My path, Ask
 
 ## M2 One-school pilot

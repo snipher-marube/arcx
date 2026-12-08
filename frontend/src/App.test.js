@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
+import GrownUpsFrame from './components/GrownUpsFrame.vue'
 import { needsPlacement } from './lib/placement.js'
 
 vi.mock('./lib/placement.js', () => ({ needsPlacement: vi.fn() }))
@@ -14,9 +15,9 @@ const stubs = {
   },
   PlacementView: { template: '<div class="placement" />', emits: ['done', 'change-learner'] },
   LessonView: { template: '<div class="lesson" />', emits: ['change-learner'] },
-  ClassView: { template: '<div class="class" />', props: ['schoolClass'], emits: ['back', 'teach'] },
-  TeachView: { template: '<div class="teach" />', props: ['start'], emits: ['back'] },
-  StationTimer: { template: '<div class="timer" />', emits: ['back'] },
+  ClassView: { template: '<div class="class" />', props: ['schoolClass'], emits: ['teach'] },
+  TeachView: { template: '<div class="teach" />', props: ['start'] },
+  StationTimer: { template: '<div class="timer" />' },
 }
 const app = () => mount(App, { global: { stubs } })
 const screen = (w) =>
@@ -72,7 +73,7 @@ describe('App screens', () => {
     expect(w.findComponent(stubs.ClassView).props('schoolClass')).toEqual({ id: 2, name: 'Grade 2' })
   })
 
-  it('teaches a class group, then goes back to the class view', async () => {
+  it('teaches a class group, then goes back to the class view from the sidebar', async () => {
     const w = app()
     w.findComponent(stubs.LearnerPicker).vm.$emit('class-progress')
     await flushPromises()
@@ -80,27 +81,28 @@ describe('App screens', () => {
     await flushPromises()
     expect(screen(w)).toBe('teach')
     expect(w.findComponent(stubs.TeachView).props('start')).toEqual({ skillId: 'add-within-10' })
-    w.findComponent(stubs.TeachView).vm.$emit('back')
+    w.findComponent(GrownUpsFrame).vm.$emit('go', 'class')
     await flushPromises()
     expect(screen(w)).toBe('class')
   })
 
-  it('opened from the learner screen, Teach the class picks a skill and goes back there', async () => {
+  it('opens Teach the class from the sidebar with no skill chosen', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('teach')
+    w.findComponent(stubs.LearnerPicker).vm.$emit('class-progress')
+    await flushPromises()
+    w.findComponent(stubs.ClassView).vm.$emit('teach', { skillId: 'add-within-10' })
+    await flushPromises()
+    w.findComponent(GrownUpsFrame).vm.$emit('go', 'teach')
     await flushPromises()
     expect(w.findComponent(stubs.TeachView).props('start')).toBeNull()
-    w.findComponent(stubs.TeachView).vm.$emit('back')
-    await flushPromises()
-    expect(screen(w)).toBe('picker')
   })
 
-  it('opens the station timer from the learner screen and goes back', async () => {
+  it('opens the station timer from the learner screen, and the sidebar goes back to the learners', async () => {
     const w = app()
     w.findComponent(stubs.LearnerPicker).vm.$emit('timer')
     await flushPromises()
     expect(screen(w)).toBe('timer')
-    w.findComponent(stubs.StationTimer).vm.$emit('back')
+    w.findComponent(GrownUpsFrame).vm.$emit('exit')
     await flushPromises()
     expect(screen(w)).toBe('picker')
   })

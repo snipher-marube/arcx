@@ -9,12 +9,12 @@ import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { speak, speechAvailable } from '../lib/speech.js'
 import { t } from '../lib/i18n.js'
 import HintPanel from './HintPanel.vue'
+import Icon from './Icon.vue'
 import ProblemVisual from './ProblemVisual.vue'
 import WorksheetView from './WorksheetView.vue'
 
 // start: { skillId, worksheet } opens straight on a skill, from a group in the class view.
 const props = defineProps({ start: { type: Object, default: null } })
-const emit = defineEmits(['back'])
 
 const skills = ref([])
 const skill = ref(null)
@@ -99,11 +99,18 @@ onMounted(load)
 
 <template>
   <section class="teach">
-    <header class="top no-print">
-      <h1>{{ skill ? skill.name : t('teach.title') }}</h1>
-      <button v-if="skill && !printing" type="button" @click="printing = true">{{ t('app.worksheet') }}</button>
-      <button v-if="skill" type="button" @click="changeSkill">{{ t('teach.changeSkill') }}</button>
-      <button type="button" @click="emit('back')">{{ t('app.back') }}</button>
+    <header class="page-head no-print">
+      <div>
+        <h1>{{ skill ? skill.name : t('teach.title') }}</h1>
+        <p class="sub">{{ skill ? t('app.grade', { grade: skill.grade }) : t('teach.hint') }}</p>
+      </div>
+      <p v-if="skill" class="head-actions">
+        <button v-if="!printing" type="button" @click="printing = true">
+          <Icon name="printer" />
+          {{ t('app.worksheet') }}
+        </button>
+        <button type="button" @click="changeSkill">{{ t('teach.changeSkill') }}</button>
+      </p>
     </header>
 
     <p v-if="error" role="alert" class="error">
@@ -112,10 +119,7 @@ onMounted(load)
     </p>
 
     <template v-if="!skill">
-      <p class="hint">
-        {{ t('teach.hint') }}
-      </p>
-      <section v-for="[grade, list] in grades" :key="grade" class="grade">
+      <section v-for="[grade, list] in grades" :key="grade" class="panel grade">
         <h2>{{ t('app.grade', { grade }) }}</h2>
         <ul class="skills">
           <li v-for="s in list" :key="s.id">
@@ -142,7 +146,7 @@ onMounted(load)
               (speak(spokenQuestion(problem), { force: true }), releaseFocusAfterPointer($event))
             "
           >
-            🔊
+            <Icon name="volume-on" :size="28" />
           </button>
         </div>
         <ProblemVisual v-if="visual" :key="problem.id" :visual="visual" :seed="problem.id" />
@@ -156,7 +160,10 @@ onMounted(load)
       </div>
 
       <div class="actions">
-        <button v-if="!showHow" type="button" @click="showHow = true">{{ t('teach.showHow') }}</button>
+        <button v-if="!showHow" type="button" @click="showHow = true">
+          <Icon name="lightbulb" />
+          {{ t('teach.showHow') }}
+        </button>
         <button v-if="!answer" type="button" @click="reveal">{{ t('teach.showAnswer') }}</button>
         <button type="button" class="primary" @click="nextProblem">{{ t('lesson.next') }}</button>
         <button v-if="stepBack" type="button" @click="choose(stepBack)">
@@ -164,7 +171,7 @@ onMounted(load)
         </button>
       </div>
 
-      <section v-if="answer" class="check" :aria-label="t('teach.classCheck')">
+      <section v-if="answer" class="panel check" :aria-label="t('teach.classCheck')">
         <p class="check-ask">{{ t('teach.howMany') }}</p>
         <div class="actions" role="group" :aria-label="t('teach.howMany')">
           <button
@@ -194,7 +201,7 @@ onMounted(load)
 
       <HintPanel v-if="showHow" :key="problem.id" :problem-id="problem.id" />
 
-      <details v-if="mistakes.length" class="watch">
+      <details v-if="mistakes.length" class="panel watch">
         <summary>{{ t('teach.watch') }}</summary>
         <ul>
           <li v-for="m in mistakes" :key="m.id">{{ m.teacher_note }}</li>
@@ -207,77 +214,114 @@ onMounted(load)
 <style scoped>
 .teach {
   display: grid;
-  gap: 1.2rem;
+  gap: 24px;
 }
 
-.top {
+.page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
 }
 
-.top h1 {
-  margin: 0 auto 0 0;
-  font-size: 1.4rem;
+h1,
+h2 {
+  margin: 0;
+  font-weight: 500;
 }
 
-.hint {
+h1 {
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 17px;
+}
+
+.sub {
+  max-inline-size: 64ch;
+  margin: 4px 0 0;
   color: var(--muted);
+  font-size: 14px;
+}
+
+.head-actions,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
 }
 
-.grade h2 {
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
+.panel {
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.grade {
+  display: grid;
+  gap: 12px;
 }
 
 .skills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
+/* The problem: the exercise book page, big enough to read from the back of a classroom. */
 .question-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 12px;
 }
 
-/* Big enough to read from the back of a classroom. */
 .question {
   margin: 0;
   text-align: center;
-  font-size: clamp(2.4rem, 7vw, 5rem);
-  font-weight: 600;
+  font-size: clamp(40px, 6vw, 88px);
+  font-weight: 500;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .question.story {
   max-inline-size: 32ch;
-  font-size: clamp(1.4rem, 3.2vw, 2.2rem);
+  font-size: clamp(24px, 3vw, 40px);
   line-height: 1.4;
+}
+
+.frame .say {
+  min-block-size: 56px;
+  min-inline-size: 56px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text-2);
 }
 
 .choices {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.4rem 1.6rem;
+  gap: 8px 32px;
   margin: 0;
-  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-size: clamp(24px, 3vw, 36px);
 }
 
 .answer {
   margin: 0;
   text-align: center;
-  font-size: clamp(1.8rem, 5vw, 3.4rem);
-  font-weight: 600;
+  font-size: clamp(32px, 4.5vw, 60px);
+  font-weight: 500;
   color: var(--good);
 }
 
@@ -285,33 +329,46 @@ onMounted(load)
   color: var(--rule);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.check {
+  display: grid;
+  gap: 12px;
 }
 
 .check-ask {
-  margin: 0 0 0.4rem;
-  font-weight: 600;
+  margin: 0;
+  font-weight: 500;
 }
 
-.check [aria-pressed='true'] {
-  outline: 3px solid var(--good);
+.frame .check [aria-pressed='true'] {
+  border-color: var(--good);
+  background: var(--good-soft);
+  color: var(--text);
 }
 
 .advice {
-  margin: 0.6rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  color: var(--text-2);
 }
 
 .watch summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.watch ul {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding-inline-start: 20px;
 }
 
 .error {
+  margin: 0;
   color: var(--try);
-  font-weight: 600;
 }
 
 @media print {

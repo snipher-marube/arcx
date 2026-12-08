@@ -68,14 +68,8 @@ function changeLearner() {
       :school-class="progressClass"
       @teach="((teachStart = $event), (screen = 'teach'))"
     />
-    <!-- Back returns to where Teach the class was opened from. -->
-    <TeachView
-      v-else-if="screen === 'teach'"
-      :key="teachStart?.skillId ?? 'teach'"
-      :start="teachStart"
-      @back="((screen = teachStart ? 'class' : 'pick'), (teachStart = null))"
-    />
-    <StationTimer v-else @back="screen = 'pick'" />
+    <TeachView v-else-if="screen === 'teach'" :key="teachStart?.skillId ?? 'teach'" :start="teachStart" />
+    <StationTimer v-else />
   </GrownUpsFrame>
   <main v-else class="app">
     <p v-if="error" role="alert" class="error">{{ error }}</p>

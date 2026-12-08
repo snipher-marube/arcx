@@ -12,6 +12,7 @@ Vue 3 + Vite web app for learners: pick or create a nickname, then practise one 
 | `src/components/GrownUpsFrame.vue` | The grown-ups' frame: a sidebar to Class progress, Teach the class and the Station timer, and back to the learners |
 | `src/components/ClassView.vue` | Class progress: figures, teaching groups, the mark book (every learner against every skill) and each learner's mistakes |
 | `src/components/Icon.vue` | Line icons for buttons and navigation (Lucide shapes, copied in). Use these, never emoji, for icons |
+| `src/components/TeachView.vue`, `WorksheetView.vue`, `StationTimer.vue` | Teach the class on one screen, its printable worksheet (shown as paper on screen; printed without the sidebar) and the station timer |
 | `src/components/HintPanel.vue` | The hint ladder, one step at a time |
 | `src/components/ProblemVisual.vue` | Draws emoji to count (tap each one to count it), ten-frames, number lines and tens-and-ones blocks |
 | `src/lib/api.js` | Calls the backend at `/api` |
