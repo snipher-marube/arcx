@@ -1,0 +1,83 @@
+"""Ordered database migrations. `upgrade()` runs at every start (Database.init).
+
+- `baseline.py` brings a new or older database to schema version 6 (v0.18.0).
+- Each later change is a file named `NNNN_what_it_does.py` (from `0007_...`), with
+  `def migrate(conn: sqlite3.Connection) -> None`. The number is the schema version
+  the database has after it. Use `conn.execute` only: `executescript` commits, which
+  would break the all-or-nothing rule below. Foreign keys are off while migrating, so
+  a table can be rebuilt (create new, copy, drop old, rename).
+
+All pending migrations run in one transaction: if any fails, the database is left
+exactly as it was. Before migrating a database that has data, a copy is saved next to
+it as `<name>.bak-<old version>`.
+"""
+
+from __future__ import annotations
+
+import importlib
+import pkgutil
+import re
+import sqlite3
+from collections.abc import Callable
+from pathlib import Path
+
+from services.migrations import baseline
+
+Migration = Callable[[sqlite3.Connection], None]
+
+
+def _discover() -> list[tuple[int, Migration]]:
+    found = []
+    for module in pkgutil.iter_modules(__path__):
+        match = re.fullmatch(r"(\d{4})_\w+", module.name)
+        if match:
+            migrate = importlib.import_module(f"{__name__}.{module.name}").migrate
+            found.append((int(match[1]), migrate))
+    found.sort()
+    numbers = [n for n, _ in found]
+    expected = list(range(baseline.VERSION + 1, baseline.VERSION + 1 + len(found)))
+    if numbers != expected:
+        raise RuntimeError(f"Migrations must be numbered {expected}, found {numbers}")
+    return found
+
+
+MIGRATIONS = _discover()
+
+
+def latest(migrations: list[tuple[int, Migration]] = MIGRATIONS) -> int:
+    return migrations[-1][0] if migrations else baseline.VERSION
+
+
+def upgrade(path: Path, migrations: list[tuple[int, Migration]] = MIGRATIONS) -> int:
+    """Bring the database file up to the latest version. Returns that version."""
+    conn = sqlite3.connect(path, timeout=10, isolation_level=None)  # we BEGIN ourselves
+    try:
+        conn.execute("PRAGMA journal_mode = WAL")
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if version >= latest(migrations):
+            return version
+        has_data = conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()[0] > 0
+        if has_data:
+            backup = sqlite3.connect(path.with_name(f"{path.name}.bak-{version}"))
+            try:
+                conn.backup(backup)
+            finally:
+                backup.close()
+        if version < baseline.VERSION:
+            baseline.apply(conn)
+            version = baseline.VERSION
+        pending = [(n, m) for n, m in migrations if n > version]
+        if not pending:
+            return version
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            for _, migrate in pending:
+                migrate(conn)
+            conn.execute(f"PRAGMA user_version = {pending[-1][0]}")
+            conn.execute("COMMIT")
+        except BaseException:
+            conn.execute("ROLLBACK")
+            raise
+        return pending[-1][0]
+    finally:
+        conn.close()

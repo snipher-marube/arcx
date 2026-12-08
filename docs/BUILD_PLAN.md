@@ -112,7 +112,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** with no PIN, nothing changes; with a PIN, protected endpoints return 401 without a valid token and the UI asks for the PIN once per session.
 - **Tests:** token issue and expiry; protected vs unprotected endpoints; frontend PIN pad component.
 
-### [ ] PR-03 Database migration framework (M)
+### [x] PR-03 Database migration framework (M)
 
 - **Depends on:** none. **Branch:** `chore/pr-03-db-migrations`
 - **Why:** `services/db.py` uses `_ADDED_COLUMNS` and `PRAGMA user_version` (currently 6). Upcoming changes need ordered, tested migrations.

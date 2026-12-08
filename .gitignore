@@ -15,6 +15,7 @@ backend/data/
 *.db
 *.db-wal
 *.db-shm
+*.db.bak-*
 
 # Node
 node_modules/

@@ -33,8 +33,14 @@ a = Analysis(  # noqa: F821
         *collect_data_files("tzdata"),
     ],
     # The app is imported inside launcher.main(), after the data paths are set.
-    # Uvicorn picks its event loop and protocols by name at run time.
-    hiddenimports=["main", "eval.benchmark", *collect_submodules("uvicorn")],
+    # Uvicorn picks its event loop and protocols by name at run time, and database
+    # migrations are found by file name (services/migrations/).
+    hiddenimports=[
+        "main",
+        "eval.benchmark",
+        *collect_submodules("uvicorn"),
+        *collect_submodules("services.migrations"),
+    ],
     excludes=["pytest", "ruff", "tkinter"],
 )
 pyz = PYZ(a.pure)  # noqa: F821

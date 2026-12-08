@@ -66,6 +66,7 @@ Follow the [Quick start](README.md#quick-start-for-developers) or the detailed [
 - Keep the layers separate: `routers/` handle HTTP, `services/` hold the logic and model calls, and `config.py` holds settings.
 - Tests go in `backend/tests/`. **Never call a real model in tests.** Mock `generate_tutor_response` or the Ollama client instead (see `tests/test_api.py`).
 - Every test automatically gets a fresh temporary database (see `tests/conftest.py`). Never commit a database file. `backend/data/` and `*.db` are ignored.
+- **Changing the database:** add the next numbered file in `backend/services/migrations/` (for example `0008_add_language.py`) with `def migrate(conn)`, using `conn.execute` only. Never edit `baseline.py` or an earlier migration, and add a test that upgrades a database made before your change. See `services/migrations/__init__.py`.
 
 ### Frontend (Vue)
 
