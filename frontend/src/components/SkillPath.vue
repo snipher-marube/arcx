@@ -3,6 +3,7 @@
 // how far they've come and what's next. Same statuses as lessons and the class view.
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
+import { t } from '../lib/i18n.js'
 
 const props = defineProps({
   learner: { type: Object, required: true },
@@ -37,11 +38,11 @@ const learned = computed(() => path.value?.skills.filter((s) => s.status === 'ma
 
 function stone(s) {
   if (s.id === path.value.working_on) {
-    return { mark: AVATARS[props.learner.avatar] ?? '🙂', words: 'learning now' }
+    return { mark: AVATARS[props.learner.avatar] ?? '🙂', words: t('path.now') }
   }
-  if (s.status === 'mastered') return { mark: '⭐', words: 'learned' }
-  if (s.status === 'practising') return { mark: '🌱', words: 'started' }
-  return { mark: '', words: 'not yet' }
+  if (s.status === 'mastered') return { mark: '⭐', words: t('path.mastered') }
+  if (s.status === 'practising') return { mark: '🌱', words: t('path.started') }
+  return { mark: '', words: t('path.notYet') }
 }
 
 async function load() {
@@ -61,25 +62,22 @@ onMounted(load)
 <template>
   <section class="skill-path">
     <header class="top">
-      <h1>My path</h1>
-      <button type="button" @click="emit('back')">← Back to my lesson</button>
+      <h1>{{ t('path.title') }}</h1>
+      <button type="button" @click="emit('back')">{{ t('app.backToLesson') }}</button>
     </header>
 
     <p v-if="error" role="alert" class="error">
       {{ error }}
-      <button type="button" @click="load">Try again</button>
+      <button type="button" @click="load">{{ t('app.tryAgain') }}</button>
     </p>
 
     <template v-if="path">
       <p class="summary">
-        <template v-if="learned">
-          You have learned {{ learned }} {{ learned === 1 ? 'skill' : 'skills' }}! ⭐
-        </template>
-        <template v-else>Every star is a skill you have learned. Your first one is coming!</template>
+        {{ learned ? t('path.learned', { count: learned }) : t('path.firstComing') }}
       </p>
 
       <section v-for="g in grades" :key="g.grade" class="grade">
-        <h2>Grade {{ g.grade }}</h2>
+        <h2>{{ t('path.grade', { grade: g.grade }) }}</h2>
         <ol class="stones">
           <li
             v-for="s in g.skills"
@@ -93,13 +91,13 @@ onMounted(load)
               <span class="topic" aria-hidden="true">{{ TOPICS[s.substrand] ?? '' }}</span>
               {{ s.name }}
               <span class="visually-hidden">: {{ stone(s).words }}</span>
-              <span v-if="s.id === path.working_on" class="you pop">You are here</span>
+              <span v-if="s.id === path.working_on" class="you pop">{{ t('path.here') }}</span>
             </span>
           </li>
         </ol>
       </section>
 
-      <p v-if="!path.working_on" class="summary">🎉 You have learned every skill!</p>
+      <p v-if="!path.working_on" class="summary">{{ t('path.allLearned') }}</p>
     </template>
   </section>
 </template>

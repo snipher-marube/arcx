@@ -14,6 +14,7 @@ Vue 3 + Vite web app for learners: pick or create a nickname, then practise one 
 | `src/lib/api.js` | Calls the backend at `/api` |
 | `src/lib/speech.js` | Read-aloud: turns maths into words and speaks with an on-device voice |
 | `src/lib/focus.js` | Takes focus off a button after a mouse or touch click, so Enter always checks the answer |
+| `src/lib/i18n.js`, `src/locales/en.json` | Every word the app shows or says: `t('lesson.next')` looks it up in `en.json`. Write new words there, never straight into a component: a test fails on hard-coded text (`src/lib/hardcoded.js`) and on keys missing from `en.json` |
 | `src/lib/outbox.js` | Lesson answers given while the hub can't be reached wait here (in the browser) and are sent in order when it's back |
 | `public/sw.js`, `public/manifest.webmanifest` | The offline app: the service worker keeps the app on the device so it opens without the hub (https or localhost only), and the manifest lets it be installed to a home screen |
 | `scripts/no-external-urls.js` | Runs after every build: fails if the built app names any web address, so nothing loads from the internet |

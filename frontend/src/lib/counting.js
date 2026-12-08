@@ -1,20 +1,33 @@
 // Friendly things to count instead of plain dots: fruit, animals and toys a
 // Kenyan child knows. Each problem always shows the same thing (picked from its
-// id), so the question, the hints and a page reload all match.
+// id), so the question, the hints and a page reload all match. Names come from
+// src/locales (things.*), read when used so they follow the language.
+import { t } from './i18n.js'
+
+const thing = (emoji, name) => ({
+  emoji,
+  name,
+  get one() {
+    return t(`things.${name}`, { count: 1 })
+  },
+  get many() {
+    return t(`things.${name}`, { count: 2 })
+  },
+})
 
 export const THINGS = [
-  { emoji: '🥭', one: 'mango', many: 'mangoes' },
-  { emoji: '🍌', one: 'banana', many: 'bananas' },
-  { emoji: '🍊', one: 'orange', many: 'oranges' },
-  { emoji: '🍉', one: 'watermelon', many: 'watermelons' },
-  { emoji: '🥑', one: 'avocado', many: 'avocados' },
-  { emoji: '🐐', one: 'goat', many: 'goats' },
-  { emoji: '🐄', one: 'cow', many: 'cows' },
-  { emoji: '🐔', one: 'chicken', many: 'chickens' },
-  { emoji: '🐟', one: 'fish', many: 'fish' },
-  { emoji: '🦋', one: 'butterfly', many: 'butterflies' },
-  { emoji: '⚽', one: 'ball', many: 'balls' },
-  { emoji: '⭐', one: 'star', many: 'stars' },
+  thing('🥭', 'mango'),
+  thing('🍌', 'banana'),
+  thing('🍊', 'orange'),
+  thing('🍉', 'watermelon'),
+  thing('🥑', 'avocado'),
+  thing('🐐', 'goat'),
+  thing('🐄', 'cow'),
+  thing('🐔', 'chicken'),
+  thing('🐟', 'fish'),
+  thing('🦋', 'butterfly'),
+  thing('⚽', 'ball'),
+  thing('⭐', 'star'),
 ]
 
 // A small, stable hash (FNV-1a) so the same seed always picks the same thing.
@@ -33,14 +46,14 @@ export function pickThing(seed) {
 
 // "1 mango", "7 mangoes"
 export function countOf(n, thing) {
-  return `${n} ${n === 1 ? thing.one : thing.many}`
+  return t('counting.count', { count: n, things: t(`things.${thing.name}`, { count: n }) })
 }
 
 // The question to show and read for a problem. A counting problem names the
 // things on screen ("How many mangoes are there?") instead of "the objects".
 export function questionText(problem) {
   if (problem?.kind !== 'count') return problem?.question ?? ''
-  return `How many ${pickThing(problem.id).many} are there?`
+  return t('counting.howMany', { things: pickThing(problem.id).many })
 }
 
 // The question as it is read aloud. Choices are read too, for children who can't
@@ -49,7 +62,7 @@ export function spokenQuestion(problem) {
   const text = questionText(problem)
   const choices = problem?.choices ?? []
   if (choices.length < 2) return text
-  return `${text} ${choices.slice(0, -1).join(', ')} or ${choices.at(-1)}?`
+  return `${text} ${t('counting.or', { list: choices.slice(0, -1).join(', '), last: choices.at(-1) })}`
 }
 
 // The picture a problem needs on screen to be answered at all: the things to

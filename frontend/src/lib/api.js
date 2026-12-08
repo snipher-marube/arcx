@@ -2,10 +2,11 @@
 // dev server proxies to FastAPI (see vite.config.js).
 import { attemptSource } from './device.js'
 import { enqueue, flush, startOutbox } from './outbox.js'
+import { t } from './i18n.js'
 
 export class ApiError extends Error {
   constructor(status, detail) {
-    super(typeof detail === 'string' ? detail : 'Something went wrong')
+    super(typeof detail === 'string' ? detail : t('app.somethingWrong'))
     this.status = status
     this.detail = detail
   }
@@ -34,7 +35,7 @@ async function request(method, path, body) {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, "Can't reach the tutor. Is the backend running?")
+    throw new ApiError(0, t('app.cantReach'))
   }
   // The token expired or the hub restarted: ask for the PIN again next time.
   if (res.status === 401) grownUps.token = null

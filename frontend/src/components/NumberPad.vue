@@ -3,6 +3,7 @@
 // On a laptop, the number keys, Backspace and Enter work too.
 import { onBeforeUnmount, onMounted } from 'vue'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
+import { t } from '../lib/i18n.js'
 
 const props = defineProps({
   modelValue: { type: String, required: true },
@@ -39,7 +40,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="pad" role="group" aria-label="Number pad">
+  <div class="pad" role="group" :aria-label="t('pads.numberPad')">
     <button
       v-for="d in [1, 2, 3, 4, 5, 6, 7, 8, 9]"
       :key="d"
@@ -53,7 +54,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       type="button"
       class="erase"
       :disabled="disabled || modelValue === ''"
-      aria-label="Delete"
+      :aria-label="t('pads.delete')"
       @click="erase(), releaseFocusAfterPointer($event)"
     >
       ⌫
@@ -62,7 +63,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       0
     </button>
     <button type="button" class="primary check" :disabled="disabled || modelValue === ''" @click="submit">
-      Check
+      {{ t('pads.check') }}
     </button>
   </div>
 </template>

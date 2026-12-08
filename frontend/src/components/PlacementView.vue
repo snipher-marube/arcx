@@ -8,6 +8,7 @@ import { AVATARS, api } from '../lib/api.js'
 import { questionText, spokenQuestion, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from '../lib/speech.js'
+import { t } from '../lib/i18n.js'
 import ChoicePad from './ChoicePad.vue'
 import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
@@ -16,9 +17,6 @@ const props = defineProps({
   learner: { type: Object, required: true },
 })
 const emit = defineEmits(['done', 'change-learner'])
-
-const INTRO =
-  "Let's see what you already know. Some questions are easy and some are hard. Just try your best!"
 
 const stage = ref('intro') // 'intro' | 'questions' | 'done'
 const step = ref(null) // the latest response from the backend
@@ -41,12 +39,11 @@ const knownCount = computed(() => result.value?.known_skills.length ?? 0)
 
 const doneMessage = computed(() => {
   const next = result.value?.next_skill
-  const start = next?.name ? ` You will start with: ${next.name}.` : ''
   const known =
     knownCount.value > 0
-      ? `You already know ${knownCount.value} ${knownCount.value === 1 ? 'skill' : 'skills'}. Well done!`
-      : "Now let's learn together!"
-  return `${known}${start}`
+      ? t('placement.known', { count: knownCount.value })
+      : t('placement.nothingKnown')
+  return next?.name ? `${known} ${t('placement.startWith', { skill: next.name })}` : known
 })
 
 async function run(request) {
@@ -58,7 +55,7 @@ async function run(request) {
     answer.value = ''
     if (next.finished) {
       stage.value = 'done'
-      announce.value = `All done! ${doneMessage.value}`
+      announce.value = t('placement.allDoneSpoken', { text: doneMessage.value })
       speak(announce.value)
     } else {
       stage.value = 'questions'
@@ -97,7 +94,9 @@ function choose(i) {
   check()
 }
 
-onMounted(() => speak(`Hi ${props.learner.nickname}! ${INTRO}`))
+onMounted(() =>
+  speak(`${t('placement.hi', { name: props.learner.nickname })} ${t('placement.intro')}`),
+)
 onBeforeUnmount(stop)
 </script>
 
@@ -116,9 +115,9 @@ onBeforeUnmount(stop)
           :aria-pressed="readAloud ? 'true' : 'false'"
           @click="setReadAloud(!readAloud), releaseFocusAfterPointer($event)"
         >
-          <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> Read aloud
+          <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> {{ t('app.readAloud') }}
         </button>
-        <button type="button" class="quiet" @click="emit('change-learner')">Change learner</button>
+        <button type="button" class="quiet" @click="emit('change-learner')">{{ t('app.changeLearner') }}</button>
       </span>
     </header>
 
@@ -126,24 +125,24 @@ onBeforeUnmount(stop)
 
     <p v-if="error" role="alert" class="error">
       {{ error }}
-      <button type="button" :disabled="busy" @click="retry">Try again</button>
+      <button type="button" :disabled="busy" @click="retry">{{ t('app.tryAgain') }}</button>
     </p>
 
     <div v-if="stage === 'intro'" class="intro pop">
       <p class="big" aria-hidden="true">👋</p>
-      <h1>Hi {{ learner.nickname }}!</h1>
-      <p class="lead">{{ INTRO }}</p>
+      <h1>{{ t('placement.hi', { name: learner.nickname }) }}</h1>
+      <p class="lead">{{ t('placement.intro') }}</p>
       <button type="button" class="primary wide" :disabled="busy" @click="start">
-        Let's start →
+        {{ t('placement.start') }}
       </button>
       <button type="button" class="link" @click="emit('done')">
-        Skip for now (start from the beginning)
+        {{ t('placement.skip') }}
       </button>
     </div>
 
     <template v-else-if="stage === 'questions' && problem">
       <p class="count">
-        Question {{ step.problem_number }}
+        {{ t('placement.number', { n: step.problem_number }) }}
         <span class="dots" aria-hidden="true">
           <span
             v-for="n in step.max_problems"
@@ -158,14 +157,14 @@ onBeforeUnmount(stop)
 
       <div class="page">
         <div class="question-row">
-          <h1 class="question" :aria-label="`Question: ${toSpeech(question)}`">
+          <h1 class="question" :aria-label="t('app.question', { question: toSpeech(question) })">
             {{ question }}
           </h1>
           <button
             v-if="speechAvailable"
             type="button"
             class="say"
-            aria-label="Read the question aloud"
+            :aria-label="t('app.readQuestion')"
             @click="sayQuestion(), releaseFocusAfterPointer($event)"
           >
             🔊
@@ -182,7 +181,7 @@ onBeforeUnmount(stop)
           v-if="!choices.length"
           class="answer"
           :class="{ empty: !answer }"
-          aria-label="Your answer"
+          :aria-label="t('app.yourAnswer')"
         >
           {{ answer || '?' }}
         </output>
@@ -194,9 +193,9 @@ onBeforeUnmount(stop)
 
     <div v-else-if="stage === 'done' && result" class="done pop">
       <p class="big" aria-hidden="true">🎉</p>
-      <h1>All done, {{ learner.nickname }}!</h1>
+      <h1>{{ t('placement.allDone', { name: learner.nickname }) }}</h1>
       <p class="lead">{{ doneMessage }}</p>
-      <button type="button" class="primary wide" @click="emit('done')">Start learning →</button>
+      <button type="button" class="primary wide" @click="emit('done')">{{ t('placement.startLearning') }}</button>
     </div>
   </section>
 </template>

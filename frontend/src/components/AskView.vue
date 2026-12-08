@@ -5,11 +5,12 @@
 import { nextTick, onMounted, ref } from 'vue'
 import { api } from '../lib/api.js'
 import { speak, stop } from '../lib/speech.js'
+import { t } from '../lib/i18n.js'
 
 defineEmits(['back'])
 
 const MAX_LENGTH = 500 // the backend's MAX_QUESTION_LENGTH
-const EXAMPLES = ['7 + 5', '63 - 28', 'Juma had 12 sweets. He ate 5. How many are left?']
+const EXAMPLES = ['7 + 5', '63 - 28', t('ask.story')]
 
 const question = ref('')
 const asked = ref('') // the question the reply is for
@@ -19,8 +20,8 @@ const busy = ref(false)
 const box = ref(null)
 
 function friendly(e) {
-  if (e.status === 503) return "The helper isn't switched on. Ask your teacher to start it."
-  if (e.status === 504) return 'The helper took too long. Please try again.'
+  if (e.status === 503) return t('ask.off')
+  if (e.status === 504) return t('ask.slow')
   return e.message
 }
 
@@ -56,12 +57,12 @@ onMounted(() => box.value?.focus())
 <template>
   <section class="ask">
     <header class="top">
-      <h1><span aria-hidden="true">❓</span> Ask a question</h1>
-      <button type="button" @click="stop(), $emit('back')">← Back to my lesson</button>
+      <h1><span aria-hidden="true">❓</span> {{ t('ask.title') }}</h1>
+      <button type="button" @click="stop(), $emit('back')">{{ t('app.backToLesson') }}</button>
     </header>
 
     <form class="question" @submit.prevent="ask">
-      <label for="ask-box">Type a sum or a short story, and I'll show you how to work it out.</label>
+      <label for="ask-box">{{ t('ask.prompt') }}</label>
       <div class="row">
         <input
           id="ask-box"
@@ -70,15 +71,15 @@ onMounted(() => box.value?.focus())
           type="text"
           autocomplete="off"
           enterkeyhint="send"
-          placeholder="Like 7 + 5"
+          :placeholder="t('ask.placeholder')"
           :maxlength="MAX_LENGTH"
           aria-describedby="ask-note"
         />
-        <button type="submit" class="primary" :disabled="busy || !question.trim()">Ask</button>
+        <button type="submit" class="primary" :disabled="busy || !question.trim()">{{ t('ask.ask') }}</button>
       </div>
-      <p id="ask-note" class="note">Only numbers and maths here. Never type your name or where you live.</p>
+      <p id="ask-note" class="note">{{ t('ask.note') }}</p>
       <p class="examples">
-        <span>Try:</span>
+        <span>{{ t('ask.try') }}</span>
         <button v-for="sum in EXAMPLES" :key="sum" type="button" class="quiet" @click="useExample(sum)">
           {{ sum }}
         </button>
@@ -86,13 +87,13 @@ onMounted(() => box.value?.focus())
     </form>
 
     <div aria-live="polite">
-      <p v-if="busy" class="thinking"><span aria-hidden="true">🤔</span> Thinking…</p>
+      <p v-if="busy" class="thinking"><span aria-hidden="true">🤔</span> {{ t('ask.thinking') }}</p>
       <p v-else-if="error" role="alert" class="error">{{ error }}</p>
       <article v-else-if="reply" class="reply pop">
         <p class="asked">{{ asked }}</p>
         <p class="text">{{ reply }}</p>
         <button type="button" class="quiet" @click="speak(reply, { force: true })">
-          <span aria-hidden="true">🔊</span> Hear it again
+          <span aria-hidden="true">🔊</span> {{ t('ask.again') }}
         </button>
       </article>
     </div>

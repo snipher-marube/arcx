@@ -4,6 +4,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { AVATARS, api, grownUps } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
+import { t } from '../lib/i18n.js'
 import PinPad from './PinPad.vue'
 import UpdateNotice from './UpdateNotice.vue'
 
@@ -56,6 +57,7 @@ async function loadUpdate() {
   }
 }
 
+const VOICE_COMMAND = 'sudo apt install speech-dispatcher-espeak-ng'
 const describedBy = computed(() => (formError.value ? 'nickname-hint nickname-error' : 'nickname-hint'))
 
 async function load() {
@@ -74,7 +76,7 @@ async function load() {
 async function add(event) {
   formError.value = ''
   if (!event.target.checkValidity()) {
-    formError.value = 'Use letters only, like Simba or Wa-Njeri (up to 20).'
+    formError.value = t('picker.nicknameRule')
     return
   }
   saving.value = true
@@ -88,9 +90,9 @@ async function add(event) {
   } catch (e) {
     formError.value =
       e.status === 409
-        ? 'That nickname is already used. Try another one.'
+        ? t('picker.nicknameTaken')
         : e.status === 422
-          ? 'Use letters only, like Simba or Wa-Njeri (up to 20).'
+          ? t('picker.nicknameRule')
           : e.message
   } finally {
     saving.value = false
@@ -119,9 +121,9 @@ onMounted(() => {
         <circle cx="60" cy="152" r="14" class="dot" />
       </svg>
     </p>
-    <h1>Who is learning today?</h1>
+    <h1>{{ t('picker.who') }}</h1>
 
-    <div v-if="classes.length > 1" class="classes" role="group" aria-label="Class">
+    <div v-if="classes.length > 1" class="classes" role="group" :aria-label="t('picker.class')">
       <button
         v-for="c in classes"
         :key="c.id"
@@ -135,7 +137,7 @@ onMounted(() => {
 
     <p v-if="loadError" role="alert" class="error">
       {{ loadError }}
-      <button type="button" @click="load">Try again</button>
+      <button type="button" @click="load">{{ t('app.tryAgain') }}</button>
     </p>
 
     <ul v-if="learners.length" class="learners">
@@ -148,41 +150,42 @@ onMounted(() => {
     </ul>
 
     <button v-if="!adding && !loadError" type="button" class="primary" @click="adding = true">
-      I'm new here
+      {{ t('picker.new') }}
     </button>
 
     <!-- Kept closed and out of the lesson, so children don't open it by accident.
          Shown with no learners too: a teacher may only ever use Teach the class. -->
     <details v-if="!loadError" class="grown-ups">
       <summary>
-        For teachers and parents<span v-if="updateStatus" class="update-flag"> · update available</span>
+        {{ t('picker.grownUps')
+        }}<span v-if="updateStatus" class="update-flag">{{ t('picker.updateFlag') }}</span>
       </summary>
       <PinPad v-if="locked" @unlocked="locked = false" />
       <template v-else>
         <UpdateNotice v-if="updateStatus" :status="updateStatus" />
         <!-- Read aloud hides itself without an on-device voice: say why, and how to fix it. -->
         <div v-if="!speechAvailable" class="no-voice">
-          <p><strong>Read aloud is off:</strong> this browser has no English voice on this computer.</p>
           <p>
-            Windows: Settings → Time &amp; language → Speech → Add voices (English).
-            Linux: install the voices with
-            <code>sudo apt install speech-dispatcher-espeak-ng</code>, then open ARC<sub>x</sub> from
-            the app menu. Read aloud doesn't work in Snap or Flatpak browsers.
+            <strong>{{ t('picker.noVoiceTitle') }}</strong> {{ t('picker.noVoice') }}
+          </p>
+          <p>
+            {{ t('picker.noVoiceFix') }}
+            <code>{{ VOICE_COMMAND }}</code>{{ t('picker.noVoiceThen') }} ARC<sub>x</sub>
+            {{ t('picker.noVoiceMenu') }}
           </p>
         </div>
         <button type="button" class="primary" @click="emit('teach')">
-          <span aria-hidden="true">🧑‍🏫</span> Teach the class
+          <span aria-hidden="true">🧑‍🏫</span> {{ t('picker.teach') }}
         </button>
         <button type="button" @click="emit('timer')">
-          <span aria-hidden="true">⏱️</span> Station timer
+          <span aria-hidden="true">⏱️</span> {{ t('picker.timer') }}
         </button>
         <template v-if="learners.length">
           <button type="button" class="primary" @click="emit('class-progress', chosenClass)">
-            See class progress
+            {{ t('picker.classProgress') }}
           </button>
           <p class="hint">
-            Run the placement check again to find where a learner should start. The new result
-            replaces the old one.
+            {{ t('picker.checkLevelHint') }}
           </p>
           <ul>
             <li v-for="learner in learners" :key="learner.id">
@@ -191,7 +194,8 @@ onMounted(() => {
                 {{ learner.nickname }}
               </span>
               <button type="button" @click="emit('check-level', learner)">
-                Check level<span class="visually-hidden"> for {{ learner.nickname }}</span>
+                {{ t('picker.checkLevel')
+                }}<span class="visually-hidden">{{ t('picker.forLearner', { name: learner.nickname }) }}</span>
               </button>
             </li>
           </ul>
@@ -200,11 +204,11 @@ onMounted(() => {
     </details>
 
     <form v-if="adding" class="new" novalidate @submit.prevent="add">
-      <h2>Make your learner card</h2>
+      <h2>{{ t('picker.makeCard') }}</h2>
 
       <div class="field">
-        <label for="nickname">Your nickname</label>
-        <span id="nickname-hint" class="hint">A nickname, not your real name. Letters only.</span>
+        <label for="nickname">{{ t('picker.nickname') }}</label>
+        <span id="nickname-hint" class="hint">{{ t('picker.nicknameHint') }}</span>
         <input
           id="nickname"
           v-model="nickname"
@@ -217,20 +221,20 @@ onMounted(() => {
           :aria-invalid="formError ? 'true' : 'false'"
         />
         <p v-if="formError" id="nickname-error" class="error">
-          <span role="img" aria-label="Error">⚠️</span> {{ formError }}
+          <span role="img" :aria-label="t('app.error')">⚠️</span> {{ formError }}
         </p>
       </div>
 
       <fieldset class="avatars">
-        <legend>Pick your animal</legend>
+        <legend>{{ t('picker.pickAnimal') }}</legend>
         <label v-for="(emoji, name) in AVATARS" :key="name" class="avatar-choice">
           <input v-model="avatar" type="radio" name="avatar" :value="name" />
           <span class="avatar" aria-hidden="true">{{ emoji }}</span>
-          <span class="visually-hidden">{{ name }}</span>
+          <span class="visually-hidden">{{ t(`avatars.${name}`) }}</span>
         </label>
       </fieldset>
 
-      <button type="submit" class="primary" :disabled="saving">Let's start!</button>
+      <button type="submit" class="primary" :disabled="saving">{{ t('picker.start') }}</button>
     </form>
   </section>
 </template>

@@ -3,6 +3,7 @@
 // shapes). One tap answers: the backend gets the position of the tapped word.
 // A wrong choice is greyed out, so the child tries one of the others.
 import { releaseFocusAfterPointer } from '../lib/focus.js'
+import { t } from '../lib/i18n.js'
 
 const props = defineProps({
   choices: { type: Array, required: true },
@@ -18,7 +19,7 @@ function choose(i, event) {
 </script>
 
 <template>
-  <div class="choices" role="group" aria-label="Choose an answer">
+  <div class="choices" role="group" :aria-label="t('pads.choose')">
     <button
       v-for="(choice, i) in choices"
       :key="choice"

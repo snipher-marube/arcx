@@ -6,6 +6,7 @@ import { AVATARS, api } from '../lib/api.js'
 import { questionText, spokenQuestion, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from '../lib/speech.js'
+import { t } from '../lib/i18n.js'
 import ChoicePad from './ChoicePad.vue'
 import HintPanel from './HintPanel.vue'
 import NumberPad from './NumberPad.vue'
@@ -42,7 +43,6 @@ const showAsk = ref(false) // "Ask a question" is open; the lesson waits underne
 const solved = computed(() => result.value?.correct === true)
 // The hub couldn't be reached: the answer waits in the outbox (lib/outbox.js).
 const saved = computed(() => result.value?.queued === true)
-const SAVED = "Saved! We'll check it when the tutor is back."
 // Offered once the child has tried and got it wrong, for adding and take-away sums.
 const canExplain = computed(
   () => problem.value?.can_explain && result.value && !result.value.correct && !explainTried.value,
@@ -76,8 +76,8 @@ async function nextProblem() {
       if (learned) {
         celebrated = previous
         celebration.value = learned
-        feedback.value = `You learned ${learned}!`
-        speak(`Well done! ${feedback.value}`)
+        feedback.value = t('lesson.learned', { skill: learned })
+        speak(t('lesson.wellDone', { text: feedback.value }))
         return
       }
     }
@@ -92,7 +92,7 @@ async function nextProblem() {
     hintStart.value = null
     explanation.value = ''
     explainTried.value = false
-    const badge = next.review ? 'Quick review!' : newSkill.value ? 'New skill!' : ''
+    const badge = next.review ? t('lesson.reviewBadge') : newSkill.value ? t('lesson.newSkill') : ''
     feedback.value = badge ? `${badge} ${next.name}` : ''
     speak(badge ? `${badge} ${spoken.value}` : spoken.value)
   } catch (e) {
@@ -119,7 +119,7 @@ async function check() {
   try {
     const given = Number(answer.value)
     result.value = await api.answer(problem.value.id, given)
-    if (saved.value) result.value.feedback = SAVED
+    if (saved.value) result.value.feedback = t('lesson.saved')
     feedback.value = result.value.feedback
     speak(result.value.feedback)
     if (!result.value.correct && !saved.value) {
@@ -142,7 +142,7 @@ function showHints() {
 async function explainAnotherWay() {
   explainTried.value = true
   explaining.value = true
-  feedback.value = 'Thinking of another way to explain it…'
+  feedback.value = t('lesson.explainingLong')
   try {
     const { text } = await api.explain(problem.value.id)
     if (text) {
@@ -159,7 +159,7 @@ async function explainAnotherWay() {
   } finally {
     explaining.value = false
   }
-  feedback.value = "Let's use the hints instead."
+  feedback.value = t('lesson.useHints')
   speak(feedback.value)
   showHints()
 }
@@ -194,15 +194,15 @@ onBeforeUnmount(stop)
           :aria-pressed="readAloud ? 'true' : 'false'"
           @click="setReadAloud(!readAloud), releaseFocusAfterPointer($event)"
         >
-          <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> Read aloud
+          <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> {{ t('app.readAloud') }}
         </button>
         <button type="button" class="quiet" @click="stop(); showPath = true">
-          <span aria-hidden="true">🗺️</span> My path
+          <span aria-hidden="true">🗺️</span> {{ t('lesson.myPath') }}
         </button>
         <button type="button" class="quiet" @click="stop(); showAsk = true">
-          <span aria-hidden="true">❓</span> Ask a question
+          <span aria-hidden="true">❓</span> {{ t('lesson.ask') }}
         </button>
-        <button type="button" class="quiet" @click="emit('change-learner')">Change learner</button>
+        <button type="button" class="quiet" @click="emit('change-learner')">{{ t('app.changeLearner') }}</button>
       </span>
     </header>
 
@@ -211,7 +211,7 @@ onBeforeUnmount(stop)
 
     <p v-if="error" role="alert" class="error">
       {{ error }}
-      <button type="button" @click="nextProblem">Try again</button>
+      <button type="button" @click="nextProblem">{{ t('app.tryAgain') }}</button>
     </p>
 
     <div v-if="allDone" class="done pop">
@@ -221,20 +221,20 @@ onBeforeUnmount(stop)
 
     <div v-else-if="celebration" class="done celebrate">
       <p class="big star" aria-hidden="true">⭐</p>
-      <h1>You learned {{ celebration }}!</h1>
-      <p>You get a new star on your path.</p>
+      <h1>{{ t('lesson.learned', { skill: celebration }) }}</h1>
+      <p>{{ t('lesson.newStar') }}</p>
       <div class="actions">
         <button type="button" class="primary" :disabled="busy" @click="nextProblem">
-          Keep going →
+          {{ t('lesson.keepGoing') }}
         </button>
-        <button type="button" @click="showPath = true">See my path</button>
+        <button type="button" @click="showPath = true">{{ t('lesson.seePath') }}</button>
       </div>
     </div>
 
     <template v-else-if="problem">
       <p class="skill">
-        <span v-if="skill.review" class="review-badge pop">Quick review</span>
-        <span v-else-if="newSkill" class="new-skill pop">New skill!</span>
+        <span v-if="skill.review" class="review-badge pop">{{ t('lesson.review') }}</span>
+        <span v-else-if="newSkill" class="new-skill pop">{{ t('lesson.newSkill') }}</span>
         {{ skill.name }}
       </p>
 
@@ -243,7 +243,7 @@ onBeforeUnmount(stop)
           <h1
             class="question"
             :class="{ story: problem.story }"
-            :aria-label="`Question: ${toSpeech(question)}`"
+            :aria-label="t('app.question', { question: toSpeech(question) })"
           >
             {{ question }}
           </h1>
@@ -251,7 +251,7 @@ onBeforeUnmount(stop)
             v-if="speechAvailable"
             type="button"
             class="say"
-            aria-label="Read the question aloud"
+            :aria-label="t('app.readQuestion')"
             @click="sayQuestion(), releaseFocusAfterPointer($event)"
           >
             🔊
@@ -269,9 +269,9 @@ onBeforeUnmount(stop)
           v-if="!choices.length || solved"
           class="answer"
           :class="{ empty: !shownAnswer && !solved, solved }"
-          aria-label="Your answer"
+          :aria-label="t('app.yourAnswer')"
         >
-          {{ shownAnswer || '?' }}<span v-if="solved" aria-label="correct"> ✓</span>
+          {{ shownAnswer || '?' }}<span v-if="solved" :aria-label="t('lesson.correct')"> ✓</span>
         </output>
 
         <!-- Always there, so the words appearing never push the pad down. -->
@@ -286,7 +286,7 @@ onBeforeUnmount(stop)
 
       <template v-if="solved || saved">
         <button type="button" class="primary next" :disabled="busy" @click="nextProblem">
-          Next problem →
+          {{ t('lesson.next') }}
         </button>
       </template>
 
@@ -301,7 +301,7 @@ onBeforeUnmount(stop)
         <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
         <div class="help-buttons">
           <button v-if="!hintStart" type="button" class="hint-button" @click="showHints">
-            💡 I need a hint
+            {{ t('lesson.hint') }}
           </button>
           <button
             v-if="canExplain || explaining"
@@ -312,7 +312,7 @@ onBeforeUnmount(stop)
             @click="explainAnotherWay"
           >
             <span aria-hidden="true">🗣️</span>
-            {{ explaining ? 'Thinking of another way…' : 'Explain it another way' }}
+            {{ explaining ? t('lesson.explaining') : t('lesson.explain') }}
           </button>
         </div>
         <div v-if="explanation" ref="explanationBox" class="explanation pop">
@@ -322,7 +322,7 @@ onBeforeUnmount(stop)
             v-if="speechAvailable"
             type="button"
             class="say"
-            aria-label="Read the explanation aloud"
+            :aria-label="t('lesson.readExplanation')"
             @click="speak(explanation, { force: true }), releaseFocusAfterPointer($event)"
           >
             🔊
