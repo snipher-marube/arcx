@@ -38,6 +38,9 @@ class Database:
         conn = sqlite3.connect(self.path, timeout=10)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        # FULL: a commit is on disk before the answer is acknowledged, so a power cut
+        # never loses it. NORMAL (with WAL) survives a crash but not a power cut.
+        conn.execute("PRAGMA synchronous = FULL")
         try:
             yield conn
             conn.commit()

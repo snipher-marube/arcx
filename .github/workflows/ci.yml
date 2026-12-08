@@ -20,6 +20,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
+      # Kill the tutor mid-answer 20 times; no acknowledged answer may be lost.
+      - run: uv run python ../scripts/power_pull_test.py --cycles 20
 
   frontend:
     runs-on: ubuntu-latest
