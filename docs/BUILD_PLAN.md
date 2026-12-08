@@ -135,10 +135,10 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** two learners named "Amina" can exist in different classes; old clients still work with integer ids.
 - **Tests:** migration fills ids for existing learners; uniqueness rules; API both ways.
 
-### [ ] PR-06 Attempt events ready for sync (S)
+### [x] PR-06 Attempt events ready for sync (S)
 
 - **Depends on:** PR-05. **Branch:** `feat/pr-06-attempt-events`
-- **Scope:** migration adds to `attempts`: `device_id`, `session_id`, `seq` (monotonic per device), `misconception_id`, `pack_version` (nullable). Clients send a persistent `device_id` (generated once, kept in localStorage). Attempts become append-only (no updates).
+- **Scope:** migration adds to `attempts`: `device_id`, `session_id`, `seq` (monotonic per device, kept and sent by the device), `pack_version` (nullable). The existing `attempts.misconception` column already holds the misconception id, so no `misconception_id` column is added. Clients send a persistent `device_id` (generated once, kept in localStorage). Attempts become append-only (no updates); a repeated `device_id` + `seq` is refused.
 - **Acceptance:** every new attempt has these fields; existing rows are valid with nulls.
 - **Tests:** migration; seq increases per device; misconception id recorded when the checker names one.
 

@@ -18,7 +18,7 @@ import random
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from config import settings
 from dependencies import (
@@ -31,7 +31,12 @@ from dependencies import (
 from services.answer_checker import RULES, HintStep, check_answer, wrong_answers
 from services.explanations import can_explain, explanation
 from services.hints import hint_ladder
-from services.problem_store import ProblemStore, StoredProblem
+from services.problem_store import (
+    AttemptSource,
+    DuplicateAttemptError,
+    ProblemStore,
+    StoredProblem,
+)
 from services.problems import Problem, generate_problem, has_generator, is_story
 from services.story_store import StoryStore
 
@@ -113,7 +118,32 @@ class ExplanationOut(BaseModel):
     )
 
 
-class AnswerIn(BaseModel):
+class AttemptIn(BaseModel):
+    """Where an answer came from. Optional for older clients; send all three."""
+
+    device_id: UUID | None = Field(default=None, description="Random id this device keeps")
+    session_id: UUID | None = Field(default=None, description="Random id per app start")
+    seq: int | None = Field(
+        default=None, ge=0, description="This device's answer counter: one answer, one number"
+    )
+
+    @model_validator(mode="after")
+    def _device_and_seq_together(self) -> AttemptIn:
+        if (self.device_id is None) != (self.seq is None):
+            raise ValueError("Send device_id and seq together")
+        return self
+
+    def source(self) -> AttemptSource:
+        def text(value: UUID | None) -> str | None:
+            return None if value is None else str(value)
+
+        return AttemptSource(text(self.device_id), text(self.session_id), self.seq)
+
+
+ALREADY_SAVED = "This answer was already saved."
+
+
+class AnswerIn(AttemptIn):
     answer: int = Field(ge=0, le=10_000)
 
 
@@ -301,7 +331,10 @@ def _pick_problem(skill_id: str, skill_map, stories: StoryStore) -> Problem:
 @router.post(
     "/problems/{problem_id}/answer",
     response_model=AnswerOut,
-    responses={404: {"description": "Problem not found"}},
+    responses={
+        404: {"description": "Problem not found"},
+        409: {"description": "This device already sent this seq (the answer is saved)"},
+    },
 )
 def answer_problem(
     problem_id: str, body: AnswerIn, store: ProblemStoreDep, feedback: FeedbackStoreDep
@@ -315,7 +348,12 @@ def answer_problem(
     stored = _get_or_404(store, problem_id)
     result = check_answer(stored.problem, body.answer)
     m = result.misconception
-    attempts = store.record_attempt(problem_id, body.answer, result.correct, m.id if m else None)
+    try:
+        attempts = store.record_attempt(
+            problem_id, body.answer, result.correct, m.id if m else None, body.source()
+        )
+    except DuplicateAttemptError:
+        raise HTTPException(409, ALREADY_SAVED) from None
 
     if result.correct:
         return AnswerOut(

@@ -14,6 +14,7 @@ Vue 3 + Vite web app for learners: pick or create a nickname, then practise one 
 | `src/lib/api.js` | Calls the backend at `/api` |
 | `src/lib/speech.js` | Read-aloud: turns maths into words and speaks with an on-device voice |
 | `src/lib/focus.js` | Takes focus off a button after a mouse or touch click, so Enter always checks the answer |
+| `src/lib/device.js` | Where answers come from: a random device id and answer counter kept in the browser, and a session id per start |
 | `src/lib/placement.js` | Decides when a learner takes the placement check (new learners only) |
 | `src/lib/counting.js` | Picks the emoji to count (mangoes, goats, balls...) and names them in counting questions |
 
