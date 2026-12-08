@@ -110,6 +110,21 @@ nav ul {
   padding: 32px;
 }
 
+/* A printed worksheet is the page alone. */
+@media print {
+  .frame {
+    display: block;
+    background: none;
+  }
+  .sidebar {
+    display: none;
+  }
+  .content {
+    inline-size: auto;
+    padding: 0;
+  }
+}
+
 /* Small screens: the sidebar becomes a bar across the top. */
 @media (max-width: 760px) {
   .frame {

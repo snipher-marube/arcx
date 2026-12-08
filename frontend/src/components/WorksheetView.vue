@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import { api } from '../lib/api.js'
 import { questionText, visualFor } from '../lib/counting.js'
 import { t } from '../lib/i18n.js'
+import Icon from './Icon.vue'
 import ProblemVisual from './ProblemVisual.vue'
 
 const props = defineProps({ skill: { type: Object, required: true } })
@@ -40,6 +41,7 @@ onMounted(load)
   <section class="worksheet">
     <div class="actions no-print">
       <button type="button" class="primary" :disabled="!problems.length" @click="print">
+        <Icon name="printer" />
         {{ t('worksheet.print') }}
       </button>
       <button type="button" @click="load">{{ t('worksheet.new') }}</button>
@@ -97,18 +99,46 @@ onMounted(load)
 <style scoped>
 .worksheet {
   display: grid;
-  gap: 1.2rem;
+  gap: 16px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 8px;
 }
 
 .hint {
-  color: var(--muted);
   margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* On screen, each page looks like the paper it prints on, with the exercise book's
+   red margin line. */
+.sheet {
+  padding: 32px 32px 32px 56px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background:
+    linear-gradient(to right, transparent 35px, var(--margin) 35px 37px, transparent 37px),
+    #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  /* Paper is light in dark mode too, so the pictures on it use the light colours. */
+  color-scheme: light;
+  --text: #1d1b16;
+  --muted: #5b564b;
+  --surface: #ffffff;
+  --border: #d9d2c3;
+  --rule: #b3a993;
+  --accent: #c2410c;
+  --good: #0b7a53;
+  --try: #8a4b00;
+  color: var(--text);
+}
+
+.sheet .wrong {
+  color: var(--muted);
 }
 
 .sheet h1 {
@@ -153,7 +183,6 @@ onMounted(load)
 
 .wrong {
   margin-inline-start: 1.2rem;
-  color: var(--muted);
 }
 
 .key h2 {
@@ -189,6 +218,13 @@ onMounted(load)
   .worksheet {
     color: #000;
     background: #fff;
+  }
+
+  .sheet {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
   }
 
   .key {

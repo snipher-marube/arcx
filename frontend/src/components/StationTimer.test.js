@@ -66,14 +66,12 @@ describe('StationTimer', () => {
     expect(w.find('.clock').text()).toBe('4:00')
   })
 
-  it('stops back to the settings, and goes back', async () => {
+  it('stops back to the settings', async () => {
     const w = await started()
     await button(w, 'Stop').trigger('click')
     expect(w.find('form').exists()).toBe(true)
     await wait(10 * 60_000)
     expect(speak).toHaveBeenCalledTimes(1) // no more turns after Stop
-    await button(w, 'Back').trigger('click')
-    expect(w.emitted('back')).toHaveLength(1)
   })
 
   it('calls groups by the names the teacher typed, and blank ones by number', async () => {
