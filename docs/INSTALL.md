@@ -118,6 +118,7 @@ Progress is saved per computer user, in one file called `arcx.db`:
 - **Back up** by copying that file while the tutor is closed. To restore, put it back in the same folder.
 - Uninstalling or updating the tutor **keeps** progress. To delete all progress, delete the folder.
 - Each computer user has their own learners. Children using the same computer should use the same computer user.
+- **Coming from Math Tutor or Tally AI (0.18 or older)?** On its first start, ARC<sub>x</sub> copies the learners from the old folder (`%LOCALAPPDATA%\MathTutor` or `~/.local/share/math-tutor`) into the new one. The old folder is left as a backup; delete it once you've checked your learners are there.
 
 ## Updating
 
