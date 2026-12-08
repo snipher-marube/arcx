@@ -66,6 +66,20 @@ describe('LessonView', () => {
     expect(api.newProblem).toHaveBeenCalledWith('add-within-10', LEARNER.public_id)
   })
 
+  it('says an answer is saved when the tutor is away, and offers the next problem', async () => {
+    api.answer.mockResolvedValue({ queued: true })
+    const w = await lesson()
+    await pressDigits(w, '7')
+    await button(w, 'Check').trigger('click')
+    await flushPromises()
+
+    const said = w.find('.feedback')
+    expect(said.text()).toBe("Saved! We'll check it when the tutor is back.")
+    expect(said.classes()).not.toContain('try') // not marked wrong
+    expect(w.find('output').text()).toBe('7') // no tick: not checked yet
+    expect(button(w, 'Next problem')).toBeTruthy()
+  })
+
   it('praises a right answer and offers the next problem', async () => {
     api.answer.mockResolvedValue({ correct: true, feedback: 'Well done! You worked it out.', next_hint: null, attempts: 1 })
     const w = await lesson()

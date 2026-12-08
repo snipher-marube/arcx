@@ -80,6 +80,8 @@ ARCX_HOST=0.0.0.0 make start              # PIN in backend/.env, or add ARCX_ADM
 
 The desktop app (`launcher.py`) reads the same settings from the environment or `backend/.env`; its port is `ARCX_PORT` (default `8765`). At start it prints the address other devices should open, such as `http://192.168.1.20:8765/`. Without a PIN, hub mode refuses to start and says why: otherwise any child on the Wi-Fi could open class progress or delete learners. Use it on a network you trust, such as a school's own Wi-Fi with no internet guests. If devices can't connect, check that the computer's firewall allows the port.
 
+**When the hub drops out:** if a tablet loses the hub mid-lesson (Wi-Fi drops, the hub restarts), the child can still answer the problem on screen. The tablet says "Saved! We'll check it when the tutor is back." and sends the answer when the hub returns, counted once. Over `http://` the page must stay open meanwhile. On `localhost`, or over HTTPS (PR-19), the app is also kept on the device, so it opens without the hub and can be installed to a phone's home screen: browsers only allow this on secure pages.
+
 **Several classes on one hub:** every install starts with one class. There is no screen for adding classes yet; on the hub, with its PIN:
 
 ```bash
