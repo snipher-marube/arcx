@@ -19,23 +19,16 @@ import re
 import sys
 
 from services import ollama_client
+from services.messages import msg
 from services.prompts import load_prompt
 from services.topic_guard import NUMBER_WORDS
 
-# The situations, with the fixed line used until the pool has lines.
+# The situations (for the model), with the fixed line used until the pool has lines
+# (feedback.* in backend/locales).
 SITUATIONS = {
-    "first-try": (
-        "got the answer right on the first try",
-        "Well done! You worked it out.",
-    ),
-    "after-trying": (
-        "got the answer right after a few tries",
-        "You kept trying and you got it. Well done!",
-    ),
-    "not-yet": (
-        "gave a wrong answer and is about to see a hint",
-        "Not quite yet. Let's look at a hint together.",
-    ),
+    "first-try": ("got the answer right on the first try", msg("feedback.first-try")),
+    "after-trying": ("got the answer right after a few tries", msg("feedback.after-trying")),
+    "not-yet": ("gave a wrong answer and is about to see a hint", msg("feedback.not-yet")),
 }
 
 # What each line praises or says, picked at random by code. Left to itself, the model

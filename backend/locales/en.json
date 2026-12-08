@@ -1,0 +1,100 @@
+{
+  "problem": {
+    "count": "Count the objects. How many are there?",
+    "number-after": "What number comes after {n}?",
+    "number-before": "What number comes before {n}?",
+    "count-tens": "How many tens are in {n}?",
+    "count-ones": "How many ones are in {n}?",
+    "compose-number": "{tens} tens and {ones} ones make what number?",
+    "change-coin": "{item} costs KSh {price}. You pay with a KSh {paid} coin. How much change do you get?",
+    "change-note": "{item} costs KSh {price}. You pay with a KSh {paid} note. How much change do you get?",
+    "count-money": "How many shillings are there altogether?",
+    "name-shape": "Which shape is this?",
+    "count-corners": "How many corners does this shape have?",
+    "count-sides": "How many straight sides does this shape have?",
+    "shape-riddle": "{clue} What shape am I?",
+    "half-of": "What is half of {total}?",
+    "quarter-of": "What is one quarter of {total}?",
+    "name-parts": "This shape is cut into parts. What are the parts?",
+    "count-curved": "How many curved lines are there?",
+    "count-straight": "How many straight lines are there?",
+    "pattern": "What number is missing? {shown}",
+    "day-after": "Which day comes after {day}?",
+    "day-before": "Which day comes before {day}?",
+    "read-clock": {
+      "0": "What time is it? It's ? o'clock.",
+      "15": "What time is it? It's quarter past ?.",
+      "30": "What time is it? It's half past ?.",
+      "45": "What time is it? It's quarter to ?."
+    },
+    "duration": {
+      "school": "School starts at {start} o'clock and ends at {end} o'clock. How many hours is that?",
+      "market": "The market opens at {start} o'clock and closes at {end} o'clock. How many hours is that?",
+      "shop": "The shop opens at {start} o'clock and closes at {end} o'clock. How many hours is that?",
+      "football": "The football match starts at {start} o'clock and ends at {end} o'clock. How many hours is that?"
+    },
+    "shop": {
+      "mandazi": "A mandazi",
+      "mango": "A mango",
+      "pencil": "A pencil",
+      "rubber": "A rubber",
+      "exercise-book": "An exercise book",
+      "ruler": "A ruler",
+      "sukuma-wiki": "A bunch of sukuma wiki",
+      "milk": "A packet of milk",
+      "bread": "A loaf of bread",
+      "crayons": "A box of crayons",
+      "skipping-rope": "A skipping rope",
+      "socks": "A pair of socks"
+    }
+  },
+  "days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+  ],
+  "shapes": [
+    "circle",
+    "triangle",
+    "square",
+    "rectangle",
+    "pentagon",
+    "hexagon"
+  ],
+  "shape-clues": [
+    "I am round. I have no corners and no straight sides.",
+    "I have 3 straight sides and 3 corners.",
+    "I have 4 straight sides, and they are all the same length.",
+    "I have 4 straight sides: 2 long sides and 2 short sides.",
+    "I have 5 straight sides and 5 corners.",
+    "I have 6 straight sides and 6 corners."
+  ],
+  "parts": [
+    "halves",
+    "quarters",
+    "not equal parts"
+  ],
+  "feedback": {
+    "first-try": "Well done! You worked it out.",
+    "after-trying": "You kept trying and you got it. Well done!",
+    "not-yet": "Not quite yet. Let's look at a hint together."
+  },
+  "next-skill": {
+    "all-mastered": "Every skill is mastered. Well done!",
+    "keep-practising": "Keep practising: not mastered yet.",
+    "start-here": "Start here: this skill doesn't need any other skills first.",
+    "ready": "Ready to start: all the skills it needs are mastered."
+  },
+  "placement": {
+    "thanks": "Thank you! Here is the next one.",
+    "all-done": "All done. Thank you! Now let's start learning."
+  },
+  "ask": {
+    "too-big-to-take": "We can't take away {b} from {a}: {b} is more than {a}. Try {b} - {a}!",
+    "story-is-sum": "The story is the sum {sum}."
+  }
+}

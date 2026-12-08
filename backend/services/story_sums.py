@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 
+from services.messages import msg
 from services.ollama_client import chat
 from services.prompts import load_prompt
 from services.typed_sums import explain_typed_sum
@@ -125,4 +126,6 @@ async def explain_story(story: str) -> str | None:
         return None
     steps = explain_typed_sum(total)
     # No-break spaces, so "12 - 5" never splits across two lines.
-    return f"The story is the sum {total.replace(' ', '\u00a0')}.\n{steps}" if steps else None
+    if not steps:
+        return None
+    return f"{msg('ask.story-is-sum', sum=total.replace(' ', '\u00a0'))}\n{steps}"
