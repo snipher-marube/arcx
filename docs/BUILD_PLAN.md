@@ -156,10 +156,10 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** script runs with `make loadtest`; results table added to docs. Gate 1 needs p95 under 300 ms with 40 clients.
 - **Tests:** a smoke run with 3 clients in CI.
 
-### [ ] PR-09 Offline web app (PWA) (M)
+### [x] PR-09 Offline web app (PWA) (M)
 
 - **Depends on:** PR-01, PR-06. **Branch:** `feat/pr-09-pwa`
-- **Scope:** web app manifest and a service worker (hand-written or a Vite PWA plugin that bundles everything locally; HUMAN DECISION if adding a dependency) that caches the app shell and static assets. Answers made while the hub is unreachable are queued in IndexedDB with their `device_id`/`seq` and replayed when it returns; the UI shows a small "saved, will send" state. No external URLs anywhere in the build.
+- **Scope:** web app manifest and a service worker (hand-written or a Vite PWA plugin that bundles everything locally; HUMAN DECISION if adding a dependency) that caches the app shell and static assets. Answers made while the hub is unreachable are queued in the browser (localStorage, not IndexedDB: a small queue that works the same over plain http) with their `device_id`/`seq` and replayed when it returns; the UI shows a small "saved, will send" state. No external URLs anywhere in the build.
 - **Acceptance:** with the hub stopped mid-lesson, a learner can finish the current problem, and the answer reaches the hub when it restarts; the app installs to an Android home screen.
 - **Tests:** queue and replay logic unit-tested; build output scanned for `http(s)://` external URLs (test fails if found).
 

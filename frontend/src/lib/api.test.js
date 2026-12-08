@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, grownUps } from './api.js'
+import { api, grownUps, sendOutbox } from './api.js'
 
 function respond(status, body) {
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }))
@@ -45,5 +45,28 @@ describe('answers', () => {
     expect(lesson).toMatchObject({ answer: 7, seq: expect.any(Number) })
     expect(placement).toMatchObject({ problem_id: 'p2', answer: 4, seq: lesson.seq + 1 })
     expect(placement.device_id).toBe(lesson.device_id)
+  })
+})
+
+describe('lesson answers without the hub', () => {
+  afterEach(() => localStorage.removeItem('arcx-outbox'))
+
+  it('wait in the outbox and are sent, with the same seq, when it is back', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    expect(await api.answer('p1', 7)).toEqual({ queued: true })
+    const queued = JSON.parse(localStorage.getItem('arcx-outbox'))
+    expect(queued).toHaveLength(1)
+    const fetch = respond(200, {})
+    expect(await sendOutbox()).toBe(1)
+    const sent = JSON.parse(fetch.mock.calls[0][1].body)
+    expect(fetch.mock.calls[0][0]).toBe('/api/lesson/problems/p1/answer')
+    expect(sent).toEqual(queued[0].body)
+    expect(localStorage.getItem('arcx-outbox')).toBeNull()
+  })
+
+  it('are not queued when the hub answers with an error', async () => {
+    respond(404, { detail: 'Problem not found' })
+    await expect(api.answer('p1', 7)).rejects.toMatchObject({ status: 404 })
+    expect(localStorage.getItem('arcx-outbox')).toBeNull()
   })
 })

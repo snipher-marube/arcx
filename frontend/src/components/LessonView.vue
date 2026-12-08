@@ -40,6 +40,9 @@ const showPath = ref(false) // "My path" is open; the lesson waits underneath
 const showAsk = ref(false) // "Ask a question" is open; the lesson waits underneath
 
 const solved = computed(() => result.value?.correct === true)
+// The hub couldn't be reached: the answer waits in the outbox (lib/outbox.js).
+const saved = computed(() => result.value?.queued === true)
+const SAVED = "Saved! We'll check it when the tutor is back."
 // Offered once the child has tried and got it wrong, for adding and take-away sums.
 const canExplain = computed(
   () => problem.value?.can_explain && result.value && !result.value.correct && !explainTried.value,
@@ -116,9 +119,10 @@ async function check() {
   try {
     const given = Number(answer.value)
     result.value = await api.answer(problem.value.id, given)
+    if (saved.value) result.value.feedback = SAVED
     feedback.value = result.value.feedback
     speak(result.value.feedback)
-    if (!result.value.correct) {
+    if (!result.value.correct && !saved.value) {
       if (choices.value.length) tried.value = [...tried.value, given]
       answer.value = ''
     }
@@ -273,14 +277,14 @@ onBeforeUnmount(stop)
         <!-- Always there, so the words appearing never push the pad down. -->
         <p
           class="feedback"
-          :class="result ? ['pop', result.correct ? 'good' : 'try'] : []"
+          :class="result ? ['pop', result.correct ? 'good' : saved ? '' : 'try'] : []"
           aria-hidden="true"
         >
           {{ result?.feedback }}
         </p>
       </div>
 
-      <template v-if="solved">
+      <template v-if="solved || saved">
         <button type="button" class="primary next" :disabled="busy" @click="nextProblem">
           Next problem →
         </button>
