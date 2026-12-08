@@ -173,6 +173,8 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 
 ### [ ] PR-11 Kiswahili catalogue (content) (M)
 
+*Skipped for now (8 December 2026): waiting for a Kiswahili reviewer.*
+
 - **Depends on:** PR-10. **Branch:** `content/pr-11-kiswahili`
 - **Scope:** `sw.json` and backend `sw` catalogue. Each string carries a `review` flag; machine-drafted strings are marked `needs-teacher-review` and are not shown to children until a teacher clears them (fall back to English). Language toggle on the learner picker. **HUMAN DECISION:** who reviews the Kiswahili.
 - **Acceptance:** a learner set to Kiswahili sees reviewed Kiswahili strings and English for unreviewed ones.

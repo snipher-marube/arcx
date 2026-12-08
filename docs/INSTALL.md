@@ -118,6 +118,7 @@ Progress is saved per computer user, in one file called `arcx.db`:
 - **Back up** by copying that file while the tutor is closed. To restore, put it back in the same folder.
 - Uninstalling or updating the tutor **keeps** progress. To delete all progress, delete the folder.
 - Each computer user has their own learners. Children using the same computer should use the same computer user.
+- **Coming from Math Tutor or Tally AI (0.18 or older)?** On its first start, ARC<sub>x</sub> copies the learners from the old folder (`%LOCALAPPDATA%\MathTutor` or `~/.local/share/math-tutor`) into the new one. The old folder is left as a backup; delete it once you've checked your learners are there.
 
 ## Updating
 
@@ -159,6 +160,6 @@ The AI is also slower while other big programs (browsers with many tabs, video p
 
 **Something else is using port 8765.** The tutor picks another free port by itself and shows the address in the black window. To choose one, set `ARCX_PORT` (for example `setx ARCX_PORT 8800` on Windows).
 
-**Can tablets in the classroom connect to it?** Not with the installed app: it only accepts connections from the same computer, because there are no logins to protect learners' data. See "Other devices" in [SETUP.md](SETUP.md#run-the-tutor-as-one-app) if you want to set that up on a network you trust.
+**Can tablets in the classroom connect to it?** Yes, in hub mode. Out of the box the tutor only accepts connections from the same computer. Set a grown-ups PIN (`ARCX_ADMIN_PIN`) and `ARCX_HOST=0.0.0.0`, reopen ARC<sub>x</sub>, and open the address the black window shows on each tablet. Without a PIN, hub mode refuses to start. Use it only on a network you trust, such as the school's own Wi-Fi. Details are in "Other devices" in [SETUP.md](SETUP.md#run-the-tutor-as-one-app), and how many learners one computer can serve is [above](#how-many-learners-one-computer-can-serve).
 
 Still stuck? [Open an issue](https://github.com/snipher-marube/arcx/issues) and copy in what the black window says.

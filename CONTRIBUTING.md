@@ -60,7 +60,7 @@ Follow the [Quick start](README.md#quick-start-for-developers) or the detailed [
 
 ### Backend (Python)
 
-- Python 3.12. Dependencies are managed with **uv** (`uv add <pkg>`, `uv add --dev <pkg>`). Commit `uv.lock`.
+- Python 3.14 (`backend/.python-version`; uv installs it). Dependencies are managed with **uv** (`uv add <pkg>`, `uv add --dev <pkg>`). Commit `uv.lock`.
 - Format and lint with **ruff** (`make format`). Config lives in `backend/pyproject.toml`.
 - Use type hints on all functions. Use Pydantic models for request and response bodies.
 - Keep the layers separate: `routers/` handle HTTP, `services/` hold the logic and model calls, and `config.py` holds settings.

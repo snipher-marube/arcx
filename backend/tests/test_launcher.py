@@ -43,6 +43,44 @@ def test_data_dir_on_windows_uses_local_app_data(monkeypatch):
     assert launcher.data_dir() == Path("/Users/amina/AppData/Local/ARCx")
 
 
+def _old_install(monkeypatch, tmp_path):
+    monkeypatch.setattr(launcher.sys, "platform", "linux")
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    old = tmp_path / "math-tutor"
+    old.mkdir()
+    (old / "math_tutor.db").write_bytes(b"learners")
+    (old / "math_tutor.db-wal").write_bytes(b"last answers")
+    return old
+
+
+def test_learners_from_math_tutor_are_copied_once_and_kept(monkeypatch, tmp_path):
+    old = _old_install(monkeypatch, tmp_path)
+    new = launcher.data_dir() / "arcx.db"
+    launcher.adopt_old_database(new)
+    assert new.read_bytes() == b"learners"
+    assert Path(f"{new}-wal").read_bytes() == b"last answers"
+    assert (old / "math_tutor.db").exists()  # the old copy stays as a backup
+    new.write_bytes(b"newer")
+    launcher.adopt_old_database(new)
+    assert new.read_bytes() == b"newer"  # never copied over ARCx's own learners
+
+
+def test_nothing_to_adopt_on_a_fresh_install(monkeypatch, tmp_path):
+    monkeypatch.setattr(launcher.sys, "platform", "linux")
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    launcher.adopt_old_database(tmp_path / "arcx" / "arcx.db")
+    assert not (tmp_path / "arcx").exists()
+
+
+def test_windows_looks_in_the_old_mathtutor_folder(monkeypatch, tmp_path):
+    monkeypatch.setattr(launcher.sys, "platform", "win32")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    (tmp_path / "MathTutor").mkdir()
+    (tmp_path / "MathTutor" / "math_tutor.db").write_bytes(b"learners")
+    launcher.adopt_old_database(launcher.data_dir() / "arcx.db")
+    assert (tmp_path / "ARCx" / "arcx.db").read_bytes() == b"learners"
+
+
 def test_from_a_checkout_the_built_app_is_next_to_the_backend():
     assert launcher.frontend_dist() == Path(launcher.__file__).resolve().parent.parent / (
         "frontend/dist"

@@ -1,11 +1,11 @@
 # Frontend
 
-Vue 3 + Vite web app for learners: pick or create a nickname, then practise one problem at a time with big number buttons, kind feedback and hints.
+Vue 3 + Vite web app. Learners pick their card, take a placement check, then practise one problem at a time with big number buttons, kind feedback and hints. Grown-ups get class progress, Teach the class, worksheets and a station timer.
 
 | File | What it does |
 | --- | --- |
 | `src/App.vue` | Choose a learner, then the placement check (new learners only), then the lesson |
-| `src/components/LearnerPicker.vue` | List learners, or make a learner card (nickname and animal). From 7 learners, a child taps the first letter of their name (or a teacher types it, Enter opens the only match) to find their card. "For teachers and parents" re-runs a learner's placement check |
+| `src/components/LearnerPicker.vue` | List learners, or make a learner card (nickname and animal). From 7 learners, a child taps the first letter of their name (or a teacher types it, Enter opens the only match) to find their card. "For teachers and parents" opens the grown-ups' screens, shows whether the AI helper and Read aloud work on this computer (and how to fix them), and re-runs a learner's placement check |
 | `src/components/PlacementView.vue` | The placement check: a few questions to find where a new learner should start |
 | `src/components/LessonView.vue` | One problem at a time: answer, feedback, hints, next problem |
 | `src/components/NumberPad.vue` | Big number buttons (laptop number keys, Backspace and Enter work too) |

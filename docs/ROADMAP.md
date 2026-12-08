@@ -78,6 +78,17 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] Compare small models (qwen2.5 0.5b/1.5b, llama3.2:1b, gemma3:1b) and document the results: [qwen2.5:1.5b stays the default](MODELS.md)
 - [ ] Fine-tune a small model on teacher-reviewed explanations (only after the evaluation set exists, and never on learner data). See the [FAQ](PEDAGOGY.md#will-the-model-be-fine-tuned-on-what-children-type)
 
+## School hubs (see [BUILD_PLAN.md](BUILD_PLAN.md))
+- [x] Hub mode: tablets and phones on the school Wi-Fi use one computer, behind a grown-ups PIN
+- [x] Schools and classes, with learners per class and a class picker
+- [x] Every answer kept through crashes and power cuts; answers given while the Wi-Fi drops are sent later, counted once
+- [x] Load test: one laptop serves 40 learners with replies in 10 ms (95th percentile)
+- [x] Every word the app shows or says in one file per language (`locales/en.json`), and a language per learner
+- [x] Restyled screens: big and warm for children, a dense frame with a mark book for grown-ups, and no scrolling on a laptop
+- [x] AI helper status for teachers, with how to turn it on
+- [ ] Kiswahili catalogue, reviewed by a teacher before children see it
+- [ ] Misconception wording as data teachers can edit
+
 ## v1.0: Deployable and proven
 - [x] One-command install: Windows and Linux installers ([INSTALL.md](INSTALL.md))
 - [ ] Run on low-cost hardware (Raspberry Pi 5 / old laptops) and document the performance. Started: memory use and speed with fewer CPU threads are in [Older computers](INSTALL.md#older-computers); a real old laptop and a Raspberry Pi are still to test, now with "Measure this computer" (`arcx --benchmark`) in the app

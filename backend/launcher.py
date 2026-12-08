@@ -57,13 +57,25 @@ OLLAMA_WINDOWS_SETUP = "https://ollama.com/download/OllamaSetup.exe"
 OLLAMA_LINUX_COMMAND = "curl -fsSL https://ollama.com/install.sh | sh"
 
 
-def data_dir() -> Path:
+def data_dir(windows_name: str = "ARCx", linux_name: str = APP_ID) -> Path:
     """Where learner data is kept: per user, and never inside the installed app."""
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-        return base / "ARCx"
+        return base / windows_name
     base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return base / APP_ID
+    return base / linux_name
+
+
+def adopt_old_database(new: Path) -> None:
+    """Up to 0.18 the app was called Math Tutor and kept its learners elsewhere. On the
+    first start after updating, copy them over; the old files stay as a backup."""
+    old = data_dir("MathTutor", "math-tutor") / "math_tutor.db"
+    if new.exists() or not old.exists():
+        return
+    new.parent.mkdir(parents=True, exist_ok=True)
+    for suffix in ("", "-wal"):  # after a crash, the last answers are still in -wal
+        if (src := Path(f"{old}{suffix}")).exists():
+            shutil.copy2(src, f"{new}{suffix}")
 
 
 def bundle_dir() -> Path:
@@ -385,6 +397,8 @@ def main() -> None:
         return
     # Settings are read when `config` is imported, so set the paths first. A value the
     # user set themselves wins.
+    if "DATABASE_PATH" not in os.environ:
+        adopt_old_database(data_dir() / "arcx.db")
     os.environ.setdefault("DATABASE_PATH", str(data_dir() / "arcx.db"))
     os.environ.setdefault("FRONTEND_DIST", str(frontend_dist()))
     from config import Settings

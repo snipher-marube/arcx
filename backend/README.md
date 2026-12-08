@@ -1,6 +1,6 @@
 # Backend
 
-FastAPI service that sends learner questions to a local model through Ollama.
+FastAPI service with the teaching engine (skills, problems, answer checking, hints, mastery, placement), learners and classes in a local SQLite database, the grown-ups PIN, and the AI helper (a local model through Ollama) for word problems, feedback lines and free questions. It also serves the built web app.
 
 ```bash
 uv sync
