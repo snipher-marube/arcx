@@ -94,6 +94,25 @@ async function loadUpdate() {
   }
 }
 
+// The AI helper (Ollama) behind "Ask a question": checked when the section opens.
+const ai = ref(null) // { status: 'on' | 'no-model' | 'off', model }
+const aiLoading = ref(false)
+const aiState = computed(() =>
+  aiLoading.value || !ai.value ? 'checking' : ai.value.status === 'no-model' ? 'noModel' : ai.value.status,
+)
+
+async function loadAi() {
+  aiLoading.value = true
+  try {
+    ai.value = await api.aiStatus()
+  } catch {
+    ai.value = { status: 'off', model: '' } // can't ask the hub: the helper can't answer either
+  } finally {
+    aiLoading.value = false
+  }
+}
+
+const START_AI_COMMAND = 'sudo systemctl start ollama'
 const VOICE_COMMAND = 'sudo apt install speech-dispatcher-espeak-ng'
 const describedBy = computed(() => (formError.value ? 'nickname-hint nickname-error' : 'nickname-hint'))
 
@@ -222,39 +241,79 @@ onMounted(() => {
 
     <!-- Kept closed and out of the lesson, so children don't open it by accident.
          Shown with no learners too: a teacher may only ever use Teach the class. -->
-    <details v-if="!loadError" class="grown-ups">
+    <details v-if="!loadError" class="grown-ups" @toggle="$event.target.open && !locked && loadAi()">
       <summary>
+        <Icon name="chevron-right" class="chevron" />
         {{ t('picker.grownUps')
         }}<span v-if="updateStatus" class="update-flag">{{ t('picker.updateFlag') }}</span>
       </summary>
-      <PinPad v-if="locked" @unlocked="locked = false" />
-      <template v-else>
+      <PinPad v-if="locked" @unlocked="((locked = false), loadAi())" />
+      <div v-else class="frame panel">
         <UpdateNotice v-if="updateStatus" :status="updateStatus" />
-        <!-- Read aloud hides itself without an on-device voice: say why, and how to fix it. -->
-        <div v-if="!speechAvailable" class="no-voice">
-          <p>
-            <strong>{{ t('picker.noVoiceTitle') }}</strong> {{ t('picker.noVoice') }}
-          </p>
-          <p>
-            {{ t('picker.noVoiceFix') }}
-            <code>{{ VOICE_COMMAND }}</code>{{ t('picker.noVoiceThen') }} ARC<sub>x</sub>
-            {{ t('picker.noVoiceMenu') }}
-          </p>
-        </div>
-        <button type="button" class="primary" @click="emit('teach')">
-          <Icon name="presentation" /> {{ t('picker.teach') }}
-        </button>
-        <button type="button" @click="emit('timer')">
-          <Icon name="timer" /> {{ t('picker.timer') }}
-        </button>
-        <template v-if="learners.length">
-          <button type="button" class="primary" @click="emit('class-progress', chosenClass)">
-            {{ t('picker.classProgress') }}
-          </button>
-          <p class="hint">
-            {{ t('picker.checkLevelHint') }}
-          </p>
-          <ul>
+
+        <section>
+          <h2>{{ t('picker.goTo') }}</h2>
+          <div class="tiles">
+            <button
+              v-if="learners.length"
+              type="button"
+              class="tile"
+              @click="emit('class-progress', chosenClass)"
+            >
+              <Icon name="users" :size="22" /> {{ t('picker.classProgress') }}
+            </button>
+            <button type="button" class="tile" @click="emit('teach')">
+              <Icon name="presentation" :size="22" /> {{ t('picker.teach') }}
+            </button>
+            <button type="button" class="tile" @click="emit('timer')">
+              <Icon name="timer" :size="22" /> {{ t('picker.timer') }}
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <h2>{{ t('picker.thisComputer') }}</h2>
+          <dl class="status">
+            <div class="row">
+              <dt>{{ t('picker.ai.label') }}</dt>
+              <dd :class="['state', aiState]" aria-live="polite">
+                <span class="dot" aria-hidden="true"></span>{{ t(`picker.ai.${aiState}`) }}
+              </dd>
+              <dd class="note">
+                {{ t('picker.ai.whatFor') }}
+                <template v-if="ai?.status === 'off'">
+                  {{ t('picker.ai.offFix') }} <code>{{ START_AI_COMMAND }}</code>{{ t('picker.ai.offThen') }}
+                </template>
+                <template v-else-if="ai?.status === 'no-model'">
+                  {{ t('picker.ai.noModelFix', { model: ai.model }) }}
+                </template>
+              </dd>
+              <dd v-if="ai && ai.status !== 'on'">
+                <button type="button" :disabled="aiState === 'checking'" @click="loadAi">
+                  {{ t('picker.ai.checkAgain') }}
+                </button>
+              </dd>
+            </div>
+            <!-- Read aloud hides itself without an on-device voice: say why, and how to fix it. -->
+            <div class="row">
+              <dt>{{ t('app.readAloud') }}</dt>
+              <dd :class="['state', speechAvailable ? 'on' : 'off']">
+                <span class="dot" aria-hidden="true"></span>{{ t(speechAvailable ? 'picker.ai.on' : 'picker.ai.off') }}
+              </dd>
+              <dd v-if="!speechAvailable" class="note no-voice">
+                {{ t('picker.noVoice') }}
+                {{ t('picker.noVoiceFix') }}
+                <code>{{ VOICE_COMMAND }}</code>{{ t('picker.noVoiceThen') }} ARC<sub>x</sub>
+                {{ t('picker.noVoiceMenu') }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section v-if="learners.length">
+          <h2>{{ t('picker.levels') }}</h2>
+          <p class="note">{{ t('picker.checkLevelHint') }}</p>
+          <ul class="levels">
             <li v-for="learner in learners" :key="learner.id">
               <span>
                 <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
@@ -266,8 +325,8 @@ onMounted(() => {
               </button>
             </li>
           </ul>
-        </template>
-      </template>
+        </section>
+      </div>
     </details>
 
     <form v-if="adding" class="new" novalidate @submit.prevent="add">
@@ -444,56 +503,171 @@ onMounted(() => {
   cursor: pointer;
 }
 
+/* For teachers and parents: closed, quiet and out of the children's way; open, a
+   panel in the grown-ups' style (the .frame density from style.css). */
 .grown-ups {
-  inline-size: min(100%, 26rem);
-  margin-block-start: 1.5rem;
+  inline-size: min(100%, 36rem);
+  margin-block-start: 8px;
   text-align: start;
-  color: var(--muted);
 }
 
 .grown-ups summary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  list-style: none;
   cursor: pointer;
-  font-size: 0.85rem;
-  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
-.no-voice {
-  display: grid;
-  gap: 0.4rem;
-  margin-block: 0.8rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  font-size: 0.9rem;
+.grown-ups summary::-webkit-details-marker {
+  display: none;
+}
+
+.grown-ups summary:hover {
   color: var(--text);
 }
 
-.no-voice p {
-  margin: 0;
+.chevron {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.no-voice code {
-  overflow-wrap: anywhere;
+.grown-ups[open] .chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }
 
 .update-flag {
   color: var(--brand);
 }
 
-.grown-ups ul {
+.panel {
   display: grid;
-  gap: 0.4rem;
-  list-style: none;
-  padding: 0;
+  gap: 24px;
+  margin-block-start: 8px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.panel section {
+  display: grid;
+  gap: 10px;
+}
+
+.panel h2 {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.panel .note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel code {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 8px;
+}
+
+.frame .tile {
+  flex-direction: column;
+  gap: 6px;
+  min-block-size: 76px;
+  padding: 12px;
+  text-align: center;
+}
+
+.status {
+  display: grid;
   margin: 0;
 }
 
-.grown-ups li {
+.row {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.row dd {
+  margin: 0;
+}
+
+/* The note and the button sit under the state, beside nothing. */
+.row dd:not(.state) {
+  grid-column: 2;
+}
+
+.row dd button {
+  min-block-size: 32px;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.state.on .dot {
+  background: var(--good);
+}
+
+.state.off .dot,
+.state.noModel .dot {
+  background: var(--try);
+}
+
+.levels {
+  display: grid;
+  max-block-size: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.levels li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.6rem;
-  color: var(--text);
+  gap: 12px;
+  padding: 6px 4px;
+  border-block-end: 1px solid var(--hairline);
+}
+
+.levels button {
+  min-block-size: 32px;
 }
 
 /* The picture is the visible control. Sibling selectors work in every browser. */

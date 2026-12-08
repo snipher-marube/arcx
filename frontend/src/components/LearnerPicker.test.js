@@ -12,7 +12,7 @@ vi.mock('../lib/speech.js', async (importOriginal) => {
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn(), classes: vi.fn() },
+  api: { listLearners: vi.fn(), createLearner: vi.fn(), updateStatus: vi.fn(), hubStatus: vi.fn(), classes: vi.fn(), aiStatus: vi.fn() },
 }))
 
 const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra', created_at: '' }
@@ -48,7 +48,7 @@ describe('LearnerPicker', () => {
     // The test browser has no speech voices, like many Linux browsers.
     const w = await picker()
     const note = w.find('details.grown-ups .no-voice')
-    expect(note.text()).toContain('Read aloud is off')
+    expect(note.text()).toContain('no English voice')
     expect(note.find('code').text()).toBe('sudo apt install speech-dispatcher-espeak-ng')
   })
 
@@ -299,5 +299,54 @@ describe('LearnerPicker finding a card', () => {
     await letter(w, 'All').trigger('click')
     expect(names(w)).toHaveLength(8)
     expect(w.find('.search input').element.value).toBe('')
+  })
+})
+
+describe('LearnerPicker AI helper status', () => {
+  async function opened(status) {
+    if (status instanceof Error) api.aiStatus.mockRejectedValue(status)
+    else api.aiStatus.mockResolvedValue({ status, model: 'qwen2.5:1.5b' })
+    const w = await picker()
+    const details = w.find('details.grown-ups')
+    details.element.open = true
+    await details.trigger('toggle')
+    await flushPromises()
+    return w
+  }
+  const row = (w) => w.findAll('.status .row')[0]
+
+  it('checks the helper when the section opens, not before', async () => {
+    api.aiStatus.mockResolvedValue({ status: 'on', model: 'qwen2.5:1.5b' })
+    await picker()
+    expect(api.aiStatus).not.toHaveBeenCalled()
+  })
+
+  it('says the helper is on, with no fix and no button', async () => {
+    const w = await opened('on')
+    expect(row(w).find('.state').text()).toBe('On')
+    expect(row(w).find('code').exists()).toBe(false)
+    expect(row(w).find('button').exists()).toBe(false)
+  })
+
+  it('says how to start it when it is off, and checks again', async () => {
+    const w = await opened('off')
+    expect(row(w).find('.state').text()).toBe('Off')
+    expect(row(w).text()).toContain('open Ollama from the Start menu')
+    expect(row(w).find('code').text()).toBe('sudo systemctl start ollama')
+    api.aiStatus.mockResolvedValue({ status: 'on', model: 'qwen2.5:1.5b' })
+    await row(w).find('button').trigger('click')
+    await flushPromises()
+    expect(row(w).find('.state').text()).toBe('On')
+  })
+
+  it('names the model to download when Ollama has not got it', async () => {
+    const w = await opened('no-model')
+    expect(row(w).find('.state').text()).toBe('Model not downloaded')
+    expect(row(w).text()).toContain('downloads qwen2.5:1.5b')
+  })
+
+  it('counts the helper as off when the hub cannot be asked', async () => {
+    const w = await opened(new Error('offline'))
+    expect(row(w).find('.state').text()).toBe('Off')
   })
 })

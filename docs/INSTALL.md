@@ -146,6 +146,8 @@ The AI is also slower while other big programs (browsers with many tabs, video p
 
 **The black window says the AI helper isn't installed.** Ollama's install didn't finish. Follow [Without the AI](#without-the-ai) to install it.
 
+**"The helper isn't switched on" in Ask a question.** Open **For teachers and parents** on the learner screen: under **This computer**, **AI helper** says Off or Model not downloaded, and how to fix it. Fix it, then press **Check again**. With tablets on the classroom Wi-Fi (hub mode), only the hub computer needs Ollama: the tablets ask through it.
+
 **The black window says the AI helper isn't running.** Start Ollama: on Windows, open **Ollama** from the Start menu; on Linux, run `sudo systemctl start ollama`. Then reopen ARC<sub>x</sub>.
 
 **There is no Read aloud button.** The browser has no English voice on this computer. "For teachers and parents" says so too.

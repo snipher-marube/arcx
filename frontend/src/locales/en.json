@@ -29,8 +29,7 @@
     "new": "I'm new here",
     "grownUps": "For teachers and parents",
     "updateFlag": " · update available",
-    "noVoiceTitle": "Read aloud is off:",
-    "noVoice": "this browser has no English voice on this computer.",
+    "noVoice": "This browser has no English voice on this computer.",
     "noVoiceFix": "Windows: Settings → Time & language → Speech → Add voices (English). Linux: install the voices with",
     "noVoiceThen": ", then open",
     "noVoiceMenu": "from the app menu. Read aloud doesn't work in Snap or Flatpak browsers.",
@@ -51,7 +50,22 @@
     "letters": "Names starting with a letter",
     "all": "All",
     "startsWith": "Names starting with {letter}",
-    "noMatch": "No name like that yet. Tap All to see everyone."
+    "noMatch": "No name like that yet. Tap All to see everyone.",
+    "goTo": "Go to",
+    "thisComputer": "This computer",
+    "levels": "Check a learner's level",
+    "ai": {
+      "label": "AI helper",
+      "on": "On",
+      "off": "Off",
+      "noModel": "Model not downloaded",
+      "checking": "Checking…",
+      "whatFor": "Answers \"Ask a question\". Lessons work without it.",
+      "offFix": "To start it, Windows: open Ollama from the Start menu (if it isn't there, open \"ARCx - Install the AI helper\"). Linux: run",
+      "offThen": ", then reopen ARCx.",
+      "noModelFix": "Connect this computer to the internet once and reopen ARCx: it downloads {model} (about 1 GB).",
+      "checkAgain": "Check again"
+    }
   },
   "pin": {
     "label": "Grown-ups PIN",
