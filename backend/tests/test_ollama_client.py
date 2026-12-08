@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from ollama import ResponseError
 
+import routers.hub
 import routers.tutor
 import services.ollama_client as ollama_client
 from config import settings
@@ -147,3 +148,65 @@ def test_gpu_layers_are_sent_only_when_set(monkeypatch):
     monkeypatch.setattr(settings, "OLLAMA_NUM_GPU", 0)
     _generate()
     assert _FakeAsyncClient.instances[-1].options == {"num_predict": 42, "num_gpu": 0}
+
+
+class _FakeListClient:
+    """Stands in for ollama.AsyncClient.list(): the models Ollama has, or an error."""
+
+    def __init__(self, models=(), error: Exception | None = None):
+        self._models, self._error, self.closed = models, error, False
+
+    async def list(self):
+        if self._error:
+            raise self._error
+        model = lambda name: type("Model", (), {"model": name})()  # noqa: E731
+        return type("Listed", (), {"models": [model(n) for n in self._models]})()
+
+    async def close(self):
+        self.closed = True
+
+
+@pytest.mark.parametrize(
+    ("models", "error", "status"),
+    [
+        (["qwen2.5:1.5b"], None, "on"),
+        (["llama3.2:1b"], None, "no-model"),
+        ([], ConnectionError("refused"), "off"),
+        ([], httpx.ConnectError("refused"), "off"),
+    ],
+)
+def test_ai_status_says_whether_the_helper_is_ready(monkeypatch, models, error, status):
+    monkeypatch.setattr(settings, "OLLAMA_MODEL", "qwen2.5:1.5b")
+    fake = _FakeListClient(models, error)
+    monkeypatch.setattr(ollama_client, "AsyncClient", lambda host: fake)
+    assert asyncio.run(ollama_client.ai_status()) == status
+    assert fake.closed
+
+
+def test_ai_status_accepts_the_latest_spelling(monkeypatch):
+    monkeypatch.setattr(settings, "OLLAMA_MODEL", "llama3")
+    fake = _FakeListClient(["llama3:latest"])
+    monkeypatch.setattr(ollama_client, "AsyncClient", lambda host: fake)
+    assert asyncio.run(ollama_client.ai_status()) == "on"
+
+
+def test_ai_status_gives_up_quickly_on_a_stuck_ollama(monkeypatch):
+    class Stuck(_FakeListClient):
+        async def list(self):
+            await asyncio.sleep(10)
+
+    monkeypatch.setattr(ollama_client, "STATUS_TIMEOUT", 0.05)
+    monkeypatch.setattr(ollama_client, "AsyncClient", lambda host: Stuck())
+    started = time.monotonic()
+    assert asyncio.run(ollama_client.ai_status()) == "off"
+    assert time.monotonic() - started < 1
+
+
+def test_hub_ai_endpoint_reports_status_and_model(monkeypatch):
+    async def off():
+        return "off"
+
+    monkeypatch.setattr(routers.hub, "ai_status", off)
+    res = TestClient(app).get("/api/hub/ai")
+    assert res.status_code == 200
+    assert res.json() == {"status": "off", "model": settings.OLLAMA_MODEL}

@@ -1,4 +1,5 @@
 import asyncio
+from typing import Literal
 
 from ollama import AsyncClient, ResponseError
 
@@ -12,6 +13,27 @@ class TutorUnavailableError(Exception):
 
 class TutorTimeoutError(Exception):
     """Raised when the model takes longer than OLLAMA_TIMEOUT to reply."""
+
+
+AiStatus = Literal["on", "no-model", "off"]
+STATUS_TIMEOUT = 2.0  # seconds: the grown-ups' section shouldn't wait on a stuck Ollama
+
+
+async def ai_status() -> AiStatus:
+    """Is the AI helper ready? "on", "no-model" (Ollama runs, the model isn't
+    downloaded) or "off" (Ollama can't be reached)."""
+    client = AsyncClient(host=settings.OLLAMA_BASE_URL)
+    try:
+        async with asyncio.timeout(STATUS_TIMEOUT):
+            listed = await client.list()
+    except Exception:  # unreachable, refused, timed out or a bad reply: all mean "off"
+        return "off"
+    finally:
+        await client.close()
+    names = {m.model for m in listed.models if m.model}
+    # Ollama lists `llama3` as `llama3:latest`: accept both spellings.
+    wanted = settings.OLLAMA_MODEL
+    return "on" if wanted in names or f"{wanted}:latest" in names else "no-model"
 
 
 async def generate_tutor_response(question: str, grade: int = 2) -> str:
