@@ -9,6 +9,9 @@ Vue 3 + Vite web app for learners: pick or create a nickname, then practise one 
 | `src/components/PlacementView.vue` | The placement check: a few questions to find where a new learner should start |
 | `src/components/LessonView.vue` | One problem at a time: answer, feedback, hints, next problem |
 | `src/components/NumberPad.vue` | Big number buttons (laptop number keys, Backspace and Enter work too) |
+| `src/components/GrownUpsFrame.vue` | The grown-ups' frame: a sidebar to Class progress, Teach the class and the Station timer, and back to the learners |
+| `src/components/ClassView.vue` | Class progress: figures, teaching groups, the mark book (every learner against every skill) and each learner's mistakes |
+| `src/components/Icon.vue` | Line icons for buttons and navigation (Lucide shapes, copied in). Use these, never emoji, for icons |
 | `src/components/HintPanel.vue` | The hint ladder, one step at a time |
 | `src/components/ProblemVisual.vue` | Draws emoji to count (tap each one to count it), ten-frames, number lines and tens-and-ones blocks |
 | `src/lib/api.js` | Calls the backend at `/api` |
@@ -37,6 +40,7 @@ VITE_API_TARGET=http://localhost:8001 npm run dev
 Rules for this app:
 - **Offline only:** no CDNs, remote fonts or remote images. Bundle every asset.
 - **For children aged 6–9:** big touch targets (at least 48px, 56px on touch screens), high contrast, light and dark mode, and short text.
+- **Two densities, one set of tokens** (`src/style.css`): the children's screens use 20px type and big buttons; the grown-ups' screens sit in `.frame` (15px type, 36px controls, 44px on touch screens, hairline borders). Colour goes into content (the marks, the counting pictures), not into the chrome.
 - **Never show the answer before the child gives it.** A number line's `blank` box stays empty, and `misconception` ids are for teachers, not children.
 - **Accessible:** real `<button>`s and labelled inputs, one polite live region for feedback, and visible focus outlines.
 - **Read-aloud uses on-device English voices only.** Windows, Android, macOS, iOS and Chromebooks include them. On Linux, install speech packages (for example `speech-dispatcher` and `espeak-ng`), or the 🔊 buttons stay hidden. The on/off choice is saved on the device.

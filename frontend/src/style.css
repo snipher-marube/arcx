@@ -24,6 +24,13 @@
   --focus: #1d4ed8;
   --target-size: 48px;
 
+  /* Grown-ups' screens: near-neutral surfaces, so the marks carry the colour. */
+  --frame-bg: #f6f5f2;
+  --sidebar: #efede8;
+  --text-2: #4f4b43;
+  --hairline: rgb(29 27 22 / 0.1);
+  --raised: #eceae4;
+
   font-family: system-ui, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   font-size: 20px;
   line-height: 1.45;
@@ -51,6 +58,11 @@
     --try: #fbbf24;
     --try-soft: #3a2e12;
     --focus: #93c5fd;
+    --frame-bg: #151514;
+    --sidebar: #10100f;
+    --text-2: #b4b0a7;
+    --hairline: rgb(244 241 234 / 0.09);
+    --raised: #252421;
   }
 }
 
@@ -197,4 +209,32 @@ button.quiet[aria-pressed='true'] {
       opacity: 0;
     }
   }
+}
+
+/* The grown-ups' frame (class progress, teach the class, station timer): denser
+   than the children's screens, 15px type, hairline buttons, on the same tokens. */
+.frame {
+  --target-size: 36px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (pointer: coarse) {
+  .frame {
+    --target-size: 44px;
+  }
+}
+
+.frame button {
+  gap: 8px;
+  border-width: 1px;
+  border-color: var(--hairline);
+  border-radius: 10px;
+  padding: 0 14px;
+  font-weight: 500;
+}
+
+.frame :where(button, input, a):focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
 }

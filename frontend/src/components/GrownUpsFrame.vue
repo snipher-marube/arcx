@@ -1,0 +1,147 @@
+<script setup>
+// The frame around the grown-ups' screens: a sidebar to move between class
+// progress, teach the class and the station timer, and a way back to the learners.
+// The screen itself goes in the slot.
+import { t } from '../lib/i18n.js'
+import Icon from './Icon.vue'
+import Logo from './Logo.vue'
+
+defineProps({ screen: { type: String, required: true } })
+const emit = defineEmits(['go', 'exit'])
+
+const NAV = [
+  { screen: 'class', icon: 'users', label: t('classView.title') },
+  { screen: 'teach', icon: 'presentation', label: t('picker.teach') },
+  { screen: 'timer', icon: 'timer', label: t('picker.timer') },
+]
+</script>
+
+<template>
+  <div class="frame">
+    <aside class="sidebar">
+      <p class="brand"><Logo /></p>
+      <nav :aria-label="t('frame.nav')">
+        <ul>
+          <li v-for="item in NAV" :key="item.screen">
+            <button
+              type="button"
+              class="nav-item"
+              :aria-current="item.screen === screen ? 'page' : undefined"
+              @click="emit('go', item.screen)"
+            >
+              <Icon :name="item.icon" />
+              {{ item.label }}
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <button type="button" class="nav-item exit" @click="emit('exit')">
+        <Icon name="arrow-left" />
+        {{ t('frame.exit') }}
+      </button>
+    </aside>
+    <main class="content">
+      <slot />
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.frame {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-block-size: 100vh;
+  background: var(--frame-bg);
+}
+
+.sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  block-size: 100vh;
+  padding: 20px 12px;
+  border-inline-end: 1px solid var(--hairline);
+  background: var(--sidebar);
+}
+
+.brand {
+  margin: 0;
+  padding-inline: 10px;
+  color: var(--brand);
+  font-size: 22px;
+}
+
+nav ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame .nav-item {
+  justify-content: flex-start;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: 0 10px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  text-align: start;
+}
+
+.frame .nav-item[aria-current='page'] {
+  border-color: var(--hairline);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.exit {
+  margin-block-start: auto;
+}
+
+.content {
+  inline-size: min(100%, 1440px);
+  padding: 32px;
+}
+
+/* Small screens: the sidebar becomes a bar across the top. */
+@media (max-width: 760px) {
+  .frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    block-size: auto;
+    padding: 12px 16px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--hairline);
+  }
+  nav {
+    order: 3;
+    inline-size: 100%;
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .frame .nav-item {
+    inline-size: auto;
+  }
+  .exit {
+    margin: 0 0 0 auto;
+  }
+  .content {
+    padding: 20px 16px;
+  }
+}
+</style>

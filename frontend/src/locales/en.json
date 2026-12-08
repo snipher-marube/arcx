@@ -12,7 +12,7 @@
     "cantReach": "Can't reach the tutor. Is the backend running?",
     "back": "← Back",
     "grade": "Grade {grade}",
-    "worksheet": "🖨️ Worksheet"
+    "worksheet": "Worksheet"
   },
   "avatars": {
     "lion": "lion",
@@ -268,13 +268,13 @@
     "titleFor": "Class progress: {name}",
     "empty": "No learners yet",
     "together": "Teach together",
-    "togetherHint": "Learners working on the same skill, in teaching order.",
-    "teachGroup": "🧑‍🏫 Teach this group",
+    "togetherHint": "Learners working on the same skill, in teaching order",
+    "teachGroup": "Teach this group",
     "sameMistake": "Same mistake",
-    "sameMistakeHint": "Learners who keep making the same mistake, with what helps.",
-    "teachWith": "🧑‍🏫 Teach with {skill}",
+    "sameMistakeHint": "Learners who keep making the same mistake, with what helps",
+    "teachWith": "Teach with {skill}",
     "thisSkill": "this skill",
-    "download": "⬇️ Download as a spreadsheet (CSV)",
+    "download": "Download CSV",
     "downloadHint": "Saved on this computer, for Excel, LibreOffice or Google Sheets. It has the learners' nicknames, so keep it with your class records and don't share it publicly.",
     "each": "Each learner",
     "byCheck": "mastered by a check",
@@ -297,8 +297,23 @@
       "one": "({count} problem recently)",
       "other": "({count} problems recently)"
     },
-    "seeEach": "See each skill",
-    "forLearner": " for {name}"
+    "subtitle": {
+      "one": "{count} learner, {skills} skills",
+      "other": "{count} learners, {skills} skills"
+    },
+    "markbook": "Mark book",
+    "learner": "Learner",
+    "masteredCol": "Mastered",
+    "stats": {
+      "learners": "Learners",
+      "practisedToday": "{count} practised today",
+      "mastered": "Skills mastered",
+      "perLearner": "{average} per learner on average",
+      "groups": "Teaching groups",
+      "groupsNote": "Learners on the same skill",
+      "mistakes": "Need a look",
+      "mistakesNote": "Keep making the same mistake"
+    }
   },
   "teach": {
     "title": "Teach the class",
@@ -377,5 +392,9 @@
     "half": "a half",
     "quarter": "a quarter",
     "shillings": "{n} shillings"
+  },
+  "frame": {
+    "nav": "Teachers and parents",
+    "exit": "Learners"
   }
 }

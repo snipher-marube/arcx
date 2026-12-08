@@ -5,6 +5,7 @@
 // group turns with the station timer.
 import { ref } from 'vue'
 import ClassView from './components/ClassView.vue'
+import GrownUpsFrame from './components/GrownUpsFrame.vue'
 import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
 import PlacementView from './components/PlacementView.vue'
@@ -19,6 +20,13 @@ const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class' | 'teach
 const error = ref('')
 const teachStart = ref(null) // { skillId, worksheet } when opened from a class group
 const progressClass = ref(null) // the class shown in class progress, when there are several
+const GROWN_UPS = ['class', 'teach', 'timer']
+
+// From the grown-ups' sidebar. Teach the class opened there starts with no skill.
+function go(next) {
+  if (next === 'teach') teachStart.value = null
+  screen.value = next
+}
 
 async function choose(chosen) {
   error.value = ''
@@ -48,7 +56,28 @@ function changeLearner() {
 </script>
 
 <template>
-  <main class="app" :class="{ wide: screen === 'teach' || screen === 'timer' }">
+  <!-- The grown-ups' screens share a frame with a sidebar; the children's don't. -->
+  <GrownUpsFrame
+    v-if="GROWN_UPS.includes(screen)"
+    :screen="screen"
+    @go="go"
+    @exit="screen = 'pick'"
+  >
+    <ClassView
+      v-if="screen === 'class'"
+      :school-class="progressClass"
+      @teach="((teachStart = $event), (screen = 'teach'))"
+    />
+    <!-- Back returns to where Teach the class was opened from. -->
+    <TeachView
+      v-else-if="screen === 'teach'"
+      :key="teachStart?.skillId ?? 'teach'"
+      :start="teachStart"
+      @back="((screen = teachStart ? 'class' : 'pick'), (teachStart = null))"
+    />
+    <StationTimer v-else @back="screen = 'pick'" />
+  </GrownUpsFrame>
+  <main v-else class="app">
     <p v-if="error" role="alert" class="error">{{ error }}</p>
     <PlacementView
       v-if="learner && screen === 'placement'"
@@ -63,19 +92,6 @@ function changeLearner() {
       :learner="learner"
       @change-learner="changeLearner"
     />
-    <ClassView
-      v-else-if="screen === 'class'"
-      :school-class="progressClass"
-      @back="screen = 'pick'"
-      @teach="((teachStart = $event), (screen = 'teach'))"
-    />
-    <!-- Back returns to where Teach the class was opened from. -->
-    <TeachView
-      v-else-if="screen === 'teach'"
-      :start="teachStart"
-      @back="((screen = teachStart ? 'class' : 'pick'), (teachStart = null))"
-    />
-    <StationTimer v-else-if="screen === 'timer'" @back="screen = 'pick'" />
     <LearnerPicker
       v-else
       @chosen="choose"
@@ -92,11 +108,6 @@ function changeLearner() {
   inline-size: min(100% - 2rem, 40rem);
   margin-inline: auto;
   padding-block: 1.6rem 3.2rem;
-}
-
-/* Teach mode and the station timer are shown on a projector or TV: use the width. */
-.app.wide {
-  inline-size: min(100% - 2rem, 72rem);
 }
 
 .error {
