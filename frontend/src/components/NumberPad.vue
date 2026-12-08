@@ -78,7 +78,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }
 
 .pad button {
-  min-block-size: 4rem;
+  min-block-size: var(--key-size, 4rem);
   padding-inline: 0.25rem; /* narrow phones: leave room for "Check" */
   font-size: 1.8rem;
   font-weight: 600;

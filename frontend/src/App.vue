@@ -71,7 +71,7 @@ function changeLearner() {
     <TeachView v-else-if="screen === 'teach'" :key="teachStart?.skillId ?? 'teach'" :start="teachStart" />
     <StationTimer v-else />
   </GrownUpsFrame>
-  <main v-else class="app">
+  <main v-else class="app" :class="{ roomy: learner }">
     <p v-if="error" role="alert" class="error">{{ error }}</p>
     <PlacementView
       v-if="learner && screen === 'placement'"
@@ -102,6 +102,21 @@ function changeLearner() {
   inline-size: min(100% - 2rem, 40rem);
   margin-inline: auto;
   padding-block: 1.6rem 3.2rem;
+}
+
+/* Laptops: the lesson and the placement check use the width, problem beside pad.
+   Everything else in them (intro, My path, Ask) keeps the reading width. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .app.roomy {
+    inline-size: min(100% - 4rem, 68rem);
+    padding-block: 0.5rem;
+  }
+  .app.roomy > :deep(:not(.lesson, .placement)),
+  .app.roomy :deep(:is(.lesson, .placement) > :not(.work, .top)) {
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+  }
 }
 
 .error {
