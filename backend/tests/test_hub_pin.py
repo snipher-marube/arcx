@@ -1,5 +1,10 @@
 """The grown-ups PIN: tokens, the wrong-PIN lockout, and which endpoints need it."""
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
@@ -136,3 +141,40 @@ def test_first_placement_is_open_but_rerun_needs_the_pin(pin, db):
     assert client.post(f"/api/learners/{learner}/placement").status_code == 401
     res = client.post(f"/api/learners/{learner}/placement", headers=_token())
     assert res.status_code == 201
+
+
+# --- Hub mode (ARCX_HOST) ----------------------------------------------------------
+
+
+def test_lan_refusal_only_without_a_pin_on_the_network():
+    assert hub_pin.lan_refusal("127.0.0.1", None) is None
+    assert hub_pin.lan_refusal("0.0.0.0", "2580") is None
+    assert "ARCX_ADMIN_PIN" in hub_pin.lan_refusal("0.0.0.0", None)
+
+
+def test_host_and_port_settings(monkeypatch):
+    for key in ("ARCX_HOST", "ARCX_PORT"):
+        monkeypatch.delenv(key, raising=False)
+    assert (Settings().ARCX_HOST, Settings().ARCX_PORT) == ("127.0.0.1", 8765)
+    assert Settings(ARCX_HOST="0.0.0.0", ARCX_PORT=8000).ARCX_HOST == "0.0.0.0"
+
+
+@pytest.mark.parametrize("bad", [{"ARCX_HOST": "192.168.1.5"}, {"ARCX_PORT": 0}])
+def test_host_and_port_settings_reject_bad_values(bad):
+    with pytest.raises(ValidationError):
+        Settings(**bad)
+
+
+def test_make_start_refuses_hub_mode_without_a_pin(tmp_path):
+    # `fastapi run` imports main; it must stop before serving anything.
+    env = {**os.environ, "ARCX_HOST": "0.0.0.0", "DATABASE_PATH": str(tmp_path / "a.db")}
+    env.pop("ARCX_ADMIN_PIN", None)
+    result = subprocess.run(
+        [sys.executable, "-c", "import main"],
+        env=env,
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "ARCX_ADMIN_PIN" in result.stderr

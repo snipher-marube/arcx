@@ -372,4 +372,6 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `FRONTEND_DIST` | `frontend/dist` | The built web app. Served at `/` when it contains `index.html` |
 | `ARCX_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
+| `ARCX_HOST` | `127.0.0.1` | Where the app listens. `0.0.0.0` is hub mode: other devices on the network can connect. Needs `ARCX_ADMIN_PIN`, or the app refuses to start |
+| `ARCX_PORT` | `8765` | The desktop app's port (`make start` uses `8000`). A taken port makes the desktop app pick a free one |
 | `ARCX_ADMIN_PIN` | unset | Grown-ups PIN, 4 to 8 digits. Locks the 🔒 endpoints (class progress, re-running placement, reset, delete, update install). Unset = no PIN |

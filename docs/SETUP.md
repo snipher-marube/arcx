@@ -72,7 +72,13 @@ cd ../backend && uv run fastapi run main.py --host 127.0.0.1 --port 8000
 
 Open http://localhost:8000. After pulling new code, run `make start` again so the app is rebuilt.
 
-**Other devices:** the tutor only listens on this computer (`127.0.0.1`). There are no logins, so anyone who can reach it can see and reset learners' progress. Only use `--host 0.0.0.0` (for example, to let tablets in a classroom connect) on a network you trust, such as a school's own Wi-Fi with no internet guests, and set a grown-ups PIN first.
+**Other devices (hub mode):** by default the tutor only listens on this computer (`127.0.0.1`). To let tablets and phones on the same Wi-Fi use it, set a grown-ups PIN (below) and `ARCX_HOST=0.0.0.0`:
+
+```bash
+ARCX_HOST=0.0.0.0 make start              # PIN in backend/.env, or add ARCX_ADMIN_PIN=2580
+```
+
+The desktop app (`launcher.py`) reads the same settings from the environment or `backend/.env`; its port is `ARCX_PORT` (default `8765`). At start it prints the address other devices should open, such as `http://192.168.1.20:8765/`. Without a PIN, hub mode refuses to start and says why: otherwise any child on the Wi-Fi could open class progress or delete learners. Use it on a network you trust, such as a school's own Wi-Fi with no internet guests. If devices can't connect, check that the computer's firewall allows the port.
 
 **Grown-ups PIN:** set `ARCX_ADMIN_PIN` (4 to 8 digits) in `backend/.env` to lock the "For teachers and parents" section. A teacher types the PIN once per browser tab; it then works for 8 hours, or until the tutor restarts. With a PIN set, class progress, re-running a placement check, resetting or deleting a learner, and installing an update all need it. Learners can still pick their card, do their first placement check and practise without it. After 5 wrong PINs in a row, that device must wait a minute.
 
