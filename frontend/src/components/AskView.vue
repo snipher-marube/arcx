@@ -6,6 +6,7 @@ import { nextTick, onMounted, ref } from 'vue'
 import { api } from '../lib/api.js'
 import { speak, stop } from '../lib/speech.js'
 import { t } from '../lib/i18n.js'
+import Icon from './Icon.vue'
 
 defineEmits(['back'])
 
@@ -57,7 +58,7 @@ onMounted(() => box.value?.focus())
 <template>
   <section class="ask">
     <header class="top">
-      <h1><span aria-hidden="true">❓</span> {{ t('ask.title') }}</h1>
+      <h1>{{ t('ask.title') }}</h1>
       <button type="button" @click="stop(), $emit('back')">{{ t('app.backToLesson') }}</button>
     </header>
 
@@ -87,13 +88,13 @@ onMounted(() => box.value?.focus())
     </form>
 
     <div aria-live="polite">
-      <p v-if="busy" class="thinking"><span aria-hidden="true">🤔</span> {{ t('ask.thinking') }}</p>
+      <p v-if="busy" class="thinking">{{ t('ask.thinking') }}</p>
       <p v-else-if="error" role="alert" class="error">{{ error }}</p>
       <article v-else-if="reply" class="reply pop">
         <p class="asked">{{ asked }}</p>
         <p class="text">{{ reply }}</p>
         <button type="button" class="quiet" @click="speak(reply, { force: true })">
-          <span aria-hidden="true">🔊</span> {{ t('ask.again') }}
+          <Icon name="volume-on" /> {{ t('ask.again') }}
         </button>
       </article>
     </div>

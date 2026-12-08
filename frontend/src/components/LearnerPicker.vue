@@ -8,6 +8,7 @@ import { speechAvailable } from '../lib/speech.js'
 import { t } from '../lib/i18n.js'
 import PinPad from './PinPad.vue'
 import UpdateNotice from './UpdateNotice.vue'
+import Icon from './Icon.vue'
 
 const emit = defineEmits(['chosen', 'check-level', 'class-progress', 'teach', 'timer'])
 
@@ -166,10 +167,10 @@ onMounted(() => {
           </p>
         </div>
         <button type="button" class="primary" @click="emit('teach')">
-          <span aria-hidden="true">🧑‍🏫</span> {{ t('picker.teach') }}
+          <Icon name="presentation" /> {{ t('picker.teach') }}
         </button>
         <button type="button" @click="emit('timer')">
-          <span aria-hidden="true">⏱️</span> {{ t('picker.timer') }}
+          <Icon name="timer" /> {{ t('picker.timer') }}
         </button>
         <template v-if="learners.length">
           <button type="button" class="primary" @click="emit('class-progress', chosenClass)">
@@ -212,7 +213,7 @@ onMounted(() => {
           :aria-invalid="formError ? 'true' : 'false'"
         />
         <p v-if="formError" id="nickname-error" class="error">
-          <span role="img" :aria-label="t('app.error')">⚠️</span> {{ formError }}
+          <Icon name="warning" /><span class="visually-hidden">{{ t('app.error') }}</span> {{ formError }}
         </p>
       </div>
 

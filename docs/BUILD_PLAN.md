@@ -194,7 +194,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 
 - [x] **UI-1** Shared tokens and icons, the grown-ups' frame (sidebar), and the Class progress dashboard with the mark book
 - [x] **UI-2** Teach the class, Station timer and Worksheet inside the frame (drop their own Back buttons)
-- [ ] **UI-3** Learner screens: picker, lesson, placement, My path, Ask
+- [x] **UI-3** Learner screens: picker, lesson, placement, My path, Ask (button and label emoji become line icons; rewards and pictures stay emoji)
 
 ## M2 One-school pilot
 

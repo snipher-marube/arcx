@@ -12,6 +12,7 @@ import { t } from '../lib/i18n.js'
 import ChoicePad from './ChoicePad.vue'
 import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
+import Icon from './Icon.vue'
 
 const props = defineProps({
   learner: { type: Object, required: true },
@@ -115,7 +116,7 @@ onBeforeUnmount(stop)
           :aria-pressed="readAloud ? 'true' : 'false'"
           @click="setReadAloud(!readAloud), releaseFocusAfterPointer($event)"
         >
-          <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> {{ t('app.readAloud') }}
+          <Icon :name="readAloud ? 'volume-on' : 'volume-off'" /> {{ t('app.readAloud') }}
         </button>
         <button type="button" class="quiet" @click="emit('change-learner')">{{ t('app.changeLearner') }}</button>
       </span>
@@ -167,7 +168,7 @@ onBeforeUnmount(stop)
             :aria-label="t('app.readQuestion')"
             @click="sayQuestion(), releaseFocusAfterPointer($event)"
           >
-            🔊
+            <Icon name="volume-on" :size="28" />
           </button>
         </div>
 
