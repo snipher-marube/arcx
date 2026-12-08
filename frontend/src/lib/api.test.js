@@ -35,3 +35,15 @@ describe('grown-ups token', () => {
     expect(grownUps.token).toBeNull()
   })
 })
+
+describe('answers', () => {
+  it('carry this device, session and the next seq', async () => {
+    const fetch = respond(200, {})
+    await api.answer('p1', 7)
+    await api.answerPlacement(3, 'p2', 4)
+    const [lesson, placement] = fetch.mock.calls.map(([, init]) => JSON.parse(init.body))
+    expect(lesson).toMatchObject({ answer: 7, seq: expect.any(Number) })
+    expect(placement).toMatchObject({ problem_id: 'p2', answer: 4, seq: lesson.seq + 1 })
+    expect(placement.device_id).toBe(lesson.device_id)
+  })
+})

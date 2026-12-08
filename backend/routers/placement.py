@@ -28,11 +28,12 @@ from dependencies import (
     require_grown_up,
 )
 from routers.learners import NextSkillOut, learner_statuses, next_skill_out
+from routers.lesson import ALREADY_SAVED, AttemptIn
 from services.answer_checker import check_answer
 from services.learners import LearnerStore
 from services.placement import MAX_PROBLEMS, PlacementAnswer, StopReason, placement_state
 from services.placement_store import Placement, PlacementStore, answered
-from services.problem_store import ProblemStore
+from services.problem_store import DuplicateAttemptError, ProblemStore
 from services.problems import answered_by_tapping, generate_problem, has_generator
 from services.skill_map import SkillMap
 
@@ -77,7 +78,7 @@ class PlacementStepOut(BaseModel):
     result: PlacementResultOut | None = Field(description="Set when the check is finished")
 
 
-class PlacementAnswerIn(BaseModel):
+class PlacementAnswerIn(AttemptIn):
     problem_id: str = Field(description="The problem being answered (must be the current one)")
     answer: int = Field(ge=0, le=10_000)
 
@@ -141,7 +142,12 @@ def answer_placement(
     assert stored is not None  # placement_problems rows always point at a problem
     result = check_answer(stored.problem, body.answer)
     m = result.misconception
-    problems.record_attempt(current.problem_id, body.answer, result.correct, m.id if m else None)
+    try:
+        problems.record_attempt(
+            current.problem_id, body.answer, result.correct, m.id if m else None, body.source()
+        )
+    except DuplicateAttemptError:
+        raise HTTPException(409, ALREADY_SAVED) from None
 
     return _next_step(
         placement,

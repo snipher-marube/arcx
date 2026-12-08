@@ -1,5 +1,6 @@
 // Small wrapper around the backend API. All requests go to /api, which the Vite
 // dev server proxies to FastAPI (see vite.config.js).
+import { attemptSource } from './device.js'
 
 export class ApiError extends Error {
   constructor(status, detail) {
@@ -55,12 +56,16 @@ export const api = {
   newProblem: (skillId, learnerId) =>
     request('POST', '/lesson/problems', { skill_id: skillId, learner_id: learnerId }),
   answer: (problemId, answer) =>
-    request('POST', `/lesson/problems/${problemId}/answer`, { answer }),
+    request('POST', `/lesson/problems/${problemId}/answer`, { answer, ...attemptSource() }),
   progress: (learnerId) => request('GET', `/learners/${learnerId}/progress`),
   path: (learnerId) => request('GET', `/learners/${learnerId}/path`),
   startPlacement: (learnerId) => request('POST', `/learners/${learnerId}/placement`),
   answerPlacement: (placementId, problemId, answer) =>
-    request('POST', `/placement/${placementId}/answer`, { problem_id: problemId, answer }),
+    request('POST', `/placement/${placementId}/answer`, {
+      problem_id: problemId,
+      answer,
+      ...attemptSource(),
+    }),
   overview: (classId = null) =>
     request('GET', classId ? `/overview?class_id=${classId}` : '/overview'),
   updateStatus: () => request('GET', '/update'),

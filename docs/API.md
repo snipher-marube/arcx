@@ -74,8 +74,9 @@ Errors: `404` for an unknown skill or learner, or a skill with no problems yet.
 ### `POST /api/lesson/problems/{id}/answer`
 Check the child's answer (a whole number from 0 to 10,000).
 ```json
-{ "answer": 80 }
+{ "answer": 80, "device_id": "9b2f...", "session_id": "c41e...", "seq": 17 }
 ```
+`device_id`, `session_id` and `seq` say where the answer came from, so answers can later be synced and replayed safely. They're optional for older clients, but `device_id` and `seq` go together. `device_id` is a random UUID the browser keeps, `session_id` a random UUID per app start, `seq` the device's own answer counter. The same `device_id` and `seq` sent again returns `409` ("This answer was already saved."), and the answer isn't counted twice. The placement answer below takes the same fields.
 Wrong, with a recognised mistake:
 ```json
 { "correct": false,
@@ -213,7 +214,7 @@ Start a new check. Returns `201` and the first problem. Any unfinished check for
 ### `POST /api/placement/{placement_id}/answer`
 Answer the current problem. Returns the next problem in the same shape, or the result when the check is finished. The child is **not told** whether the answer was right.
 ```json
-{ "problem_id": "3f9c2a1b7d4e5f60", "answer": 4 }
+{ "problem_id": "3f9c2a1b7d4e5f60", "answer": 4, "device_id": "9b2f...", "session_id": "c41e...", "seq": 18 }
 ```
 When finished, `problem` is `null` and `result` is set:
 ```json

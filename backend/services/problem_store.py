@@ -10,10 +10,24 @@ from __future__ import annotations
 import json
 import random
 import secrets
+import sqlite3
 from dataclasses import dataclass
 
 from services.db import Database, now
 from services.problems import Problem
+
+
+class DuplicateAttemptError(Exception):
+    """This device already sent an answer with this seq: it was saved the first time."""
+
+
+@dataclass(frozen=True)
+class AttemptSource:
+    """Where an answer came from, so answers can be synced and replayed safely."""
+
+    device_id: str | None = None
+    session_id: str | None = None
+    seq: int | None = None
 
 
 @dataclass(frozen=True)
@@ -95,18 +109,31 @@ class ProblemStore:
         )
 
     def record_attempt(
-        self, problem_id: str, given: int, correct: bool, misconception: str | None
+        self,
+        problem_id: str,
+        given: int,
+        correct: bool,
+        misconception: str | None,
+        source: AttemptSource | None = None,
     ) -> int:
-        """Save one answer. Returns how many answers this problem has had so far."""
-        with self._db.connect() as conn:
-            conn.execute(
-                """INSERT INTO attempts (problem_id, given, correct, misconception, created_at)
-                   VALUES (?, ?, ?, ?, ?)""",
-                (problem_id, given, int(correct), misconception, now()),
-            )
-            if correct:
-                conn.execute("UPDATE problems SET solved = 1 WHERE id = ?", (problem_id,))
-            (count,) = conn.execute(
-                "SELECT COUNT(*) FROM attempts WHERE problem_id = ?", (problem_id,)
-            ).fetchone()
+        """Save one answer. Returns how many answers this problem has had so far.
+
+        Raises DuplicateAttemptError when this device already sent this seq.
+        """
+        s = source or AttemptSource()
+        try:
+            with self._db.connect() as conn:
+                conn.execute(
+                    """INSERT INTO attempts (problem_id, given, correct, misconception,
+                       created_at, device_id, session_id, seq) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (problem_id, given, int(correct), misconception, now(),
+                     s.device_id, s.session_id, s.seq),
+                )  # fmt: skip
+                if correct:
+                    conn.execute("UPDATE problems SET solved = 1 WHERE id = ?", (problem_id,))
+                (count,) = conn.execute(
+                    "SELECT COUNT(*) FROM attempts WHERE problem_id = ?", (problem_id,)
+                ).fetchone()
+        except sqlite3.IntegrityError as e:
+            raise DuplicateAttemptError(problem_id) from e
         return count
