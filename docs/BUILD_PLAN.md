@@ -169,7 +169,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Scope:** move all child- and teacher-facing UI strings to `frontend/src/locales/en.json` with a tiny in-house `t()` helper (no new dependency unless HUMAN DECISION). Backend child-facing strings (feedback, hints, misconception feedback) get message keys and an `en` catalogue in `backend/locales/`. Add `language` to learners (default `en`) via a migration. Read-aloud uses the learner's language.
 - **Acceptance:** no visible change in English; a test fails if a component contains a hard-coded user-visible string.
 - **Tests:** helper; key coverage test (every key used exists).
-- **Split into four PRs** (too big for one): **10a** `t()`, `en.json`, the hard-coded-text and key tests, learner screens ✅ · **10b** teacher screens, and the test covers every component ✅ · **10c-1** backend catalogue: problem questions, day and shape names, fixed feedback, next-skill and placement words ✅ · **10c-2** the hint ladder (misconception wording moves once, to PR-12's YAML) · **10d** `learners.language` migration, read-aloud by language.
+- **Split into four PRs** (too big for one): **10a** `t()`, `en.json`, the hard-coded-text and key tests, learner screens ✅ · **10b** teacher screens, and the test covers every component ✅ · **10c-1** backend catalogue: problem questions, day and shape names, fixed feedback, next-skill and placement words ✅ · **10c-2** the hint ladder (misconception wording moves once, to PR-12's YAML) ✅ · **10d** `learners.language` migration, read-aloud by language.
 
 ### [ ] PR-11 Kiswahili catalogue (content) (M)
 

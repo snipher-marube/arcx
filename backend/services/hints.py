@@ -15,6 +15,7 @@ import random
 from dataclasses import dataclass, field
 
 from services.answer_checker import HintStep
+from services.messages import msg, names
 from services.problems import (
     DAYS,
     SHAPE_CLUES,
@@ -111,7 +112,7 @@ def strategy(problem: Problem) -> str | None:
 
 def _story_nudge(p: Problem) -> str:
     """For a word problem, first help the child turn the story into a sum."""
-    return f"The story is the sum {sum_text(p)}. " if is_story(p) else ""
+    return msg("hint.story", sum=sum_text(p)) if is_story(p) else ""
 
 
 # --- Which strategy fits an addition problem --------------------------------------
@@ -167,93 +168,75 @@ def _nudge(p: Problem) -> str:
             big, small = max(a, b), min(a, b)
             match _add_strategy(p):
                 case "count-on":
-                    return f"Start at {big}. Count on {small} more."
+                    return msg("hint.nudge.count-on", big=big, small=small)
                 case "make-10":
-                    return f"Make 10 first. How many more does {big} need to make 10?"
+                    return msg("hint.nudge.make-10", big=big)
                 case "tens":
-                    return f"Think in tens: {a // 10} tens and {b // 10} tens."
+                    return msg("hint.nudge.add-tens", a=a // 10, b=b // 10)
                 case "tens-and-ones":
-                    return "Add the tens together. Then add the ones together."
+                    return msg("hint.nudge.add-tens-and-ones")
                 case _:
-                    return "Add the ones first. If they make 10 or more, swap 10 ones for 1 ten."
+                    return msg("hint.nudge.add-regroup")
         case "subtract":
             a, b = p.operands
             match _subtract_strategy(p):
                 case "count-back":
-                    return f"Start at {a}. Count back {b}."
+                    return msg("hint.nudge.count-back", a=a, b=b)
                 case "back-through-10":
-                    return f"Go back to 10 first. How many do you take from {a} to get to 10?"
+                    return msg("hint.nudge.back-through-10", a=a)
                 case "tens":
-                    return f"Think in tens: {a // 10} tens take away {b // 10} tens."
+                    return msg("hint.nudge.subtract-tens", a=a // 10, b=b // 10)
                 case "tens-and-ones":
-                    return "Take away the tens. Then take away the ones."
+                    return msg("hint.nudge.subtract-tens-and-ones")
                 case _:
-                    return "Are there enough ones to take away? If not, break 1 ten into 10 ones."
+                    return msg("hint.nudge.subtract-regroup")
         case "missing-addend":
             a, target = p.operands
-            return f"Start at {a}. Count up to {target}. How many jumps did you make?"
+            return msg("hint.nudge.missing-addend", a=a, target=target)
         case "count":
-            return "Touch each one as you count. The last number you say is how many."
+            return msg("hint.nudge.count")
         case "number-after":
-            return f"Say {p.operands[0]}, then count up one more."
+            return msg("hint.nudge.number-after", n=p.operands[0])
         case "number-before":
-            return f"Count back one from {p.operands[0]}."
+            return msg("hint.nudge.number-before", n=p.operands[0])
         case "count-tens":
-            return f"In {p.operands[0]}, the digit on the left tells you the tens."
+            return msg("hint.nudge.count-tens", n=p.operands[0])
         case "count-ones":
-            return f"In {p.operands[0]}, the digit on the right tells you the ones."
+            return msg("hint.nudge.count-ones", n=p.operands[0])
         case "compose-number":
-            return "Count the tens in tens, then count on the ones."
+            return msg("hint.nudge.compose-number")
         case "name-shape":
-            return "Count its straight sides, then count its corners. How many of each?"
+            return msg("hint.nudge.name-shape")
         case "count-lines":
-            kind = "curved" if p.operands[2] else "straight"
-            return f"A straight line doesn't bend. A curved line bends. Count only the {kind} ones."
+            return msg("hint.nudge.count-curved" if p.operands[2] else "hint.nudge.count-straight")
         case "pattern":
             a, b = _known_pair(p)
-            change = "go down" if p.operands[2] else "grow"
-            return f"How much does it {change} each time? Look at {a} and {b}."
+            return msg(
+                "hint.nudge.pattern-down" if p.operands[2] else "hint.nudge.pattern-up", a=a, b=b
+            )
         case "name-parts":
-            return "Count the parts. Then check: are they all the same size?"
+            return msg("hint.nudge.name-parts")
         case "fraction-of":
             total, parts = p.operands
-            if parts == 2:
-                return (
-                    f"Half means 2 equal groups. Share {total} out, one each, until none are left."
-                )
-            return f"A quarter means 4 equal groups. Find half of {total}, then half again."
+            return msg("hint.nudge.half-of" if parts == 2 else "hint.nudge.quarter-of", total=total)
         case "count-sides":
-            return (
-                "Put your finger on one and count round. Stop when you get back to the first one."
-            )
+            return msg("hint.nudge.count-sides")
         case "shape-riddle":
-            return "Read the clue again. Draw the shape in the air as you read it."
+            return msg("hint.nudge.shape-riddle")
         case "day-after" | "day-before":
-            when = "after" if p.kind == "day-after" else "just before"
-            day = DAYS[p.operands[0]]
-            return f"Say the days of the week in order. Which day do you say {when} {day}?"
+            return msg(f"hint.nudge.{p.kind}", day=DAYS[p.operands[0]])
         case "read-clock":
-            return _CLOCK_NUDGES[p.operands[1]]
+            return msg(f"hint.nudge.clock.{p.operands[1]}")
         case "duration-hours":
             start, end = p.operands
-            return f"Start at {start} o'clock. Count on one hour at a time to {end} o'clock."
+            return msg("hint.nudge.duration-hours", start=start, end=end)
         case "change":
             price, paid = p.operands
-            return f"Start at KSh {price}. Count up to KSh {paid}. How much did you count up?"
+            return msg("hint.nudge.change", price=price, paid=paid)
         case "count-money":
             big = max(p.operands)
-            return (
-                f"Start with the biggest {_money_word(big)}, KSh {big}. Then count on the others."
-            )
-    return "Let's try it together, one small step at a time."
-
-
-_CLOCK_NUDGES = {
-    0: "The long hand is on 12, so it's an o'clock time. Where is the short hand?",
-    15: "The long hand is on 3, so it's quarter past. Which number has the short hand passed?",
-    30: "The long hand is on 6, so it's half past. Which number has the short hand passed?",
-    45: "The long hand is on 9, so it's quarter to. Which number is the short hand nearly at?",
-}
+            return msg(f"hint.nudge.count-money-{_money_word(big)}", big=big)
+    return msg("hint.nudge.fallback")
 
 
 # --- Step 2: picture --------------------------------------------------------------
@@ -352,72 +335,73 @@ def _picture_text(p: Problem) -> str:
         case "add":
             match _add_strategy(p):
                 case "count-on":
-                    return "Here are both groups. Count them all together."
+                    return msg("hint.picture.count-on")
                 case "make-10":
-                    return "Fill the ten-frame first. Then count the dots that are left over."
+                    return msg("hint.picture.make-10")
                 case "regroup":
-                    return "Put the ones together. Can you make a new ten?"
+                    return msg("hint.picture.add-regroup")
                 case _:
-                    return "Look at the tens and the ones. Add each kind together."
+                    return msg("hint.picture.add-other")
         case "subtract":
             match _subtract_strategy(p):
                 case "count-back":
-                    return "Cross out the ones we take away. Count the ones that are left."
+                    return msg("hint.picture.count-back")
                 case "back-through-10":
-                    return "Take away the dots outside the full ten first. Then take the rest."
+                    return msg("hint.picture.back-through-10")
                 case "regroup":
-                    return "There aren't enough cubes. Break one stick into 10 cubes."
+                    return msg("hint.picture.subtract-regroup")
                 case _:
-                    return "Take away the sticks, then the cubes. Count what is left."
+                    return msg("hint.picture.subtract-other")
         case "missing-addend":
-            return "Count the empty boxes. That's how many more you need."
+            return msg("hint.picture.missing-addend")
         case "count":
-            return "Point to each one and count."
+            return msg("hint.picture.count")
         case "number-after" | "number-before":
-            return "Look at the number line. Which number goes in the empty box?"
+            return msg("hint.picture.number-line")
         case "count-tens":
-            return "Count the long sticks. Each stick is one ten."
+            return msg("hint.picture.count-tens")
         case "count-ones":
-            return "Count the small cubes. Each cube is one."
+            return msg("hint.picture.count-ones")
         case "compose-number":
-            return "Count the long sticks in tens, then count on the small cubes."
+            return msg("hint.picture.compose-number")
         case "count-money":
-            return "Here is the money, biggest first. Count on from the first one."
+            return msg("hint.picture.count-money")
         case "name-shape":
             if p.operands[0] == 0:
-                return "Run your finger round the edge. Can you find a corner or a straight side?"
+                return msg("hint.picture.round-shape")
             if p.operands[0] == 1:
-                return "Each dot is a corner. Count the corners, then count the sides."
-            return "Each dot is a corner. Count them. Are all the sides the same length?"
+                return msg("hint.picture.triangle")
+            return msg("hint.picture.four-sides")
         case "count-lines":
-            kind = "curved" if p.operands[2] else "straight"
-            return f"The {kind} lines are coloured in. Count them."
+            return msg(
+                "hint.picture.count-curved" if p.operands[2] else "hint.picture.count-straight"
+            )
         case "pattern":
             _, step, down, _ = p.operands
             jump = f"−{step}" if down else f"+{step}"
-            return f"Each jump is {jump}. Make the same jump from the number before the empty box."
+            return msg("hint.picture.pattern", jump=jump)
         case "name-parts":
-            return "Each part has a number. How many parts? Are they all the same size?"
+            return msg("hint.picture.name-parts")
         case "fraction-of":
             total, parts = p.operands
-            return f"Here are {total}, shared into {parts} equal groups. How many in one group?"
+            return msg("hint.picture.fraction-of", total=total, parts=parts)
         case "count-sides":
             if p.operands[0] == 0:
-                return "Run your finger round the edge. Can you find a corner or a straight side?"
-            return "Each dot is a corner. Between two dots is one straight side. Count round once."
+                return msg("hint.picture.round-shape")
+            return msg("hint.picture.count-sides")
         case "shape-riddle":
-            return "Here is a shape like the clue. Count its sides and corners. What is it called?"
+            return msg("hint.picture.shape-riddle")
         case "day-after" | "day-before":
-            return "Here are the days of the week in order. Which day goes in the empty box?"
+            return msg("hint.picture.week")
         case "read-clock":
-            return "Look at the short hand. It shows the hour."
+            return msg("hint.picture.read-clock")
         case "duration-hours":
             if len(_duration_stops(*p.operands)) == 3:
-                return "Jump to 12 o'clock first, then on to the end. Add up the hours."
-            return "Count the jumps from the start to the end. Each jump is one hour."
+                return msg("hint.picture.duration-past-12")
+            return msg("hint.picture.duration")
         case "change":
-            return "Jump up to the next ten, then jump to the money paid. Add up the jumps."
-    return "Look at the picture and try again."
+            return msg("hint.picture.change")
+    return msg("hint.picture.fallback")
 
 
 # --- Step 3: worked example -------------------------------------------------------
@@ -427,47 +411,29 @@ def _worked_example_hint(problem: Problem, skill: Skill, rng: random.Random) -> 
     example = _example_problem(problem, skill, rng)
     return Hint(
         "worked-example",
-        "Here's one I solved. Now you try yours the same way.",
+        msg("hint.example"),
         example=WorkedExample(example, _steps(example)),
     )
 
 
-_SHAPE_STEPS = {
-    0: ("This shape has no corners and no straight sides.", "A round shape is a circle."),
-    1: ("Count the corners: 1, 2, 3. It has 3 straight sides.", "3 sides: it's a triangle."),
-    2: (
-        "Count the corners: 1, 2, 3, 4. It has 4 straight sides.",
-        "All 4 sides are the same length, so it's a square.",
-    ),
-    3: (
-        "Count the corners: 1, 2, 3, 4. It has 4 straight sides.",
-        "2 sides are long and 2 are short, so it's a rectangle.",
-    ),
-}
+_SHAPE_STEPS = {s: names(f"hint.steps.name-shape.{s}") for s in range(4)}
 assert all(SHAPES[s] in steps[-1] for s, steps in _SHAPE_STEPS.items())
 
 
 def _count_sides_steps(p: Problem) -> tuple[str, ...]:
     shape, _, corners = p.operands
-    what = "corners" if corners else "straight sides"
     if shape == 0:
-        return ("A circle is round all the way.", f"It has 0 {what}.")
+        what = "hint.steps.circle-corners" if corners else "hint.steps.circle-sides"
+        return (msg("hint.steps.circle-round"), msg(what))
     counted = ", ".join(str(n) for n in range(1, SIDES[shape] + 1))
     return (
-        "Put your finger on one and count round: " + counted + ".",
-        "The next one is the first again, so stop.",
-        f"It has {SIDES[shape]} {what}.",
+        msg("hint.steps.count-round", counted=counted),
+        msg("hint.steps.stop-at-first"),
+        msg("hint.steps.has-corners" if corners else "hint.steps.has-sides", n=SIDES[shape]),
     )
 
 
-_RIDDLE_NAMES = (
-    "Round with no corners: a circle.",
-    "3 sides: a triangle.",
-    "4 sides, all the same length: a square.",
-    "4 sides, 2 long and 2 short: a rectangle.",
-    "5 sides: a pentagon.",
-    "6 sides: a hexagon.",
-)
+_RIDDLE_NAMES = names("hint.steps.riddle-names")
 assert all(SHAPES[s] in step for s, step in enumerate(_RIDDLE_NAMES))
 
 
@@ -498,23 +464,31 @@ def _steps(p: Problem) -> tuple[str, ...]:
             match _add_strategy(p):
                 case "count-on":
                     counted = ", ".join(str(n) for n in range(big + 1, big + small + 1))
-                    return (f"Start at {big}.", f"Count on {small}: {counted}.", _equals(p))
+                    return (
+                        msg("hint.steps.start-at", n=big),
+                        msg("hint.steps.count-on", n=small, counted=counted),
+                        _equals(p),
+                    )
                 case "make-10":
                     to_ten = 10 - big
                     return (
-                        f"{big} needs {to_ten} more to make 10.",
-                        f"Take {to_ten} from {small}. That leaves {small - to_ten}.",
+                        msg("hint.steps.needs-to-10", big=big, to_ten=to_ten),
+                        msg(
+                            "hint.steps.take-from", to_ten=to_ten, small=small, left=small - to_ten
+                        ),
                         f"10 + {small - to_ten} = {p.answer}.",
                         _equals(p),
                     )
                 case "tens":
                     tens = a // 10 + b // 10
-                    return (f"{a // 10} tens + {b // 10} tens = {tens} tens.", _equals(p))
+                    return (msg("hint.steps.tens-sum", a=a // 10, b=b // 10, tens=tens), _equals(p))
                 case "tens-and-ones":
                     tens, ones = a // 10 + b // 10, a % 10 + b % 10
                     return (
-                        f"Tens: {a // 10} + {b // 10} = {tens} tens. That's {tens * 10}.",
-                        f"Ones: {a % 10} + {b % 10} = {ones}.",
+                        msg(
+                            "hint.steps.tens-line", a=a // 10, b=b // 10, tens=tens, value=tens * 10
+                        ),
+                        msg("hint.steps.ones-line", a=a % 10, b=b % 10, ones=ones),
                         f"{tens * 10} + {ones} = {p.answer}.",
                         _equals(p),
                     )
@@ -522,9 +496,20 @@ def _steps(p: Problem) -> tuple[str, ...]:
                     ones = a % 10 + b % 10
                     tens = a // 10 + b // 10
                     return (
-                        f"Ones: {a % 10} + {b % 10} = {ones}. That's 1 ten and {ones - 10} ones.",
-                        f"Tens: {a // 10} + {b // 10} = {tens}, plus the new ten is {tens + 1}.",
-                        f"{tens + 1} tens and {ones - 10} ones is {p.answer}.",
+                        msg("hint.steps.new-ten", a=a % 10, b=b % 10, ones=ones, left=ones - 10),
+                        msg(
+                            "hint.steps.tens-plus-new",
+                            a=a // 10,
+                            b=b // 10,
+                            tens=tens,
+                            more=tens + 1,
+                        ),
+                        msg(
+                            "hint.steps.tens-and-ones-is",
+                            tens=tens + 1,
+                            ones=ones - 10,
+                            answer=p.answer,
+                        ),
                         _equals(p),
                     )
         case "subtract":
@@ -532,64 +517,100 @@ def _steps(p: Problem) -> tuple[str, ...]:
             match _subtract_strategy(p):
                 case "count-back":
                     counted = ", ".join(str(n) for n in range(a - 1, a - b - 1, -1))
-                    return (f"Start at {a}.", f"Count back {b}: {counted}.", _equals(p))
+                    return (
+                        msg("hint.steps.start-at", n=a),
+                        msg("hint.steps.count-back", n=b, counted=counted),
+                        _equals(p),
+                    )
                 case "back-through-10":
                     to_ten = a - 10
                     rest = b - to_ten
                     return (
-                        f"Take {to_ten} from {a} to get to 10.",
-                        f"We need to take {b} in all, so {rest} more to take.",
+                        msg("hint.steps.take-to-10", to_ten=to_ten, a=a),
+                        msg("hint.steps.take-in-all", b=b, rest=rest),
                         f"10 − {rest} = {p.answer}.",
                         _equals(p),
                     )
                 case "tens":
                     tens = a // 10 - b // 10
-                    return (f"{a // 10} tens − {b // 10} tens = {tens} tens.", _equals(p))
+                    return (
+                        msg("hint.steps.tens-minus", a=a // 10, b=b // 10, tens=tens),
+                        _equals(p),
+                    )
                 case "tens-and-ones":
                     tens, ones = a // 10 - b // 10, a % 10 - b % 10
                     return (
-                        f"Tens: {a // 10} − {b // 10} = {tens} tens. That's {tens * 10}.",
-                        f"Ones: {a % 10} − {b % 10} = {ones}.",
+                        msg(
+                            "hint.steps.tens-minus-line",
+                            a=a // 10,
+                            b=b // 10,
+                            tens=tens,
+                            value=tens * 10,
+                        ),
+                        msg("hint.steps.ones-minus-line", a=a % 10, b=b % 10, ones=ones),
                         f"{tens * 10} + {ones} = {p.answer}.",
                         _equals(p),
                     )
                 case _:
                     tens, ones = a // 10 - 1, a % 10 + 10
                     return (
-                        f"Only {a % 10} ones, and we need to take {b % 10}. Not enough!",
-                        f"Break 1 ten into 10 ones: {tens} tens and {ones} ones.",
-                        f"Ones: {ones} − {b % 10} = {ones - b % 10}.",
-                        f"Tens: {tens} − {b // 10} = {tens - b // 10}.",
-                        f"{tens - b // 10} tens and {ones - b % 10} ones is {p.answer}.",
+                        msg("hint.steps.not-enough", have=a % 10, need=b % 10),
+                        msg("hint.steps.break-ten", tens=tens, ones=ones),
+                        msg("hint.steps.ones-minus-line", a=ones, b=b % 10, ones=ones - b % 10),
+                        msg("hint.steps.tens-minus-plain", a=tens, b=b // 10, tens=tens - b // 10),
+                        msg(
+                            "hint.steps.tens-and-ones-is",
+                            tens=tens - b // 10,
+                            ones=ones - b % 10,
+                            answer=p.answer,
+                        ),
                         _equals(p),
                     )
         case "missing-addend":
             a, target = p.operands
             counted = ", ".join(str(n) for n in range(a + 1, target + 1))
             return (
-                f"Start at {a}.",
-                f"Count up to {target}: {counted}.",
-                f"That's {p.answer} jumps, so {a} + {p.answer} = {target}.",
+                msg("hint.steps.start-at", n=a),
+                msg("hint.steps.count-up-to", target=target, counted=counted),
+                msg("hint.steps.jumps-so", answer=p.answer, a=a, target=target),
             )
         case "count":
             n = p.operands[0]
             counted = ", ".join(str(i) for i in range(1, n + 1))
-            return (f"Touch each one and count: {counted}.", f"The last number is {n}.")
+            return (
+                msg("hint.steps.touch-count", counted=counted),
+                msg("hint.steps.last-number", n=n),
+            )
         case "number-after":
             n = p.operands[0]
-            return (f"Count up: {n}, {n + 1}.", f"So {n + 1} comes after {n}.")
+            return (
+                msg("hint.steps.count-up-pair", n=n, next=n + 1),
+                msg("hint.steps.comes-after", n=n, next=n + 1),
+            )
         case "number-before":
             n = p.operands[0]
-            return (f"Count back: {n}, {n - 1}.", f"So {n - 1} comes before {n}.")
+            return (
+                msg("hint.steps.count-back-pair", n=n, prev=n - 1),
+                msg("hint.steps.comes-before", n=n, prev=n - 1),
+            )
         case "count-tens":
             n = p.operands[0]
-            return (f"In {n}, the digit on the left is {n // 10}.", f"So {n} has {n // 10} tens.")
+            return (
+                msg("hint.steps.left-digit", n=n, digit=n // 10),
+                msg("hint.steps.has-tens", n=n, digit=n // 10),
+            )
         case "count-ones":
             n = p.operands[0]
-            return (f"In {n}, the digit on the right is {n % 10}.", f"So {n} has {n % 10} ones.")
+            return (
+                msg("hint.steps.right-digit", n=n, digit=n % 10),
+                msg("hint.steps.has-ones", n=n, digit=n % 10),
+            )
         case "compose-number":
             tens, ones = p.operands
-            return (f"{tens} tens is {tens * 10}.", f"{tens * 10} and {ones} ones is {p.answer}.")
+            return (
+                msg("hint.steps.tens-is", tens=tens, value=tens * 10),
+                msg("hint.steps.and-ones-is", value=tens * 10, ones=ones, answer=p.answer),
+            )
         case "count-money":
             return _money_steps(p)
         case "read-clock":
@@ -597,22 +618,21 @@ def _steps(p: Problem) -> tuple[str, ...]:
             match minute:
                 case 0:
                     return (
-                        "The long hand points to 12, so it's an o'clock time.",
-                        f"The short hand points to {hour}.",
-                        f"So it's {hour} o'clock.",
+                        msg("hint.steps.clock.oclock-long"),
+                        msg("hint.steps.clock.oclock-short", hour=hour),
+                        msg("hint.steps.clock.oclock-so", hour=hour),
                     )
                 case 15 | 30:
-                    name = "quarter past" if minute == 15 else "half past"
                     return (
-                        f"The long hand points to {minute // 5}, so it's {name}.",
-                        f"The short hand has just passed {hour}.",
-                        f"So it's {name} {hour}.",
+                        msg(f"hint.steps.clock.past-long-{minute}"),
+                        msg("hint.steps.clock.past-short", hour=hour),
+                        msg(f"hint.steps.clock.past-so-{minute}", hour=hour),
                     )
                 case _:
                     return (
-                        "The long hand points to 9, so it's quarter to.",
-                        f"The short hand is nearly at {p.answer}.",
-                        f"So it's quarter to {p.answer}.",
+                        msg("hint.steps.clock.to-long"),
+                        msg("hint.steps.clock.to-short", hour=p.answer),
+                        msg("hint.steps.clock.to-so", hour=p.answer),
                     )
         case "change":
             return _change_steps(p)
@@ -623,45 +643,57 @@ def _steps(p: Problem) -> tuple[str, ...]:
         case "count-lines":
             curved, total, ask = p.operands
             bent = bin(curved).count("1")
-            kind = "curved" if ask else "straight"
-            straight = total - bent
+            there = "hint.steps.there-curved" if ask else "hint.steps.there-straight"
             return (
-                "Look at each line. Does it bend, or is it straight?",
-                f"{bent} {'line bends' if bent == 1 else 'lines bend'} and "
-                f"{straight} {'is' if straight == 1 else 'are'} straight.",
-                f"There {'is 1' if p.answer == 1 else f'are {p.answer}'} {kind} "
-                f"line{'' if p.answer == 1 else 's'}.",
+                msg("hint.steps.lines-look"),
+                msg(
+                    "hint.steps.lines-both",
+                    bend=msg("hint.steps.lines-bend", count=bent),
+                    straight=msg("hint.steps.lines-straight", count=total - bent),
+                ),
+                msg(there, count=p.answer),
             )
         case "pattern":
             _, step, down, blank = p.operands
             a, b = _known_pair(p)
             before = pattern_terms(p)[blank - 1]
-            sign, way = ("−", "down") if down else ("+", "up")
+            sign = "−" if down else "+"
             return (
-                f"From {a} to {b} it goes {way} by {step}, every time.",
-                f"The number before the empty box is {before}.",
-                f"{before} {sign} {step} = {p.answer}. The missing number is {p.answer}.",
+                msg(
+                    "hint.steps.pattern-down" if down else "hint.steps.pattern-up",
+                    a=a,
+                    b=b,
+                    step=step,
+                ),
+                msg("hint.steps.pattern-before", before=before),
+                msg(
+                    "hint.steps.pattern-missing",
+                    sum=f"{before} {sign} {step} = {p.answer}",
+                    answer=p.answer,
+                ),
             )
         case "name-parts":
             _, parts, equal = p.operands
-            count = f"Count the parts: {', '.join(str(n) for n in range(1, parts + 1))}."
+            count = msg(
+                "hint.steps.count-parts", counted=", ".join(str(n) for n in range(1, parts + 1))
+            )
             if not equal:
-                return (count, "Some parts are bigger than others.", "So they are not equal parts.")
-            name = "halves" if parts == 2 else "quarters"
-            return (count, "They are all the same size.", f"{parts} equal parts are {name}.")
+                return (count, msg("hint.steps.parts-bigger"), msg("hint.steps.parts-not-equal"))
+            name = "hint.steps.parts-halves" if parts == 2 else "hint.steps.parts-quarters"
+            return (count, msg("hint.steps.parts-same"), msg(name))
         case "fraction-of":
             total, parts = p.operands
             half = total // 2
             if parts == 2:
                 return (
-                    f"Share {total} into 2 equal groups: {half} and {half}.",
-                    f"Check: {half} + {half} = {total}.",
-                    f"Half of {total} is {half}.",
+                    msg("hint.steps.share-2", total=total, half=half),
+                    msg("hint.steps.check-half", total=total, half=half),
+                    msg("hint.steps.half-is", total=total, half=half),
                 )
             return (
-                f"Half of {total} is {half}.",
-                f"Half of {half} is {half // 2}.",
-                f"One quarter of {total} is {half // 2}.",
+                msg("hint.steps.half-is", total=total, half=half),
+                msg("hint.steps.half-is", total=half, half=half // 2),
+                msg("hint.steps.quarter-is", total=total, quarter=half // 2),
             )
         case "count-sides":
             return _count_sides_steps(p)
@@ -670,12 +702,11 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return (SHAPE_CLUES[shape], _RIDDLE_NAMES[shape])
         case "day-after" | "day-before":
             day, answer = DAYS[p.operands[0]], answer_text(p)
-            if p.kind == "day-after":
-                return (
-                    f"Say the days in order: {day}, {answer}.",
-                    f"So {answer} comes after {day}.",
-                )
-            return (f"Say the days in order: {answer}, {day}.", f"So {answer} comes before {day}.")
+            first, second = (day, answer) if p.kind == "day-after" else (answer, day)
+            return (
+                msg("hint.steps.days-order", first=first, second=second),
+                msg(f"hint.steps.{p.kind}", answer=answer, day=day),
+            )
     return (_equals(p),)
 
 
@@ -686,17 +717,18 @@ def _money_word(value: int) -> str:
 def _money_steps(p: Problem) -> tuple[str, ...]:
     """Start with the biggest, then count on each value in turn: "Count on 2 KSh 1 coins: 16, 17."""
     first, *rest = sorted(p.operands, reverse=True)
-    steps, total = [f"Start with the biggest {_money_word(first)}: KSh {first}."], first
+    steps, total = [msg(f"hint.steps.money-first-{_money_word(first)}", value=first)], first
     for value in sorted(set(rest), reverse=True):
         n = rest.count(value)
         totals = [total + value * i for i in range(1, n + 1)]
         total = totals[-1]
         if n == 1:
-            steps.append(f"Count on KSh {value}: that makes KSh {total}.")
+            steps.append(msg("hint.steps.money-on-one", value=value, total=total))
         else:
             counted = ", ".join(str(t) for t in totals)
-            steps.append(f"Count on {n} KSh {value} {_money_word(value)}s: {counted}.")
-    return (*steps, f"So there are {p.answer} shillings altogether.")
+            key = f"hint.steps.money-on-{_money_word(value)}s"
+            steps.append(msg(key, n=n, value=value, counted=counted))
+    return (*steps, msg("hint.steps.money-so", answer=p.answer))
 
 
 def _change_stops(price: int, paid: int) -> list[int]:
@@ -709,11 +741,14 @@ def _change_steps(p: Problem) -> tuple[str, ...]:
     price, paid = p.operands
     stops = _change_stops(price, paid)
     jumps = [b - a for a, b in zip(stops, stops[1:], strict=False)]
-    steps = [f"Start at KSh {price}."]
-    steps += [f"Count up {j} to KSh {to}." for j, to in zip(jumps, stops[1:], strict=True)]
+    steps = [msg("hint.steps.price-start", price=price)]
+    steps += [
+        msg("hint.steps.count-up-ksh", jump=j, to=to)
+        for j, to in zip(jumps, stops[1:], strict=True)
+    ]
     if len(jumps) > 1:
         steps.append(f"{' + '.join(map(str, jumps))} = {p.answer}.")
-    return (*steps, f"So the change is KSh {p.answer}.")
+    return (*steps, msg("hint.steps.change-so", answer=p.answer))
 
 
 def _duration_stops(start: int, end: int) -> list[int]:
@@ -722,23 +757,24 @@ def _duration_stops(start: int, end: int) -> list[int]:
 
 
 def _hours(n: int) -> str:
-    return f"{n} hour" if n == 1 else f"{n} hours"
+    return msg("hint.steps.hours", count=n)
 
 
 def _duration_steps(p: Problem) -> tuple[str, ...]:
     stops = _duration_stops(*p.operands)
     jumps = [(b - a) % 12 for a, b in zip(stops, stops[1:], strict=False)]
-    steps = [f"Start at {stops[0]} o'clock."]
+    steps = [msg("hint.steps.hours-start", start=stops[0])]
     steps += [
-        f"Count on {_hours(j)} to {to} o'clock." for j, to in zip(jumps, stops[1:], strict=True)
+        msg("hint.steps.hours-on", hours=_hours(j), to=to)
+        for j, to in zip(jumps, stops[1:], strict=True)
     ]
     if len(jumps) > 1:
         steps.append(f"{' + '.join(map(str, jumps))} = {p.answer}.")
-    return (*steps, f"So it's {_hours(p.answer)}.")
+    return (*steps, msg("hint.steps.hours-so", hours=_hours(p.answer)))
 
 
 def _equals(p: Problem) -> str:
-    return f"So {p.question.replace('?', str(p.answer))}."
+    return msg("hint.steps.so", sum=p.question.replace("?", str(p.answer)))
 
 
 def _known_pair(p: Problem) -> tuple[int, int]:
