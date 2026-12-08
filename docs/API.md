@@ -52,7 +52,7 @@ A new problem for a skill. Returns `201`.
 curl -X POST http://localhost:8000/api/lesson/problems \
   -H "Content-Type: application/json" -d '{"skill_id": "add-within-100-with-regrouping", "learner_id": 1}'
 ```
-`learner_id` is optional. Without it, the problem is anonymous practice.
+`learner_id` is optional: the learner's `public_id` (or, deprecated, their integer `id`). Without it, the problem is anonymous practice.
 ```json
 { "id": "4f70c7f0c8c4fe84", "skill_id": "add-within-100-with-regrouping",
   "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "choices": [], "story": false,
@@ -133,13 +133,19 @@ Create a learner. Returns `201`.
 { "nickname": "Simba", "avatar": "lion", "class_id": 1 }
 ```
 ```json
-{ "id": 1, "nickname": "Simba", "avatar": "lion", "created_at": "2026-11-26T11:57:25+00:00", "class_id": 1 }
+{ "id": 1, "nickname": "Simba", "avatar": "lion", "created_at": "2026-11-26T11:57:25+00:00", "class_id": 1,
+  "public_id": "1b4e28ba-2fa1-41d2-883f-0016d3cca427", "learner_code": "K7MQ2D" }
 ```
-- `nickname`: **a nickname, never a real full name.** 1–20 letters (any language), with single spaces, hyphens or apostrophes between words. Digits and symbols aren't allowed, so phone numbers and email addresses can't be used. Must be unique on the device, ignoring case.
+- `public_id`: a random UUID that never changes and is safe to use between devices. **Use it wherever a route says `{id}`.**
+- `id` (deprecated): the integer id. Routes still accept it for one more release (until v0.20), then only `public_id`. Integer ids differ between devices, so they can't be synced.
+- `learner_code`: 6 letters and digits, without look-alikes (no 0/O or 1/I/L), unique on the hub. For signing in on another device later (home practice); random, so it says nothing about the child.
+- `nickname`: **a nickname, never a real full name.** 1–20 letters (any language), with single spaces, hyphens or apostrophes between words. Digits and symbols aren't allowed, so phone numbers and email addresses can't be used. Must be unique in the learner's class, ignoring case: two classes can each have an Amina.
 - `avatar` (optional): one of `lion`, `elephant`, `giraffe`, `zebra`, `cheetah`, `rhino`, `hippo`, `monkey`.
 - `class_id` (optional): the learner's [class](#classes). Unset puts them in the first class.
 
-Errors: `404` if the class doesn't exist, `409` if the nickname is taken, `422` for an invalid nickname or avatar.
+Errors: `404` if the class doesn't exist, `409` if the nickname is taken in that class, `422` for an invalid nickname or avatar.
+
+In the routes below, `{id}` is the learner's `public_id` (or, deprecated, the integer `id`). An unknown `public_id` is `404`.
 
 ### `GET /api/learners` and `GET /api/learners/{id}`
 List all learners (by nickname), or get one. `?class_id=1` lists only that class.

@@ -7,7 +7,9 @@ See docs/CHILD_SAFETY.md.
 
 from __future__ import annotations
 
+import secrets
 import sqlite3
+import uuid
 from dataclasses import dataclass
 
 from services.db import Database, now
@@ -41,6 +43,14 @@ RECENT_MISTAKES_SQL = f"""
 AVATARS = ("lion", "elephant", "giraffe", "zebra", "cheetah", "rhino", "hippo", "monkey")
 
 
+# Learner codes leave out look-alikes (0/O, 1/I/L), so they're easy to read and type.
+CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def new_learner_code() -> str:
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+
+
 class NicknameTakenError(Exception):
     pass
 
@@ -52,6 +62,8 @@ class Learner:
     avatar: str | None
     created_at: str
     class_id: int
+    public_id: str  # UUID4: the id to use between devices (integer ids are per hub)
+    learner_code: str  # shortcut: unique per hub, which is per school while a hub has one
 
 
 @dataclass(frozen=True)
@@ -72,19 +84,24 @@ class LearnerStore:
     ) -> Learner:
         """Add a learner to the class (the first class when none is given, as before
         classes existed). The caller checks that the class exists."""
-        created_at = now()
+        created_at, public_id = now(), str(uuid.uuid4())
         with self._db.connect() as conn:
             if class_id is None:
                 class_id = conn.execute("SELECT MIN(id) FROM classes").fetchone()[0]
-            try:
-                cur = conn.execute(
-                    """INSERT INTO learners (nickname, avatar, created_at, class_id)
-                       VALUES (?, ?, ?, ?)""",
-                    (nickname, avatar, created_at, class_id),
-                )
-            except sqlite3.IntegrityError as e:
-                raise NicknameTakenError(nickname) from e
-        return Learner(cur.lastrowid, nickname, avatar, created_at, class_id)
+            while True:
+                code = new_learner_code()
+                try:
+                    cur = conn.execute(
+                        """INSERT INTO learners
+                           (nickname, avatar, created_at, class_id, public_id, learner_code)
+                           VALUES (?, ?, ?, ?, ?, ?)""",
+                        (nickname, avatar, created_at, class_id, public_id, code),
+                    )
+                    break
+                except sqlite3.IntegrityError as e:
+                    if "learner_code" not in str(e):  # a code clash: try another code
+                        raise NicknameTakenError(nickname) from e
+        return Learner(cur.lastrowid, nickname, avatar, created_at, class_id, public_id, code)
 
     def list(self, class_id: int | None = None) -> list[Learner]:
         """Every learner, or only those in one class."""
@@ -96,9 +113,13 @@ class LearnerStore:
             )
             return [_learner(r) for r in rows]
 
-    def get(self, learner_id: int) -> Learner | None:
+    def get(self, learner_id: int | uuid.UUID | str) -> Learner | None:
+        """By integer id (deprecated for clients) or public_id."""
+        column = "id" if isinstance(learner_id, int) else "public_id"
         with self._db.connect() as conn:
-            row = conn.execute("SELECT * FROM learners WHERE id = ?", (learner_id,)).fetchone()
+            row = conn.execute(
+                f"SELECT * FROM learners WHERE {column} = ?", (str(learner_id),)
+            ).fetchone()
         return _learner(row) if row else None
 
     def delete(self, learner_id: int) -> bool:
@@ -152,4 +173,4 @@ class LearnerStore:
 
 
 def _learner(row: sqlite3.Row) -> Learner:
-    return Learner(row["id"], row["nickname"], row["avatar"], row["created_at"], row["class_id"])
+    return Learner(*(row[k] for k in Learner.__dataclass_fields__))

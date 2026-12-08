@@ -127,7 +127,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** single-class installs look exactly as before; a hub with two classes shows each class's learners and overview separately.
 - **Tests:** migration; API; picker with one vs several classes.
 
-### [ ] PR-05 Stable learner IDs (M)
+### [x] PR-05 Stable learner IDs (M)
 
 - **Depends on:** PR-04. **Branch:** `feat/pr-05-learner-uuid`
 - **Why:** integer ids and globally unique nicknames block multi-device sync.

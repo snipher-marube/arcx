@@ -8,7 +8,7 @@ vi.mock('../lib/api.js', async (importOriginal) => ({
   api: { path: vi.fn() },
 }))
 
-const LEARNER = { id: 1, nickname: 'Amani', avatar: 'zebra' }
+const LEARNER = { id: 1, public_id: '4f6c1c2e-0000-4000-8000-000000000001', nickname: 'Amani', avatar: 'zebra' }
 const s = (id, grade, status, substrand = 'addition') => ({ id, name: id, grade, substrand, status })
 
 async function show(path) {
@@ -26,7 +26,7 @@ describe('SkillPath', () => {
       skills: [s('a', 1, 'mastered'), s('b', 1, 'practising'), s('c', 2, 'not-started', 'shapes')],
       working_on: 'b',
     })
-    expect(api.path).toHaveBeenCalledWith(1)
+    expect(api.path).toHaveBeenCalledWith(LEARNER.public_id)
     expect(w.findAll('h2').map((h) => h.text())).toEqual(['Grade 1', 'Grade 2'])
     const stones = w.findAll('.stone')
     expect(stones.map((li) => li.find('.mark').text())).toEqual(['⭐', '🦓', ''])

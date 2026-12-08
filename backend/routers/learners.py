@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from config import settings
 from dependencies import (
     ClassStoreDep,
+    LearnerId,
     LearnerStoreDep,
     PlacementStoreDep,
     SkillMapDep,
@@ -75,6 +76,8 @@ class LearnerOut(BaseModel):
     avatar: str | None
     created_at: str
     class_id: int
+    public_id: str = Field(description="Use this id in requests; `id` is deprecated")
+    learner_code: str = Field(description="6 characters, for signing in on another device")
 
 
 MASTERY_RULE = (
@@ -266,12 +269,12 @@ def list_learners(store: LearnerStoreDep, class_id: int | None = None) -> list[L
 
 
 @router.get("/{learner_id}", response_model=LearnerOut)
-def get_learner(learner_id: int, store: LearnerStoreDep) -> LearnerOut:
+def get_learner(learner_id: LearnerId, store: LearnerStoreDep) -> LearnerOut:
     return _out(_get_or_404(store, learner_id))
 
 
 @router.get("/{learner_id}/progress", response_model=list[SkillProgressOut])
-def get_progress(learner_id: int, store: LearnerStoreDep) -> list[SkillProgressOut]:
+def get_progress(learner_id: LearnerId, store: LearnerStoreDep) -> list[SkillProgressOut]:
     """Totals and mastery for each skill practised, most recent first."""
     _get_or_404(store, learner_id)
     mastery = _mastery(store, learner_id)
@@ -295,7 +298,7 @@ def get_progress(learner_id: int, store: LearnerStoreDep) -> list[SkillProgressO
 
 @router.get("/{learner_id}/next-skill", response_model=NextSkillOut)
 def get_next_skill(
-    learner_id: int,
+    learner_id: LearnerId,
     store: LearnerStoreDep,
     placements: PlacementStoreDep,
     skill_map: SkillMapDep,
@@ -325,7 +328,7 @@ def get_next_skill(
 
 @router.get("/{learner_id}/path", response_model=PathOut)
 def get_path(
-    learner_id: int,
+    learner_id: LearnerId,
     store: LearnerStoreDep,
     placements: PlacementStoreDep,
     skill_map: SkillMapDep,
@@ -355,7 +358,7 @@ def get_path(
 
 @router.get("/{learner_id}/reviews", response_model=list[ReviewOut])
 def get_reviews(
-    learner_id: int,
+    learner_id: LearnerId,
     store: LearnerStoreDep,
     placements: PlacementStoreDep,
     skill_map: SkillMapDep,
@@ -377,7 +380,7 @@ def get_reviews(
 
 
 @router.delete("/{learner_id}/progress", status_code=204, dependencies=[Depends(require_grown_up)])
-def reset_progress(learner_id: int, store: LearnerStoreDep) -> Response:
+def reset_progress(learner_id: LearnerId, store: LearnerStoreDep) -> Response:
     """Delete all of a learner's problems, answers and placement checks, but keep the learner."""
     _get_or_404(store, learner_id)
     store.reset_progress(learner_id)
@@ -385,7 +388,7 @@ def reset_progress(learner_id: int, store: LearnerStoreDep) -> Response:
 
 
 @router.delete("/{learner_id}", status_code=204, dependencies=[Depends(require_grown_up)])
-def delete_learner(learner_id: int, store: LearnerStoreDep) -> Response:
+def delete_learner(learner_id: LearnerId, store: LearnerStoreDep) -> Response:
     """Delete a learner and everything stored about them."""
     if not store.delete(learner_id):
         raise HTTPException(404, "Learner not found")

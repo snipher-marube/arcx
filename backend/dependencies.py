@@ -2,8 +2,9 @@
 
 from functools import lru_cache
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, Header, HTTPException, Path
 
 from config import settings
 from services import hub_pin
@@ -69,3 +70,21 @@ ClassStoreDep = Annotated[ClassStore, Depends(get_class_store)]
 PlacementStoreDep = Annotated[PlacementStore, Depends(get_placement_store)]
 StoryStoreDep = Annotated[StoryStore, Depends(get_story_store)]
 FeedbackStoreDep = Annotated[FeedbackStore, Depends(get_feedback_store)]
+
+
+def learner_pk(
+    learner_id: Annotated[
+        int | UUID, Path(description="The learner's public_id, or (deprecated) integer id")
+    ],
+    store: LearnerStoreDep,
+) -> int:
+    """The learner's integer id, from either form. Routes 404 unknown integer ids."""
+    if isinstance(learner_id, int):
+        return learner_id
+    learner = store.get(learner_id)
+    if learner is None:
+        raise HTTPException(404, "Learner not found")
+    return learner.id
+
+
+LearnerId = Annotated[int, Depends(learner_pk)]

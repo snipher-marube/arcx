@@ -8,7 +8,7 @@ vi.mock('../lib/api.js', async (importOriginal) => ({
   api: { startPlacement: vi.fn(), answerPlacement: vi.fn() },
 }))
 
-const LEARNER = { id: 3, nickname: 'Zawadi', avatar: 'hippo' }
+const LEARNER = { id: 3, public_id: '4f6c1c2e-0000-4000-8000-000000000003', nickname: 'Zawadi', avatar: 'hippo' }
 const step = (n, message = '') => ({
   placement_id: 9,
   finished: false,
@@ -61,7 +61,7 @@ describe('PlacementView', () => {
 
     await button(w, "Let's start").trigger('click')
     await flushPromises()
-    expect(api.startPlacement).toHaveBeenCalledWith(3)
+    expect(api.startPlacement).toHaveBeenCalledWith(LEARNER.public_id)
     expect(w.find('h1.question').text()).toBe('1 + ? = 10')
     expect(w.find('.count').text()).toContain('Question 1')
     expect(w.findAll('.dot')).toHaveLength(12)
