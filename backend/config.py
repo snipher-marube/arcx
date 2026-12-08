@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     ARCX_UPDATE_CHECK: bool = True
     # Time zone for counting "different days" in the mastery rule.
     TIMEZONE: str = "Africa/Nairobi"
+    # Grown-ups PIN (4-8 digits). When set, class progress, deleting learners,
+    # re-running placement and installing updates ask for it first. Unset = no PIN.
+    # Needed before other devices may connect (hub mode). See services/hub_pin.py.
+    ARCX_ADMIN_PIN: str | None = Field(default=None, pattern=r"^\d{4,8}$")
 
     @field_validator("TIMEZONE")
     @classmethod

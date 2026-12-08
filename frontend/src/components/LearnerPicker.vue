@@ -2,8 +2,9 @@
 // Choose who is learning, or add a new learner (nickname + animal picture).
 // Nicknames only, never real names. See docs/CHILD_SAFETY.md.
 import { computed, onMounted, ref } from 'vue'
-import { AVATARS, api } from '../lib/api.js'
+import { AVATARS, api, grownUps } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
+import PinPad from './PinPad.vue'
 import UpdateNotice from './UpdateNotice.vue'
 
 const emit = defineEmits(['chosen', 'check-level', 'class-progress', 'teach', 'timer'])
@@ -17,6 +18,17 @@ const formError = ref('')
 const saving = ref(false)
 // A newer version, if the installed app found one (see backend/services/updates.py).
 const updateStatus = ref(null)
+// True while the hub has a grown-ups PIN and this tab hasn't typed it yet.
+const locked = ref(false)
+
+async function loadHub() {
+  try {
+    const hub = await api.hubStatus()
+    locked.value = Boolean(hub?.pin_required) && !grownUps.token
+  } catch {
+    locked.value = false // the server still refuses grown-up requests without the PIN
+  }
+}
 
 // Never in the way: without an answer, nothing is shown.
 async function loadUpdate() {
@@ -65,6 +77,7 @@ async function add(event) {
 onMounted(() => {
   load()
   loadUpdate()
+  loadHub()
 })
 </script>
 
@@ -109,42 +122,45 @@ onMounted(() => {
       <summary>
         For teachers and parents<span v-if="updateStatus" class="update-flag"> · update available</span>
       </summary>
-      <UpdateNotice v-if="updateStatus" :status="updateStatus" />
-      <!-- Read aloud hides itself without an on-device voice: say why, and how to fix it. -->
-      <div v-if="!speechAvailable" class="no-voice">
-        <p><strong>Read aloud is off:</strong> this browser has no English voice on this computer.</p>
-        <p>
-          Windows: Settings → Time &amp; language → Speech → Add voices (English).
-          Linux: install the voices with
-          <code>sudo apt install speech-dispatcher-espeak-ng</code>, then open ARC<sub>x</sub> from
-          the app menu. Read aloud doesn't work in Snap or Flatpak browsers.
-        </p>
-      </div>
-      <button type="button" class="primary" @click="emit('teach')">
-        <span aria-hidden="true">🧑‍🏫</span> Teach the class
-      </button>
-      <button type="button" @click="emit('timer')">
-        <span aria-hidden="true">⏱️</span> Station timer
-      </button>
-      <template v-if="learners.length">
-        <button type="button" class="primary" @click="emit('class-progress')">
-          See class progress
+      <PinPad v-if="locked" @unlocked="locked = false" />
+      <template v-else>
+        <UpdateNotice v-if="updateStatus" :status="updateStatus" />
+        <!-- Read aloud hides itself without an on-device voice: say why, and how to fix it. -->
+        <div v-if="!speechAvailable" class="no-voice">
+          <p><strong>Read aloud is off:</strong> this browser has no English voice on this computer.</p>
+          <p>
+            Windows: Settings → Time &amp; language → Speech → Add voices (English).
+            Linux: install the voices with
+            <code>sudo apt install speech-dispatcher-espeak-ng</code>, then open ARC<sub>x</sub> from
+            the app menu. Read aloud doesn't work in Snap or Flatpak browsers.
+          </p>
+        </div>
+        <button type="button" class="primary" @click="emit('teach')">
+          <span aria-hidden="true">🧑‍🏫</span> Teach the class
         </button>
-        <p class="hint">
-          Run the placement check again to find where a learner should start. The new result
-          replaces the old one.
-        </p>
-        <ul>
-          <li v-for="learner in learners" :key="learner.id">
-            <span>
-              <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
-              {{ learner.nickname }}
-            </span>
-            <button type="button" @click="emit('check-level', learner)">
-              Check level<span class="visually-hidden"> for {{ learner.nickname }}</span>
-            </button>
-          </li>
-        </ul>
+        <button type="button" @click="emit('timer')">
+          <span aria-hidden="true">⏱️</span> Station timer
+        </button>
+        <template v-if="learners.length">
+          <button type="button" class="primary" @click="emit('class-progress')">
+            See class progress
+          </button>
+          <p class="hint">
+            Run the placement check again to find where a learner should start. The new result
+            replaces the old one.
+          </p>
+          <ul>
+            <li v-for="learner in learners" :key="learner.id">
+              <span>
+                <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
+                {{ learner.nickname }}
+              </span>
+              <button type="button" @click="emit('check-level', learner)">
+                Check level<span class="visually-hidden"> for {{ learner.nickname }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
       </template>
     </details>
 

@@ -10,11 +10,11 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from config import settings
-from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep
+from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep, require_grown_up
 from services import review
 from services.learners import AVATARS, Learner, LearnerStore, NicknameTakenError
 from services.mastery import (
@@ -358,7 +358,7 @@ def get_reviews(
     ]
 
 
-@router.delete("/{learner_id}/progress", status_code=204)
+@router.delete("/{learner_id}/progress", status_code=204, dependencies=[Depends(require_grown_up)])
 def reset_progress(learner_id: int, store: LearnerStoreDep) -> Response:
     """Delete all of a learner's problems, answers and placement checks, but keep the learner."""
     _get_or_404(store, learner_id)
@@ -366,7 +366,7 @@ def reset_progress(learner_id: int, store: LearnerStoreDep) -> Response:
     return Response(status_code=204)
 
 
-@router.delete("/{learner_id}", status_code=204)
+@router.delete("/{learner_id}", status_code=204, dependencies=[Depends(require_grown_up)])
 def delete_learner(learner_id: int, store: LearnerStoreDep) -> Response:
     """Delete a learner and everything stored about them."""
     if not store.delete(learner_id):

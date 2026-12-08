@@ -9,17 +9,33 @@ export class ApiError extends Error {
   }
 }
 
+// The grown-ups token from unlockHub, kept until the browser tab closes.
+const TOKEN_KEY = 'arcx-grown-ups-token'
+export const grownUps = {
+  get token() {
+    return sessionStorage.getItem(TOKEN_KEY)
+  },
+  set token(value) {
+    if (value) sessionStorage.setItem(TOKEN_KEY, value)
+    else sessionStorage.removeItem(TOKEN_KEY)
+  },
+}
+
 async function request(method, path, body) {
+  const headers = body === undefined ? {} : { 'Content-Type': 'application/json' }
+  if (grownUps.token) headers.Authorization = `Bearer ${grownUps.token}`
   let res
   try {
     res = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, "Can't reach the tutor. Is the backend running?")
   }
+  // The token expired or the hub restarted: ask for the PIN again next time.
+  if (res.status === 401) grownUps.token = null
   if (res.status === 204) return null
   const data = await res.json().catch(() => null)
   if (!res.ok) throw new ApiError(res.status, data?.detail)
@@ -28,6 +44,10 @@ async function request(method, path, body) {
 
 export const api = {
   listLearners: () => request('GET', '/learners'),
+  hubStatus: () => request('GET', '/hub'),
+  unlockHub: async (pin) => {
+    grownUps.token = (await request('POST', '/hub/unlock', { pin })).token
+  },
   createLearner: (nickname, avatar) => request('POST', '/learners', { nickname, avatar }),
   nextSkill: (learnerId) => request('GET', `/learners/${learnerId}/next-skill`),
   newProblem: (skillId, learnerId) =>

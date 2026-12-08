@@ -3,9 +3,10 @@
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Header, HTTPException
 
 from config import settings
+from services import hub_pin
 from services.db import Database
 from services.feedback_store import FeedbackStore
 from services.learners import LearnerStore
@@ -45,6 +46,15 @@ def get_feedback_store(db: Annotated[Database, Depends(get_db)]) -> FeedbackStor
 
 def get_story_store(db: Annotated[Database, Depends(get_db)]) -> StoryStore:
     return StoryStore(db)
+
+
+def require_grown_up(authorization: Annotated[str | None, Header()] = None) -> None:
+    """When a grown-ups PIN is set, require the token from POST /api/hub/unlock."""
+    if settings.ARCX_ADMIN_PIN is None:
+        return
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not hub_pin.token_valid(token):
+        raise HTTPException(401, "Ask a teacher or parent to type the grown-ups PIN.")
 
 
 SkillMapDep = Annotated[SkillMap, Depends(get_skill_map)]

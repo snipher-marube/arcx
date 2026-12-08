@@ -10,17 +10,19 @@ from __future__ import annotations
 
 from collections import Counter
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep
+from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep, require_grown_up
 from routers.learners import MASTERY_RULE, CheckedBy, statuses_and_checks
 from services.answer_checker import MISCONCEPTIONS
 from services.learners import LearnerStore
 from services.mastery import Status, next_skill
 from services.problems import has_generator
 
-router = APIRouter(prefix="/api/overview", tags=["overview"])
+router = APIRouter(
+    prefix="/api/overview", tags=["overview"], dependencies=[Depends(require_grown_up)]
+)
 
 
 class SkillOut(BaseModel):
