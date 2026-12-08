@@ -68,6 +68,15 @@ beforeEach(() => {
 })
 
 describe('ClassView', () => {
+  it('shows one class when opened for it, and every learner otherwise', async () => {
+    await view()
+    expect(api.overview).toHaveBeenLastCalledWith(null)
+    const w = mount(ClassView, { props: { schoolClass: { id: 2, name: 'Grade 2' } } })
+    await flushPromises()
+    expect(api.overview).toHaveBeenLastCalledWith(2)
+    expect(w.find('h1').text()).toBe('Class progress: Grade 2')
+  })
+
   it('shows the suggested groups, in order, with their learners', async () => {
     const w = await view()
     const groups = w.findAll('.group')

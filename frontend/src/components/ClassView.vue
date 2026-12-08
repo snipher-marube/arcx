@@ -9,6 +9,8 @@ import { lastPractised } from '../lib/dates.js'
 
 // teach: { skillId, worksheet } opens Teach the class on a group's skill.
 const emit = defineEmits(['back', 'teach'])
+// The class to show, when the hub has several; null shows every learner.
+const props = defineProps({ schoolClass: { type: Object, default: null } })
 
 const overview = ref(null)
 const error = ref('')
@@ -44,7 +46,7 @@ function checkedSummary(learner) {
 async function load() {
   error.value = ''
   try {
-    overview.value = await api.overview()
+    overview.value = await api.overview(props.schoolClass?.id ?? null)
   } catch (e) {
     error.value = e.message
   }
@@ -58,7 +60,7 @@ onMounted(load)
 <template>
   <section class="class-view">
     <header class="top">
-      <h1>Class progress</h1>
+      <h1>Class progress<template v-if="schoolClass">: {{ schoolClass.name }}</template></h1>
       <button type="button" @click="emit('back')">← Back</button>
     </header>
 

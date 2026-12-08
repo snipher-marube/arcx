@@ -14,7 +14,13 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from config import settings
-from dependencies import LearnerStoreDep, PlacementStoreDep, SkillMapDep, require_grown_up
+from dependencies import (
+    ClassStoreDep,
+    LearnerStoreDep,
+    PlacementStoreDep,
+    SkillMapDep,
+    require_grown_up,
+)
 from services import review
 from services.learners import AVATARS, Learner, LearnerStore, NicknameTakenError
 from services.mastery import (
@@ -58,6 +64,9 @@ class NewLearnerIn(BaseModel):
         examples=["Simba"],
     )
     avatar: Avatar | None = Field(default=None, description=f"One of: {', '.join(AVATARS)}")
+    class_id: int | None = Field(
+        default=None, description="The learner's class; the first one if unset"
+    )
 
 
 class LearnerOut(BaseModel):
@@ -65,6 +74,7 @@ class LearnerOut(BaseModel):
     nickname: str
     avatar: str | None
     created_at: str
+    class_id: int
 
 
 MASTERY_RULE = (
@@ -233,18 +243,26 @@ def _get_or_404(store: LearnerStore, learner_id: int) -> Learner:
     "",
     response_model=LearnerOut,
     status_code=201,
-    responses={409: {"description": "That nickname is already used on this device"}},
+    responses={
+        404: {"description": "Class not found"},
+        409: {"description": "That nickname is already used on this device"},
+    },
 )
-def create_learner(body: NewLearnerIn, store: LearnerStoreDep) -> LearnerOut:
+def create_learner(
+    body: NewLearnerIn, store: LearnerStoreDep, classes: ClassStoreDep
+) -> LearnerOut:
+    if body.class_id is not None and classes.get(body.class_id) is None:
+        raise HTTPException(404, "Class not found")
     try:
-        return _out(store.create(body.nickname, body.avatar))
+        return _out(store.create(body.nickname, body.avatar, body.class_id))
     except NicknameTakenError:
         raise HTTPException(409, "That nickname is already used. Try another one.") from None
 
 
 @router.get("", response_model=list[LearnerOut])
-def list_learners(store: LearnerStoreDep) -> list[LearnerOut]:
-    return [_out(learner) for learner in store.list()]
+def list_learners(store: LearnerStoreDep, class_id: int | None = None) -> list[LearnerOut]:
+    """Every learner, or only those in `class_id`."""
+    return [_out(learner) for learner in store.list(class_id)]
 
 
 @router.get("/{learner_id}", response_model=LearnerOut)

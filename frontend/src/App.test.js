@@ -14,7 +14,7 @@ const stubs = {
   },
   PlacementView: { template: '<div class="placement" />', emits: ['done', 'change-learner'] },
   LessonView: { template: '<div class="lesson" />', emits: ['change-learner'] },
-  ClassView: { template: '<div class="class" />', emits: ['back', 'teach'] },
+  ClassView: { template: '<div class="class" />', props: ['schoolClass'], emits: ['back', 'teach'] },
   TeachView: { template: '<div class="teach" />', props: ['start'], emits: ['back'] },
   StationTimer: { template: '<div class="timer" />', emits: ['back'] },
 }
@@ -62,6 +62,13 @@ describe('App screens', () => {
     await flushPromises()
     expect(screen(w)).toBe('picker')
     expect(w.find('[role="alert"]').text()).toBe("Can't reach the tutor.")
+  })
+
+  it('opens class progress for the class chosen on the learner screen', async () => {
+    const w = app()
+    w.findComponent(stubs.LearnerPicker).vm.$emit('class-progress', { id: 2, name: 'Grade 2' })
+    await flushPromises()
+    expect(w.findComponent(stubs.ClassView).props('schoolClass')).toEqual({ id: 2, name: 'Grade 2' })
   })
 
   it('teaches a class group, then goes back to the class view', async () => {

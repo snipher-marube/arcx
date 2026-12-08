@@ -120,7 +120,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** a version-6 database from v0.18.0 upgrades with no data loss; a fresh database ends at the latest version; a failing migration leaves the database unchanged.
 - **Tests:** fixture database at version 6 (built by the test, not committed real data); idempotency; rollback on failure.
 
-### [ ] PR-04 Schools and classes (M)
+### [x] PR-04 Schools and classes (M)
 
 - **Depends on:** PR-03. **Branch:** `feat/pr-04-schools-classes`
 - **Scope:** migration adds `schools(id, code, name)` and `classes(id, school_id, code, grade, year, name)`; on upgrade, create one default school and class and attach all learners. `learners` gains `class_id`. CRUD API `/api/classes` (protected by PR-02 when a PIN is set). Learner picker filters by class when more than one class exists. Class view scoped to a class.

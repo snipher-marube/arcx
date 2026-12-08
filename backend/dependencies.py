@@ -7,6 +7,7 @@ from fastapi import Depends, Header, HTTPException
 
 from config import settings
 from services import hub_pin
+from services.classes import ClassStore
 from services.db import Database
 from services.feedback_store import FeedbackStore
 from services.learners import LearnerStore
@@ -36,6 +37,10 @@ def get_learner_store(db: Annotated[Database, Depends(get_db)]) -> LearnerStore:
     return LearnerStore(db)
 
 
+def get_class_store(db: Annotated[Database, Depends(get_db)]) -> ClassStore:
+    return ClassStore(db)
+
+
 def get_placement_store(db: Annotated[Database, Depends(get_db)]) -> PlacementStore:
     return PlacementStore(db)
 
@@ -60,6 +65,7 @@ def require_grown_up(authorization: Annotated[str | None, Header()] = None) -> N
 SkillMapDep = Annotated[SkillMap, Depends(get_skill_map)]
 ProblemStoreDep = Annotated[ProblemStore, Depends(get_problem_store)]
 LearnerStoreDep = Annotated[LearnerStore, Depends(get_learner_store)]
+ClassStoreDep = Annotated[ClassStore, Depends(get_class_store)]
 PlacementStoreDep = Annotated[PlacementStore, Depends(get_placement_store)]
 StoryStoreDep = Annotated[StoryStore, Depends(get_story_store)]
 FeedbackStoreDep = Annotated[FeedbackStore, Depends(get_feedback_store)]

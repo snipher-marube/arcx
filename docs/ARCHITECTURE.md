@@ -71,6 +71,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `routers/learners.py` | HTTP layer for learners: `/api/learners/*` (create, list, progress, next skill, reviews, reset, delete) |
 | `routers/overview.py` | HTTP layer for the class overview: `/api/overview`, every learner's progress, recurring mistakes and suggested groups for teachers and parents |
 | `routers/placement.py` | HTTP layer for the placement check: start, answer, latest result |
+| `routers/classes.py` | HTTP layer for classes: `/api/classes` (list open; add, rename and delete behind the grown-ups PIN) |
 | `routers/hub.py` | HTTP layer for the grown-ups PIN: `/api/hub` (is a PIN set) and `/api/hub/unlock` (PIN for a token). `require_grown_up` in `dependencies.py` guards the teacher and destructive endpoints |
 | `dependencies.py` | Shared FastAPI dependencies (database, stores). Tests swap in a temporary database |
 | `routers/tutor.py` | HTTP layer for free questions: request validation, response models, and `/api/tutor/*` |
@@ -91,7 +92,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/answer_checker.py` | Marks an answer and names the likely mistake, with child feedback and a hint step |
 | `services/hints.py` | Builds the hint ladder for a problem: nudge, picture (a visual for the frontend) and worked example |
 | `services/explanations.py` | "Explain it another way": the same adding or take-away problem taught with a second method, different from the first hint (count on, count up, jump in tens then ones). Written in code; only the problem's own numbers, never a result |
-| `services/db.py` | The local SQLite database: one file, created on first start. Tables: `learners`, `problems`, `attempts`, `placements`, `placement_problems`, `stories`, `feedback_lines` |
+| `services/db.py` | The local SQLite database: one file, created on first start. Tables: `schools`, `classes`, `learners`, `problems`, `attempts`, `placements`, `placement_problems`, `stories`, `feedback_lines` |
 | `services/migrations/` | Schema changes, in order. `baseline.py` is the schema at version 6 (v0.18.0); each later change is a numbered file (`0007_*.py` onward). At start, pending ones run in one transaction (all or nothing), after copying the database to `<file>.bak-<old version>` |
 | `services/problem_store.py` | Saves problems handed out and every answer, so answers are checked on the server |
 | `services/learners.py` | Learners (nickname and avatar only) and per-skill progress, with reset and delete |
@@ -99,6 +100,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `services/review.py` | Spaced review: when each mastered skill should come back |
 | `services/placement.py` | The adaptive placement check: which skill to ask next, and when to stop |
 | `services/placement_store.py` | Saves placement checks and their results |
+| `services/classes.py` | Classes in the hub's one school (`schools`, `classes` tables). Learners belong to a class (`learners.class_id`); a class with learners, or the last class, can't be deleted |
 | `services/hub_pin.py` | The grown-ups PIN: signed short-lived tokens (HMAC, standard library) and a per-device lockout after wrong PINs |
 | `skills/` | Skill map data files, one per CBE sub-strand ([SKILLS.md](SKILLS.md)) |
 | `tests/` | Pytest suite. The model is always faked |
