@@ -7,6 +7,7 @@ import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { t } from '../lib/i18n.js'
 import { speak } from '../lib/speech.js'
 import ProblemVisual from './ProblemVisual.vue'
+import Icon from './Icon.vue'
 
 const props = defineProps({
   problemId: { type: String, required: true },
@@ -43,7 +44,7 @@ watch(shown, (n) => {
   <section class="hints" :aria-label="t('hints.label')">
     <p v-if="error" role="alert">{{ error }}</p>
     <article v-for="hint in hints.slice(0, shown)" :key="hint.step" class="hint pop">
-      <p class="hint-text">💡 {{ hint.text }}</p>
+      <p class="hint-text"><Icon name="lightbulb" :size="22" /> {{ hint.text }}</p>
       <ProblemVisual v-if="hint.visual" :visual="hint.visual" :seed="problemId" />
       <div v-if="hint.example" class="example">
         <p class="example-question">{{ hint.example.question }}</p>
@@ -86,6 +87,11 @@ watch(shown, (n) => {
 .hint-text {
   margin: 0;
   font-weight: 600;
+}
+
+.hint-text .icon {
+  vertical-align: -4px;
+  color: var(--muted);
 }
 
 .example {

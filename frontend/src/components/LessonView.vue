@@ -13,6 +13,7 @@ import NumberPad from './NumberPad.vue'
 import ProblemVisual from './ProblemVisual.vue'
 import AskView from './AskView.vue'
 import SkillPath from './SkillPath.vue'
+import Icon from './Icon.vue'
 
 const props = defineProps({
   learner: { type: Object, required: true },
@@ -194,13 +195,13 @@ onBeforeUnmount(stop)
           :aria-pressed="readAloud ? 'true' : 'false'"
           @click="setReadAloud(!readAloud), releaseFocusAfterPointer($event)"
         >
-          <span aria-hidden="true">{{ readAloud ? '🔊' : '🔇' }}</span> {{ t('app.readAloud') }}
+          <Icon :name="readAloud ? 'volume-on' : 'volume-off'" /> {{ t('app.readAloud') }}
         </button>
         <button type="button" class="quiet" @click="stop(); showPath = true">
-          <span aria-hidden="true">🗺️</span> {{ t('lesson.myPath') }}
+          <Icon name="map" /> {{ t('lesson.myPath') }}
         </button>
         <button type="button" class="quiet" @click="stop(); showAsk = true">
-          <span aria-hidden="true">❓</span> {{ t('lesson.ask') }}
+          <Icon name="help" /> {{ t('lesson.ask') }}
         </button>
         <button type="button" class="quiet" @click="emit('change-learner')">{{ t('app.changeLearner') }}</button>
       </span>
@@ -254,7 +255,7 @@ onBeforeUnmount(stop)
             :aria-label="t('app.readQuestion')"
             @click="sayQuestion(), releaseFocusAfterPointer($event)"
           >
-            🔊
+            <Icon name="volume-on" :size="28" />
           </button>
         </div>
 
@@ -301,6 +302,7 @@ onBeforeUnmount(stop)
         <NumberPad v-else v-model="answer" :disabled="busy" @submit="check" />
         <div class="help-buttons">
           <button v-if="!hintStart" type="button" class="hint-button" @click="showHints">
+            <Icon name="lightbulb" :size="22" />
             {{ t('lesson.hint') }}
           </button>
           <button
@@ -311,7 +313,7 @@ onBeforeUnmount(stop)
             :aria-busy="explaining ? 'true' : 'false'"
             @click="explainAnotherWay"
           >
-            <span aria-hidden="true">🗣️</span>
+            <Icon name="message" :size="22" />
             {{ explaining ? t('lesson.explaining') : t('lesson.explain') }}
           </button>
         </div>
@@ -325,7 +327,7 @@ onBeforeUnmount(stop)
             :aria-label="t('lesson.readExplanation')"
             @click="speak(explanation, { force: true }), releaseFocusAfterPointer($event)"
           >
-            🔊
+            <Icon name="volume-on" :size="28" />
           </button>
         </div>
         <HintPanel v-if="hintStart" :problem-id="problem.id" :start="hintStart" />
