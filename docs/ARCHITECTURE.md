@@ -76,7 +76,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `dependencies.py` | Shared FastAPI dependencies (database, stores). Tests swap in a temporary database |
 | `routers/tutor.py` | HTTP layer for free questions: request validation, response models, and `/api/tutor/*` |
 | `services/ollama_client.py` | Calls the local model through Ollama with the system prompt, with timeout and error handling |
-| `services/messages.py`, `locales/en.json` | The words a child reads that code writes (problem questions, day and shape names, fixed feedback, next-skill reasons): `msg("problem.number-after", n=15)`. Same format as the web app's `frontend/src/locales/en.json`. A test fails on a key missing from `en.json` |
+| `services/messages.py`, `locales/en.json` | The words a child reads that code writes (problem questions, day and shape names, hints and worked examples, fixed feedback, next-skill reasons): `msg("problem.number-after", n=15)`. Same format as the web app's `frontend/src/locales/en.json`. A test fails on a key missing from `en.json` |
 | `services/prompts.py` | Loads prompt files from `prompts/`: drops `#` note lines, fills `{grade}`, and rejects unknown placeholders |
 | `prompts/tutor_system.txt` | The tutor's instructions to the model. Plain text that teachers can edit |
 | `services/word_problems.py` | Asks the model for a short Kenyan story around a generated sum, then checks it in code: exactly the sum's numbers as digits, no answer given, one question at the end, short, a take-away word for take-away sums, the name code picked with the right pronouns, nothing personal. Failed stories are thrown away |
