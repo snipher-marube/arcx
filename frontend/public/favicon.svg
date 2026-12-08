@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0b7a53"/>
-  <path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="ARCx">
+  <title>ARCx</title>
+  <!-- The A of the wordmark with its subscript x, on the brand green. -->
+  <rect width="256" height="256" rx="56" fill="#0b7a53"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 190v-84a42 42 0 0 1 84 0v84" stroke-width="30"/>
+    <path d="M178 164l26 26M178 190l26-26" stroke-width="20"/>
+  </g>
+  <circle cx="98" cy="144" r="17" fill="#fff"/>
 </svg>

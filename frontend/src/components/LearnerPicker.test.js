@@ -71,22 +71,22 @@ describe('LearnerPicker', () => {
   })
 
   it('tells teachers and parents about a new version on Windows', async () => {
-    api.updateStatus.mockResolvedValue(NEWER('MathTutorSetup-0.2.0.exe'))
+    api.updateStatus.mockResolvedValue(NEWER('ARCxSetup-0.2.0.exe'))
     const w = await picker()
     const section = w.find('details.grown-ups')
     expect(section.find('summary').text()).toContain('update available')
     const notice = section.find('.update')
-    expect(notice.text()).toContain('Tally AI 0.2.0 is available')
+    expect(notice.text()).toContain('ARCx 0.2.0 is available')
     expect(notice.text()).toContain('This computer has 0.1.1')
     const links = notice.findAll('a')
-    expect(links[0].attributes('href')).toMatch(/MathTutorSetup-0\.2\.0\.exe$/)
+    expect(links[0].attributes('href')).toMatch(/ARCxSetup-0\.2\.0\.exe$/)
     expect(notice.find('code').exists()).toBe(false)
   })
 
   it('gives the apt command for a new version on Linux', async () => {
-    api.updateStatus.mockResolvedValue(NEWER('math-tutor_0.2.0_amd64.deb'))
+    api.updateStatus.mockResolvedValue(NEWER('arcx_0.2.0_amd64.deb'))
     const w = await picker()
-    expect(w.find('.update code').text()).toBe('sudo apt install ./math-tutor_0.2.0_amd64.deb')
+    expect(w.find('.update code').text()).toBe('sudo apt install ./arcx_0.2.0_amd64.deb')
   })
 
   it('lists learners and picks one', async () => {

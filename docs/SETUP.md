@@ -1,6 +1,6 @@
 # Development setup
 
-This guide takes you from a fresh machine to a running tutor, for working on the code. To just use the tutor, see [INSTALL.md](INSTALL.md). If you have `make`, the [Quick start in the README](https://github.com/snipher-marube/math-tutor-ai/blob/main/README.md#quick-start-for-developers) is shorter.
+This guide takes you from a fresh machine to a running tutor, for working on the code. To just use the tutor, see [INSTALL.md](INSTALL.md). If you have `make`, the [Quick start in the README](https://github.com/snipher-marube/arcx/blob/main/README.md#quick-start-for-developers) is shorter.
 
 ## 1. Prerequisites
 
@@ -18,9 +18,9 @@ This guide takes you from a fresh machine to a running tutor, for working on the
 ## 2. Get the code
 
 ```bash
-git clone https://github.com/<your-username>/math-tutor-ai.git   # your fork
-cd math-tutor-ai
-git remote add upstream https://github.com/snipher-marube/math-tutor-ai.git
+git clone https://github.com/<your-username>/arcx.git   # your fork
+cd arcx
+git remote add upstream https://github.com/snipher-marube/arcx.git
 ```
 
 ## 3. Backend

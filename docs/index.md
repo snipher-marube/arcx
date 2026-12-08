@@ -1,12 +1,14 @@
-# Tally AI 🇰🇪
+<img src="assets/logo.svg" alt="" width="220">
 
-*Tally AI (formerly Math Tutor) is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
+# ARC<sub>x</sub> 🇰🇪
 
-Tally AI is a product of [Blooming World International (BLWI)](https://blwi.org/en/tally-ai/).
+*ARC<sub>x</sub> (Assisted Reading & Counting), formerly Tally AI and Math Tutor, is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
+
+ARC<sub>x</sub> is a product of [Blooming World International (BLWI)](https://blwi.org/en/tally-ai/).
 
 **An open-source, offline maths tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
-Many Kenyan schools and homes have little or no internet. Tally AI runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
+Many Kenyan schools and homes have little or no internet. ARC<sub>x</sub> runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
 
 It isn't just a chatbot. A **teaching engine** written in code decides what each child should learn next, gives problems with answers it has worked out itself, spots the specific mistake a child makes, and gives hints instead of answers. A small local AI model (through [Ollama](https://ollama.com)) helps with the language: child-friendly wording, Kenyan stories and encouragement.
 
@@ -33,6 +35,6 @@ It isn't just a chatbot. A **teaching engine** written in code decides what each
 
 ## Get involved
 
-You don't have to write code to help: teachers, parents, designers and translators are all needed. Start with the [contributing guide](https://github.com/snipher-marube/math-tutor-ai/blob/main/CONTRIBUTING.md) and the [Roadmap](ROADMAP.md).
+You don't have to write code to help: teachers, parents, designers and translators are all needed. Start with the [contributing guide](https://github.com/snipher-marube/arcx/blob/main/CONTRIBUTING.md) and the [Roadmap](ROADMAP.md).
 
 *This project is community-built and is not affiliated with or endorsed by the Kenya Institute of Curriculum Development (KICD) or the Ministry of Education.*

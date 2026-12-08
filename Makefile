@@ -55,6 +55,6 @@ start: build ## Build the app and run everything on http://localhost:8000 (one p
 VERSION ?= $(shell sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml)
 
 package-linux: build ## Build the Linux .deb in dist/ (see docs/RELEASING.md)
-	cd backend && uv run --group packaging pyinstaller ../packaging/math-tutor.spec \
+	cd backend && uv run --group packaging pyinstaller ../packaging/arcx.spec \
 		--distpath ../dist --workpath ../build --noconfirm
 	packaging/linux/build-deb.sh $(VERSION)

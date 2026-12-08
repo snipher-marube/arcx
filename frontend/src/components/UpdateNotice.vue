@@ -88,7 +88,7 @@ onBeforeUnmount(stopPolling)
 <template>
   <div class="update" :aria-busy="state === 'downloading' || state === 'installing'">
     <p>
-      <strong>Tally AI {{ update.version }} is available.</strong>
+      <strong>ARC<sub>x</sub> {{ update.version }} is available.</strong>
       This computer has {{ status.current }}. Updating keeps every learner's progress.
     </p>
 
@@ -97,11 +97,11 @@ onBeforeUnmount(stopPolling)
         Downloading the update… {{ percent ?? 0 }}%
       </p>
       <p v-else-if="state === 'installing'" role="status">
-        Installing Tally AI {{ update.version }}. It closes and opens again by itself in a
+        Installing ARC<sub>x</sub> {{ update.version }}. It closes and opens again by itself in a
         minute or two. Keep this page open.
       </p>
       <p v-else-if="state === 'slow'" role="alert">
-        It's taking longer than expected. If Tally AI doesn't come back, open it from the
+        It's taking longer than expected. If ARC<sub>x</sub> doesn't come back, open it from the
         Start menu.
       </p>
       <template v-else>

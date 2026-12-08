@@ -33,14 +33,14 @@ class Settings(BaseSettings):
     GRADE_LEVEL: int = Field(default=2, ge=1, le=3)
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
     # Local SQLite file for learners and progress. Never leaves the device.
-    DATABASE_PATH: Path = Path(__file__).resolve().parent / "data" / "math_tutor.db"
+    DATABASE_PATH: Path = Path(__file__).resolve().parent / "data" / "arcx.db"
     # The built web app (`npm run build`). When it exists, FastAPI serves it at `/`,
     # so the whole tutor runs as one process. See `make start`.
     FRONTEND_DIST: Path = Path(__file__).resolve().parent.parent / "frontend" / "dist"
     # The installed app asks GitHub once at start whether a newer version is out, and
     # tells teachers and parents. No learner data is sent. False turns it off.
     # See services/updates.py.
-    MATH_TUTOR_UPDATE_CHECK: bool = True
+    ARCX_UPDATE_CHECK: bool = True
     # Time zone for counting "different days" in the mastery rule.
     TIMEZONE: str = "Africa/Nairobi"
 

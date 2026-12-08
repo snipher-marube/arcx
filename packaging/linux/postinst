@@ -1,28 +1,28 @@
 #!/bin/sh
-# After installing Tally AI: install Ollama (the AI helper) if it's missing.
+# After installing ARCx: install Ollama (the AI helper) if it's missing.
 # The tutor downloads the AI model itself when it first starts.
-# Set MATH_TUTOR_SKIP_OLLAMA=1 to skip this (offline installs, CI).
+# Set ARCX_SKIP_OLLAMA=1 to skip this (offline installs, CI).
 set -e
 
 if [ "$1" = "configure" ]; then
     if command -v ollama >/dev/null 2>&1; then
-        echo "Tally AI: Ollama is already installed."
-    elif [ -n "${MATH_TUTOR_SKIP_OLLAMA:-}" ]; then
-        echo "Tally AI: skipping Ollama (MATH_TUTOR_SKIP_OLLAMA is set)."
+        echo "ARCx: Ollama is already installed."
+    elif [ -n "${ARCX_SKIP_OLLAMA:-}" ]; then
+        echo "ARCx: skipping Ollama (ARCX_SKIP_OLLAMA is set)."
     else
-        echo "Tally AI: installing Ollama, the AI helper. This needs the internet and can take several minutes..."
+        echo "ARCx: installing Ollama, the AI helper. This needs the internet and can take several minutes..."
         script=$(mktemp)
         # Ollama's official installer. A failure here doesn't fail the install:
         # lessons work without the AI.
         if curl -fsSL https://ollama.com/install.sh -o "$script" && sh "$script"; then
-            echo "Tally AI: Ollama is installed."
+            echo "ARCx: Ollama is installed."
         else
-            echo "Tally AI: Ollama couldn't be installed now. Lessons work without it."
+            echo "ARCx: Ollama couldn't be installed now. Lessons work without it."
             echo "  To add it later: curl -fsSL https://ollama.com/install.sh | sh"
         fi
         rm -f "$script"
     fi
-    echo "Tally AI is installed. Open it from your app menu, or run: math-tutor"
+    echo "ARCx is installed. Open it from your app menu, or run: arcx"
 fi
 
 if command -v update-desktop-database >/dev/null 2>&1; then

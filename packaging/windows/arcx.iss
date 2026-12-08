@@ -1,18 +1,18 @@
-; Windows installer for Tally AI (Inno Setup 6).
+; Windows installer for ARCx (Inno Setup 6).
 ;
-; Build from the repository root, after the PyInstaller bundle is in dist\math-tutor\:
-;   iscc /DAppVersion=0.1.0 packaging\windows\math-tutor.iss
-; -> dist\MathTutorSetup-0.1.0.exe. The release workflow does this. See docs/RELEASING.md.
+; Build from the repository root, after the PyInstaller bundle is in dist\arcx\:
+;   iscc /DAppVersion=0.1.0 packaging\windows\arcx.iss
+; -> dist\ARCxSetup-0.1.0.exe. The release workflow does this. See docs/RELEASING.md.
 ;
 ; - Installs for the current user only, so no administrator password is needed.
 ; - Installs Ollama (the AI helper) if it's missing. The tutor downloads the AI model
 ;   itself when it first starts. A failed Ollama download doesn't stop the install:
 ;   lessons work without the AI. /SKIPOLLAMA=1 skips it (offline installs, CI).
 ; - If Ollama didn't install (no internet, or it was closed part way), the Start Menu
-;   shortcut "Tally AI - Install the AI helper" installs it later
-;   (math-tutor.exe --install-ai). Running this installer again also retries it.
+;   shortcut "ARCx - Install the AI helper" installs it later
+;   (arcx.exe --install-ai). Running this installer again also retries it.
 ; - Starts the tutor when the installer finishes.
-; - Learner data is in %LOCALAPPDATA%\MathTutor, so uninstalling keeps progress.
+; - Learner data is in %LOCALAPPDATA%\ARCx, so uninstalling keeps progress.
 ; - "Update now" in the app runs this installer over the old version with
 ;   /SILENT /CLOSEAPPLICATIONS /SKIPOLLAMA=1 /RESTARTAFTERUPDATE=1: the last switch
 ;   starts the new version (with --after-update) when it's done.
@@ -26,21 +26,20 @@
 
 [Setup]
 AppId={{8FD07F91-6687-455A-AF3B-3EAE76FFA016}
-AppName=Tally AI
+AppName=ARCx
 AppVersion={#AppVersion}
-AppPublisher=Tally AI contributors
-AppPublisherURL=https://github.com/snipher-marube/math-tutor-ai
-; The folder keeps the app's old name, so updates install into the same place.
-DefaultDirName={autopf}\Math Tutor
-DefaultGroupName=Tally AI
+AppPublisher=ARCx contributors
+AppPublisherURL=https://github.com/snipher-marube/arcx
+DefaultDirName={autopf}\ARCx
+DefaultGroupName=ARCx
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\..\dist
-OutputBaseFilename=MathTutorSetup-{#AppVersion}
-SetupIconFile=..\icons\math-tutor.ico
-UninstallDisplayIcon={app}\math-tutor.exe
+OutputBaseFilename=ARCxSetup-{#AppVersion}
+SetupIconFile=..\icons\arcx.ico
+UninstallDisplayIcon={app}\arcx.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -49,26 +48,20 @@ WizardStyle=modern
 RestartApplications=no
 
 [Tasks]
-Name: "desktopicon"; Description: "Put a Tally AI icon on the desktop"; GroupDescription: "Shortcuts:"
+Name: "desktopicon"; Description: "Put an ARCx icon on the desktop"; GroupDescription: "Shortcuts:"
 
 [Files]
-Source: "..\..\dist\math-tutor\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-
-[InstallDelete]
-; Shortcuts from before the app was called Tally AI (0.4.0 and older).
-Type: files; Name: "{autoprograms}\Math Tutor.lnk"
-Type: files; Name: "{autodesktop}\Math Tutor.lnk"
-Type: files; Name: "{autoprograms}\Math Tutor - Install the AI helper.lnk"
+Source: "..\..\dist\arcx\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Tally AI"; Filename: "{app}\math-tutor.exe"
-Name: "{autodesktop}\Tally AI"; Filename: "{app}\math-tutor.exe"; Tasks: desktopicon
-Name: "{autoprograms}\Tally AI - Install the AI helper"; Filename: "{app}\math-tutor.exe"; Parameters: "--install-ai"
-Name: "{autoprograms}\Tally AI - Measure this computer"; Filename: "{app}\math-tutor.exe"; Parameters: "--benchmark"
+Name: "{autoprograms}\ARCx"; Filename: "{app}\arcx.exe"
+Name: "{autodesktop}\ARCx"; Filename: "{app}\arcx.exe"; Tasks: desktopicon
+Name: "{autoprograms}\ARCx - Install the AI helper"; Filename: "{app}\arcx.exe"; Parameters: "--install-ai"
+Name: "{autoprograms}\ARCx - Measure this computer"; Filename: "{app}\arcx.exe"; Parameters: "--benchmark"
 
 [Run]
-Filename: "{app}\math-tutor.exe"; Description: "Start Tally AI now"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\math-tutor.exe"; Parameters: "--after-update"; Flags: nowait; Check: RestartAfterUpdate
+Filename: "{app}\arcx.exe"; Description: "Start ARCx now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\arcx.exe"; Parameters: "--after-update"; Flags: nowait; Check: RestartAfterUpdate
 
 [Code]
 var
@@ -109,7 +102,7 @@ end;
 procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage('Downloading the AI helper',
-    'Tally AI uses Ollama, a free AI helper that runs on this computer.', nil);
+    'ARCx uses Ollama, a free AI helper that runs on this computer.', nil);
 end;
 
 // Download Ollama on "Install", before files are copied, with a progress page.
@@ -127,15 +120,15 @@ begin
       OllamaDownloaded := True;
     except
       Say('The AI helper (Ollama) could not be downloaded: ' + GetExceptionMessage + #13#10#13#10 +
-        'Tally AI will still install, and lessons work without it. ' +
-        'You can install it later: open "Tally AI - Install the AI helper" from the Start menu.');
+        'ARCx will still install, and lessons work without it. ' +
+        'You can install it later: open "ARCx - Install the AI helper" from the Start menu.');
     end;
   finally
     DownloadPage.Hide;
   end;
 end;
 
-// Install Ollama after Tally AI's own files are in place.
+// Install Ollama after ARCx's own files are in place.
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
@@ -146,5 +139,5 @@ begin
   if not Exec(ExpandConstant('{tmp}\OllamaSetup.exe'), '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART',
     '', SW_SHOW, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
     Say('The AI helper (Ollama) could not be installed (code ' + IntToStr(ResultCode) + '). ' +
-      'Lessons work without it. ' + 'You can install it later: open "Tally AI - Install the AI helper" from the Start menu.');
+      'Lessons work without it. ' + 'You can install it later: open "ARCx - Install the AI helper" from the Start menu.');
 end;

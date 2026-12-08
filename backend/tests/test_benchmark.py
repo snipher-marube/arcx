@@ -1,4 +1,4 @@
-"""Tests for `math-tutor --benchmark` (eval/benchmark.py). The AI itself isn't called."""
+"""Tests for `arcx --benchmark` (eval/benchmark.py). The AI itself isn't called."""
 
 from eval import benchmark
 

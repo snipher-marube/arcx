@@ -11,7 +11,7 @@ vi.mock('../lib/api.js', async (importOriginal) => ({
 const AVAILABLE = {
   version: '0.2.0',
   page_url: 'https://github.com/o/r/releases/tag/v0.2.0',
-  download_url: 'https://github.com/o/r/releases/download/v0.2.0/MathTutorSetup-0.2.0.exe',
+  download_url: 'https://github.com/o/r/releases/download/v0.2.0/ARCxSetup-0.2.0.exe',
 }
 const install = (state, percent = null, message = null) => ({ state, percent, message })
 const status = (over = {}) => ({
@@ -46,7 +46,7 @@ async function tick() {
 describe('UpdateNotice', () => {
   it('offers "Update now" on the Windows app', () => {
     const w = notice()
-    expect(w.text()).toContain('Tally AI 0.2.0 is available')
+    expect(w.text()).toContain('ARCx 0.2.0 is available')
     expect(w.find('button').text()).toBe('Update now')
     expect(w.text()).toContain('the tutor closes while it updates')
   })
@@ -67,10 +67,10 @@ describe('UpdateNotice', () => {
     await tick()
     expect(w.text()).toContain('Downloading the update… 40%')
     await tick()
-    expect(w.text()).toContain('Installing Tally AI 0.2.0')
+    expect(w.text()).toContain('Installing ARCx 0.2.0')
     expect(w.text()).toContain('Keep this page open')
     await tick() // the old version has closed
-    expect(w.text()).toContain('Installing Tally AI 0.2.0')
+    expect(w.text()).toContain('Installing ARCx 0.2.0')
     expect(reload).not.toHaveBeenCalled()
     await tick() // the new version answers
     expect(reload).toHaveBeenCalledTimes(1)
@@ -122,8 +122,8 @@ describe('UpdateNotice', () => {
   })
 
   it('on Linux, gives the apt command', () => {
-    const deb = { ...AVAILABLE, download_url: 'https://x/v0.2.0/math-tutor_0.2.0_amd64.deb' }
+    const deb = { ...AVAILABLE, download_url: 'https://x/v0.2.0/arcx_0.2.0_amd64.deb' }
     const w = notice(status({ can_install: false, available: deb }))
-    expect(w.find('code').text()).toBe('sudo apt install ./math-tutor_0.2.0_amd64.deb')
+    expect(w.find('code').text()).toBe('sudo apt install ./arcx_0.2.0_amd64.deb')
   })
 })

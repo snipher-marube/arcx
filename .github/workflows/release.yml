@@ -68,31 +68,31 @@ jobs:
         working-directory: backend
         run: |
           uv sync --locked --group packaging
-          uv run pyinstaller ../packaging/math-tutor.spec --distpath ../dist --workpath ../build --noconfirm
+          uv run pyinstaller ../packaging/arcx.spec --distpath ../dist --workpath ../build --noconfirm
       - name: Build the .deb
         run: packaging/linux/build-deb.sh "$VERSION"
       - name: Install it and check the tutor starts
         run: |
           # The runner's package list can be stale: its pinned versions 404 on the mirror.
           sudo apt-get update
-          sudo MATH_TUTOR_SKIP_OLLAMA=1 apt-get install -y ./dist/math-tutor_*_amd64.deb
-          test -f /usr/share/applications/math-tutor.desktop
+          sudo ARCX_SKIP_OLLAMA=1 apt-get install -y ./dist/arcx_*_amd64.deb
+          test -f /usr/share/applications/arcx.desktop
           # The voices for "Read aloud" come with it.
           dpkg -s speech-dispatcher speech-dispatcher-espeak-ng > /dev/null
-          BROWSER=true math-tutor > tutor.log 2>&1 &
+          BROWSER=true arcx > tutor.log 2>&1 &
           for i in $(seq 30); do
-            curl -fs http://127.0.0.1:8765/health | grep -q math-tutor && break
+            curl -fs http://127.0.0.1:8765/health | grep -q arcx && break
             sleep 1
           done
           cat tutor.log
-          curl -fs http://127.0.0.1:8765/health | grep -q '"app":"math-tutor"'
-          curl -fs http://127.0.0.1:8765/ | grep -q "<title>Tally AI"
+          curl -fs http://127.0.0.1:8765/health | grep -q '"app":"arcx"'
+          curl -fs http://127.0.0.1:8765/ | grep -q "<title>ARC"
           curl -fs http://127.0.0.1:8765/api/lesson/skills | grep -q count-to-20
-          test -f ~/.local/share/math-tutor/math_tutor.db
+          test -f ~/.local/share/arcx/arcx.db
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: dist/math-tutor_*_amd64.deb
+          path: dist/arcx_*_amd64.deb
           if-no-files-found: error
 
   windows:
@@ -119,30 +119,30 @@ jobs:
         working-directory: backend
         run: |
           uv sync --locked --group packaging
-          uv run pyinstaller ../packaging/math-tutor.spec --distpath ../dist --workpath ../build --noconfirm
+          uv run pyinstaller ../packaging/arcx.spec --distpath ../dist --workpath ../build --noconfirm
       - name: Build the installer
         run: |
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
             choco install innosetup -y --no-progress
             $env:PATH += ";${env:ProgramFiles(x86)}\Inno Setup 6"
           }
-          iscc "/DAppVersion=$env:VERSION" packaging\windows\math-tutor.iss
+          iscc "/DAppVersion=$env:VERSION" packaging\windows\arcx.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install it (with Ollama) and check the tutor starts
         run: |
-          $setup = Get-ChildItem dist\MathTutorSetup-*.exe | Select-Object -First 1
+          $setup = Get-ChildItem dist\ARCxSetup-*.exe | Select-Object -First 1
           # Wait for the installer only: `Start-Process -Wait` would also wait for the
           # Ollama app it starts, which keeps running.
           $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=install.log' -PassThru
           if (-not $p.WaitForExit(15 * 60 * 1000)) { throw "The installer took more than 15 minutes" }
           Get-Content install.log -Tail 40
           if ($p.ExitCode -ne 0) { throw "The installer failed (exit code $($p.ExitCode))" }
-          $app = "$env:LOCALAPPDATA\Programs\Math Tutor\math-tutor.exe"
-          if (-not (Test-Path $app)) { throw "Tally AI wasn't installed at $app" }
+          $app = "$env:LOCALAPPDATA\Programs\ARCx\arcx.exe"
+          if (-not (Test-Path $app)) { throw "ARCx wasn't installed at $app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe")) { throw "Ollama wasn't installed" }
           # The launcher and installer treat ollama.exe without its uninstaller as a half install.
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\unins000.exe")) { throw "Ollama has no unins000.exe: the half-install check would be wrong" }
-          $shortcut = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Tally AI - Install the AI helper.lnk'
+          $shortcut = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'ARCx - Install the AI helper.lnk'
           if (-not $shortcut) { throw "No 'Install the AI helper' shortcut" }
           $env:BROWSER = 'cmd /c exit'
           Start-Process $app -RedirectStandardOutput tutor.log -RedirectStandardError tutor.err
@@ -150,20 +150,20 @@ jobs:
           foreach ($i in 1..60) {
             try {
               $health = Invoke-RestMethod http://127.0.0.1:8765/health
-              if ($health.app -eq 'math-tutor') { $ok = $true; break }
+              if ($health.app -eq 'arcx') { $ok = $true; break }
             } catch { Start-Sleep 1 }
           }
           Get-Content tutor.log, tutor.err -ErrorAction SilentlyContinue
           if (-not $ok) { throw "The tutor didn't start" }
-          if ((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).Content -notmatch '<title>Tally AI') { throw "No web app" }
-          if (-not (Test-Path "$env:LOCALAPPDATA\MathTutor\math_tutor.db")) { throw "No learner database" }
+          if ((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).Content -notmatch '<title>ARC') { throw "No web app" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\ARCx\arcx.db")) { throw "No learner database" }
       - name: Update over it the way "Update now" does, and check the tutor comes back
         run: |
           # The app closes itself, then the installer runs with these switches and
           # starts the new version with --after-update.
-          Get-Process math-tutor -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-Process arcx -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep 2
-          $setup = Get-ChildItem dist\MathTutorSetup-*.exe | Select-Object -First 1
+          $setup = Get-ChildItem dist\ARCxSetup-*.exe | Select-Object -First 1
           $env:BROWSER = 'cmd /c exit'
           $p = Start-Process $setup.FullName -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/SKIPOLLAMA=1', '/RESTARTAFTERUPDATE=1', '/LOG=update.log' -PassThru
           if (-not $p.WaitForExit(10 * 60 * 1000)) { throw "The update took more than 10 minutes" }
@@ -173,11 +173,11 @@ jobs:
           foreach ($i in 1..60) {
             try {
               $health = Invoke-RestMethod http://127.0.0.1:8765/health
-              if ($health.app -eq 'math-tutor') { $ok = $true; break }
+              if ($health.app -eq 'arcx') { $ok = $true; break }
             } catch { Start-Sleep 1 }
           }
           if (-not $ok) { throw "The tutor didn't start again after the update" }
-          if (-not (Test-Path "$env:LOCALAPPDATA\MathTutor\math_tutor.db")) { throw "The update lost the learner database" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\ARCx\arcx.db")) { throw "The update lost the learner database" }
       - name: Keep the logs if something failed
         if: failure()
         uses: actions/upload-artifact@v4
@@ -191,7 +191,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist/MathTutorSetup-*.exe
+          path: dist/ARCxSetup-*.exe
           if-no-files-found: error
 
   publish:
@@ -213,5 +213,5 @@ jobs:
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Tally AI $GITHUB_REF_NAME" \
+            --title "ARCx $GITHUB_REF_NAME" \
             --generate-notes

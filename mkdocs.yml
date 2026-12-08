@@ -1,7 +1,7 @@
-site_name: Tally AI
-site_description: An offline maths tutor for Kenyan Lower Primary learners, Grades 1–3 (CBE)
+site_name: ARCₓ
+site_description: ARCₓ (Assisted Reading & Counting), an offline maths tutor for Kenyan Lower Primary learners, Grades 1–3 (CBE)
 site_url: https://math-tutor-ai.readthedocs.io/en/latest/
-repo_url: https://github.com/snipher-marube/math-tutor-ai
+repo_url: https://github.com/snipher-marube/arcx
 edit_uri: edit/main/docs/
 docs_dir: docs
 # Broken links and pages missing from nav fail the build (locally and on Read the Docs).
@@ -11,6 +11,8 @@ validation:
 
 theme:
   name: material
+  logo: assets/icon.svg
+  favicon: assets/icon.svg
   features:
     - navigation.sections
     - content.code.copy
