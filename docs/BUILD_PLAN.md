@@ -6,15 +6,11 @@ date: "8 December 2026 · for Tally AI v0.18.0 (repo snipher-marube/math-tutor-a
 
 # 1. How to use this document
 
-This plan is written for an AI coding agent (Claude Code) and the humans who review its work. It turns three design documents into an ordered list of small, reviewable pull requests (PRs).
+This plan is written for an AI coding agent (Claude Code) and the humans who review its work. It turns the product and scaling design for Tally AI into an ordered list of small, reviewable pull requests (PRs). The design documents behind it (costs, Kenyan context, target architecture) are kept outside the repository; each PR below carries the reasons it needs.
 
-- *Scaling Tally AI offline: a plan* explains the why, costs and Kenyan context.
-- *Tally AI: engineering guide* explains the current system and stakeholder workflows.
-- *Tally AI beyond AXL: product and technical design for Kenya* explains the target product and architecture.
+**For the human.** Start each session with the prompt in section 2. Review and merge one PR before the agent starts the next one that depends on it.
 
-**For the human.** Put this file in the repository as `docs/BUILD_PLAN.md`, because Claude Code reads Markdown in the repo more reliably than a PDF. Then start each session with the prompt in section 2. Review and merge one PR before the agent starts the next one that depends on it.
-
-**For the agent.** Treat this document as the source of truth for *what* to build and in *what order*. Treat the repository's own docs (`docs/PEDAGOGY.md`, `docs/ARCHITECTURE.md`, `docs/CHILD_SAFETY.md`, `CONTRIBUTING.md`) as the source of truth for *how*. Where they disagree, stop and ask.
+**For the agent.** Treat this document as the source of truth for *what* to build and in *what order*. Treat the repository's own docs (`docs/PEDAGOGY.md`, `docs/ARCHITECTURE.md`, `docs/CHILD_SAFETY.md`, `CONTRIBUTING.md`) as the source of truth for *how*. Where they disagree, or a PR needs context that is in neither, stop and ask.
 
 # 2. Starter prompt for each Claude Code session
 
@@ -102,16 +98,16 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 
 ### [ ] PR-01 Hub mode: configurable host and LAN access (S)
 
-- **Depends on:** none. **Branch:** `feat/pr-01-hub-host-setting`
+- **Depends on:** PR-02 (build PR-02 first). **Branch:** `feat/pr-01-hub-host-setting`
 - **Why:** `backend/launcher.py` binds to `127.0.0.1`, so other devices can't connect.
-- **Scope:** add `MATH_TUTOR_HOST` (default `127.0.0.1`) and `MATH_TUTOR_PORT` to `config.py`; use them in `launcher.py` and `make start`. When the host is not loopback, log the LAN URL(s) at startup and allow same-origin requests from LAN clients (the built frontend is served by FastAPI, so CORS is not needed for it). Document hub mode in `docs/SETUP.md`.
-- **Acceptance:** default behaviour unchanged; with `MATH_TUTOR_HOST=0.0.0.0` a second device on the same network can open the app and complete a lesson.
-- **Tests:** settings parsing; launcher uses the configured host (unit test with the bind call mocked).
+- **Scope:** add `MATH_TUTOR_HOST` (default `127.0.0.1`) and `MATH_TUTOR_PORT` to `config.py`; use them in `launcher.py` and `make start`. When the host is not loopback, refuse to start unless `MATH_TUTOR_ADMIN_PIN` (PR-02) is set, with a message saying why; otherwise log the LAN URL(s) at startup and allow same-origin requests from LAN clients (the built frontend is served by FastAPI, so CORS is not needed for it). Document hub mode in `docs/SETUP.md`.
+- **Acceptance:** default behaviour unchanged; with `MATH_TUTOR_HOST=0.0.0.0` and no PIN, the launcher exits with that message; with a PIN, a second device on the same network can open the app and complete a lesson.
+- **Tests:** settings parsing; launcher uses the configured host (unit test with the bind call mocked); non-loopback host without a PIN is refused.
 
 ### [ ] PR-02 Grown-ups PIN for hub mode (M)
 
-- **Depends on:** PR-01. **Branch:** `feat/pr-02-grownups-pin`
-- **Why:** on a shared hub, any child could open class progress or delete learners.
+- **Depends on:** none. **Branch:** `feat/pr-02-grownups-pin`
+- **Why:** once PR-01 lets other devices connect, any child on the hub's Wi-Fi could open class progress or delete learners. The PIN must exist before the hub is reachable.
 - **Scope:** optional `MATH_TUTOR_ADMIN_PIN` setting (4-8 digits; unset = no PIN, as today). Endpoint `POST /api/hub/unlock` returns a short-lived signed token (HMAC, stdlib only). Protect destructive and teacher endpoints (`DELETE /api/learners/*`, `/api/overview`, placement re-run) with a dependency that requires the token only when a PIN is set. Frontend: a PIN pad before "For teachers and parents" when the backend reports a PIN is required. Rate-limit wrong PINs.
 - **Acceptance:** with no PIN, nothing changes; with a PIN, protected endpoints return 401 without a valid token and the UI asks for the PIN once per session.
 - **Tests:** token issue and expiry; protected vs unprotected endpoints; frontend PIN pad component.
@@ -342,11 +338,11 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 # 6. Dependency overview
 
 ```text
-PR-01 ─┬─ PR-02 ─┬─ PR-15 ── PR-18
-       │         └─ PR-22 ── PR-29, PR-31
-       ├─ PR-08
-       ├─ PR-09 ── PR-32
-       └─ PR-19 ── PR-30
+PR-02 ─┬─ PR-01 ─┬─ PR-08
+       │         ├─ PR-09 ── PR-32
+       │         └─ PR-19 ── PR-30
+       ├─ PR-15 ── PR-18
+       └─ PR-22 ── PR-29, PR-31
 PR-03 ─┬─ PR-04 ── PR-05 ── PR-06 ─┬─ PR-24 ── PR-25 ── PR-26 ── PR-36
        │                           ├─ PR-20
        │                           └─ PR-33 ── PR-34
