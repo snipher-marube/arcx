@@ -88,6 +88,9 @@ jobs:
           curl -fs http://127.0.0.1:8765/health | grep -q '"app":"arcx"'
           curl -fs http://127.0.0.1:8765/ | grep -q "<title>ARC"
           curl -fs http://127.0.0.1:8765/api/lesson/skills | grep -q count-to-20
+          # The database is upgraded: classes and learners only exist after the migrations.
+          curl -fs http://127.0.0.1:8765/api/classes | grep -q '"id"'
+          curl -fs http://127.0.0.1:8765/api/learners
           test -f ~/.local/share/arcx/arcx.db
       - uses: actions/upload-artifact@v4
         with:
@@ -157,6 +160,9 @@ jobs:
           if (-not $ok) { throw "The tutor didn't start" }
           if ((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).Content -notmatch '<title>ARC') { throw "No web app" }
           if (-not (Test-Path "$env:LOCALAPPDATA\ARCx\arcx.db")) { throw "No learner database" }
+          # The database is upgraded: classes and learners only exist after the migrations.
+          if ((Invoke-WebRequest http://127.0.0.1:8765/api/classes -UseBasicParsing).Content -notmatch '"id"') { throw "Database not upgraded" }
+          Invoke-WebRequest http://127.0.0.1:8765/api/learners -UseBasicParsing | Out-Null
       - name: Update over it the way "Update now" does, and check the tutor comes back
         run: |
           # The app closes itself, then the installer runs with these switches and

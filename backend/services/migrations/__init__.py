@@ -1,7 +1,8 @@
 """Ordered database migrations. `upgrade()` runs at every start (Database.init).
 
 - `baseline.py` brings a new or older database to schema version 6 (v0.18.0).
-- Each later change is a file named `NNNN_what_it_does.py` (from `0007_...`), with
+- Each later change is a file named `vNNNN_what_it_does.py` (from `v0007_...`),
+  imported and listed in `STEPS` below, with
   `def migrate(conn: sqlite3.Connection) -> None`. The number is the schema version
   the database has after it. Use `conn.execute` only: `executescript` commits, which
   would break the all-or-nothing rule below. Foreign keys are off while migrating, so
@@ -14,25 +15,38 @@ it as `<name>.bak-<old version>`.
 
 from __future__ import annotations
 
-import importlib
-import pkgutil
 import re
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
-from services.migrations import baseline
+from services.migrations import (
+    baseline,
+    v0007_schools_classes,
+    v0008_learner_ids,
+    v0009_attempt_events,
+    v0010_learner_language,
+)
 
 Migration = Callable[[sqlite3.Connection], None]
 
 
+# Imported by name, not found by searching the folder: the installed app (PyInstaller)
+# has no folder to search, and leaves out modules it doesn't see imported. A test
+# checks every file is here.
+STEPS = (
+    v0007_schools_classes,
+    v0008_learner_ids,
+    v0009_attempt_events,
+    v0010_learner_language,
+)
+
+
 def _discover() -> list[tuple[int, Migration]]:
     found = []
-    for module in pkgutil.iter_modules(__path__):
-        match = re.fullmatch(r"(\d{4})_\w+", module.name)
-        if match:
-            migrate = importlib.import_module(f"{__name__}.{module.name}").migrate
-            found.append((int(match[1]), migrate))
+    for step in STEPS:
+        match = re.fullmatch(r"v(\d{4})_\w+", step.__name__.rsplit(".", 1)[1])
+        found.append((int(match[1]), step.migrate))
     found.sort()
     numbers = [n for n, _ in found]
     expected = list(range(baseline.VERSION + 1, baseline.VERSION + 1 + len(found)))

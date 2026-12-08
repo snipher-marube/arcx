@@ -1,3 +1,3 @@
 """ARCx's version. Keep it the same as `version` in pyproject.toml (a test checks)."""
 
-VERSION = "0.19.0"
+VERSION = "0.19.1"
