@@ -1,25 +1,27 @@
 // Read-aloud for children who are still learning to read.
 //
-// Uses the browser's built-in speech (Web Speech API) with English voices that
-// are installed on the device only. Online voices (like Chrome's "Google" voices)
-// are never used, because they send the text to a server. If there is no
-// on-device English voice, the read-aloud buttons are hidden.
+// Uses the browser's built-in speech (Web Speech API) with voices for the learner's
+// language (lib/i18n.js) that are installed on the device only. Online voices (like
+// Chrome's "Google" voices) are never used, because they send the text to a server.
+// If there is no on-device voice for the language, the read-aloud buttons are hidden.
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { language, t } from './i18n.js'
 
 const STORAGE_KEY = 'arcx:read-aloud'
 const RATE = 0.9 // a little slower than normal, for young listeners
 
 // Turn maths text into words a child should hear: "6 + ? = 10" -> "6 plus what equals 10".
+// The words are the learner's language (speech.* in src/locales).
 export function toSpeech(text) {
   return text
-    .replace(/(\d)\s*\+\s*(?=[\d?])/g, '$1 plus ')
-    .replace(/(\d)\s*[−-]\s*(?=[\d?])/g, '$1 minus ')
-    .replace(/\s*=\s*/g, ' equals ')
-    .replace(/(^|\s)\?(?=\s|$|[.,])/g, '$1what')
-    .replace(/½/g, 'a half')
-    .replace(/¼/g, 'a quarter')
-    .replace(/KSh\s?(\d+)/g, '$1 shillings')
+    .replace(/(\d)\s*\+\s*(?=[\d?])/g, `$1 ${t('speech.plus')} `)
+    .replace(/(\d)\s*[−-]\s*(?=[\d?])/g, `$1 ${t('speech.minus')} `)
+    .replace(/\s*=\s*/g, ` ${t('speech.equals')} `)
+    .replace(/(^|\s)\?(?=\s|$|[.,])/g, `$1${t('speech.what')}`)
+    .replace(/½/g, t('speech.half'))
+    .replace(/¼/g, t('speech.quarter'))
+    .replace(/KSh\s?(\d+)/g, (_, n) => t('speech.shillings', { n }))
     .replace(/[💡🎉✓⚠️]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -30,21 +32,29 @@ export const speechSupported =
   'speechSynthesis' in window &&
   typeof window.SpeechSynthesisUtterance === 'function'
 
-// On-device English voices, best first: Kenyan English, then British, then US, then any.
-export function offlineEnglishVoices(voices) {
-  const rank = (v) => ({ 'en-KE': 0, 'en-GB': 1, 'en-US': 2 })[v.lang] ?? 3
+// Kenyan voices first, then the closest others; any other voice of the language after.
+const PREFERRED = { en: ['en-KE', 'en-GB', 'en-US'], sw: ['sw-KE', 'sw-TZ'] }
+
+// On-device voices for a language, best first.
+export function offlineVoices(voices, code = 'en') {
+  const order = PREFERRED[code] ?? []
+  const rank = (v) => (order.includes(v.lang) ? order.indexOf(v.lang) : order.length)
   return voices
-    .filter((v) => v.localService && v.lang?.toLowerCase().startsWith('en'))
+    .filter((v) => v.localService && v.lang?.toLowerCase().split(/[-_]/)[0] === code)
     .sort((a, b) => rank(a) - rank(b))
 }
 
-// True once the device has an on-device English voice. Voices can load late, so
-// listen for "voiceschanged". Some devices (e.g. Linux without speech packages) have none.
-export const speechAvailable = ref(false)
+export const offlineEnglishVoices = (voices) => offlineVoices(voices, 'en')
+
+// True while the device has an on-device voice for the learner's language. Voices can
+// load late, so listen for "voiceschanged". Some devices (e.g. Linux without speech
+// packages) have none.
+const voices = ref([])
+export const speechAvailable = computed(() => offlineVoices(voices.value, language.value).length > 0)
 
 if (speechSupported) {
   const update = () => {
-    speechAvailable.value = offlineEnglishVoices(window.speechSynthesis.getVoices()).length > 0
+    voices.value = window.speechSynthesis.getVoices()
   }
   update()
   window.speechSynthesis.addEventListener?.('voiceschanged', update)
@@ -78,7 +88,7 @@ export function speak(text, { force = false } = {}) {
   if (!speechAvailable.value || !text || (!readAloud.value && !force)) return
   const synth = window.speechSynthesis
   synth.cancel()
-  const voice = offlineEnglishVoices(synth.getVoices())[0]
+  const voice = offlineVoices(synth.getVoices(), language.value)[0]
   if (!voice) return
   const utterance = new window.SpeechSynthesisUtterance(toSpeech(text))
   utterance.voice = voice

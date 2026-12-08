@@ -5,15 +5,17 @@
 //   t('things.goat', { count: 2 })         -> "goats"   (an entry with "one" and "other")
 //
 // Keys are grouped by screen. A key missing from a language falls back to English.
-// Only English exists for now; Kiswahili comes in PR-11, and the learner's own
-// language in PR-10d.
+// The language is the learner's (App.vue sets it when one is chosen; read-aloud
+// follows it). Only English exists for now; Kiswahili comes in PR-11.
+import { ref } from 'vue'
 import en from '../locales/en.json'
 
 const CATALOGUES = { en }
-let language = 'en'
+// A ref, so read-aloud (lib/speech.js) and screens follow a change.
+export const language = ref('en')
 
 export function setLanguage(code) {
-  language = code in CATALOGUES ? code : 'en'
+  language.value = code in CATALOGUES ? code : 'en'
 }
 
 function lookup(catalogue, key) {
@@ -21,7 +23,7 @@ function lookup(catalogue, key) {
 }
 
 export function t(key, params = {}) {
-  let text = lookup(CATALOGUES[language], key) ?? lookup(en, key)
+  let text = lookup(CATALOGUES[language.value], key) ?? lookup(en, key)
   if (text && typeof text === 'object' && 'other' in text) {
     text = params.count === 1 ? text.one : text.other
   }

@@ -87,7 +87,9 @@
     "all-mastered": "Every skill is mastered. Well done!",
     "keep-practising": "Keep practising: not mastered yet.",
     "start-here": "Start here: this skill doesn't need any other skills first.",
-    "ready": "Ready to start: all the skills it needs are mastered."
+    "ready": "Ready to start: all the skills it needs are mastered.",
+    "review-yesterday": "Quick review: last seen yesterday, so it stays strong.",
+    "review": "Quick review: last seen {days} days ago, so it stays strong."
   },
   "placement": {
     "thanks": "Thank you! Here is the next one.",

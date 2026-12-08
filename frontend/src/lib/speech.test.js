@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { offlineEnglishVoices, toSpeech } from './speech.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setLanguage, t } from './i18n.js'
+import { offlineEnglishVoices, offlineVoices, toSpeech } from './speech.js'
 
 describe('toSpeech: maths read the way a teacher would say it', () => {
   it.each([
@@ -52,5 +53,22 @@ describe('offlineEnglishVoices: only voices installed on the device', () => {
       voice('UK', 'en-GB', true),
     ]
     expect(offlineEnglishVoices(voices).map((v) => v.name)).toEqual(['Kenya', 'UK', 'US'])
+  })
+})
+
+describe('read-aloud follows the learner language', () => {
+  afterEach(() => setLanguage('en'))
+
+  const voice = (lang, localService = true) => ({ lang, localService })
+
+  it('picks on-device voices for the language, Kenyan first', () => {
+    const voices = [voice('en-US'), voice('sw-TZ'), voice('en-KE'), voice('sw-KE'), voice('sw-KE', false)]
+    expect(offlineVoices(voices, 'sw').map((v) => v.lang)).toEqual(['sw-KE', 'sw-TZ'])
+    expect(offlineEnglishVoices(voices).map((v) => v.lang)).toEqual(['en-KE', 'en-US'])
+    expect(offlineVoices([voice('en-GB')], 'sw')).toEqual([]) // never English for Kiswahili
+  })
+
+  it('reads maths with the words of the catalogue', () => {
+    expect(toSpeech('6 + ? = 10. KSh 20')).toBe(`6 ${t('speech.plus')} what equals 10. 20 shillings`)
   })
 })

@@ -31,7 +31,7 @@ from routers.learners import NextSkillOut, learner_statuses, next_skill_out
 from routers.lesson import ALREADY_SAVED, AttemptIn
 from services.answer_checker import check_answer
 from services.learners import LearnerStore
-from services.messages import msg
+from services.messages import msg, speaking
 from services.placement import MAX_PROBLEMS, PlacementAnswer, StopReason, placement_state
 from services.placement_store import Placement, PlacementStore, answered
 from services.problem_store import DuplicateAttemptError, ProblemStore
@@ -99,13 +99,15 @@ def start_placement(
     authorization: Annotated[str | None, Header()] = None,
 ) -> PlacementStepOut:
     """Start a new placement check. Any unfinished check for this learner is left behind."""
-    if learners.get(learner_id) is None:
+    learner = learners.get(learner_id)
+    if learner is None:
         raise HTTPException(404, "Learner not found")
     # A new learner's first check is open to them; re-running one is for grown-ups.
     if placements.latest_finished(learner_id) is not None:
         require_grown_up(authorization)
     placement = placements.start(learner_id)
-    return _next_step(placement, [], placements, problems, learners, skill_map, message="")
+    with speaking(learner.language):
+        return _next_step(placement, [], placements, problems, learners, skill_map, message="")
 
 
 @router.post(
@@ -136,26 +138,28 @@ def answer_placement(
     if current is None or current.correct is not None or current.problem_id != body.problem_id:
         raise HTTPException(409, "That isn't the current problem of this placement check.")
 
-    stored = problems.get(current.problem_id)
-    assert stored is not None  # placement_problems rows always point at a problem
-    result = check_answer(stored.problem, body.answer)
-    m = result.misconception
-    try:
-        problems.record_attempt(
-            current.problem_id, body.answer, result.correct, m.id if m else None, body.source()
-        )
-    except DuplicateAttemptError:
-        raise HTTPException(409, ALREADY_SAVED) from None
+    learner = learners.get(placement.learner_id)
+    with speaking(learner.language if learner else "en"):
+        stored = problems.get(current.problem_id)
+        assert stored is not None  # placement_problems rows always point at a problem
+        result = check_answer(stored.problem, body.answer)
+        m = result.misconception
+        try:
+            problems.record_attempt(
+                current.problem_id, body.answer, result.correct, m.id if m else None, body.source()
+            )
+        except DuplicateAttemptError:
+            raise HTTPException(409, ALREADY_SAVED) from None
 
-    return _next_step(
-        placement,
-        answered(placements.items(placement_id)),
-        placements,
-        problems,
-        learners,
-        skill_map,
-        message=msg("placement.thanks"),
-    )
+        return _next_step(
+            placement,
+            answered(placements.items(placement_id)),
+            placements,
+            problems,
+            learners,
+            skill_map,
+            message=msg("placement.thanks"),
+        )
 
 
 @router.get(

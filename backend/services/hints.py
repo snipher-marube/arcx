@@ -17,8 +17,6 @@ from dataclasses import dataclass, field
 from services.answer_checker import HintStep
 from services.messages import msg, names
 from services.problems import (
-    DAYS,
-    SHAPE_CLUES,
     SHAPES,
     SIDES,
     Problem,
@@ -224,7 +222,7 @@ def _nudge(p: Problem) -> str:
         case "shape-riddle":
             return msg("hint.nudge.shape-riddle")
         case "day-after" | "day-before":
-            return msg(f"hint.nudge.{p.kind}", day=DAYS[p.operands[0]])
+            return msg(f"hint.nudge.{p.kind}", day=names("days")[p.operands[0]])
         case "read-clock":
             return msg(f"hint.nudge.clock.{p.operands[1]}")
         case "duration-hours":
@@ -416,8 +414,8 @@ def _worked_example_hint(problem: Problem, skill: Skill, rng: random.Random) -> 
     )
 
 
-_SHAPE_STEPS = {s: names(f"hint.steps.name-shape.{s}") for s in range(4)}
-assert all(SHAPES[s] in steps[-1] for s, steps in _SHAPE_STEPS.items())
+# The last step names the shape (checked here for English).
+assert all(SHAPES[s] in names(f"hint.steps.name-shape.{s}", "en")[-1] for s in range(4))
 
 
 def _count_sides_steps(p: Problem) -> tuple[str, ...]:
@@ -433,8 +431,7 @@ def _count_sides_steps(p: Problem) -> tuple[str, ...]:
     )
 
 
-_RIDDLE_NAMES = names("hint.steps.riddle-names")
-assert all(SHAPES[s] in step for s, step in enumerate(_RIDDLE_NAMES))
+assert all(SHAPES[s] in step for s, step in enumerate(names("hint.steps.riddle-names", "en")))
 
 
 def _example_problem(problem: Problem, skill: Skill, rng: random.Random) -> Problem:
@@ -639,7 +636,7 @@ def _steps(p: Problem) -> tuple[str, ...]:
         case "duration-hours":
             return _duration_steps(p)
         case "name-shape":
-            return _SHAPE_STEPS[p.operands[0]]
+            return names(f"hint.steps.name-shape.{p.operands[0]}")
         case "count-lines":
             curved, total, ask = p.operands
             bent = bin(curved).count("1")
@@ -699,9 +696,9 @@ def _steps(p: Problem) -> tuple[str, ...]:
             return _count_sides_steps(p)
         case "shape-riddle":
             shape = p.operands[0]
-            return (SHAPE_CLUES[shape], _RIDDLE_NAMES[shape])
+            return (names("shape-clues")[shape], names("hint.steps.riddle-names")[shape])
         case "day-after" | "day-before":
-            day, answer = DAYS[p.operands[0]], answer_text(p)
+            day, answer = names("days")[p.operands[0]], answer_text(p)
             first, second = (day, answer) if p.kind == "day-after" else (answer, day)
             return (
                 msg("hint.steps.days-order", first=first, second=second),

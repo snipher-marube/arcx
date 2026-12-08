@@ -201,7 +201,9 @@ def _count_money(skill: Skill, money: list[int], rng: random.Random) -> Problem:
 
 # --- Shapes -------------------------------------------------------------------
 
-SHAPES = names("shapes")
+# English, for code and tests. What a child sees is looked up when used, in their
+# language: names("shapes")[i]. Same for the clues, part names and days below.
+SHAPES = names("shapes", "en")
 NAMED_IN_GRADE_1 = 4  # circle to rectangle; pentagons and hexagons come in Grade 3
 SIDES = (0, 3, 4, 4, 5, 6)  # straight sides, and so corners, of each shape
 _MIX_UP = {2: 3, 3: 2, 4: 5, 5: 4}  # square and rectangle; pentagon and hexagon
@@ -227,7 +229,7 @@ def _shape_choices(shape: int, count: int, rng: random.Random) -> list[int]:
 def _name_shapes(skill: Skill, rng: random.Random) -> Problem:
     shape = rng.randrange(NAMED_IN_GRADE_1)
     choices = _shape_choices(shape, NAMED_IN_GRADE_1, rng)
-    words = tuple(SHAPES[s] for s in choices)
+    words = tuple(names("shapes")[s] for s in choices)
     return Problem(
         skill.id,
         "name-shape",
@@ -250,7 +252,7 @@ def _count_sides_corners(skill: Skill, rng: random.Random) -> Problem:
 
 
 # What a shape says about itself in a riddle: its sides and corners, never its name.
-SHAPE_CLUES = names("shape-clues")
+SHAPE_CLUES = names("shape-clues", "en")
 assert len(SHAPE_CLUES) == len(SHAPES)
 
 
@@ -258,8 +260,8 @@ assert len(SHAPE_CLUES) == len(SHAPES)
 def _describe_shapes(skill: Skill, rng: random.Random) -> Problem:
     shape = rng.randrange(len(SHAPES))
     choices = _shape_choices(shape, len(SHAPES), rng)
-    question = msg("problem.shape-riddle", clue=SHAPE_CLUES[shape])
-    words = tuple(SHAPES[s] for s in choices)
+    question = msg("problem.shape-riddle", clue=names("shape-clues")[shape])
+    words = tuple(names("shapes")[s] for s in choices)
     return Problem(skill.id, "shape-riddle", question, (shape,), choices.index(shape), words)
 
 
@@ -283,7 +285,7 @@ def _halves_and_quarters(skill: Skill, rng: random.Random) -> Problem:
     return _fraction_of(skill, parts * rng.randint(1, skill.numbers.max // parts), parts)
 
 
-PART_NAMES = names("parts")
+PART_NAMES = names("parts", "en")
 CUT_SHAPES = (0, 2, 3)  # circle, square, rectangle: shapes with an easy straight cut
 
 
@@ -293,7 +295,7 @@ def _equal_parts(skill: Skill, rng: random.Random) -> Problem:
     shape, parts, equal = rng.choice(CUT_SHAPES), rng.choice((2, 4)), int(rng.random() < 0.65)
     answer = (0 if parts == 2 else 1) if equal else 2
     question = msg("problem.name-parts")
-    return Problem(skill.id, "name-parts", question, (shape, parts, equal), answer, PART_NAMES)
+    return Problem(skill.id, "name-parts", question, (shape, parts, equal), answer, names("parts"))
 
 
 # --- Lines --------------------------------------------------------------------
@@ -353,7 +355,7 @@ def _number_patterns_up_and_down(skill: Skill, rng: random.Random) -> Problem:
 
 # --- Time ---------------------------------------------------------------------
 
-DAYS = names("days")
+DAYS = names("days", "en")
 
 
 @generator("days-of-week")
@@ -369,8 +371,9 @@ def _days_of_week(skill: Skill, rng: random.Random) -> Problem:
     choices = [right, other_side, spare]
     rng.shuffle(choices)
     kind = "day-after" if after else "day-before"
-    question = msg(f"problem.{kind}", day=DAYS[day])
-    words = tuple(DAYS[d] for d in choices)
+    days = names("days")
+    question = msg(f"problem.{kind}", day=days[day])
+    words = tuple(days[d] for d in choices)
     return Problem(skill.id, kind, question, (day,), choices.index(right), words)
 
 

@@ -7,7 +7,8 @@ after every answer, falling back to the fixed lines in services/feedback_lines.p
 from __future__ import annotations
 
 from services.db import Database, now
-from services.feedback_lines import SITUATIONS, check_line, same_line_key
+from services.feedback_lines import check_line, same_line_key
+from services.messages import current_language, msg
 
 
 class FeedbackStore:
@@ -52,9 +53,13 @@ class FeedbackStore:
     def take(self, situation: str) -> str:
         """A line for the situation, least used first. The fixed line if there are none yet.
 
+        The AI writes its lines in English, so other languages get the fixed line.
+
         Each line is checked again first, and deleted if it fails: checks get stricter
         over time, and a line saved under older checks must never reach a child.
         """
+        if current_language() != "en":
+            return msg(f"feedback.{situation}")
         with self._db.connect() as conn:
             while True:
                 row = conn.execute(
@@ -63,7 +68,7 @@ class FeedbackStore:
                     (situation,),
                 ).fetchone()
                 if row is None:
-                    return SITUATIONS[situation][1]
+                    return msg(f"feedback.{situation}")
                 if check_line(row["line"], situation):
                     conn.execute("DELETE FROM feedback_lines WHERE id = ?", (row["id"],))
                     continue
