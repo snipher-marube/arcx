@@ -4,6 +4,7 @@
 // which NumberPad drops.
 import { ref } from 'vue'
 import { api } from '../lib/api.js'
+import { t } from '../lib/i18n.js'
 
 const emit = defineEmits(['unlocked'])
 
@@ -19,7 +20,7 @@ async function unlock() {
     emit('unlocked')
   } catch (e) {
     // 429 says how long to wait; other errors explain themselves.
-    error.value = e.status === 401 ? 'That PIN is not right. Try again.' : e.message
+    error.value = e.status === 401 ? t('pin.wrong') : e.message
     pin.value = ''
   } finally {
     busy.value = false
@@ -29,7 +30,7 @@ async function unlock() {
 
 <template>
   <form class="pin" @submit.prevent="unlock">
-    <label for="grown-ups-pin">Grown-ups PIN</label>
+    <label for="grown-ups-pin">{{ t('pin.label') }}</label>
     <input
       id="grown-ups-pin"
       v-model="pin"
@@ -43,7 +44,7 @@ async function unlock() {
       :aria-describedby="error ? 'pin-error' : undefined"
     />
     <p v-if="error" id="pin-error" role="alert" class="error">{{ error }}</p>
-    <button type="submit" class="primary" :disabled="busy">Unlock</button>
+    <button type="submit" class="primary" :disabled="busy">{{ t('pin.unlock') }}</button>
   </form>
 </template>
 

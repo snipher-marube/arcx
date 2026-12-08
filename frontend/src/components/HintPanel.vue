@@ -4,6 +4,7 @@ import { ref, watch } from 'vue'
 import { api } from '../lib/api.js'
 import { visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
+import { t } from '../lib/i18n.js'
 import { speak } from '../lib/speech.js'
 import ProblemVisual from './ProblemVisual.vue'
 
@@ -39,7 +40,7 @@ watch(shown, (n) => {
 </script>
 
 <template>
-  <section class="hints" aria-label="Hints">
+  <section class="hints" :aria-label="t('hints.label')">
     <p v-if="error" role="alert">{{ error }}</p>
     <article v-for="hint in hints.slice(0, shown)" :key="hint.step" class="hint pop">
       <p class="hint-text">💡 {{ hint.text }}</p>
@@ -61,7 +62,7 @@ watch(shown, (n) => {
       type="button"
       @click="shown++, releaseFocusAfterPointer($event)"
     >
-      Show me more help
+      {{ t('hints.more') }}
     </button>
   </section>
 </template>

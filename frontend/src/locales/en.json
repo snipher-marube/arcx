@@ -1,0 +1,246 @@
+{
+  "app": {
+    "tryAgain": "Try again",
+    "readAloud": "Read aloud",
+    "changeLearner": "Change learner",
+    "backToLesson": "← Back to my lesson",
+    "readQuestion": "Read the question aloud",
+    "question": "Question: {question}",
+    "yourAnswer": "Your answer",
+    "error": "Error",
+    "somethingWrong": "Something went wrong",
+    "cantReach": "Can't reach the tutor. Is the backend running?"
+  },
+  "avatars": {
+    "lion": "lion",
+    "elephant": "elephant",
+    "giraffe": "giraffe",
+    "zebra": "zebra",
+    "cheetah": "cheetah",
+    "rhino": "rhino",
+    "hippo": "hippo",
+    "monkey": "monkey"
+  },
+  "picker": {
+    "who": "Who is learning today?",
+    "class": "Class",
+    "new": "I'm new here",
+    "grownUps": "For teachers and parents",
+    "updateFlag": " · update available",
+    "noVoiceTitle": "Read aloud is off:",
+    "noVoice": "this browser has no English voice on this computer.",
+    "noVoiceFix": "Windows: Settings → Time & language → Speech → Add voices (English). Linux: install the voices with",
+    "noVoiceThen": ", then open",
+    "noVoiceMenu": "from the app menu. Read aloud doesn't work in Snap or Flatpak browsers.",
+    "teach": "Teach the class",
+    "timer": "Station timer",
+    "classProgress": "See class progress",
+    "checkLevelHint": "Run the placement check again to find where a learner should start. The new result replaces the old one.",
+    "checkLevel": "Check level",
+    "forLearner": " for {name}",
+    "makeCard": "Make your learner card",
+    "nickname": "Your nickname",
+    "nicknameHint": "A nickname, not your real name. Letters only.",
+    "nicknameRule": "Use letters only, like Simba or Wa-Njeri (up to 20).",
+    "nicknameTaken": "That nickname is already used. Try another one.",
+    "pickAnimal": "Pick your animal",
+    "start": "Let's start!"
+  },
+  "pin": {
+    "label": "Grown-ups PIN",
+    "unlock": "Unlock",
+    "wrong": "That PIN is not right. Try again."
+  },
+  "pads": {
+    "numberPad": "Number pad",
+    "delete": "Delete",
+    "check": "Check",
+    "choose": "Choose an answer"
+  },
+  "hints": {
+    "label": "Hints",
+    "more": "Show me more help"
+  },
+  "lesson": {
+    "myPath": "My path",
+    "ask": "Ask a question",
+    "learned": "You learned {skill}!",
+    "wellDone": "Well done! {text}",
+    "newStar": "You get a new star on your path.",
+    "keepGoing": "Keep going →",
+    "seePath": "See my path",
+    "review": "Quick review",
+    "reviewBadge": "Quick review!",
+    "newSkill": "New skill!",
+    "correct": "correct",
+    "next": "Next problem →",
+    "hint": "💡 I need a hint",
+    "explain": "Explain it another way",
+    "explaining": "Thinking of another way…",
+    "explainingLong": "Thinking of another way to explain it…",
+    "useHints": "Let's use the hints instead.",
+    "readExplanation": "Read the explanation aloud",
+    "saved": "Saved! We'll check it when the tutor is back."
+  },
+  "placement": {
+    "intro": "Let's see what you already know. Some questions are easy and some are hard. Just try your best!",
+    "hi": "Hi {name}!",
+    "start": "Let's start →",
+    "skip": "Skip for now (start from the beginning)",
+    "number": "Question {n}",
+    "allDone": "All done, {name}!",
+    "allDoneSpoken": "All done! {text}",
+    "known": {
+      "one": "You already know {count} skill. Well done!",
+      "other": "You already know {count} skills. Well done!"
+    },
+    "nothingKnown": "Now let's learn together!",
+    "startWith": "You will start with: {skill}.",
+    "startLearning": "Start learning →"
+  },
+  "path": {
+    "title": "My path",
+    "learned": {
+      "one": "You have learned {count} skill! ⭐",
+      "other": "You have learned {count} skills! ⭐"
+    },
+    "firstComing": "Every star is a skill you have learned. Your first one is coming!",
+    "grade": "Grade {grade}",
+    "here": "You are here",
+    "allLearned": "🎉 You have learned every skill!",
+    "now": "learning now",
+    "mastered": "learned",
+    "started": "started",
+    "notYet": "not yet"
+  },
+  "ask": {
+    "title": "Ask a question",
+    "prompt": "Type a sum or a short story, and I'll show you how to work it out.",
+    "placeholder": "Like 7 + 5",
+    "ask": "Ask",
+    "note": "Only numbers and maths here. Never type your name or where you live.",
+    "try": "Try:",
+    "story": "Juma had 12 sweets. He ate 5. How many are left?",
+    "thinking": "Thinking…",
+    "again": "Hear it again",
+    "off": "The helper isn't switched on. Ask your teacher to start it.",
+    "slow": "The helper took too long. Please try again."
+  },
+  "things": {
+    "mango": {
+      "one": "mango",
+      "other": "mangoes"
+    },
+    "banana": {
+      "one": "banana",
+      "other": "bananas"
+    },
+    "orange": {
+      "one": "orange",
+      "other": "oranges"
+    },
+    "watermelon": {
+      "one": "watermelon",
+      "other": "watermelons"
+    },
+    "avocado": {
+      "one": "avocado",
+      "other": "avocados"
+    },
+    "goat": {
+      "one": "goat",
+      "other": "goats"
+    },
+    "cow": {
+      "one": "cow",
+      "other": "cows"
+    },
+    "chicken": {
+      "one": "chicken",
+      "other": "chickens"
+    },
+    "fish": {
+      "one": "fish",
+      "other": "fish"
+    },
+    "butterfly": {
+      "one": "butterfly",
+      "other": "butterflies"
+    },
+    "ball": {
+      "one": "ball",
+      "other": "balls"
+    },
+    "star": {
+      "one": "star",
+      "other": "stars"
+    }
+  },
+  "counting": {
+    "howMany": "How many {things} are there?",
+    "count": "{count} {things}",
+    "or": "{list} or {last}?"
+  },
+  "visual": {
+    "tapToCount": "{label}. Tap each one to count it.",
+    "numbered": "{thing}, number {n}",
+    "crossedOut": "{things}, {take} crossed out",
+    "shared": "{things}, shared into {parts} equal groups",
+    "andMore": "{first} and {second} more",
+    "tenFramesTaken": "Ten-frames with {filled} dots, {take} crossed out",
+    "tenFrame": "A ten-frame with {filled} dots",
+    "tenFrameExtra": "A ten-frame with {filled} dots and {extra} more dots",
+    "numberLine": "A number line from {from} to {to} with one empty box",
+    "money": "Money: {coins}",
+    "coin": "{value} shilling coin",
+    "note": "{value} shilling note",
+    "shape": "A shape",
+    "shapeCorners": "A shape. Each corner has a dot.",
+    "shapeRound": "A shape. It has no corners.",
+    "lines": "{total} lines, some straight and some curved",
+    "linesCurved": "{total} lines, some straight and some curved, the curved ones coloured in",
+    "linesStraight": "{total} lines, some straight and some curved, the straight ones coloured in",
+    "pattern": "The pattern {boxes}. Each jump is plus {step}",
+    "patternDown": "The pattern {boxes}. Each jump is minus {step}",
+    "emptyBox": "empty box",
+    "cutShape": "A {shape} cut into {parts} parts",
+    "cutShapeNumbered": "A {shape} cut into {parts} parts, each part numbered",
+    "shapes": {
+      "circle": "circle",
+      "square": "square",
+      "rectangle": "rectangle",
+      "shape": "shape"
+    },
+    "week": "The days of the week in order, with {day} marked and one day left empty",
+    "days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "clock": "A clock. {hands}",
+    "shortHandOn": "The short hand points to {hour}",
+    "shortHandBetween": "The short hand is between {hour} and {next}",
+    "longHand": "{short}. The long hand points to {minute}.",
+    "jumps": "Count up from {stops}. How big is each jump?",
+    "jumpTo": " to {stop}",
+    "jumpThen": ", then",
+    "oclock": "{n} o'clock",
+    "shillings": "{n} shillings",
+    "tensOnes": "{tens} and {ones}",
+    "tens": {
+      "one": "{count} ten",
+      "other": "{count} tens"
+    },
+    "ones": {
+      "one": "{count} one",
+      "other": "{count} ones"
+    },
+    "takeAway": "{have}. Take away {take}",
+    "plus": ", plus ",
+    "picture": "A picture"
+  }
+}

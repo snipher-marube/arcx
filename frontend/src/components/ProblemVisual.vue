@@ -9,6 +9,7 @@
 import { computed, ref } from 'vue'
 import { countOf, pickThing } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
+import { t } from '../lib/i18n.js'
 import { speak } from '../lib/speech.js'
 
 const props = defineProps({
@@ -105,11 +106,11 @@ const groups = computed(() => {
 })
 
 // A stop on the jumps picture: an amount of money, or a time.
-const stopText = (n) => (p.value.oclock ? `${n} o'clock` : `${n} shillings`)
-const stopLabel = (n) => (p.value.oclock ? `${n} o'clock` : `KSh ${n}`)
+const stopText = (n) => t(p.value.oclock ? 'visual.oclock' : 'visual.shillings', { n })
+const stopLabel = (n) => (p.value.oclock ? t('visual.oclock', { n }) : `KSh ${n}`)
 
 // "1 shilling coin", "50 shilling note"
-const moneyName = (value) => `${value} shilling ${value >= 50 ? 'note' : 'coin'}`
+const moneyName = (value) => t(value >= 50 ? 'visual.note' : 'visual.coin', { value })
 
 // Clock face: angles in degrees from 12 o'clock, going clockwise.
 const clock = computed(() => {
@@ -126,20 +127,21 @@ const clock = computed(() => {
   }
 })
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+const DAYS = range(7).map((i) => t(`visual.days.${i}`))
 
 // Where the hands point, in words: what a sighted child reads from the face.
 // It says where the hands are, not the time, so reading the clock is still the task.
 function handsInWords({ hour, minute }) {
   const short =
     minute === 0
-      ? `The short hand points to ${hour}`
-      : `The short hand is between ${hour} and ${(hour % 12) + 1}`
-  return `${short}. The long hand points to ${minute / 5 || 12}.`
+      ? t('visual.shortHandOn', { hour })
+      : t('visual.shortHandBetween', { hour, next: (hour % 12) + 1 })
+  return t('visual.longHand', { short, minute: minute / 5 || 12 })
 }
 
 const tensOnes = (tens, ones) =>
-  `${tens} ${tens === 1 ? 'ten' : 'tens'} and ${ones} ${ones === 1 ? 'one' : 'ones'}`
+  t('visual.tensOnes', { tens: t('visual.tens', { count: tens }), ones: t('visual.ones', { count: ones }) })
 
 // Flat shapes (circle, triangle, square, rectangle, pentagon, hexagon), drawn
 // round the middle of a 200 by 200 box and turned in steps of
@@ -168,7 +170,7 @@ const shape = computed(() => {
 // are a straight line down (and across, for 4 parts): through the middle for equal
 // parts, off to one side for unequal ones.
 const CUT_SIZES = { 0: [72, 72], 2: [56, 56], 3: [78, 40] } // half-width, half-height
-const SHAPE_NAMES = { 0: 'circle', 2: 'square', 3: 'rectangle' }
+const SHAPE_NAMES = { 0: 'circle', 2: 'square', 3: 'rectangle' } // keys of visual.shapes
 
 const cutShape = computed(() => {
   const { shape, parts, equal } = p.value
@@ -214,48 +216,51 @@ const label = computed(() => {
   const v = p.value
   switch (props.visual.type) {
     case 'objects':
-      if ('take' in v) return `${countOf(v.count, thing.value)}, ${v.take} crossed out`
-      if ('parts' in v) return `${countOf(v.total, thing.value)}, shared into ${v.parts} equal groups`
+      if ('take' in v) return t('visual.crossedOut', { things: countOf(v.count, thing.value), take: v.take })
+      if ('parts' in v) return t('visual.shared', { things: countOf(v.total, thing.value), parts: v.parts })
       return 'count' in v
         ? countOf(v.count, thing.value)
-        : `${countOf(v.first, thing.value)} and ${countOf(v.second, thing.value)} more`
+        : t('visual.andMore', { first: countOf(v.first, thing.value), second: countOf(v.second, thing.value) })
     case 'ten-frame':
-      if (v.take) return `Ten-frames with ${v.filled} dots, ${v.take} crossed out`
-      return `A ten-frame with ${v.filled} dots${v.extra ? ` and ${v.extra} more dots` : ''}`
+      if (v.take) return t('visual.tenFramesTaken', v)
+      return t(v.extra ? 'visual.tenFrameExtra' : 'visual.tenFrame', v)
     case 'number-line':
-      return `A number line from ${numberLine.value[0].n} to ${numberLine.value.at(-1).n} with one empty box`
+      return t('visual.numberLine', { from: numberLine.value[0].n, to: numberLine.value.at(-1).n })
     case 'coins':
-      return `Money: ${v.coins.map(moneyName).join(', ')}`
+      return t('visual.money', { coins: v.coins.map(moneyName).join(', ') })
     case 'shape':
       // Never names the shape: that's the answer.
-      return v.corners
-        ? `A shape. ${shape.value.corners.length ? 'Each corner has a dot.' : 'It has no corners.'}`
-        : 'A shape'
-    case 'lines': {
+      if (!v.corners) return t('visual.shape')
+      return t(shape.value.corners.length ? 'visual.shapeCorners' : 'visual.shapeRound')
+    case 'lines':
       // Never says how many of each kind: counting them is the task.
-      const kind = v.mark === undefined ? '' : `, the ${v.mark ? 'curved' : 'straight'} ones coloured in`
-      return `${v.total} lines, some straight and some curved${kind}`
+      if (v.mark === undefined) return t('visual.lines', v)
+      return t(v.mark ? 'visual.linesCurved' : 'visual.linesStraight', v)
+    case 'pattern': {
+      const boxes = pattern.value.boxes.map((n) => n ?? t('visual.emptyBox')).join(', ')
+      return t(v.down ? 'visual.patternDown' : 'visual.pattern', { boxes, step: v.step })
     }
-    case 'pattern':
-      return `The pattern ${pattern.value.boxes.map((n) => n ?? 'empty box').join(', ')}. Each jump is ${v.down ? 'minus' : 'plus'} ${v.step}`
-    case 'cut-shape':
+    case 'cut-shape': {
       // Says how many parts, never whether they are equal: that's the answer.
-      return `A ${SHAPE_NAMES[v.shape] ?? 'shape'} cut into ${v.parts} parts${v.numbers ? ', each part numbered' : ''}`
+      const name = t(`visual.shapes.${SHAPE_NAMES[v.shape] ?? 'shape'}`)
+      return t(v.numbers ? 'visual.cutShapeNumbered' : 'visual.cutShape', { shape: name, parts: v.parts })
+    }
     case 'week':
-      return `The days of the week in order, with ${DAYS[v.day]} marked and one day left empty`
+      return t('visual.week', { day: t(`visual.days.${v.day}`) })
     case 'clock':
-      return `A clock. ${handsInWords(v)}`
+      return t('visual.clock', { hands: handsInWords(v) })
     case 'jumps': {
       const [first, ...rest] = v.stops.map(stopText)
-      return `Count up from ${first}${rest.map((t) => ` to ${t}`).join(', then')}. How big is each jump?`
+      const stops = first + rest.map((stop) => t('visual.jumpTo', { stop })).join(t('visual.jumpThen'))
+      return t('visual.jumps', { stops })
     }
     case 'base-ten':
       if ('take_tens' in v) {
-        return `${tensOnes(v.tens, v.ones)}. Take away ${tensOnes(v.take_tens, v.take_ones)}`
+        return t('visual.takeAway', { have: tensOnes(v.tens, v.ones), take: tensOnes(v.take_tens, v.take_ones) })
       }
-      return groups.value.map((g) => tensOnes(g.tens, g.ones)).join(', plus ')
+      return groups.value.map((g) => tensOnes(g.tens, g.ones)).join(t('visual.plus'))
     default:
-      return 'A picture'
+      return t('visual.picture')
   }
 })
 </script>
@@ -264,7 +269,7 @@ const label = computed(() => {
   <figure
     class="visual"
     :role="visual.type === 'objects' ? 'group' : 'img'"
-    :aria-label="visual.type === 'objects' ? `${label}. Tap each one to count it.` : label"
+    :aria-label="visual.type === 'objects' ? t('visual.tapToCount', { label }) : label"
   >
     <!-- Things to count: tap each one to count it -->
     <div v-if="visual.type === 'objects'" class="objects">
@@ -284,7 +289,7 @@ const label = computed(() => {
               class="thing"
               :class="{ counted: countNumber(i) }"
               :aria-pressed="countNumber(i) ? 'true' : 'false'"
-              :aria-label="countNumber(i) ? `${thing.one}, number ${countNumber(i)}` : thing.one"
+              :aria-label="countNumber(i) ? t('visual.numbered', { thing: thing.one, n: countNumber(i) }) : thing.one"
               @click="tap(i, $event)"
             >
               <span class="emoji" aria-hidden="true">{{ thing.emoji }}</span>
