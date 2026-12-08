@@ -1,5 +1,5 @@
 # Common developer tasks. Run `make help` to list them.
-.PHONY: help setup model backend frontend start test lint format build skills problems package-linux docs eval benchmark
+.PHONY: help setup model backend frontend start test lint format build skills problems package-linux docs eval benchmark loadtest
 
 OLLAMA_MODEL ?= qwen2.5:1.5b
 # Where `make start` listens. ARCX_HOST=0.0.0.0 is hub mode (needs ARCX_ADMIN_PIN).
@@ -47,6 +47,9 @@ eval: ## Score the AI model on the evaluation set (slow; needs Ollama). See back
 
 benchmark: ## Measure this computer and the AI's speed (a few minutes; needs Ollama)
 	cd backend && uv run python -m eval.benchmark
+
+loadtest: ## 40 simulated learners on a test server for 60 s; fails if p95 is over 300 ms
+	cd backend && uv run python ../scripts/load_test.py --clients 40 --duration 60 --max-p95-ms 300
 
 build: ## Build the frontend for production
 	cd frontend && npm run build

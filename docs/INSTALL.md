@@ -93,6 +93,19 @@ A black window shows the report between two dashed lines. Please send it to the 
 
 **If a computer is too slow or short of memory:** close other programs first. Everything except the AI extras works [without the AI](#without-the-ai), so on a very old computer, leave Ollama out (or uninstall it). Lessons, Teach the class, worksheets and the station timer all still work.
 
+## How many learners one computer can serve
+
+In hub mode (tablets and phones on the same Wi-Fi, see [SETUP.md](SETUP.md#run-the-tutor-as-one-app)), one computer serves a whole class. `make loadtest` simulates 40 learners for a minute: each joins, asks for problems, sometimes asks for a hint, thinks for 2 to 6 seconds and answers (a third of them wrong). It counts how long the hub takes to reply. The target (Gate 1 in [BUILD_PLAN.md](BUILD_PLAN.md)) is 95% of replies within 300 ms, with no errors. The AI model is not used.
+
+| Computer | Learners | Thinking time | Replies | p50 | p95 | Errors |
+| --- | --- | --- | --- | --- | --- | --- |
+| Laptop: Intel Core i5-10210U (4 cores), 12 GB, SSD, Linux | 40 | 2-6 s | 1,307 | 6 ms | 10 ms | 0 |
+| Same laptop, 10× busier | 40 | 0.2-0.6 s | 5,826 | 13 ms | 43 ms | 0 |
+| Same laptop | 120 | 2-6 s | 2,629 | 7 ms | 16 ms | 0 |
+| Raspberry Pi 5, 4 GB | 40 | 2-6 s | not measured yet | | | |
+
+Measured 8 December 2026 with ARC<sub>x</sub> 0.18.0 plus the hub changes, on the laptop itself (no Wi-Fi in between). Real Wi-Fi adds its own delay. To test a running hub from another computer: `cd backend && uv run python ../scripts/load_test.py --url http://192.168.1.20:8765` (it adds learners named Load...; delete them afterwards).
+
 ## Where learner progress is kept
 
 Progress is saved per computer user, in one file called `arcx.db`:
