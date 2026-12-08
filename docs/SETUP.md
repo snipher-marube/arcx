@@ -104,6 +104,7 @@ cd backend
 uv run pytest              # tests (no model needed)
 uv run ruff check .        # lint
 uv run ruff format .       # format
+uv run python ../scripts/power_pull_test.py --cycles 20   # kill it mid-answer; nothing lost (Linux, macOS)
 ```
 
 ```bash

@@ -142,7 +142,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** every new attempt has these fields; existing rows are valid with nulls.
 - **Tests:** migration; seq increases per device; misconception id recorded when the checker names one.
 
-### [ ] PR-07 Durable answers and power-cut safety (S)
+### [x] PR-07 Durable answers and power-cut safety (S)
 
 - **Depends on:** PR-03. **Branch:** `fix/pr-07-durability`
 - **Scope:** confirm WAL mode and set `PRAGMA synchronous = NORMAL` (or FULL if tests show loss); ensure the answer endpoint commits before responding. Add `scripts/power_pull_test.py` that runs answers in a subprocess, kills it with SIGKILL at random points and checks that every acknowledged answer is stored.
