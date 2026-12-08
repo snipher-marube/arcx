@@ -1,6 +1,7 @@
 """Database migrations: upgrade without data loss, all or nothing, with a backup first."""
 
 import sqlite3
+from pathlib import Path
 
 import pytest
 
@@ -117,3 +118,12 @@ def test_the_baseline_is_version_6():
     # Numbered migrations start straight after it (see services/migrations/__init__.py).
     assert baseline.VERSION == 6
     assert [n for n, _ in migrations.MIGRATIONS] == list(range(7, 7 + len(migrations.MIGRATIONS)))
+
+
+def test_every_migration_file_is_listed():
+    """STEPS must hold every vNNNN_*.py file: the installed app can't search the folder."""
+    import services.migrations as migrations
+
+    folder = Path(migrations.__file__).parent
+    on_disk = sorted(p.stem for p in folder.glob("v[0-9][0-9][0-9][0-9]_*.py"))
+    assert [m.__name__.rsplit(".", 1)[1] for m in migrations.STEPS] == on_disk
