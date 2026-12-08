@@ -69,7 +69,7 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [ ] Kiswahili prompts, audio and UI
 - [x] Teacher and parent view: progress per skill, suggested groups, mistakes each learner keeps making ("See class progress" in the teachers' and parents' section). Each group opens Teach the class or a worksheet on its skill, and learners who keep making the same mistake are grouped too. Downloads as a spreadsheet (CSV)
 - [x] Teach the class: one screen (laptop, projector or TV) for the whole class. The teacher picks a skill; big problems with their pictures, "Show how" (the hint ladder), "Show the answer", "Go back a step", and the mistakes to watch for. Nothing about children is saved
-- [x] Teach the class: after the answer, the teacher taps "Most / Some / Few got it" and Tally suggests what to do next (move on, go through it together, or go back a step). Nothing is saved
+- [x] Teach the class: after the answer, the teacher taps "Most / Some / Few got it" and ARC<sub>x</sub> suggests what to do next (move on, go through it together, or go back a step). Nothing is saved
 - [x] Printable worksheets per skill (🖨️ Worksheet in Teach the class): 10 problems with their pictures, then an answer key whose wrong answers point to a lettered list of what each mistake means and what helps
 - [x] Station timer: a big countdown per group's turn for station rotation on one device, calling the next group aloud
 - [x] Evaluation set: 100+ cases with answers across Grades 1–3 for each job the model does: word problems to sums, and sums code doesn't explain (`backend/eval/cases.yaml`). Money, time and shapes are worked out in code, so the model is never asked about them
@@ -80,8 +80,8 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 
 ## v1.0: Deployable and proven
 - [x] One-command install: Windows and Linux installers ([INSTALL.md](INSTALL.md))
-- [ ] Run on low-cost hardware (Raspberry Pi 5 / old laptops) and document the performance. Started: memory use and speed with fewer CPU threads are in [Older computers](INSTALL.md#older-computers); a real old laptop and a Raspberry Pi are still to test, now with "Measure this computer" (`math-tutor --benchmark`) in the app
+- [ ] Run on low-cost hardware (Raspberry Pi 5 / old laptops) and document the performance. Started: memory use and speed with fewer CPU threads are in [Older computers](INSTALL.md#older-computers); a real old laptop and a Raspberry Pi are still to test, now with "Measure this computer" (`arcx --benchmark`) in the app
 - [x] Serve the built frontend from FastAPI, so there's only one process to run (`make start`)
 - [ ] Field testing in real Grade 1–3 classrooms, with pre- and post-checks per skill
 
-Have an idea? Open a [feature request](https://github.com/snipher-marube/math-tutor-ai/issues/new/choose).
+Have an idea? Open a [feature request](https://github.com/snipher-marube/arcx/issues/new/choose).

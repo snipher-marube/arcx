@@ -37,8 +37,8 @@ def test_versions_compare_as_numbers(newer, older):
 
 
 def test_each_system_gets_its_own_installer():
-    assert updates.installer_name("0.2.0", "win32") == "MathTutorSetup-0.2.0.exe"
-    assert updates.installer_name("0.2.0", "linux") == "math-tutor_0.2.0_amd64.deb"
+    assert updates.installer_name("0.2.0", "win32") == "ARCxSetup-0.2.0.exe"
+    assert updates.installer_name("0.2.0", "linux") == "arcx_0.2.0_amd64.deb"
 
 
 def test_a_newer_release_is_remembered_with_its_links(monkeypatch):
@@ -48,7 +48,7 @@ def test_a_newer_release_is_remembered_with_its_links(monkeypatch):
     assert found.version == "0.2.0"
     assert found.page_url == f"https://github.com/{updates.REPO}/releases/tag/v0.2.0"
     assert found.download_url == (
-        f"https://github.com/{updates.REPO}/releases/download/v0.2.0/MathTutorSetup-0.2.0.exe"
+        f"https://github.com/{updates.REPO}/releases/download/v0.2.0/ARCxSetup-0.2.0.exe"
     )
 
 
@@ -102,7 +102,7 @@ def test_the_latest_version_is_read_from_the_redirect(monkeypatch, status, locat
         assert updates.latest_version() == version
     finally:
         server.shutdown()
-    assert seen == [f"math-tutor/{VERSION}"]  # names the app, nothing about the user
+    assert seen == [f"arcx/{VERSION}"]  # names the app, nothing about the user
 
 
 def test_without_internet_there_is_no_version(monkeypatch):
@@ -143,7 +143,7 @@ def test_the_launcher_says_when_an_update_is_out(monkeypatch):
     monkeypatch.setattr(updates, "check", lambda: updates.Update("9.0.0", "page", "download"))
     said = []
     launcher.check_for_update(say=said.append)
-    assert said and "Tally AI 9.0.0 is available" in said[0]
+    assert said and "ARCx 9.0.0 is available" in said[0]
 
 
 def test_the_launcher_says_nothing_when_up_to_date(monkeypatch):

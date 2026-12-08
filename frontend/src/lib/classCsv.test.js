@@ -51,6 +51,6 @@ describe('classCsv', () => {
   })
 
   it('names the file with the date', () => {
-    expect(csvFilename(new Date(2026, 11, 7, 12))).toBe('tally-class-progress-2026-12-07.csv')
+    expect(csvFilename(new Date(2026, 11, 7, 12))).toBe('arcx-class-progress-2026-12-07.csv')
   })
 })

@@ -1,6 +1,6 @@
 """Downloading a big file over a poor connection, carrying on after a break.
 
-Used for Ollama's installer (launcher.install_ai) and Tally AI's own updates
+Used for Ollama's installer (launcher.install_ai) and ARCx's own updates
 (services/update_installer.py).
 """
 

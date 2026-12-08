@@ -1,6 +1,6 @@
 """Measure this computer: its processor and memory, and how fast the AI replies.
 
-Run it with `math-tutor --benchmark` (on Windows: "Tally AI - Measure this computer"
+Run it with `arcx --benchmark` (on Windows: "ARCx - Measure this computer"
 in the Start menu), or from a checkout with `make benchmark`. It prints a short report
 to copy into a message or an issue. It asks the AI a few questions of each kind from
 the evaluation set (eval/cases.yaml), so its speeds compare with docs/MODELS.md.
@@ -103,7 +103,7 @@ async def measure(limit: int = REPLIES_PER_JOB) -> list[dict]:
 
 
 def report(info: dict[str, str], ai: dict[str, str], results: list[dict]) -> str:
-    lines = ["Tally AI: Measure this computer", ""]
+    lines = ["ARCx: Measure this computer", ""]
     lines += [f"{k}: {v}" for k, v in {**info, **ai}.items()]
     if results:
         lines += ["", "AI replies (passed, median seconds per reply):"]
@@ -119,7 +119,7 @@ def main() -> int:
     from version import VERSION
 
     print("Measuring this computer. With the AI this takes a few minutes.", flush=True)
-    info = {"Tally AI": VERSION, **computer()}
+    info = {"ARCx": VERSION, **computer()}
     ai: dict[str, str] = {"AI model": settings.OLLAMA_MODEL}
     results: list[dict] = []
     version = _ollama("/api/version")
@@ -135,7 +135,7 @@ def main() -> int:
         if loaded:
             ai["AI model memory"] = f"{loaded[0]['size'] / 1024**3:.1f} GB"
     print("\n" + "-" * 40 + "\n" + report(info, ai, results) + "\n" + "-" * 40, flush=True)
-    print("Copy the lines between the dashes and send them to the Tally AI team.", flush=True)
+    print("Copy the lines between the dashes and send them to the ARCx team.", flush=True)
     return 0
 
 

@@ -19,7 +19,7 @@ REAL_APP_BROWSER = launcher.app_browser
 def _isolated(monkeypatch, tmp_path):
     """Keep the port file and the paths `main` sets away from the real ones."""
     monkeypatch.setattr(launcher, "port_file", lambda: tmp_path / "port")
-    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "math_tutor.db"))
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "arcx.db"))
     monkeypatch.setenv("FRONTEND_DIST", str(tmp_path / "dist"))
     # Never open a real browser window from a test.
     monkeypatch.setattr(launcher, "app_browser", lambda: None)
@@ -28,19 +28,19 @@ def _isolated(monkeypatch, tmp_path):
 def test_data_dir_on_linux_follows_xdg(monkeypatch):
     monkeypatch.setattr(launcher.sys, "platform", "linux")
     monkeypatch.setenv("XDG_DATA_HOME", "/home/amina/.data")
-    assert launcher.data_dir() == Path("/home/amina/.data/math-tutor")
+    assert launcher.data_dir() == Path("/home/amina/.data/arcx")
 
 
 def test_data_dir_on_linux_defaults_to_local_share(monkeypatch):
     monkeypatch.setattr(launcher.sys, "platform", "linux")
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
-    assert launcher.data_dir() == Path.home() / ".local" / "share" / "math-tutor"
+    assert launcher.data_dir() == Path.home() / ".local" / "share" / "arcx"
 
 
 def test_data_dir_on_windows_uses_local_app_data(monkeypatch):
     monkeypatch.setattr(launcher.sys, "platform", "win32")
     monkeypatch.setenv("LOCALAPPDATA", "/Users/amina/AppData/Local")
-    assert launcher.data_dir() == Path("/Users/amina/AppData/Local/MathTutor")
+    assert launcher.data_dir() == Path("/Users/amina/AppData/Local/ARCx")
 
 
 def test_from_a_checkout_the_built_app_is_next_to_the_backend():
@@ -69,7 +69,7 @@ def _serve(body: bytes):
 @pytest.mark.parametrize(
     ("body", "ours"),
     [
-        (b'{"status": "ok", "app": "math-tutor"}', True),
+        (b'{"status": "ok", "app": "arcx"}', True),
         (b'{"status": "ok"}', False),  # another program's health check
         (b"<html>hello</html>", False),  # not JSON at all
     ],
@@ -91,9 +91,9 @@ def test_nothing_on_the_port_means_not_running():
 
 
 def test_a_second_launch_only_opens_the_browser(monkeypatch):
-    server = _serve(b'{"app": "math-tutor"}')
+    server = _serve(b'{"app": "arcx"}')
     opened = []
-    monkeypatch.setenv("MATH_TUTOR_PORT", str(server.server_port))
+    monkeypatch.setenv("ARCX_PORT", str(server.server_port))
     monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
     monkeypatch.setattr("uvicorn.run", lambda *a, **k: pytest.fail("started a second server"))
     try:
@@ -105,10 +105,10 @@ def test_a_second_launch_only_opens_the_browser(monkeypatch):
 
 
 def test_a_second_launch_finds_the_tutor_on_a_fallback_port(monkeypatch):
-    server = _serve(b'{"app": "math-tutor"}')
+    server = _serve(b'{"app": "arcx"}')
     launcher.port_file().write_text(str(server.server_port))
     opened = []
-    monkeypatch.setenv("MATH_TUTOR_PORT", str(launcher.free_port()))
+    monkeypatch.setenv("ARCX_PORT", str(launcher.free_port()))
     monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
     monkeypatch.setattr("uvicorn.run", lambda *a, **k: pytest.fail("started a second server"))
     try:
@@ -122,7 +122,7 @@ def test_a_second_launch_finds_the_tutor_on_a_fallback_port(monkeypatch):
 def test_a_taken_port_falls_back_and_is_saved(monkeypatch):
     other = _serve(b'{"status": "ok"}')  # another program on the tutor's port
     started = {}
-    monkeypatch.setenv("MATH_TUTOR_PORT", str(other.server_port))
+    monkeypatch.setenv("ARCX_PORT", str(other.server_port))
     monkeypatch.setattr(launcher, "open_when_ready", lambda port: None)
     monkeypatch.setattr(launcher, "ensure_model", lambda *a, **k: None)  # not the real Ollama
     monkeypatch.setattr("uvicorn.run", lambda app, host, port, **k: started.update(port=port))
@@ -437,7 +437,7 @@ def test_install_ai_on_linux_gives_the_command(monkeypatch):
 
 def test_the_install_ai_switch_installs_instead_of_starting_the_tutor(monkeypatch):
     called = []
-    monkeypatch.setattr(launcher.sys, "argv", ["math-tutor", "--install-ai"])
+    monkeypatch.setattr(launcher.sys, "argv", ["arcx", "--install-ai"])
     monkeypatch.setattr(launcher, "_install_ai_command", lambda: called.append(True))
     monkeypatch.setattr(launcher, "is_tutor_running", lambda port: pytest.fail("started the tutor"))
     launcher.main()
@@ -450,8 +450,8 @@ def test_the_install_ai_switch_installs_instead_of_starting_the_tutor(monkeypatc
 def test_after_an_update_it_waits_for_the_old_version_and_opens_no_new_tab(monkeypatch):
     port = launcher.free_port()
     waited, started, opened = [], {}, []
-    monkeypatch.setattr(launcher.sys, "argv", ["math-tutor", "--after-update"])
-    monkeypatch.setenv("MATH_TUTOR_PORT", str(port))
+    monkeypatch.setattr(launcher.sys, "argv", ["arcx", "--after-update"])
+    monkeypatch.setenv("ARCX_PORT", str(port))
     monkeypatch.setattr(launcher, "wait_until_closed", waited.append)
     monkeypatch.setattr(launcher, "open_when_ready", lambda port: opened.append(port))
     monkeypatch.setattr(launcher.webbrowser, "open", opened.append)

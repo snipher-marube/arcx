@@ -7,7 +7,7 @@
 
 import { ref } from 'vue'
 
-const STORAGE_KEY = 'math-tutor:read-aloud'
+const STORAGE_KEY = 'arcx:read-aloud'
 const RATE = 0.9 // a little slower than normal, for young listeners
 
 // Turn maths text into words a child should hear: "6 + ? = 10" -> "6 plus what equals 10".

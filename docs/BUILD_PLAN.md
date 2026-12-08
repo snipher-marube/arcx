@@ -1,12 +1,12 @@
 ---
-title: "Tally AI build plan: from one laptop to county scale"
+title: "ARCₓ build plan: from one laptop to county scale"
 subtitle: "An executable plan for Claude Code, in small pull requests"
-date: "8 December 2026 · for Tally AI v0.18.0 (repo snipher-marube/math-tutor-ai)"
+date: "8 December 2026 · for ARC<sub>x</sub> v0.18.0 (repo snipher-marube/arcx)"
 ---
 
 # 1. How to use this document
 
-This plan is written for an AI coding agent (Claude Code) and the humans who review its work. It turns the product and scaling design for Tally AI into an ordered list of small, reviewable pull requests (PRs). The design documents behind it (costs, Kenyan context, target architecture) are kept outside the repository; each PR below carries the reasons it needs.
+This plan is written for an AI coding agent (Claude Code) and the humans who review its work. It turns the product and scaling design for ARC<sub>x</sub> into an ordered list of small, reviewable pull requests (PRs). The design documents behind it (costs, Kenyan context, target architecture) are kept outside the repository; each PR below carries the reasons it needs.
 
 **For the human.** Start each session with the prompt in section 2. Review and merge one PR before the agent starts the next one that depends on it.
 
@@ -50,7 +50,7 @@ To find the next PR: "Read docs/BUILD_PLAN.md and tell me which PRs are ready to
 ## 3.2 Working conventions (from CONTRIBUTING.md)
 
 - One PR per plan item. Branch from `main` with the prefix given (`feat/`, `fix/`, `docs/`, `content/`, `chore/`, `test/`) followed by the PR-ID in lowercase, for example `feat/pr-01-hub-host-setting`.
-- Conventional Commit titles, for example `feat(hub): add MATH_TUTOR_HOST setting (PR-01)`.
+- Conventional Commit titles, for example `feat(hub): add ARCX_HOST setting (PR-01)`.
 - Routers hold HTTP only; services hold logic and never import FastAPI; routers never call Ollama directly.
 - Settings live in `backend/config.py` with a comment explaining each, and are documented in `docs/SETUP.md`.
 - New database changes go through the migration framework from PR-03, never ad-hoc `ALTER TABLE`.
@@ -100,15 +100,15 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 
 - **Depends on:** PR-02 (build PR-02 first). **Branch:** `feat/pr-01-hub-host-setting`
 - **Why:** `backend/launcher.py` binds to `127.0.0.1`, so other devices can't connect.
-- **Scope:** add `MATH_TUTOR_HOST` (default `127.0.0.1`) and `MATH_TUTOR_PORT` to `config.py`; use them in `launcher.py` and `make start`. When the host is not loopback, refuse to start unless `MATH_TUTOR_ADMIN_PIN` (PR-02) is set, with a message saying why; otherwise log the LAN URL(s) at startup and allow same-origin requests from LAN clients (the built frontend is served by FastAPI, so CORS is not needed for it). Document hub mode in `docs/SETUP.md`.
-- **Acceptance:** default behaviour unchanged; with `MATH_TUTOR_HOST=0.0.0.0` and no PIN, the launcher exits with that message; with a PIN, a second device on the same network can open the app and complete a lesson.
+- **Scope:** add `ARCX_HOST` (default `127.0.0.1`) and `ARCX_PORT` to `config.py`; use them in `launcher.py` and `make start`. When the host is not loopback, refuse to start unless `ARCX_ADMIN_PIN` (PR-02) is set, with a message saying why; otherwise log the LAN URL(s) at startup and allow same-origin requests from LAN clients (the built frontend is served by FastAPI, so CORS is not needed for it). Document hub mode in `docs/SETUP.md`.
+- **Acceptance:** default behaviour unchanged; with `ARCX_HOST=0.0.0.0` and no PIN, the launcher exits with that message; with a PIN, a second device on the same network can open the app and complete a lesson.
 - **Tests:** settings parsing; launcher uses the configured host (unit test with the bind call mocked); non-loopback host without a PIN is refused.
 
 ### [ ] PR-02 Grown-ups PIN for hub mode (M)
 
 - **Depends on:** none. **Branch:** `feat/pr-02-grownups-pin`
 - **Why:** once PR-01 lets other devices connect, any child on the hub's Wi-Fi could open class progress or delete learners. The PIN must exist before the hub is reachable.
-- **Scope:** optional `MATH_TUTOR_ADMIN_PIN` setting (4-8 digits; unset = no PIN, as today). Endpoint `POST /api/hub/unlock` returns a short-lived signed token (HMAC, stdlib only). Protect destructive and teacher endpoints (`DELETE /api/learners/*`, `/api/overview`, placement re-run) with a dependency that requires the token only when a PIN is set. Frontend: a PIN pad before "For teachers and parents" when the backend reports a PIN is required. Rate-limit wrong PINs.
+- **Scope:** optional `ARCX_ADMIN_PIN` setting (4-8 digits; unset = no PIN, as today). Endpoint `POST /api/hub/unlock` returns a short-lived signed token (HMAC, stdlib only). Protect destructive and teacher endpoints (`DELETE /api/learners/*`, `/api/overview`, placement re-run) with a dependency that requires the token only when a PIN is set. Frontend: a PIN pad before "For teachers and parents" when the backend reports a PIN is required. Rate-limit wrong PINs.
 - **Acceptance:** with no PIN, nothing changes; with a PIN, protected endpoints return 401 without a valid token and the UI asks for the PIN once per session.
 - **Tests:** token issue and expiry; protected vs unprotected endpoints; frontend PIN pad component.
 
@@ -116,7 +116,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 
 - **Depends on:** none. **Branch:** `chore/pr-03-db-migrations`
 - **Why:** `services/db.py` uses `_ADDED_COLUMNS` and `PRAGMA user_version` (currently 6). Upcoming changes need ordered, tested migrations.
-- **Scope:** `backend/services/migrations/` with numbered Python migration functions (`0007_*.py` onward), each running in a transaction; `Database.init()` applies pending ones in order and records `user_version`. Move existing `_ADDED_COLUMNS` behaviour into the baseline. Back up the database file before migrating (`math_tutor.db.bak-<version>`).
+- **Scope:** `backend/services/migrations/` with numbered Python migration functions (`0007_*.py` onward), each running in a transaction; `Database.init()` applies pending ones in order and records `user_version`. Move existing `_ADDED_COLUMNS` behaviour into the baseline. Back up the database file before migrating (`arcx.db.bak-<version>`).
 - **Acceptance:** a version-6 database from v0.18.0 upgrades with no data loss; a fresh database ends at the latest version; a failing migration leaves the database unchanged.
 - **Tests:** fixture database at version 6 (built by the test, not committed real data); idempotency; rollback on failure.
 
@@ -233,7 +233,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 ### [ ] PR-19 HTTPS on the hub (S)
 
 - **Depends on:** PR-01. **Branch:** `feat/pr-19-hub-https`
-- **Scope:** optional self-signed certificate generated on first hub start (stdlib or `cryptography`; HUMAN DECISION if a new dependency), served when `MATH_TUTOR_HTTPS=1`. Document trusting it on Android.
+- **Scope:** optional self-signed certificate generated on first hub start (stdlib or `cryptography`; HUMAN DECISION if a new dependency), served when `ARCX_HTTPS=1`. Document trusting it on Android.
 - **Acceptance:** PWA installs over HTTPS on the hub's address.
 
 ### [ ] PR-20 Pilot usage summary (S)
@@ -249,7 +249,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 ### [ ] PR-21 Pack format and signing tool (M)
 
 - **Depends on:** PR-03. **Branch:** `feat/pr-21-pack-format`
-- **Scope:** spec in `docs/PACKS.md`: `.tallypack` = zip with `manifest.json` (id, kind[content|audio|app], version, min_app_version, languages, sha256 per file) plus payload and an Ed25519 signature of the manifest. CLI `python -m tools.pack build|sign|verify`. Keys are never committed; the public key is bundled in the app. **HUMAN DECISION:** key custody.
+- **Scope:** spec in `docs/PACKS.md`: `.arcxpack` = zip with `manifest.json` (id, kind[content|audio|app], version, min_app_version, languages, sha256 per file) plus payload and an Ed25519 signature of the manifest. CLI `python -m tools.pack build|sign|verify`. Keys are never committed; the public key is bundled in the app. **HUMAN DECISION:** key custody.
 - **Acceptance:** a tampered file or manifest fails verification.
 - **Tests:** build, sign, verify, tamper cases.
 
@@ -308,7 +308,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 ### [ ] PR-30 Hub image build (L, split)
 
 - **Depends on:** PR-01, PR-19, PR-22. **Branch:** `feat/pr-30x-hub-image`
-- **Scope:** `packaging/hub/` scripts (pi-gen or Debian live-build) producing a flashable image: systemd service, `hostapd` hotspot, captive portal to `http://tally.local`, watchdog, read-only root with a data partition. Release workflow builds it.
+- **Scope:** `packaging/hub/` scripts (pi-gen or Debian live-build) producing a flashable image: systemd service, `hostapd` hotspot, captive portal to `http://arcx.local`, watchdog, read-only root with a data partition. Release workflow builds it.
 - **Acceptance:** a fresh Pi 5 flashed with the image serves a lesson to a phone within 3 minutes of power-on, with no keyboard or screen attached.
 
 ### [ ] PR-31 Hub health page (S)

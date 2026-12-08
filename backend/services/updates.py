@@ -1,10 +1,10 @@
-"""Is there a newer Tally AI? Asked once when the installed app starts.
+"""Is there a newer ARCx? Asked once when the installed app starts.
 
 It makes one request to GitHub, carrying no learner data: GitHub's "latest
 release" page redirects to the newest version's tag, and the tag is all we read.
 That page has no rate limit, unlike GitHub's API, which allows only 60 requests
 an hour per internet address: a school's computers often share one. Without
-internet the check fails quietly and nothing changes. MATH_TUTOR_UPDATE_CHECK=0
+internet the check fails quietly and nothing changes. ARCX_UPDATE_CHECK=0
 turns it off (see config.py and docs/CHILD_SAFETY.md).
 
 The result is kept here for the web app to show teachers and parents (see
@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from version import VERSION
 
-REPO = "snipher-marube/math-tutor-ai"
+REPO = "snipher-marube/arcx"
 LATEST_URL = f"https://github.com/{REPO}/releases/latest"
 _TAG = re.compile(r"/releases/tag/v(\d+\.\d+\.\d+)$")
 
@@ -43,8 +43,8 @@ def parse_version(text: str) -> tuple[int, ...]:
 def installer_name(version: str, platform: str | None = None) -> str:
     """The release file for this system, as the release workflow names it."""
     if (platform or sys.platform) == "win32":
-        return f"MathTutorSetup-{version}.exe"
-    return f"math-tutor_{version}_amd64.deb"
+        return f"ARCxSetup-{version}.exe"
+    return f"arcx_{version}_amd64.deb"
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -56,7 +56,7 @@ def latest_version(timeout: float = 10.0) -> str | None:
     """The newest released version, or None if GitHub can't be reached or answers oddly."""
     opener = urllib.request.build_opener(_NoRedirect)
     request = urllib.request.Request(
-        LATEST_URL, method="HEAD", headers={"User-Agent": f"math-tutor/{VERSION}"}
+        LATEST_URL, method="HEAD", headers={"User-Agent": f"arcx/{VERSION}"}
     )
     try:
         with opener.open(request, timeout=timeout):

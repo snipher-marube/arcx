@@ -127,7 +127,7 @@ describe('ClassView', () => {
       .trigger('click')
     const [text, filename] = saveCsv.mock.calls[0]
     expect(text).toContain('"Amani","Add within 10"')
-    expect(filename).toMatch(/^tally-class-progress-\d{4}-\d{2}-\d{2}\.csv$/)
+    expect(filename).toMatch(/^arcx-class-progress-\d{4}-\d{2}-\d{2}\.csv$/)
   })
 
   it('shows each learner with what they are working on', async () => {

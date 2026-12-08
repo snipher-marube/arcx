@@ -1,8 +1,8 @@
 # PyInstaller recipe: bundles the tutor (Python, the backend, the built web app,
-# skills and prompts) into one folder, `dist/math-tutor/`, that runs without Python.
+# skills and prompts) into one folder, `dist/arcx/`, that runs without Python.
 #
 # Build from the repository root, after `npm run build` in frontend/:
-#   cd backend && uv run --group packaging pyinstaller ../packaging/math-tutor.spec \
+#   cd backend && uv run --group packaging pyinstaller ../packaging/arcx.spec \
 #       --distpath ../dist --workpath ../build
 # `make package-linux` does all of this. See docs/RELEASING.md.
 #
@@ -26,7 +26,7 @@ a = Analysis(  # noqa: F821
     datas=[
         (str(BACKEND / "skills"), "skills"),
         (str(BACKEND / "prompts"), "prompts"),
-        # The evaluation set, for `math-tutor --benchmark` (eval/benchmark.py).
+        # The evaluation set, for `arcx --benchmark` (eval/benchmark.py).
         (str(BACKEND / "eval" / "cases.yaml"), "eval"),
         (str(DIST), "frontend/dist"),
         # Time zones for the mastery rule's "different days" (Windows has no system copy).
@@ -43,9 +43,9 @@ exe = EXE(  # noqa: F821
     a.scripts,
     [],
     exclude_binaries=True,
-    name="math-tutor",
-    icon=str(ROOT / "packaging" / "icons" / "math-tutor.ico"),
+    name="arcx",
+    icon=str(ROOT / "packaging" / "icons" / "arcx.ico"),
     # A window shows the tutor is running and how to stop it (close the window).
     console=True,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="math-tutor")  # noqa: F821
+coll = COLLECT(exe, a.binaries, a.datas, name="arcx")  # noqa: F821

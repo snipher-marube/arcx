@@ -1,29 +1,29 @@
 #!/bin/sh
-# Build the Linux package from the PyInstaller bundle in dist/math-tutor/.
-#   packaging/linux/build-deb.sh 0.5.0      -> dist/math-tutor_0.5.0_amd64.deb
+# Build the Linux package from the PyInstaller bundle in dist/arcx/.
+#   packaging/linux/build-deb.sh 0.5.0      -> dist/arcx_0.5.0_amd64.deb
 # `make package-linux` builds the bundle first. See docs/RELEASING.md.
 #
-# Installs to /opt/math-tutor, with `math-tutor` on the PATH and an app menu entry.
-# Learner data stays in each user's ~/.local/share/math-tutor, so removing the
+# Installs to /opt/arcx, with `arcx` on the PATH and an app menu entry.
+# Learner data stays in each user's ~/.local/share/arcx, so removing the
 # package never deletes progress.
 set -eu
 
 VERSION=${1:?usage: build-deb.sh VERSION (for example 0.5.0)}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-BUNDLE="$ROOT/dist/math-tutor"
-OUT="$ROOT/dist/math-tutor_${VERSION}_amd64.deb"
+BUNDLE="$ROOT/dist/arcx"
+OUT="$ROOT/dist/arcx_${VERSION}_amd64.deb"
 
-[ -x "$BUNDLE/math-tutor" ] || { echo "No bundle in $BUNDLE. Run: make package-linux" >&2; exit 1; }
+[ -x "$BUNDLE/arcx" ] || { echo "No bundle in $BUNDLE. Run: make package-linux" >&2; exit 1; }
 
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
 mkdir -p "$STAGE/opt" "$STAGE/usr/bin" "$STAGE/usr/share/applications" \
     "$STAGE/usr/share/icons/hicolor/256x256/apps" "$STAGE/DEBIAN"
-cp -a "$BUNDLE" "$STAGE/opt/math-tutor"
-ln -s /opt/math-tutor/math-tutor "$STAGE/usr/bin/math-tutor"
-install -m 644 "$ROOT/packaging/linux/math-tutor.desktop" "$STAGE/usr/share/applications/"
-install -m 644 "$ROOT/packaging/icons/math-tutor.png" "$STAGE/usr/share/icons/hicolor/256x256/apps/"
+cp -a "$BUNDLE" "$STAGE/opt/arcx"
+ln -s /opt/arcx/arcx "$STAGE/usr/bin/arcx"
+install -m 644 "$ROOT/packaging/linux/arcx.desktop" "$STAGE/usr/share/applications/"
+install -m 644 "$ROOT/packaging/icons/arcx.png" "$STAGE/usr/share/icons/hicolor/256x256/apps/"
 install -m 755 "$ROOT/packaging/linux/postinst" "$STAGE/DEBIAN/postinst"
 
 # Readable by every user, writable only by root, whatever the builder's umask.
@@ -31,11 +31,11 @@ chmod -R u+rwX,go+rX,go-w "$STAGE"
 
 SIZE=$(du -sk "$STAGE" | cut -f1)
 cat > "$STAGE/DEBIAN/control" <<CONTROL
-Package: math-tutor
+Package: arcx
 Version: $VERSION
 Architecture: amd64
-Maintainer: Tally AI contributors <https://github.com/snipher-marube/math-tutor-ai>
-Homepage: https://github.com/snipher-marube/math-tutor-ai
+Maintainer: ARCx contributors <https://github.com/snipher-marube/arcx>
+Homepage: https://github.com/snipher-marube/arcx
 Section: education
 Priority: optional
 Installed-Size: $SIZE

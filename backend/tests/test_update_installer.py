@@ -13,13 +13,13 @@ from services.update_installer import INSTALLER_ARGS, Installer, expected_sha256
 client = TestClient(app)
 
 SETUP = b"pretend installer bytes"
-NAME = "MathTutorSetup-9.0.0.exe"
+NAME = "ARCxSetup-9.0.0.exe"
 URL = f"https://github.com/{updates.REPO}/releases/download/v9.0.0/{NAME}"
 UPDATE = updates.Update("9.0.0", "page", URL)
 
 
 def sums_for(data: bytes, name: str = NAME) -> str:
-    return f"{hashlib.sha256(data).hexdigest()}  {name}\n{'0' * 64}  math-tutor_9.0.0_amd64.deb\n"
+    return f"{hashlib.sha256(data).hexdigest()}  {name}\n{'0' * 64}  arcx_9.0.0_amd64.deb\n"
 
 
 @pytest.fixture

@@ -7,13 +7,13 @@ The web app, when it has been built (`make start` or `npm run build`). FastAPI s
 
 Without a build, a liveness message:
 ```json
-{ "status": "ok", "message": "Tally AI is running. Build the app with `make start` to use it here." }
+{ "status": "ok", "message": "ARCx is running. Build the app with `make start` to use it here." }
 ```
 
 ## `GET /health`
 Health check for scripts and monitoring. `app` lets the desktop launcher tell the tutor apart from another program on the same port.
 ```json
-{ "status": "ok", "app": "math-tutor" }
+{ "status": "ok", "app": "arcx" }
 ```
 
 ## Lesson API
@@ -266,8 +266,8 @@ Whether a newer version is out, for the "For teachers and parents" section. Only
   "current": "0.1.1",
   "available": {
     "version": "0.2.0",
-    "page_url": "https://github.com/snipher-marube/math-tutor-ai/releases/tag/v0.2.0",
-    "download_url": "https://github.com/snipher-marube/math-tutor-ai/releases/download/v0.2.0/MathTutorSetup-0.2.0.exe"
+    "page_url": "https://github.com/snipher-marube/arcx/releases/tag/v0.2.0",
+    "download_url": "https://github.com/snipher-marube/arcx/releases/download/v0.2.0/ARCxSetup-0.2.0.exe"
   }
 }
 ```
@@ -358,7 +358,7 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `STORY_SHARE` | `0.3` | How often a lesson problem is a saved word problem instead of a plain sum, when the skill has stories. `0` = never, `1` = always |
 | `GRADE_LEVEL` | `2` | Grade used when a request doesn't send one. Must be 1–3 |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
-| `DATABASE_PATH` | `backend/data/math_tutor.db` | Local SQLite file for learners and progress. Never commit it |
+| `DATABASE_PATH` | `backend/data/arcx.db` | Local SQLite file for learners and progress. Never commit it |
 | `FRONTEND_DIST` | `frontend/dist` | The built web app. Served at `/` when it contains `index.html` |
-| `MATH_TUTOR_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |
+| `ARCX_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |

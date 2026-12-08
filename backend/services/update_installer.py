@@ -31,7 +31,7 @@ from services import updates
 from services.downloads import download
 from version import VERSION
 
-# The installer's switches for an update. See packaging/windows/math-tutor.iss.
+# The installer's switches for an update. See packaging/windows/arcx.iss.
 INSTALLER_ARGS = [
     "/SILENT",  # a progress window, no questions
     "/SUPPRESSMSGBOXES",
@@ -67,7 +67,7 @@ def expected_sha256(sums: str, filename: str) -> str | None:
 
 
 def fetch_text(url: str, timeout: float = 30.0) -> str | None:
-    request = urllib.request.Request(url, headers={"User-Agent": f"math-tutor/{VERSION}"})
+    request = urllib.request.Request(url, headers={"User-Agent": f"arcx/{VERSION}"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as res:
             return res.read(64 * 1024).decode("utf-8", "replace")

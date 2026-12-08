@@ -1,4 +1,4 @@
-# Contributing to Tally AI
+# Contributing to ARC<sub>x</sub>
 
 Thank you for helping Kenyan learners! 🎉 Every contribution counts, whether it's a typo fix, a better explanation of subtraction, or a new feature.
 
@@ -95,7 +95,7 @@ Follow the [Quick start](README.md#quick-start-for-developers) or the detailed [
 
 ## Reporting bugs and requesting features
 
-Use the [issue templates](https://github.com/snipher-marube/math-tutor-ai/issues/new/choose). For security problems, follow [SECURITY.md](SECURITY.md) and **don't** open a public issue.
+Use the [issue templates](https://github.com/snipher-marube/arcx/issues/new/choose). For security problems, follow [SECURITY.md](SECURITY.md) and **don't** open a public issue.
 
 ## Labels
 
@@ -108,4 +108,4 @@ Use the [issue templates](https://github.com/snipher-marube/math-tutor-ai/issues
 
 ## Questions?
 
-Open a [Discussion](https://github.com/snipher-marube/math-tutor-ai/discussions) or ask in your issue. No question is too basic.
+Open a [Discussion](https://github.com/snipher-marube/arcx/discussions) or ask in your issue. No question is too basic.

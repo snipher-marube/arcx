@@ -1,17 +1,19 @@
-# Tally AI 🇰🇪
+<img src="docs/assets/logo.svg" alt="" width="220">
 
-*Tally AI (formerly Math Tutor) is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
+# ARC<sub>x</sub> 🇰🇪
 
-Tally AI is a product of [Blooming World International (BLWI)](https://blwi.org/en/tally-ai/).
+*ARC<sub>x</sub> (Assisted Reading & Counting), formerly Tally AI and Math Tutor, is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
+
+ARC<sub>x</sub> is a product of [Blooming World International (BLWI)](https://blwi.org/en/tally-ai/).
 
 **An open-source, offline math tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
-[![CI](https://github.com/snipher-marube/math-tutor-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/snipher-marube/math-tutor-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/snipher-marube/arcx/actions/workflows/ci.yml/badge.svg)](https://github.com/snipher-marube/arcx/actions/workflows/ci.yml)
 [![Docs](https://readthedocs.org/projects/math-tutor-ai/badge/?version=latest)](https://math-tutor-ai.readthedocs.io/en/latest/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Many Kenyan schools and homes have little or no internet. Tally AI runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
+Many Kenyan schools and homes have little or no internet. ARC<sub>x</sub> runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
 
 It isn't just a chatbot. A **teaching engine** written in code decides what each child should learn next, gives problems with answers it has worked out itself, spots the specific mistake a child makes, and gives hints instead of answers. A small local AI model (through [Ollama](https://ollama.com)) helps with the language: child-friendly wording, Kenyan stories and encouragement. Read **[how it teaches](docs/PEDAGOGY.md)**.
 
@@ -56,7 +58,7 @@ The teaching engine is planned (see the [Roadmap](docs/ROADMAP.md)). [docs/ARCHI
 
 ## Install
 
-**Just want to use it?** Download the Windows or Linux installer from the [Tally AI download page](https://blwi.org/en/tally-ai/download/) (or the [latest release](https://github.com/snipher-marube/math-tutor-ai/releases/latest) on GitHub) and follow **[docs/INSTALL.md](docs/INSTALL.md)**. No programming needed.
+**Just want to use it?** Download the Windows or Linux installer from the [ARC<sub>x</sub> download page](https://blwi.org/en/tally-ai/download/) (or the [latest release](https://github.com/snipher-marube/arcx/releases/latest) on GitHub) and follow **[docs/INSTALL.md](docs/INSTALL.md)**. No programming needed.
 
 ## Quick start (for developers)
 
@@ -64,8 +66,8 @@ The teaching engine is planned (see the [Roadmap](docs/ROADMAP.md)). [docs/ARCHI
 
 ```bash
 # 1. Clone
-git clone https://github.com/snipher-marube/math-tutor-ai.git
-cd math-tutor-ai
+git clone https://github.com/snipher-marube/arcx.git
+cd arcx
 
 # 2. Install dependencies and create backend/.env
 make setup
@@ -123,7 +125,7 @@ No `make`? Platform-specific steps (including Windows) are in **[docs/SETUP.md](
 ## Project structure
 
 ```
-math-tutor-ai/
+arcx/
 ├── backend/                 FastAPI app (Python, managed with uv)
 │   ├── main.py              App entry point, CORS, health routes
 │   ├── config.py            Settings (env vars / .env)
@@ -168,10 +170,10 @@ You don't have to write code to help. We need:
 - 🎨 **Frontend developers and designers** for a child-friendly UI.
 - 🌍 **Translators** for Kiswahili support.
 
-Read the full docs at https://math-tutor-ai.readthedocs.io/en/latest/ and [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled [`good first issue`](https://github.com/snipher-marube/math-tutor-ai/labels/good%20first%20issue).
+Read the full docs at https://math-tutor-ai.readthedocs.io/en/latest/ and [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled [`good first issue`](https://github.com/snipher-marube/arcx/labels/good%20first%20issue).
 
 ## License
 
-[MIT](LICENSE) © Tally AI contributors.
+[MIT](LICENSE) © ARC<sub>x</sub> contributors.
 
 *This project is community-built and is not affiliated with or endorsed by the Kenya Institute of Curriculum Development (KICD) or the Ministry of Education.*

@@ -42,8 +42,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Tally AI API",
-    description="Tally AI: offline maths tutor for Kenyan Lower Primary, Grades 1-3 (CBE aligned)",
+    title="ARCx API",
+    description="ARCx: offline maths tutor for Kenyan Lower Primary, Grades 1-3 (CBE aligned)",
     version=VERSION,
     lifespan=lifespan,
 )
@@ -68,7 +68,7 @@ app.include_router(updates_router)
 @app.get("/health")
 async def health_check():
     # `app` lets the desktop launcher tell this tutor apart from other programs on the port.
-    return {"status": "ok", "app": "math-tutor"}
+    return {"status": "ok", "app": "arcx"}
 
 
 if not has_build(settings.FRONTEND_DIST):
@@ -77,7 +77,7 @@ if not has_build(settings.FRONTEND_DIST):
     async def root():
         return {
             "status": "ok",
-            "message": "Tally AI is running. Build the app with `make start` to use it here.",
+            "message": "ARCx is running. Build the app with `make start` to use it here.",
         }
 
 

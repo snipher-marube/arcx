@@ -4,14 +4,14 @@ How to build the installers and publish a new version. This is for maintainers. 
 
 ## What a release is
 
-A GitHub Release with two installers, both built by the [Release workflow](https://github.com/snipher-marube/math-tutor-ai/blob/main/.github/workflows/release.yml):
+A GitHub Release with two installers, both built by the [Release workflow](https://github.com/snipher-marube/arcx/blob/main/.github/workflows/release.yml):
 
 | File | For | Built with |
 | --- | --- | --- |
-| `MathTutorSetup-<version>.exe` | Windows 10/11, 64-bit | PyInstaller + [Inno Setup](https://jrsoftware.org/isinfo.php) ([`packaging/windows/math-tutor.iss`](https://github.com/snipher-marube/math-tutor-ai/blob/main/packaging/windows/math-tutor.iss)) |
-| `math-tutor_<version>_amd64.deb` | Ubuntu, Debian, Mint, 64-bit | PyInstaller + `dpkg-deb` ([`packaging/linux/build-deb.sh`](https://github.com/snipher-marube/math-tutor-ai/blob/main/packaging/linux/build-deb.sh)) |
+| `ARCxSetup-<version>.exe` | Windows 10/11, 64-bit | PyInstaller + [Inno Setup](https://jrsoftware.org/isinfo.php) ([`packaging/windows/arcx.iss`](https://github.com/snipher-marube/arcx/blob/main/packaging/windows/arcx.iss)) |
+| `arcx_<version>_amd64.deb` | Ubuntu, Debian, Mint, 64-bit | PyInstaller + `dpkg-deb` ([`packaging/linux/build-deb.sh`](https://github.com/snipher-marube/arcx/blob/main/packaging/linux/build-deb.sh)) |
 
-Both contain the same thing: a PyInstaller bundle ([`packaging/math-tutor.spec`](https://github.com/snipher-marube/math-tutor-ai/blob/main/packaging/math-tutor.spec)) of the backend, the built web app and the skill files, started by [`backend/launcher.py`](https://github.com/snipher-marube/math-tutor-ai/blob/main/backend/launcher.py). Neither contains Ollama or the model:
+Both contain the same thing: a PyInstaller bundle ([`packaging/arcx.spec`](https://github.com/snipher-marube/arcx/blob/main/packaging/arcx.spec)) of the backend, the built web app and the skill files, started by [`backend/launcher.py`](https://github.com/snipher-marube/arcx/blob/main/backend/launcher.py). Neither contains Ollama or the model:
 
 - The installer installs **Ollama** if it's missing (Windows: downloads `OllamaSetup.exe`; Linux: the `postinst` script runs Ollama's `install.sh`). A failure doesn't stop the install.
 - The launcher downloads the **model** (`OLLAMA_MODEL`) on first start, in the background.
@@ -27,13 +27,13 @@ The release also has a **`SHA256SUMS`** file with both installers' checksums. "U
 
    ```bash
    git checkout main && git pull
-   git tag -a v0.2.0 -m "Tally AI 0.2.0"
+   git tag -a v0.2.0 -m "ARCx 0.2.0"
    git push origin v0.2.0
    ```
 
    The workflow refuses a tag that doesn't match `pyproject.toml`, so a typo fails early instead of publishing a wrong version.
 5. **Watch the run:** `gh run watch` or the Actions tab. It builds both installers, installs each one on a clean runner and checks that the tutor starts, then publishes the release. This usually takes 5 to 15 minutes.
-6. **Edit the release notes.** `--generate-notes` lists the merged PRs only. Add the install steps for users at the top (copy them from the [v0.1.0 notes](https://github.com/snipher-marube/math-tutor-ai/releases/tag/v0.1.0) and change the file names), plus a short "What's new" in plain words:
+6. **Edit the release notes.** `--generate-notes` lists the merged PRs only. Add the install steps for users at the top (copy them from the [v0.1.0 notes](https://github.com/snipher-marube/arcx/releases/tag/v0.1.0) and change the file names), plus a short "What's new" in plain words:
 
    ```bash
    gh release edit v0.2.0 --notes-file notes.md
@@ -61,7 +61,7 @@ You don't need this to release, but it helps when you change packaging. Pull req
 ```bash
 make package-linux                     # version from pyproject.toml
 VERSION=0.2.0 make package-linux       # or choose one
-sudo MATH_TUTOR_SKIP_OLLAMA=1 apt install ./dist/math-tutor_*_amd64.deb
+sudo ARCX_SKIP_OLLAMA=1 apt install ./dist/arcx_*_amd64.deb
 ```
 
 A `.deb` built on a new distribution may not run on older ones, because it needs the C library of the system it was built on. That's why releases are built on the oldest supported Ubuntu runner (`ubuntu-22.04`). Use local builds for testing only.
@@ -71,9 +71,9 @@ A `.deb` built on a new distribution may not run on older ones, because it needs
 ```powershell
 cd frontend; npm ci; npm run build; cd ..\backend
 uv sync --group packaging
-uv run pyinstaller ..\packaging\math-tutor.spec --distpath ..\dist --workpath ..\build --noconfirm
+uv run pyinstaller ..\packaging\arcx.spec --distpath ..\dist --workpath ..\build --noconfirm
 cd ..
-iscc /DAppVersion=0.2.0 packaging\windows\math-tutor.iss   # -> dist\MathTutorSetup-0.2.0.exe
+iscc /DAppVersion=0.2.0 packaging\windows\arcx.iss   # -> dist\ARCxSetup-0.2.0.exe
 ```
 
 **Just the launcher**, from a checkout (no packaging):
@@ -90,13 +90,13 @@ uv run python launcher.py
 | `/VERYSILENT /SUPPRESSMSGBOXES` | Windows installer | Installs with no windows, and doesn't start the tutor |
 | `/SKIPOLLAMA=1` | Windows installer | Doesn't install Ollama |
 | `/LOG=install.log` | Windows installer | Writes a log |
-| `MATH_TUTOR_SKIP_OLLAMA=1` | `.deb` (`sudo MATH_TUTOR_SKIP_OLLAMA=1 apt install ...`) | Doesn't install Ollama |
-| `MATH_TUTOR_PORT` | Launcher | The port to use (default 8765) |
+| `ARCX_SKIP_OLLAMA=1` | `.deb` (`sudo ARCX_SKIP_OLLAMA=1 apt install ...`) | Doesn't install Ollama |
+| `ARCX_PORT` | Launcher | The port to use (default 8765) |
 | `BROWSER=true` (Linux), `BROWSER='cmd /c exit'` (Windows) | Launcher | Doesn't open a browser |
 
 ## Good to know
 
 - **The Windows installer isn't signed**, so SmartScreen warns users ("Windows protected your PC"). Signing needs a code-signing certificate, which costs money every year. Until we have one, INSTALL.md and the release notes explain "More info → Run anyway".
 - **The `.deb` can't start the tutor after installing**, because `apt` runs as root. Users open it from the app menu. The Windows installer starts it.
-- **Learner data lives outside the app folder** (`%LOCALAPPDATA%\MathTutor`, `~/.local/share/math-tutor`), so updates and uninstalls never touch it. If you ever change the database format, the new version must upgrade old files, because users install over the old version.
+- **Learner data lives outside the app folder** (`%LOCALAPPDATA%\ARCx`, `~/.local/share/arcx`), so updates and uninstalls never touch it. If you ever change the database format, the new version must upgrade old files, because users install over the old version.
 - **On Windows, `Start-Process -Wait` waits for child processes too.** The Ollama installer starts the Ollama app, which keeps running, so the workflow uses `-PassThru` and `WaitForExit()` to wait for the installer alone.

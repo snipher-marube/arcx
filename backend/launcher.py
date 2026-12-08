@@ -13,7 +13,7 @@ after `npm run build` in `frontend/`.
   background (about 1 GB, once). Lessons work meanwhile: only the AI extras
   (word problems, varied feedback, "Ask me a maths question") wait for it.
 - The installed app checks once whether a newer version is out (one request to
-  GitHub, no learner data; MATH_TUTOR_UPDATE_CHECK=0 turns it off), says so here,
+  GitHub, no learner data; ARCX_UPDATE_CHECK=0 turns it off), says so here,
   and tells teachers and parents in the web app. See services/updates.py.
 - On Linux, the tutor opens in its own app window when Chrome, Chromium, Brave or
   Edge is installed normally, with speech switched on: these browsers only use the
@@ -46,7 +46,7 @@ from pathlib import Path
 
 from services.downloads import download
 
-APP_ID = "math-tutor"
+APP_ID = "arcx"
 HOST = "127.0.0.1"
 # A fixed port, so the address stays the same between runs. Used unless it's taken
 # by another program; then any free port is used.
@@ -60,7 +60,7 @@ def data_dir() -> Path:
     """Where learner data is kept: per user, and never inside the installed app."""
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-        return base / "MathTutor"
+        return base / "ARCx"
     base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
     return base / APP_ID
 
@@ -251,7 +251,7 @@ def _install_ai_command() -> None:
     """The "Install the AI helper" shortcut: install, report, and wait before closing."""
     ready = install_ai(say=lambda line: print(line, flush=True))
     if ready:
-        print("Done. Open Tally AI to use word problems and 'Ask me a maths question'.")
+        print("Done. Open ARCx to use word problems and 'Ask me a maths question'.")
     if sys.stdin and sys.stdin.isatty():
         input("Press Enter to close this window.")
 
@@ -263,7 +263,7 @@ def check_for_update(say=print) -> None:
     found = updates.check()
     if found:
         say(
-            f"Tally AI {found.version} is available (this is {updates.VERSION}). "
+            f"ARCx {found.version} is available (this is {updates.VERSION}). "
             f"Teachers and parents can see how to update in 'For teachers and parents'."
         )
 
@@ -367,7 +367,7 @@ def main() -> None:
         _benchmark_command()
         return
     after_update = "--after-update" in sys.argv[1:]
-    port = int(os.environ.get("MATH_TUTOR_PORT", DEFAULT_PORT))
+    port = int(os.environ.get("ARCX_PORT", DEFAULT_PORT))
     ports = list(dict.fromkeys(p for p in (saved_port(), port) if p))
     if after_update:
         wait_until_closed(ports)
@@ -382,14 +382,14 @@ def main() -> None:
 
     # Settings are read when `main` is imported, so set the paths first. A value the
     # user set themselves wins.
-    os.environ.setdefault("DATABASE_PATH", str(data_dir() / "math_tutor.db"))
+    os.environ.setdefault("DATABASE_PATH", str(data_dir() / "arcx.db"))
     os.environ.setdefault("FRONTEND_DIST", str(frontend_dist()))
 
     import uvicorn
 
     from main import app
 
-    print(f"Tally AI is running at http://{HOST}:{port}/", flush=True)
+    print(f"ARCx is running at http://{HOST}:{port}/", flush=True)
     print("Keep this window open while learners use the tutor. Close it to stop.", flush=True)
     if not after_update:  # after an update, the open tab reloads itself
         threading.Thread(target=open_when_ready, args=(port,), daemon=True).start()
@@ -402,7 +402,7 @@ def main() -> None:
         daemon=True,
     ).start()
     # Only the installed app: a checkout updates with git.
-    if getattr(sys, "frozen", False) and settings.MATH_TUTOR_UPDATE_CHECK:
+    if getattr(sys, "frozen", False) and settings.ARCX_UPDATE_CHECK:
         threading.Thread(
             target=check_for_update,
             kwargs={"say": lambda line: print(line, flush=True)},

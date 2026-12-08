@@ -1,12 +1,12 @@
 # Choosing the AI model
 
-Tally AI uses a small AI model, run by [Ollama](https://ollama.com) on the same computer, for a few language jobs. Code checks every reply before a child sees it (see [Child safety](CHILD_SAFETY.md)). A reply that fails is never shown: the child gets the app's own words instead, or no word problem that time. So a weaker model doesn't teach wrong maths, but it falls back more often and the AI extras show up less.
+ARC<sub>x</sub> uses a small AI model, run by [Ollama](https://ollama.com) on the same computer, for a few language jobs. Code checks every reply before a child sees it (see [Child safety](CHILD_SAFETY.md)). A reply that fails is never shown: the child gets the app's own words instead, or no word problem that time. So a weaker model doesn't teach wrong maths, but it falls back more often and the AI extras show up less.
 
-This page compares four small models on the [evaluation set](https://github.com/snipher-marube/math-tutor-ai/blob/main/backend/eval/cases.yaml), to choose the default (`OLLAMA_MODEL`).
+This page compares four small models on the [evaluation set](https://github.com/snipher-marube/arcx/blob/main/backend/eval/cases.yaml), to choose the default (`OLLAMA_MODEL`).
 
 ## Results
 
-Run on 2026-12-07 with `make eval` (Tally AI 0.14.0), one model at a time, on the CPU only, on the laptop described in [The test computer](#the-test-computer). A pass means the app would show the reply.
+Run on 2026-12-07 with `make eval` (ARC<sub>x</sub> 0.14.0), one model at a time, on the CPU only, on the laptop described in [The test computer](#the-test-computer). A pass means the app would show the reply.
 
 | Model | Download | Word problem → sum (78) | Questions (38) | Stories (30) | Feedback lines (30) |
 | --- | --- | --- | --- | --- | --- |

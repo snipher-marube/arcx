@@ -1,4 +1,4 @@
-"""Tells teachers and parents when a newer Tally AI is out, and updates it on Windows.
+"""Tells teachers and parents when a newer ARCx is out, and updates it on Windows.
 
 See services/updates.py (the check) and services/update_installer.py ("Update now").
 """

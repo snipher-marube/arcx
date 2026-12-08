@@ -47,4 +47,4 @@ export function saveCsv(text, filename) {
 }
 
 export const csvFilename = (now = new Date()) =>
-  `tally-class-progress-${day(now.toISOString())}.csv`
+  `arcx-class-progress-${day(now.toISOString())}.csv`
