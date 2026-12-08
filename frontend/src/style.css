@@ -187,6 +187,38 @@ button.primary:disabled {
   }
 }
 
+/* A problem and its answer. Phones and portrait tablets: one column that scrolls,
+   in reading order. Laptops and landscape tablets: the problem on the left, the
+   answer and the pad on the right, so a child never has to scroll to answer. */
+.work {
+  display: grid;
+  gap: 1rem;
+}
+
+.work > .side {
+  display: contents;
+}
+
+/* One column: the explanation and hints come after the pad, as before. */
+.work .later {
+  order: 1;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .work {
+    /* 52 to 64px keys: still big, and a 1280 by 720 laptop fits too. */
+    --key-size: clamp(2.6rem, 9vh, 3.2rem);
+    --answer-size: clamp(2.8rem, 10vh, 3.6rem);
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+    gap: 1rem 2rem;
+  }
+  .work > .side {
+    display: grid;
+    gap: 0.75rem;
+  }
+}
+
 /* Header buttons for grown-ups: there when needed, quieter than the lesson. */
 button.quiet {
   border-color: transparent;
