@@ -1,5 +1,6 @@
 """Shared FastAPI dependencies. Tests override `get_db` to use a temporary database."""
 
+import threading
 from functools import lru_cache
 from typing import Annotated
 from uuid import UUID
@@ -17,12 +18,21 @@ from services.problem_store import ProblemStore
 from services.skill_map import SkillMap, load_skill_map
 from services.story_store import StoryStore
 
+_db_lock = threading.Lock()
+
 
 @lru_cache
-def get_db() -> Database:
+def _database() -> Database:
     db = Database(settings.DATABASE_PATH)
     db.init()
     return db
+
+
+def get_db() -> Database:
+    # Requests run in parallel threads, and lru_cache lets two threads both make a
+    # first value: without the lock, they'd run the migrations at the same time.
+    with _db_lock:
+        return _database()
 
 
 @lru_cache
