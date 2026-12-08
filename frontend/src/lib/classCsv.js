@@ -1,7 +1,9 @@
 // Class progress as a CSV file for a spreadsheet (Excel, LibreOffice, Google Sheets),
 // built from the class view's own data and saved on this computer. Nothing is sent.
+import { t } from './i18n.js'
 
-const STATUS_WORDS = { mastered: 'mastered', practising: 'practising', 'not-started': '' }
+const statusWord = (status) =>
+  ({ mastered: t('csv.statusMastered'), practising: t('csv.statusPractising') })[status] ?? ''
 
 // Quote every cell. A cell starting with = + - @ would run as a formula in a
 // spreadsheet, so it gets a leading ' (nicknames are typed by children).
@@ -20,20 +22,20 @@ function day(iso) {
 export function classCsv(overview) {
   const skillName = Object.fromEntries(overview.skills.map((s) => [s.id, s.name]))
   const header = [
-    'Learner',
-    'Working on',
-    `Skills mastered (of ${overview.skills.length})`,
-    'Last practised',
-    'Keeps making these mistakes',
-    ...overview.skills.map((s) => `Grade ${s.grade}: ${s.name}`),
+    t('csv.learner'),
+    t('csv.workingOn'),
+    t('csv.mastered', { total: overview.skills.length }),
+    t('csv.lastPractised'),
+    t('csv.mistakes'),
+    ...overview.skills.map((s) => t('csv.skill', { grade: s.grade, name: s.name })),
   ]
   const rows = overview.learners.map((lr) => [
     lr.nickname,
-    lr.working_on ? skillName[lr.working_on] : 'Mastered every skill',
+    lr.working_on ? skillName[lr.working_on] : t('csv.allMastered'),
     lr.mastered,
     day(lr.last_practised),
     lr.mistakes.map((m) => m.note).join('; '),
-    ...overview.skills.map((s) => STATUS_WORDS[lr.statuses[s.id]] ?? ''),
+    ...overview.skills.map((s) => statusWord(lr.statuses[s.id])),
   ])
   // CRLF line ends and a byte order mark, so Excel opens it as UTF-8.
   return '﻿' + [header, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n'

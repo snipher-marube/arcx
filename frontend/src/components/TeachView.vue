@@ -7,6 +7,7 @@ import { api } from '../lib/api.js'
 import { questionText, spokenQuestion, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { speak, speechAvailable } from '../lib/speech.js'
+import { t } from '../lib/i18n.js'
 import HintPanel from './HintPanel.vue'
 import ProblemVisual from './ProblemVisual.vue'
 import WorksheetView from './WorksheetView.vue'
@@ -99,24 +100,23 @@ onMounted(load)
 <template>
   <section class="teach">
     <header class="top no-print">
-      <h1>{{ skill ? skill.name : 'Teach the class' }}</h1>
-      <button v-if="skill && !printing" type="button" @click="printing = true">🖨️ Worksheet</button>
-      <button v-if="skill" type="button" @click="changeSkill">Change skill</button>
-      <button type="button" @click="emit('back')">← Back</button>
+      <h1>{{ skill ? skill.name : t('teach.title') }}</h1>
+      <button v-if="skill && !printing" type="button" @click="printing = true">{{ t('app.worksheet') }}</button>
+      <button v-if="skill" type="button" @click="changeSkill">{{ t('teach.changeSkill') }}</button>
+      <button type="button" @click="emit('back')">{{ t('app.back') }}</button>
     </header>
 
     <p v-if="error" role="alert" class="error">
       {{ error }}
-      <button v-if="!skills.length" type="button" @click="load">Try again</button>
+      <button v-if="!skills.length" type="button" @click="load">{{ t('app.tryAgain') }}</button>
     </p>
 
     <template v-if="!skill">
       <p class="hint">
-        Show problems on this screen, a projector or a TV. The class answers on slates or aloud.
-        Nothing about the children is saved.
+        {{ t('teach.hint') }}
       </p>
       <section v-for="[grade, list] in grades" :key="grade" class="grade">
-        <h2>Grade {{ grade }}</h2>
+        <h2>{{ t('app.grade', { grade }) }}</h2>
         <ul class="skills">
           <li v-for="s in list" :key="s.id">
             <button type="button" @click="choose(s)">{{ s.name }}</button>
@@ -137,7 +137,7 @@ onMounted(load)
             v-if="speechAvailable"
             type="button"
             class="say"
-            aria-label="Read the question aloud"
+            :aria-label="t('app.readQuestion')"
             @click="
               (speak(spokenQuestion(problem), { force: true }), releaseFocusAfterPointer($event))
             "
@@ -150,58 +150,52 @@ onMounted(load)
           <li v-for="c in problem.choices" :key="c">{{ c }}</li>
         </ol>
         <p class="answer" :class="{ empty: !answer }" aria-live="polite">
-          <template v-if="answer">Answer: {{ answer }}</template>
+          <template v-if="answer">{{ t('teach.answer', { answer }) }}</template>
           <template v-else>?</template>
         </p>
       </div>
 
       <div class="actions">
-        <button v-if="!showHow" type="button" @click="showHow = true">💡 Show how</button>
-        <button v-if="!answer" type="button" @click="reveal">Show the answer</button>
-        <button type="button" class="primary" @click="nextProblem">Next problem →</button>
+        <button v-if="!showHow" type="button" @click="showHow = true">{{ t('teach.showHow') }}</button>
+        <button v-if="!answer" type="button" @click="reveal">{{ t('teach.showAnswer') }}</button>
+        <button type="button" class="primary" @click="nextProblem">{{ t('lesson.next') }}</button>
         <button v-if="stepBack" type="button" @click="choose(stepBack)">
-          Go back a step: {{ stepBack.name }}
+          {{ t('teach.stepBack', { skill: stepBack.name }) }}
         </button>
       </div>
 
-      <section v-if="answer" class="check" aria-label="Class check">
-        <p class="check-ask">How many got it?</p>
-        <div class="actions" role="group" aria-label="How many got it?">
+      <section v-if="answer" class="check" :aria-label="t('teach.classCheck')">
+        <p class="check-ask">{{ t('teach.howMany') }}</p>
+        <div class="actions" role="group" :aria-label="t('teach.howMany')">
           <button
-            v-for="[value, label] in [
-              ['most', 'Most'],
-              ['some', 'Some'],
-              ['few', 'Few'],
-            ]"
+            v-for="value in ['most', 'some', 'few']"
             :key="value"
             type="button"
             :aria-pressed="got === value"
             @click="got = value"
           >
-            {{ label }}
+            {{ t(`teach.${value}`) }}
           </button>
         </div>
         <p v-if="got === 'most'" class="advice" aria-live="polite">
-          The class is getting it. Try one more to be sure, then move on.
+          {{ t('teach.adviceMost') }}
           <button v-if="stepOn" type="button" @click="choose(stepOn)">
-            Move on: {{ stepOn.name }}
+            {{ t('teach.moveOn', { skill: stepOn.name }) }}
           </button>
         </p>
         <p v-else-if="got === 'some'" class="advice" aria-live="polite">
-          Go through it together with "Show how", then try another problem. Ask a child who got it
-          to explain.
+          {{ t('teach.adviceSome') }}
         </p>
         <p v-else-if="got === 'few'" class="advice" aria-live="polite">
-          <template v-if="stepBack">Go back a step and build it up again.</template>
-          <template v-else>Use real objects: count them out together, then try another.</template>
-          <template v-if="mistakes.length"> Check the mistakes to watch for below.</template>
+          {{ stepBack ? t('teach.adviceBack') : t('teach.adviceObjects')
+          }}{{ mistakes.length ? t('teach.adviceMistakes') : '' }}
         </p>
       </section>
 
       <HintPanel v-if="showHow" :key="problem.id" :problem-id="problem.id" />
 
       <details v-if="mistakes.length" class="watch">
-        <summary>Watch for these mistakes</summary>
+        <summary>{{ t('teach.watch') }}</summary>
         <ul>
           <li v-for="m in mistakes" :key="m.id">{{ m.teacher_note }}</li>
         </ul>

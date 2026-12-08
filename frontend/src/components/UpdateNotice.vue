@@ -5,6 +5,7 @@
 // See backend/services/update_installer.py.
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { api } from '../lib/api.js'
+import { t } from '../lib/i18n.js'
 
 const props = defineProps({
   status: { type: Object, required: true }, // GET /api/update, with `available` set
@@ -15,7 +16,7 @@ const props = defineProps({
 
 const update = computed(() => props.status.available)
 const windowsInstaller = computed(() => update.value.download_url.endsWith('.exe'))
-const debName = computed(() => update.value.download_url.split('/').pop())
+const aptCommand = computed(() => `sudo apt install ./${update.value.download_url.split('/').pop()}`)
 
 // idle | downloading | installing | failed | slow
 const state = ref(props.status.install?.state ?? 'idle')
@@ -88,45 +89,48 @@ onBeforeUnmount(stopPolling)
 <template>
   <div class="update" :aria-busy="state === 'downloading' || state === 'installing'">
     <p>
-      <strong>ARC<sub>x</sub> {{ update.version }} is available.</strong>
-      This computer has {{ status.current }}. Updating keeps every learner's progress.
+      <strong>ARC<sub>x</sub> {{ t('update.available', { version: update.version }) }}</strong>
+      {{ t('update.current', { current: status.current }) }}
     </p>
 
     <template v-if="status.can_install">
       <p v-if="state === 'downloading'" role="status">
-        Downloading the update… {{ percent ?? 0 }}%
+        {{ t('update.downloading', { percent: percent ?? 0 }) }}
       </p>
       <p v-else-if="state === 'installing'" role="status">
-        Installing ARC<sub>x</sub> {{ update.version }}. It closes and opens again by itself in a
-        minute or two. Keep this page open.
+        {{ t('update.installing') }} ARC<sub>x</sub>
+        {{ t('update.installingAfter', { version: update.version }) }}
       </p>
       <p v-else-if="state === 'slow'" role="alert">
-        It's taking longer than expected. If ARC<sub>x</sub> doesn't come back, open it from the
-        Start menu.
+        {{ t('update.slow') }} ARC<sub>x</sub> {{ t('update.slowAfter') }}
       </p>
       <template v-else>
         <p v-if="state === 'failed'" role="alert" class="error">{{ message }}</p>
-        <button type="button" class="primary" @click="updateNow">Update now</button>
+        <button type="button" class="primary" @click="updateNow">{{ t('update.now') }}</button>
         <p v-if="state === 'failed'">
-          Or <a :href="update.download_url">download the update</a> and open it yourself.
+          {{ t('update.or') }} <a :href="update.download_url">{{ t('update.downloadLink') }}</a>
+          {{ t('update.openYourself') }}
         </p>
         <p v-else class="hint">
-          Learners should stop for a minute: the tutor closes while it updates.
+          {{ t('update.stopFirst') }}
         </p>
       </template>
     </template>
 
     <p v-else-if="windowsInstaller">
-      <a :href="update.download_url">Download the update</a>, then open it and follow the
-      steps. It installs over this version.
+      <a :href="update.download_url">{{ t('update.download') }}</a>{{ t('update.windowsSteps') }}
     </p>
     <template v-else>
-      <p><a :href="update.download_url">Download the update</a>, then run in a terminal:</p>
-      <code>sudo apt install ./{{ debName }}</code>
+      <p>
+        <a :href="update.download_url">{{ t('update.download') }}</a>{{ t('update.linuxSteps') }}
+      </p>
+      <code>{{ aptCommand }}</code>
     </template>
 
     <p>
-      <a :href="update.page_url" target="_blank" rel="noopener">What's new in {{ update.version }}</a>
+      <a :href="update.page_url" target="_blank" rel="noopener">{{
+        t('update.whatsNew', { version: update.version })
+      }}</a>
     </p>
   </div>
 </template>

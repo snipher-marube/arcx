@@ -4,6 +4,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../lib/api.js'
 import { questionText, visualFor } from '../lib/counting.js'
+import { t } from '../lib/i18n.js'
 import ProblemVisual from './ProblemVisual.vue'
 
 const props = defineProps({ skill: { type: Object, required: true } })
@@ -39,48 +40,48 @@ onMounted(load)
   <section class="worksheet">
     <div class="actions no-print">
       <button type="button" class="primary" :disabled="!problems.length" @click="print">
-        🖨️ Print
+        {{ t('worksheet.print') }}
       </button>
-      <button type="button" @click="load">New problems</button>
-      <button type="button" @click="emit('back')">← Back to teaching</button>
+      <button type="button" @click="load">{{ t('worksheet.new') }}</button>
+      <button type="button" @click="emit('back')">{{ t('worksheet.back') }}</button>
     </div>
     <p class="hint no-print">
-      Prints two pages: the problems for the class, then the answer key for you.
+      {{ t('worksheet.hint') }}
     </p>
 
     <p v-if="error" role="alert" class="error no-print">
       {{ error }}
-      <button type="button" @click="load">Try again</button>
+      <button type="button" @click="load">{{ t('app.tryAgain') }}</button>
     </p>
 
     <template v-if="problems.length">
       <article class="sheet">
         <h1>{{ skill.name }}</h1>
-        <p class="name">Name: <span class="line" /></p>
+        <p class="name">{{ t('worksheet.name') }} <span class="line" /></p>
         <ol class="problems">
           <li v-for="p in problems" :key="p.id">
             <p class="question">{{ questionText(p) }}</p>
             <ProblemVisual v-if="visualFor(p)" :visual="visualFor(p)" :seed="p.id" />
             <p v-if="p.choices.length" class="choices">
-              Circle one: <span v-for="c in p.choices" :key="c">{{ c }}</span>
+              {{ t('worksheet.circle') }} <span v-for="c in p.choices" :key="c">{{ c }}</span>
             </p>
-            <p v-else class="blank">Answer: <span class="line short" /></p>
+            <p v-else class="blank">{{ t('worksheet.answer') }} <span class="line short" /></p>
           </li>
         </ol>
       </article>
 
       <article class="sheet key">
-        <h1>Answer key: {{ skill.name }}</h1>
+        <h1>{{ t('worksheet.key', { skill: skill.name }) }}</h1>
         <ol class="answers">
           <li v-for="p in problems" :key="p.id">
             <strong>{{ p.answer }}</strong>
             <span v-for="m in p.mistakes" :key="m.teacher_note" class="wrong">
-              {{ m.answers.join(' or ') }} → {{ letter(m.teacher_note) }}
+              {{ m.answers.join(t('worksheet.or')) }} → {{ letter(m.teacher_note) }}
             </span>
           </li>
         </ol>
         <template v-if="notes.length">
-          <h2>What a wrong answer means</h2>
+          <h2>{{ t('worksheet.means') }}</h2>
           <dl class="notes">
             <template v-for="n in notes" :key="n">
               <dt>{{ letter(n) }}</dt>

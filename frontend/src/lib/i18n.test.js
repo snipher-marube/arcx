@@ -64,20 +64,7 @@ describe('the English catalogue', () => {
 
 // --- No English written straight into a screen -----------------------------------
 
-// shortcut: learner screens only; PR-10b moves the teacher screens and checks every component.
-const CHECKED = [
-  'App.vue',
-  'components/AskView.vue',
-  'components/ChoicePad.vue',
-  'components/HintPanel.vue',
-  'components/LearnerPicker.vue',
-  'components/LessonView.vue',
-  'components/NumberPad.vue',
-  'components/PinPad.vue',
-  'components/PlacementView.vue',
-  'components/ProblemVisual.vue',
-  'components/SkillPath.vue',
-]
+const CHECKED = ['App.vue', ...sourceFiles('components').filter((f) => f.endsWith('.vue'))]
 
 describe('screens', () => {
   it.each(CHECKED)('%s has no hard-coded words', (file) => {
