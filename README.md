@@ -17,7 +17,7 @@ Many Kenyan schools and homes have little or no internet. ARC<sub>x</sub> runs e
 
 It isn't just a chatbot. A **teaching engine** written in code decides what each child should learn next, gives problems with answers it has worked out itself, spots the specific mistake a child makes, and gives hints instead of answers. A small local AI model (through [Ollama](https://ollama.com)) helps with the language: child-friendly wording, Kenyan stories and encouragement. Read **[how it teaches](docs/PEDAGOGY.md)**.
 
-> **Status: early stage (v0.3).** The teaching engine works end to end for counting and Grade 1–2 addition: skills, problems, mistake-aware feedback, hints, mastery and "what's next". A first lesson screen lets children practise in the browser. Read-aloud, Kiswahili, more skills and the AI language layer are next. This is a great time to get involved. See the [Roadmap](docs/ROADMAP.md).
+> **Status: v0.19, getting ready for a first school pilot.** Children get a placement check, lessons across Grades 1–3 (numbers, adding and taking away, money, time, shapes, fractions and patterns), hints, read-aloud, Kenyan word problems and "My path". Teachers get class progress with a mark book, Teach the class on a projector, printable worksheets and a station timer. One computer can serve a whole class of tablets over the school Wi-Fi. Windows and Linux installers update themselves. Kiswahili and the pilot itself are next: see the [Roadmap](docs/ROADMAP.md) and the [Build plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -41,6 +41,8 @@ Full details: **[docs/PEDAGOGY.md](docs/PEDAGOGY.md)**.
 - 📚 **CBE-aligned.** Grades 1–3 Mathematics strands: Numbers, Measurement and Geometry. See [docs/CURRICULUM.md](docs/CURRICULUM.md).
 - ✅ **Maths in code.** Correct answers are always calculated in code, never trusted to the AI.
 - 🪶 **Lightweight.** The default model is `qwen2.5:1.5b` (about 1 GB), and you can swap in a different one.
+- 🏫 **One computer, a whole class.** In hub mode, tablets and phones on the school Wi-Fi use one computer's tutor, behind a grown-ups PIN. Answers given while the Wi-Fi drops are kept and sent later.
+- 👩‍🏫 **Tools for teachers.** Class progress with a mark book and suggested groups, Teach the class on a projector, printable worksheets with answer keys, and a station timer.
 - 🔌 **Simple API.** A FastAPI backend that any frontend (web, desktop, kiosk) can call.
 
 ## How it works
@@ -54,7 +56,7 @@ Full details: **[docs/PEDAGOGY.md](docs/PEDAGOGY.md)**.
                      all on the same machine, no internet needed
 ```
 
-The teaching engine is planned (see the [Roadmap](docs/ROADMAP.md)). [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows the current system and the target design.
+The browser can be on the same computer or, in hub mode, on a tablet on the same Wi-Fi. Lessons never need the AI: if Ollama is off, only "Ask a question" and the AI-written extras stop. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows the parts in detail.
 
 ## Install
 
@@ -62,7 +64,7 @@ The teaching engine is planned (see the [Roadmap](docs/ROADMAP.md)). [docs/ARCHI
 
 ## Quick start (for developers)
 
-**You need:** [Python 3.12+](https://www.python.org/), [uv](https://docs.astral.sh/uv/), [Node.js 20+](https://nodejs.org/), [Ollama](https://ollama.com/download), and `make` (optional, but it makes things easier).
+**You need:** [Python 3.14](https://www.python.org/) (uv installs it for you), [uv](https://docs.astral.sh/uv/), [Node.js 20+](https://nodejs.org/), [Ollama](https://ollama.com/download), and `make` (optional, but it makes things easier).
 
 ```bash
 # 1. Clone
@@ -115,12 +117,15 @@ No `make`? Platform-specific steps (including Windows) are in **[docs/SETUP.md](
 | `make start`    | Build the app and run it as one process on :8000 |
 | `make backend`  | Run the API with auto-reload         |
 | `make frontend` | Run the web app                      |
-| `make test`     | Run backend tests (no model needed)  |
+| `make test`     | Run backend and frontend tests (no model needed) |
 | `make lint`     | Check code style                     |
 | `make format`   | Auto-format code                     |
 | `make skills`   | Check the skill map files            |
 | `make problems` | Print sample problems for each skill |
 | `make build`    | Production build of the frontend     |
+| `make loadtest` | 40 simulated learners against a test hub |
+| `make eval`     | Score the AI model on the evaluation set (needs Ollama) |
+| `make docs`     | Preview the documentation site       |
 
 ## Project structure
 
@@ -129,14 +134,19 @@ arcx/
 ├── backend/                 FastAPI app (Python, managed with uv)
 │   ├── main.py              App entry point, CORS, health routes
 │   ├── config.py            Settings (env vars / .env)
-│   ├── routers/lesson.py    /api/lesson endpoints (teaching engine)
-│   ├── routers/learners.py  /api/learners endpoints (nicknames and progress)
-│   ├── routers/tutor.py     /api/tutor endpoints (free questions, AI)
-│   ├── services/            Ollama client, verifier, skill map, problems, answer checker, hints
+│   ├── launcher.py          Desktop entry point for the installed app
+│   ├── routers/             /api endpoints: lesson, learners, placement, classes,
+│   │                        overview (class progress), hub (PIN, AI status), updates, tutor
+│   ├── services/            Teaching engine, database and migrations, Ollama client, checks
 │   ├── skills/              Skill map: one YAML file per CBE sub-strand
+│   ├── locales/en.json      Words a child reads that the backend writes
+│   ├── prompts/             The AI model's instructions (plain text)
+│   ├── eval/                Evaluation set for the AI model
 │   ├── data/                Local learner database (created on first run, never committed)
 │   └── tests/               Pytest tests (Ollama is mocked)
-├── frontend/                Vue 3 + Vite web app (learner picker and lesson screen)
+├── frontend/                Vue 3 + Vite web app: learner screens and the grown-ups' screens
+├── packaging/               Windows and Linux installers
+├── scripts/                 Load test and power-cut test
 ├── docs/                    Contributor and project documentation
 └── .github/                 CI, issue and PR templates
 ```
@@ -157,6 +167,7 @@ The guides in `docs/` are also published as a website: **https://math-tutor-ai.r
 | [docs/SKILLS.md](docs/SKILLS.md) | How to read, add and check skills (for teachers, no coding needed) |
 | [docs/CHILD_SAFETY.md](docs/CHILD_SAFETY.md) | Rules for content, prompts and learner data |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What's planned, plus good first issues |
+| [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | Step-by-step plan for school hubs and pilots, one pull request at a time |
 | [docs/RELEASING.md](docs/RELEASING.md) | How maintainers build the installers and publish a release |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
 | [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |

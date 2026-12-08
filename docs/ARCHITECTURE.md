@@ -30,7 +30,7 @@ A teaching engine written in code drives learning. The small AI model is a helpe
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Planned components
+### Components
 
 | Component | Responsibility | Status |
 | --- | --- | --- |
@@ -45,9 +45,9 @@ A teaching engine written in code drives learning. The small AI model is a helpe
 
 See [ROADMAP.md](ROADMAP.md) for the order of work.
 
-## Current system (v0.2)
+## Current system
 
-Today the backend has two modes: the **lesson API** (the teaching engine, no AI) and the **free-question mode** (AI). The frontend has a learner picker and a lesson screen that use the lesson and learner APIs.
+The backend has two modes: the **lesson API** (the teaching engine, no AI) and the **free-question mode** (AI). The frontend has the learner screens (picker, placement check, lesson, My path, Ask a question) and the grown-ups' screens (class progress, Teach the class, worksheets, station timer). In hub mode, tablets on the same Wi-Fi open the same app from one computer.
 
 ```
 ┌──────────────┐  /api/lesson/*        ┌──────────────────────────────┐
@@ -72,7 +72,8 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `routers/overview.py` | HTTP layer for the class overview: `/api/overview`, every learner's progress, recurring mistakes and suggested groups for teachers and parents |
 | `routers/placement.py` | HTTP layer for the placement check: start, answer, latest result |
 | `routers/classes.py` | HTTP layer for classes: `/api/classes` (list open; add, rename and delete behind the grown-ups PIN) |
-| `routers/hub.py` | HTTP layer for the grown-ups PIN: `/api/hub` (is a PIN set) and `/api/hub/unlock` (PIN for a token). `require_grown_up` in `dependencies.py` guards the teacher and destructive endpoints |
+| `routers/updates.py` | HTTP layer for updates: `/api/update` (is a newer version out) and `/api/update/install` (Windows) |
+| `routers/hub.py` | HTTP layer for the hub: `/api/hub` (is a PIN set), `/api/hub/unlock` (PIN for a token) and `/api/hub/ai` (is the AI helper on). `require_grown_up` in `dependencies.py` guards the teacher and destructive endpoints |
 | `dependencies.py` | Shared FastAPI dependencies (database, stores). Tests swap in a temporary database |
 | `routers/tutor.py` | HTTP layer for free questions: request validation, response models, and `/api/tutor/*` |
 | `services/ollama_client.py` | Calls the local model through Ollama with the system prompt, with timeout and error handling |
@@ -107,7 +108,7 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 | `skills/` | Skill map data files, one per CBE sub-strand ([SKILLS.md](SKILLS.md)) |
 | `tests/` | Pytest suite. The model is always faked |
 
-**Rule of thumb:** routers don't talk to Ollama directly, and services don't know about HTTP. This keeps the model swappable and the logic testable. The lesson engine will follow the same rule.
+**Rule of thumb:** routers don't talk to Ollama directly, and services don't know about HTTP. This keeps the model swappable and the logic testable. The lesson engine follows the same rule.
 
 ### Request flow (free-question mode)
 
@@ -126,9 +127,9 @@ Today the backend has two modes: the **lesson API** (the teaching engine, no AI)
 5. **Child safe by default.** See [CHILD_SAFETY.md](CHILD_SAFETY.md). No accounts, and no personal data leaves the device.
 6. **Swappable parts.** The model name, URL, timeout and default grade are settings, not hard-coded values.
 
-## Known limitations (v0.2)
+## Known limitations
 
-- The lesson screen has no Kiswahili or rewards yet. Read-aloud needs an English voice installed on the device.
+- Everything is in English: Kiswahili is planned. Read-aloud needs an English voice installed on the device.
 - Word problems in "Ask a question" are checked only when they have two numbers and clear adding or take-away words. Others (three numbers, sharing, "gave") get the not-sure reply.
 - Free questions have no conversation memory. Each question stands alone.
 - The background story writer and free questions share one model. While a story is being written, a free question waits for it to finish (a few seconds on CPU, longer on a slow machine).

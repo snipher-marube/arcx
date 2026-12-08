@@ -7,7 +7,7 @@ This guide takes you from a fresh machine to a running tutor, for working on the
 | Tool | Version | Why | Install |
 | --- | --- | --- | --- |
 | Git | any | Source control | https://git-scm.com |
-| Python | 3.12+ | Backend | https://www.python.org/downloads/ (uv can also install it for you) |
+| Python | 3.14 | Backend | uv installs it for you (`backend/.python-version`), or https://www.python.org/downloads/ |
 | uv | latest | Python package manager | https://docs.astral.sh/uv/getting-started/installation/ |
 | Node.js | 20+ (22 LTS recommended) | Frontend | https://nodejs.org |
 | Ollama | latest | Runs the model locally | https://ollama.com/download |
