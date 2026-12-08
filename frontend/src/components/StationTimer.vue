@@ -3,6 +3,7 @@
 // others work on slates or with objects. A big countdown per turn; when it ends, the
 // next group's turn starts and is said aloud. Nothing is saved.
 import { computed, onUnmounted, ref } from 'vue'
+import { t } from '../lib/i18n.js'
 import { speak } from '../lib/speech.js'
 
 const emit = defineEmits(['back'])
@@ -20,7 +21,7 @@ const clock = computed(() => {
   const seconds = Math.ceil(left.value / 1000)
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 })
-const name = (i) => names.value[i]?.trim() || `Group ${i + 1}`
+const name = (i) => names.value[i]?.trim() || t('timer.group', { n: i + 1 })
 
 // Counted from the clock, not by adding up ticks, so a busy laptop doesn't drift.
 function run(ms) {
@@ -42,13 +43,13 @@ function halt() {
 
 function start() {
   turn.value = 0
-  speak(`${name(0)}, your turn.`, { force: true })
+  speak(t('timer.yourTurnSpoken', { name: name(0) }), { force: true })
   run(minutes.value * 60_000)
 }
 
 function nextGroup() {
   turn.value = (turn.value + 1) % groups.value
-  speak(`Time's up. ${name(turn.value)}, your turn.`, { force: true })
+  speak(t('timer.timesUp', { name: name(turn.value) }), { force: true })
   run(minutes.value * 60_000)
 }
 
@@ -69,53 +70,52 @@ onUnmounted(halt)
 <template>
   <section class="timer">
     <header class="top">
-      <h1>Station timer</h1>
-      <button type="button" @click="emit('back')">← Back</button>
+      <h1>{{ t('timer.title') }}</h1>
+      <button type="button" @click="emit('back')">{{ t('app.back') }}</button>
     </header>
 
     <form v-if="turn === null" class="setup" @submit.prevent="start">
       <p class="hint">
-        Groups take turns: one group at the tutor, the others with slates or objects. Each turn is
-        timed, and the next group is called aloud.
+        {{ t('timer.hint') }}
       </p>
       <label>
-        Groups
+        {{ t('timer.groups') }}
         <select v-model.number="groups">
           <option v-for="n in [2, 3, 4, 5, 6]" :key="n" :value="n">{{ n }}</option>
         </select>
       </label>
       <fieldset class="names">
-        <legend>Names (you can leave them as they are)</legend>
+        <legend>{{ t('timer.names') }}</legend>
         <input
           v-for="i in groups"
           :key="i"
           v-model="names[i - 1]"
           type="text"
           maxlength="20"
-          :placeholder="`Group ${i}`"
-          :aria-label="`Name of group ${i}`"
+          :placeholder="t('timer.group', { n: i })"
+          :aria-label="t('timer.nameOf', { n: i })"
         />
       </fieldset>
       <label>
-        Minutes each
+        {{ t('timer.minutes') }}
         <select v-model.number="minutes">
           <option v-for="n in [3, 5, 10, 15, 20]" :key="n" :value="n">{{ n }}</option>
         </select>
       </label>
-      <button type="submit" class="primary">Start</button>
+      <button type="submit" class="primary">{{ t('timer.start') }}</button>
     </form>
 
     <template v-else>
       <div class="now">
-        <p class="who" aria-live="assertive">{{ name(turn) }}, your turn</p>
+        <p class="who" aria-live="assertive">{{ t('timer.yourTurn', { name: name(turn) }) }}</p>
         <p class="clock" :class="{ paused }" role="timer">{{ clock }}</p>
-        <p class="next">Next: {{ name((turn + 1) % groups) }}</p>
+        <p class="next">{{ t('timer.next', { name: name((turn + 1) % groups) }) }}</p>
       </div>
       <div class="actions">
-        <button v-if="paused" type="button" class="primary" @click="run(left)">Carry on</button>
-        <button v-else type="button" @click="pause">Pause</button>
-        <button type="button" @click="nextGroup">Next group →</button>
-        <button type="button" @click="stop">Stop</button>
+        <button v-if="paused" type="button" class="primary" @click="run(left)">{{ t('timer.carryOn') }}</button>
+        <button v-else type="button" @click="pause">{{ t('timer.pause') }}</button>
+        <button type="button" @click="nextGroup">{{ t('timer.nextGroup') }}</button>
+        <button type="button" @click="stop">{{ t('timer.stop') }}</button>
       </div>
     </template>
   </section>

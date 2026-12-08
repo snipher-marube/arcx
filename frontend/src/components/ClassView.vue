@@ -6,6 +6,7 @@ import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
 import { classCsv, csvFilename, saveCsv } from '../lib/classCsv.js'
 import { lastPractised } from '../lib/dates.js'
+import { t } from '../lib/i18n.js'
 
 // teach: { skillId, worksheet } opens Teach the class on a group's skill.
 const emit = defineEmits(['back', 'teach'])
@@ -23,14 +24,15 @@ const learnersById = computed(() =>
 )
 
 // Filled, half-filled and empty circles (drawn in CSS), so status doesn't rely on colour.
-const STATUS = {
-  mastered: { label: 'mastered' },
-  practising: { label: 'practising' },
-  'not-started': { label: 'not started' },
-}
+const STATUS = Object.fromEntries(
+  ['mastered', 'practising', 'not-started'].map((s) => [s, { label: t(`classView.status.${s}`) }]),
+)
 
 // Mastered without regular practice: confirmed by a check instead. Worth a look.
-const CHECKED = { placement: 'placement check', 'quick-check': 'quick check' }
+const CHECKED = {
+  placement: t('classView.checks.placement'),
+  'quick-check': t('classView.checks.quick-check'),
+}
 
 function checkedSummary(learner) {
   const counts = Object.values(learner.checked ?? {}).reduce(
@@ -39,7 +41,7 @@ function checkedSummary(learner) {
   )
   const parts = Object.entries(CHECKED)
     .filter(([by]) => counts[by])
-    .map(([by, words]) => `${counts[by]} by the ${words}`)
+    .map(([by, check]) => t('classView.checkedBy', { count: counts[by], check }))
   return parts.length ? `(${parts.join(', ')})` : ''
 }
 
@@ -60,26 +62,28 @@ onMounted(load)
 <template>
   <section class="class-view">
     <header class="top">
-      <h1>Class progress<template v-if="schoolClass">: {{ schoolClass.name }}</template></h1>
-      <button type="button" @click="emit('back')">← Back</button>
+      <h1>
+        {{ schoolClass ? t('classView.titleFor', { name: schoolClass.name }) : t('classView.title') }}
+      </h1>
+      <button type="button" @click="emit('back')">{{ t('app.back') }}</button>
     </header>
 
     <p v-if="error" role="alert" class="error">
       {{ error }}
-      <button type="button" @click="load">Try again</button>
+      <button type="button" @click="load">{{ t('app.tryAgain') }}</button>
     </p>
 
     <template v-if="overview">
-      <p v-if="!overview.learners.length">No learners yet</p>
+      <p v-if="!overview.learners.length">{{ t('classView.empty') }}</p>
 
       <template v-else>
-        <h2>Teach together</h2>
-        <p class="hint">Learners working on the same skill, in teaching order.</p>
+        <h2>{{ t('classView.together') }}</h2>
+        <p class="hint">{{ t('classView.togetherHint') }}</p>
         <ul class="groups">
           <li v-for="group in overview.groups" :key="group.skill_id ?? 'done'" class="group">
             <h3>
               {{ group.name }}
-              <span v-if="group.grade" class="grade">Grade {{ group.grade }}</span>
+              <span v-if="group.grade" class="grade">{{ t('app.grade', { grade: group.grade }) }}</span>
             </h3>
             <ul class="names">
               <li v-for="id in group.learner_ids" :key="id">
@@ -89,21 +93,21 @@ onMounted(load)
             </ul>
             <p v-if="group.skill_id" class="group-actions">
               <button type="button" @click="emit('teach', { skillId: group.skill_id })">
-                🧑‍🏫 Teach this group
+                {{ t('classView.teachGroup') }}
               </button>
               <button
                 type="button"
                 @click="emit('teach', { skillId: group.skill_id, worksheet: true })"
               >
-                🖨️ Worksheet
+                {{ t('app.worksheet') }}
               </button>
             </p>
           </li>
         </ul>
 
         <template v-if="overview.mistake_groups?.length">
-          <h2>Same mistake</h2>
-          <p class="hint">Learners who keep making the same mistake, with what helps.</p>
+          <h2>{{ t('classView.sameMistake') }}</h2>
+          <p class="hint">{{ t('classView.sameMistakeHint') }}</p>
           <ul class="groups">
             <li v-for="group in overview.mistake_groups" :key="group.id" class="group">
               <p class="note">{{ group.note }}</p>
@@ -115,13 +119,13 @@ onMounted(load)
               </ul>
               <p class="group-actions">
                 <button type="button" @click="emit('teach', { skillId: group.skill_id })">
-                  🧑‍🏫 Teach with {{ skillNames[group.skill_id] ?? 'this skill' }}
+                  {{ t('classView.teachWith', { skill: skillNames[group.skill_id] ?? t('classView.thisSkill') }) }}
                 </button>
                 <button
                   type="button"
                   @click="emit('teach', { skillId: group.skill_id, worksheet: true })"
                 >
-                  🖨️ Worksheet
+                  {{ t('app.worksheet') }}
                 </button>
               </p>
             </li>
@@ -129,19 +133,18 @@ onMounted(load)
         </template>
 
         <section class="export">
-          <button type="button" @click="download">⬇️ Download as a spreadsheet (CSV)</button>
+          <button type="button" @click="download">{{ t('classView.download') }}</button>
           <p class="hint">
-            Saved on this computer, for Excel, LibreOffice or Google Sheets. It has the learners'
-            nicknames, so keep it with your class records and don't share it publicly.
+            {{ t('classView.downloadHint') }}
           </p>
         </section>
 
-        <h2>Each learner</h2>
+        <h2>{{ t('classView.each') }}</h2>
         <p class="legend" aria-hidden="true">
           <span v-for="(s, key) in STATUS" :key="key">
             <span :class="['mark', key]"></span> {{ s.label }}
           </span>
-          <span><span class="mark mastered checked"></span> mastered by a check</span>
+          <span><span class="mark mastered checked"></span> {{ t('classView.byCheck') }}</span>
         </p>
         <ul class="learners">
           <li v-for="learner in overview.learners" :key="learner.id" class="learner">
@@ -150,11 +153,15 @@ onMounted(load)
               {{ learner.nickname }}
             </h3>
             <p class="summary">
-              Mastered {{ learner.mastered }} of {{ overview.skills.length }} skills{{
-                checkedSummary(learner) ? ` ${checkedSummary(learner)}` : ''
-              }}.
+              {{
+                t('classView.mastered', {
+                  count: learner.mastered,
+                  total: overview.skills.length,
+                  checked: checkedSummary(learner) && ` ${checkedSummary(learner)}`,
+                })
+              }}
               <template v-if="learner.working_on">
-                Working on <strong>{{ skillNames[learner.working_on] }}</strong>.
+                {{ t('classView.workingOn') }} <strong>{{ skillNames[learner.working_on] }}</strong>.
               </template>
               {{ lastPractised(learner.last_practised) }}
             </p>
@@ -164,21 +171,22 @@ onMounted(load)
                 v-for="skill in overview.skills"
                 :key="skill.id"
                 :class="['mark', learner.statuses[skill.id], { checked: learner.checked?.[skill.id] }]"
-                :title="`${skill.name}: ${STATUS[learner.statuses[skill.id]].label}`"
+                :title="t('classView.skillStatus', { skill: skill.name, status: STATUS[learner.statuses[skill.id]].label })"
               ></span>
             </p>
             <div v-if="learner.mistakes.length" class="mistakes">
-              <h4>Keeps making these mistakes</h4>
+              <h4>{{ t('classView.keepsMaking') }}</h4>
               <ul>
                 <li v-for="m in learner.mistakes" :key="m.id">
                   {{ m.note }}
-                  <span class="count">({{ m.problems }} problems recently)</span>
+                  <span class="count">{{ t('classView.recently', { count: m.problems }) }}</span>
                 </li>
               </ul>
             </div>
             <details class="skills">
               <summary>
-                See each skill<span class="visually-hidden"> for {{ learner.nickname }}</span>
+                {{ t('classView.seeEach')
+                }}<span class="visually-hidden">{{ t('classView.forLearner', { name: learner.nickname }) }}</span>
               </summary>
               <ol>
                 <li v-for="skill in overview.skills" :key="skill.id">
@@ -190,7 +198,7 @@ onMounted(load)
                   <span class="status">
                     {{ STATUS[learner.statuses[skill.id]].label }}
                     <template v-if="learner.checked?.[skill.id]">
-                      (by the {{ CHECKED[learner.checked[skill.id]] }})
+                      {{ t('classView.byThe', { check: CHECKED[learner.checked[skill.id]] }) }}
                     </template>
                   </span>
                 </li>

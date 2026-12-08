@@ -9,7 +9,10 @@
     "yourAnswer": "Your answer",
     "error": "Error",
     "somethingWrong": "Something went wrong",
-    "cantReach": "Can't reach the tutor. Is the backend running?"
+    "cantReach": "Can't reach the tutor. Is the backend running?",
+    "back": "← Back",
+    "grade": "Grade {grade}",
+    "worksheet": "🖨️ Worksheet"
   },
   "avatars": {
     "lion": "lion",
@@ -242,5 +245,128 @@
     "takeAway": "{have}. Take away {take}",
     "plus": ", plus ",
     "picture": "A picture"
+  },
+  "dates": {
+    "never": "Not practised yet.",
+    "today": "Last practised today.",
+    "yesterday": "Last practised yesterday.",
+    "daysAgo": "Last practised {days} days ago."
+  },
+  "csv": {
+    "learner": "Learner",
+    "workingOn": "Working on",
+    "mastered": "Skills mastered (of {total})",
+    "lastPractised": "Last practised",
+    "mistakes": "Keeps making these mistakes",
+    "skill": "Grade {grade}: {name}",
+    "allMastered": "Mastered every skill",
+    "statusMastered": "mastered",
+    "statusPractising": "practising"
+  },
+  "classView": {
+    "title": "Class progress",
+    "titleFor": "Class progress: {name}",
+    "empty": "No learners yet",
+    "together": "Teach together",
+    "togetherHint": "Learners working on the same skill, in teaching order.",
+    "teachGroup": "🧑‍🏫 Teach this group",
+    "sameMistake": "Same mistake",
+    "sameMistakeHint": "Learners who keep making the same mistake, with what helps.",
+    "teachWith": "🧑‍🏫 Teach with {skill}",
+    "thisSkill": "this skill",
+    "download": "⬇️ Download as a spreadsheet (CSV)",
+    "downloadHint": "Saved on this computer, for Excel, LibreOffice or Google Sheets. It has the learners' nicknames, so keep it with your class records and don't share it publicly.",
+    "each": "Each learner",
+    "byCheck": "mastered by a check",
+    "status": {
+      "mastered": "mastered",
+      "practising": "practising",
+      "not-started": "not started"
+    },
+    "checks": {
+      "placement": "placement check",
+      "quick-check": "quick check"
+    },
+    "checkedBy": "{count} by the {check}",
+    "byThe": "(by the {check})",
+    "mastered": "Mastered {count} of {total} skills{checked}.",
+    "workingOn": "Working on",
+    "skillStatus": "{skill}: {status}",
+    "keepsMaking": "Keeps making these mistakes",
+    "recently": {
+      "one": "({count} problem recently)",
+      "other": "({count} problems recently)"
+    },
+    "seeEach": "See each skill",
+    "forLearner": " for {name}"
+  },
+  "teach": {
+    "title": "Teach the class",
+    "changeSkill": "Change skill",
+    "hint": "Show problems on this screen, a projector or a TV. The class answers on slates or aloud. Nothing about the children is saved.",
+    "answer": "Answer: {answer}",
+    "showHow": "💡 Show how",
+    "showAnswer": "Show the answer",
+    "stepBack": "Go back a step: {skill}",
+    "classCheck": "Class check",
+    "howMany": "How many got it?",
+    "most": "Most",
+    "some": "Some",
+    "few": "Few",
+    "adviceMost": "The class is getting it. Try one more to be sure, then move on.",
+    "moveOn": "Move on: {skill}",
+    "adviceSome": "Go through it together with \"Show how\", then try another problem. Ask a child who got it to explain.",
+    "adviceBack": "Go back a step and build it up again.",
+    "adviceObjects": "Use real objects: count them out together, then try another.",
+    "adviceMistakes": " Check the mistakes to watch for below.",
+    "watch": "Watch for these mistakes"
+  },
+  "worksheet": {
+    "print": "🖨️ Print",
+    "new": "New problems",
+    "back": "← Back to teaching",
+    "hint": "Prints two pages: the problems for the class, then the answer key for you.",
+    "name": "Name:",
+    "circle": "Circle one:",
+    "answer": "Answer:",
+    "key": "Answer key: {skill}",
+    "or": " or ",
+    "means": "What a wrong answer means"
+  },
+  "timer": {
+    "title": "Station timer",
+    "hint": "Groups take turns: one group at the tutor, the others with slates or objects. Each turn is timed, and the next group is called aloud.",
+    "groups": "Groups",
+    "names": "Names (you can leave them as they are)",
+    "group": "Group {n}",
+    "nameOf": "Name of group {n}",
+    "minutes": "Minutes each",
+    "start": "Start",
+    "yourTurn": "{name}, your turn",
+    "yourTurnSpoken": "{name}, your turn.",
+    "timesUp": "Time's up. {name}, your turn.",
+    "next": "Next: {name}",
+    "carryOn": "Carry on",
+    "pause": "Pause",
+    "nextGroup": "Next group →",
+    "stop": "Stop"
+  },
+  "update": {
+    "available": "{version} is available.",
+    "current": "This computer has {current}. Updating keeps every learner's progress.",
+    "downloading": "Downloading the update… {percent}%",
+    "installing": "Installing",
+    "installingAfter": "{version}. It closes and opens again by itself in a minute or two. Keep this page open.",
+    "slow": "It's taking longer than expected. If",
+    "slowAfter": "doesn't come back, open it from the Start menu.",
+    "now": "Update now",
+    "or": "Or",
+    "downloadLink": "download the update",
+    "openYourself": "and open it yourself.",
+    "stopFirst": "Learners should stop for a minute: the tutor closes while it updates.",
+    "download": "Download the update",
+    "windowsSteps": ", then open it and follow the steps. It installs over this version.",
+    "linuxSteps": ", then run in a terminal:",
+    "whatsNew": "What's new in {version}"
   }
 }
