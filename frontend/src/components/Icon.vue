@@ -1,0 +1,47 @@
+<script setup>
+// Line icons for buttons and navigation: one size, one stroke, the colour of the
+// text around them. The shapes are from Lucide (lucide.dev, ISC licence), copied in
+// so the app needs no icon package and loads nothing from the internet. Counting
+// pictures and avatars stay emoji: they are the children's content, not icons.
+defineProps({
+  name: { type: String, required: true },
+  size: { type: Number, default: 18 },
+})
+
+// Each icon's inner SVG, drawn on a 24 by 24 grid.
+const ICONS = {
+  'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  download:
+    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  presentation: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+  printer:
+    '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  timer: '<path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/>',
+  users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+}
+</script>
+
+<template>
+  <!-- Static shapes from the list above, never from data: safe to insert as HTML. -->
+  <svg
+    class="icon"
+    :width="size"
+    :height="size"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    v-html="ICONS[name]"
+  />
+</template>
+
+<style scoped>
+.icon {
+  flex: none;
+}
+</style>

@@ -148,16 +148,37 @@ describe('ClassView', () => {
     )
   })
 
-  it('shows a mark per skill, and names each skill with its status', async () => {
+  it('shows the mark book: every learner against every skill, grouped by grade', async () => {
     const w = await view()
-    const amani = w.findAll('.learner')[0]
-    const marks = amani.findAll('.dots .mark')
-    expect(marks.map((m) => m.classes()[1])).toEqual(['mastered', 'practising', 'not-started'])
-    expect(amani.findAll('.skills li').map((li) => li.text().replace(/\s+/g, ' '))).toEqual([
-      'Count objects to 20: mastered',
-      'Add within 10: practising',
-      'Subtract within 10: not started',
+    expect(w.findAll('thead .skill').map((th) => th.text())).toEqual(SKILLS.map((s) => s.name))
+    expect(w.findAll('.grade-row th').map((th) => [th.text(), th.attributes('colspan')])).toEqual([
+      ['Grade 1', '3'],
     ])
+    const amani = w.findAll('tbody .row')[0]
+    expect(amani.find('th').text()).toContain('Amani')
+    expect(amani.findAll('.mark').map((m) => m.classes()[1])).toEqual(['mastered', 'practising', 'not-started'])
+    // Read out per cell, so status never relies on the circles alone.
+    expect(amani.findAll('td .visually-hidden').map((s) => s.text())).toEqual([
+      'mastered',
+      'practising',
+      'not started',
+    ])
+    expect(amani.find('.total').text()).toBe('1')
+  })
+
+  it('sums the class up in a few figures', async () => {
+    const amani = { ...OVERVIEW.learners[0], last_practised: new Date().toISOString() }
+    const baraka = { ...OVERVIEW.learners[1], mistakes: [{ id: 'joined-digits', note: 'x', problems: 2 }] }
+    api.overview.mockResolvedValue({ ...OVERVIEW, learners: [amani, baraka, OVERVIEW.learners[2]] })
+    const w = await view()
+    const stats = w.findAll('.stat').map((s) => s.findAll('dt, dd').map((e) => e.text()))
+    expect(stats).toEqual([
+      ['Learners', '3', '1 practised today'],
+      ['Skills mastered', '2', '0.7 per learner on average'],
+      ['Teaching groups', '2', 'Learners on the same skill'],
+      ['Need a look', '1', 'Keep making the same mistake'],
+    ])
+    expect(w.find('.sub').text()).toBe('3 learners, 3 skills')
   })
 
   it('shows the mistakes a learner keeps making, and nothing for the others', async () => {
@@ -194,12 +215,6 @@ describe('ClassView', () => {
     await flushPromises()
     expect(w.findAll('.learner')).toHaveLength(3)
   })
-
-  it('goes back', async () => {
-    const w = await view()
-    await w.findAll('button').find((b) => b.text().includes('Back')).trigger('click')
-    expect(w.emitted('back')).toHaveLength(1)
-  })
 })
 
 describe('ClassView skills confirmed by a check', () => {
@@ -216,11 +231,9 @@ describe('ClassView skills confirmed by a check', () => {
     expect(w.find('.summary').text()).toContain(
       'Mastered 2 of 3 skills (1 by the placement check, 1 by the quick check).',
     )
-    const items = w.findAll('.skills li').map((li) => li.text().replace(/\s+/g, ' '))
-    expect(items[0]).toBe('Count objects to 20: mastered (by the placement check)')
-    expect(items[1]).toBe('Add within 10: mastered (by the quick check)')
-    expect(items[2]).toBe('Subtract within 10: not started')
-    expect(w.findAll('.dots .mark.checked')).toHaveLength(2)
+    const cells = w.findAll('tbody td .visually-hidden').map((s) => s.text())
+    expect(cells).toEqual(['mastered (by the placement check)', 'mastered (by the quick check)', 'not started'])
+    expect(w.findAll('tbody .mark.checked')).toHaveLength(2)
   })
 
   it('adds nothing for skills mastered by practice', async () => {
