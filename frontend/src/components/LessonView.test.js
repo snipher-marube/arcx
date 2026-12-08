@@ -8,7 +8,7 @@ vi.mock('../lib/api.js', async (importOriginal) => ({
   api: { nextSkill: vi.fn(), newProblem: vi.fn(), answer: vi.fn(), hints: vi.fn(), explain: vi.fn(), path: vi.fn() },
 }))
 
-const LEARNER = { id: 1, nickname: 'Amani', avatar: 'zebra' }
+const LEARNER = { id: 1, public_id: '4f6c1c2e-0000-4000-8000-000000000001', nickname: 'Amani', avatar: 'zebra' }
 const skill = (id, name, extra = {}) => ({ skill_id: id, name, grade: 1, status: 'practising', review: false, reason: '', ...extra })
 const problem = (id, question, kind = 'add', operands = [3, 4]) => ({ id, skill_id: 'x', kind, question, operands })
 
@@ -63,7 +63,7 @@ describe('LessonView', () => {
     const w = await lesson()
     expect(w.find('.skill').text()).toContain('Add within 10')
     expect(w.find('h1.question').text()).toBe('3 + 4 = ?')
-    expect(api.newProblem).toHaveBeenCalledWith('add-within-10', 1)
+    expect(api.newProblem).toHaveBeenCalledWith('add-within-10', LEARNER.public_id)
   })
 
   it('praises a right answer and offers the next problem', async () => {

@@ -47,7 +47,7 @@ function stone(s) {
 async function load() {
   error.value = ''
   try {
-    path.value = await api.path(props.learner.id)
+    path.value = await api.path(props.learner.public_id)
     await nextTick()
     here.value?.scrollIntoView?.({ block: 'center' })
   } catch (e) {

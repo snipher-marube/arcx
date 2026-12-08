@@ -60,7 +60,7 @@ async function nextProblem() {
   busy.value = true
   error.value = ''
   try {
-    const next = await api.nextSkill(props.learner.id)
+    const next = await api.nextSkill(props.learner.public_id)
     if (!next.skill_id) {
       allDone.value = true
       feedback.value = next.reason
@@ -82,7 +82,7 @@ async function nextProblem() {
     newSkill.value = !next.review && previous && previous !== next.skill_id ? next.name : ''
     if (!next.review) learningSkill.value = next.skill_id
     skill.value = next
-    problem.value = await api.newProblem(next.skill_id, props.learner.id)
+    problem.value = await api.newProblem(next.skill_id, props.learner.public_id)
     answer.value = ''
     tried.value = []
     result.value = null
@@ -103,7 +103,7 @@ async function nextProblem() {
 // one is mastered, but also for a quick review, so ask rather than guess.
 async function justLearned(skillId) {
   try {
-    const skill = (await api.path(props.learner.id)).skills.find((s) => s.id === skillId)
+    const skill = (await api.path(props.learner.public_id)).skills.find((s) => s.id === skillId)
     return skill?.status === 'mastered' ? skill.name : ''
   } catch {
     return '' // no celebration is better than a stuck lesson

@@ -20,6 +20,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from dependencies import (
+    LearnerId,
     LearnerStoreDep,
     PlacementStoreDep,
     ProblemStoreDep,
@@ -91,7 +92,7 @@ class PlacementAnswerIn(BaseModel):
     responses={404: {"description": "Learner not found"}},
 )
 def start_placement(
-    learner_id: int,
+    learner_id: LearnerId,
     learners: LearnerStoreDep,
     placements: PlacementStoreDep,
     problems: ProblemStoreDep,
@@ -159,7 +160,7 @@ def answer_placement(
     responses={404: {"description": "Learner not found, or no finished placement check yet"}},
 )
 def get_placement(
-    learner_id: int,
+    learner_id: LearnerId,
     learners: LearnerStoreDep,
     placements: PlacementStoreDep,
     skill_map: SkillMapDep,

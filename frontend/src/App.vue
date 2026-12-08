@@ -22,7 +22,7 @@ const progressClass = ref(null) // the class shown in class progress, when there
 async function choose(chosen) {
   error.value = ''
   try {
-    screen.value = (await needsPlacement(api, chosen.id)) ? 'placement' : 'lesson'
+    screen.value = (await needsPlacement(api, chosen.public_id)) ? 'placement' : 'lesson'
     learner.value = chosen
   } catch (e) {
     error.value = e.message

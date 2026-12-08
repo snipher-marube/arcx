@@ -5,7 +5,7 @@ import { needsPlacement } from './lib/placement.js'
 
 vi.mock('./lib/placement.js', () => ({ needsPlacement: vi.fn() }))
 
-const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra' }
+const AMANI = { id: 1, public_id: '4f6c1c2e-0000-4000-8000-000000000001', nickname: 'Amani', avatar: 'zebra' }
 // The screens are tested on their own; here we only check which one shows.
 const stubs = {
   LearnerPicker: {
@@ -30,6 +30,7 @@ describe('App screens', () => {
     const w = app()
     w.findComponent(stubs.LearnerPicker).vm.$emit('chosen', AMANI)
     await flushPromises()
+    expect(needsPlacement.mock.calls[0][1]).toBe(AMANI.public_id)
     expect(screen(w)).toBe('placement')
     w.findComponent(stubs.PlacementView).vm.$emit('done')
     await flushPromises()

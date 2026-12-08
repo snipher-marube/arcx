@@ -15,6 +15,7 @@ See docs/PEDAGOGY.md and docs/API.md.
 from __future__ import annotations
 
 import random
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -77,8 +78,10 @@ class WorksheetProblemOut(BaseModel):
 
 class NewProblemIn(BaseModel):
     skill_id: str = Field(examples=["add-within-10"])
-    learner_id: int | None = Field(
-        default=None, description="Record answers in this learner's progress. Omit to practise."
+    learner_id: int | UUID | None = Field(
+        default=None,
+        description="Record answers in this learner's progress (public_id, or deprecated "
+        "integer id). Omit to practise.",
     )
 
 
@@ -264,11 +267,12 @@ def new_problem(
         raise HTTPException(404, f"Unknown skill: {body.skill_id}")
     if not has_generator(body.skill_id):
         raise HTTPException(404, f"No problems for skill {body.skill_id} yet")
-    if body.learner_id is not None and learners.get(body.learner_id) is None:
+    learner = None if body.learner_id is None else learners.get(body.learner_id)
+    if body.learner_id is not None and learner is None:
         raise HTTPException(404, f"Unknown learner: {body.learner_id}")
 
     problem = _pick_problem(body.skill_id, skill_map, stories)
-    stored = store.add(problem, learner_id=body.learner_id)
+    stored = store.add(problem, learner_id=learner.id if learner else None)
     p = stored.problem
     return ProblemOut(
         id=stored.id,

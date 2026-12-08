@@ -73,7 +73,7 @@ async function run(request) {
 }
 
 function start() {
-  run(() => api.startPlacement(props.learner.id))
+  run(() => api.startPlacement(props.learner.public_id))
 }
 
 function check() {
