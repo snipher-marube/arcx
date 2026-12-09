@@ -1,13 +1,14 @@
 <script setup>
 // The app's screens: choose a learner, then (for a new learner) the placement
 // check, then the lesson. From the learner screen, teachers and parents can re-run
-// the check, see the whole class's progress, teach the class on one screen, or time
+// the check, see this week's plan, see the whole class's progress, teach the class on one screen, or time
 // group turns with the station timer.
 import { ref } from 'vue'
 import ClassView from './components/ClassView.vue'
 import GrownUpsFrame from './components/GrownUpsFrame.vue'
 import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
+import PlanView from './components/PlanView.vue'
 import PlacementView from './components/PlacementView.vue'
 import StationTimer from './components/StationTimer.vue'
 import TeachView from './components/TeachView.vue'
@@ -16,11 +17,11 @@ import { needsPlacement } from './lib/placement.js'
 import { setLanguage } from './lib/i18n.js'
 
 const learner = ref(null)
-const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'class' | 'teach' | 'timer'
+const screen = ref('pick') // 'pick' | 'placement' | 'lesson' | 'plan' | 'class' | 'teach' | 'timer'
 const error = ref('')
-const teachStart = ref(null) // { skillId, worksheet } when opened from a class group
-const progressClass = ref(null) // the class shown in class progress, when there are several
-const GROWN_UPS = ['class', 'teach', 'timer']
+const teachStart = ref(null) // { skillId, worksheet } when opened from a group
+const progressClass = ref(null) // the class shown in the plan and class progress, when there are several
+const GROWN_UPS = ['plan', 'class', 'teach', 'timer']
 
 // From the grown-ups' sidebar. Teach the class opened there starts with no skill.
 function go(next) {
@@ -63,8 +64,13 @@ function changeLearner() {
     @go="go"
     @exit="screen = 'pick'"
   >
+    <PlanView
+      v-if="screen === 'plan'"
+      :school-class="progressClass"
+      @teach="((teachStart = $event), (screen = 'teach'))"
+    />
     <ClassView
-      v-if="screen === 'class'"
+      v-else-if="screen === 'class'"
       :school-class="progressClass"
       @teach="((teachStart = $event), (screen = 'teach'))"
     />
@@ -90,6 +96,7 @@ function changeLearner() {
       v-else
       @chosen="choose"
       @check-level="checkLevel"
+      @plan="((progressClass = $event ?? null), (screen = 'plan'))"
       @class-progress="((progressClass = $event ?? null), (screen = 'class'))"
       @teach="screen = 'teach'"
       @timer="screen = 'timer'"

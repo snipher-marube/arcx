@@ -253,7 +253,9 @@ Every class, by grade then name: `[{"id": 1, "code": "my-class", "name": "My cla
 
 ```json
 { "groups": [
-  { "skill_id": "count-to-20", "learner_ids": [3, 5], "mistake_id": "teen-reversed",
+  { "skill_id": "count-to-20", "skill_name": "Count objects to 20", "learner_ids": [3, 5],
+    "learners": [ { "id": 3, "nickname": "Amani", "avatar": "lion" }, { "id": 5, "nickname": "Baraka", "avatar": "zebra" } ],
+    "mistake_id": "teen-reversed",
     "mistake_learner_ids": [3, 5],
     "sentence": "2 learners are learning Count objects to 20. 2 of them keep making the same mistake: Writes teen numbers backwards (17 written as 71)…",
     "activities": [ { "kind": "teach-the-class", "text": null },

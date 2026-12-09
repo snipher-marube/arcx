@@ -10,7 +10,7 @@ import PinPad from './PinPad.vue'
 import UpdateNotice from './UpdateNotice.vue'
 import Icon from './Icon.vue'
 
-const emit = defineEmits(['chosen', 'check-level', 'class-progress', 'teach', 'timer'])
+const emit = defineEmits(['chosen', 'check-level', 'plan', 'class-progress', 'teach', 'timer'])
 
 const allLearners = ref([])
 // With more than one class, each device remembers the class it was last used for.
@@ -254,6 +254,14 @@ onMounted(() => {
         <section>
           <h2>{{ t('picker.goTo') }}</h2>
           <div class="tiles">
+            <button
+              v-if="learners.length"
+              type="button"
+              class="tile"
+              @click="emit('plan', chosenClass)"
+            >
+              <Icon name="calendar" :size="22" /> {{ t('picker.plan') }}
+            </button>
             <button
               v-if="learners.length"
               type="button"

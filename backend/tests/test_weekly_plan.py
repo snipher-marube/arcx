@@ -125,6 +125,8 @@ def test_the_plan_names_the_group_and_its_mistake(db):
         _mistake(db, lid, add, 71, "teen-reversed")
     (group,) = client.get("/api/classes/1/plan").json()["groups"]
     assert group["skill_id"] == "count-to-20"
+    assert group["skill_name"] == "Count objects to 20"
+    assert [lr["nickname"] for lr in group["learners"]] == ["Simba", "Amani"]
     assert group["learner_ids"] == [simba, amani]
     assert group["mistake_id"] == "teen-reversed"
     assert group["sentence"].startswith("2 learners are learning Count objects to 20. 2 of them")
