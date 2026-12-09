@@ -214,7 +214,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** deterministic output for a fixed dataset; explanations come from the catalogue, not the model.
 - **Tests:** grouping edge cases (empty class, everyone mastered, one learner).
 
-### [ ] PR-15 Teacher companion UI (mobile-first) (M)
+### [x] PR-15 Teacher companion UI (mobile-first) (M)
 
 - **Depends on:** PR-02, PR-14. **Branch:** `feat/pr-15-teacher-companion`
 - **Scope:** a phone-sized screen showing this week's plan, with one tap to start Teach the class or open the worksheet on the classroom screen (same hub). Behind the PIN. Works at 360 px width.

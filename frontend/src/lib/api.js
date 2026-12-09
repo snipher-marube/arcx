@@ -72,6 +72,7 @@ export const api = {
   createLearner: (nickname, avatar, classId = null) =>
     request('POST', '/learners', { nickname, avatar, class_id: classId }),
   classes: () => request('GET', '/classes'),
+  plan: (classId) => request('GET', `/classes/${classId}/plan`),
   nextSkill: (learnerId) => request('GET', `/learners/${learnerId}/next-skill`),
   newProblem: (skillId, learnerId) =>
     request('POST', '/lesson/problems', { skill_id: skillId, learner_id: learnerId }),

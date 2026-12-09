@@ -3,6 +3,7 @@ delete them, and this week's plan for a class (behind the grown-ups PIN when one
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -92,9 +93,17 @@ class ActivityOut(BaseModel):
     text: str | None = None
 
 
+class PlanLearnerOut(BaseModel):
+    id: int
+    nickname: str
+    avatar: str | None
+
+
 class PlanGroupOut(BaseModel):
     skill_id: str
+    skill_name: str
     learner_ids: list[int]
+    learners: list[PlanLearnerOut] = Field(description="The group's learners, for showing them")
     mistake_id: str | None = Field(description="The mistake most of the group keeps making")
     mistake_learner_ids: list[int] = Field(description="Who in the group makes it")
     sentence: str = Field(description="What the group is learning and its main mistake, in words")
@@ -130,4 +139,17 @@ def class_plan(
         working_on={lr.id: lr.working_on for lr in overview.learners},
         mistakes={lr.id: [(m.id, m.problems) for m in lr.mistakes] for lr in overview.learners},
     )
-    return PlanOut(groups=[PlanGroupOut.model_validate(g, from_attributes=True) for g in groups])
+    who = {
+        lr.id: PlanLearnerOut(id=lr.id, nickname=lr.nickname, avatar=lr.avatar)
+        for lr in overview.learners
+    }
+    return PlanOut(
+        groups=[
+            PlanGroupOut(
+                **asdict(g),
+                skill_name=skill_map.get(g.skill_id).name,
+                learners=[who[i] for i in g.learner_ids],
+            )
+            for g in groups
+        ]
+    )

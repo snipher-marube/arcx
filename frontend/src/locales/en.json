@@ -65,7 +65,8 @@
       "offThen": ", then reopen ARCx.",
       "noModelFix": "Connect this computer to the internet once and reopen ARCx: it downloads {model} (about 1 GB).",
       "checkAgain": "Check again"
-    }
+    },
+    "plan": "This week"
   },
   "pin": {
     "label": "Grown-ups PIN",
@@ -414,5 +415,16 @@
   "frame": {
     "nav": "Teachers and parents",
     "exit": "Learners"
+  },
+  "plan": {
+    "title": "This week",
+    "titleFor": "This week: {name}",
+    "lead": "Groups to teach, from what learners are working on and the mistakes they keep making.",
+    "loading": "Making the plan…",
+    "empty": "Nothing to plan yet. The class has no learners, or everyone has mastered every skill.",
+    "learners": "Learners in this group",
+    "teach": "Teach the class",
+    "worksheet": "Worksheet",
+    "activity": "Class activity"
   }
 }
