@@ -48,6 +48,9 @@ EXAMPLES = [
     (_p("subtract", (7, 3), 4), 3, "counted-back-extra"),
     (_p("subtract", (8, 3), 5), 3, "gave-amount-taken"),
     (_p("subtract", (70, 30), 40), 100, "added-instead"),
+    (_p("subtract", (70, 30), 40), 50, "tens-off-by-ten"),
+    (_p("add", (30, 40), 70), 60, "tens-off-by-ten"),
+    (_p("add", (30, 40), 70), 80, "tens-off-by-ten"),
     # Make 10 (missing addend)
     (_p("missing-addend", (4, 10), 6), 14, "missing-added-instead"),
     (_p("missing-addend", (4, 10), 6), 10, "missing-gave-total"),
@@ -191,6 +194,7 @@ def test_every_rule_has_an_example():
         (_p("missing-addend", (4, 10), 6), 9),
         (_p("subtract", (58, 23), 35), 34),  # a slip in a big number, not counting back
         (_p("subtract", (54, 14), 40), 4),
+        (_p("add", (23, 14), 37), 47),  # a slip in the tens, not counting in tens
         (_p("count", (20,), 20), 2),  # 20 isn't a teen: 02 is not a reversal
         (_p("count", (7,), 7), 107),  # 7 isn't a teen
     ],

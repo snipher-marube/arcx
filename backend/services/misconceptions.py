@@ -8,7 +8,8 @@ One file per sub-strand, like `skills/`. Each entry is keyed by a misconception 
 
 Teachers can change the wording here without touching Python. The rules that detect
 each mistake stay in code (`services/answer_checker.py`); every rule's id must have an
-entry, and every entry a rule. Print how many mistakes each skill can recognise:
+entry, and every entry a rule. Print how many mistakes each skill can recognise (it fails
+if a skill recognises fewer than TARGET):
 
     uv run python -m services.misconceptions      (or `make misconceptions`)
 """
@@ -23,7 +24,7 @@ import yaml
 
 MISCONCEPTIONS_DIR = Path(__file__).resolve().parent.parent / "misconceptions"
 FIELDS = ("feedback", "teacher_note", "class_activity")
-TARGET = 3  # mistakes recognised per skill: a warning now, an error from M2 (PR-13)
+TARGET = 3  # mistakes each skill must recognise; fewer fails CI
 
 
 @dataclass(frozen=True)
@@ -85,6 +86,8 @@ def main() -> None:
         flag = "  " if len(ids) >= TARGET else "! "
         print(f"{flag}{skill.id:<36} {len(ids)}  {', '.join(ids) or '-'}")
     print(f"\n{short} skills recognise fewer than {TARGET} mistakes (marked !).")
+    if short:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

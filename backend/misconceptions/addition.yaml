@@ -91,3 +91,13 @@ missing-gave-part:
     Draw a part-whole diagram on the board: the whole on top, two parts below.
     Children point to the whole, the part we have and the missing part before
     answering.
+
+tens-off-by-ten:
+  feedback: >-
+    Nearly! Count in tens again, one jump of 10 for each ten.
+  teacher_note: >-
+    A ten too many or too few when counting on or back in tens (30 + 40 answered 60 or
+    80, 70 − 30 answered 50). Count bundles of ten aloud, moving one bundle for each ten.
+  class_activity: >-
+    Hold up bundles of ten sticks. Start from 30 and add 4 bundles one at a time while the
+    class counts on: 40, 50, 60, 70. Count back the same way for taking away.

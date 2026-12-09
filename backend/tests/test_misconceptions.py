@@ -2,8 +2,10 @@
 
 import pytest
 
-from services.answer_checker import MISCONCEPTIONS
-from services.misconceptions import MisconceptionError, load_wording
+from services.answer_checker import MISCONCEPTIONS, possible_mistakes
+from services.misconceptions import TARGET, MisconceptionError, load_wording
+from services.problems import has_generator
+from services.skill_map import load_skill_map
 
 ENTRY = "  feedback: Try again.\n  teacher_note: A note.\n  class_activity: An activity.\n"
 
@@ -59,3 +61,11 @@ def test_a_bad_entry_is_reported(tmp_path, entry):
 
 def test_broken_yaml_is_reported(tmp_path):
     assert "not valid YAML" in _problems(tmp_path, {"x.yaml": "a: [\n"})
+
+
+@pytest.mark.parametrize(
+    "skill", [s for s in load_skill_map() if has_generator(s.id)], ids=lambda s: s.id
+)
+def test_every_skill_recognises_enough_mistakes(skill):
+    found = [m.id for m in possible_mistakes(skill)]
+    assert len(found) >= TARGET, f"{skill.id} recognises only {found}"
