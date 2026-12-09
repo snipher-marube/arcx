@@ -122,6 +122,8 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | --- | --- | --- | --- | --- |
 | 7 + 5 | 75 | Joins the digits instead of adding | Count objects. Revisit what "+" means | Built |
 | 6 + 3 | 8 | Counts the starting number when counting on | Number line: start *on* 6, then jump 3 | Built |
+| Count 17 mangoes | 71 | Writes a teen number backwards ("seventeen" says the 7 first) | One bundle of ten and 7 loose sticks: write the ten first | Built |
+| Count 17 mangoes | 107 | Writes ten, then the ones ("kumi na saba", "ten and seven") | Place-value cards: lay the 7 over the 0 of the 10 | Built |
 | 27 + 15 | 32 | Forgets the ten made by the ones | Base-ten blocks: swap 10 ones for 1 ten | Built |
 | 27 + 15 | 312 | Writes the ones total without regrouping | Base-ten blocks: swap 10 ones for 1 ten | Built |
 | 23 + 14 | 10 | Adds every digit as ones | Place-value chart: tens under tens | Built |

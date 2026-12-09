@@ -84,6 +84,10 @@ def _reversed_digits(n: int) -> int | None:
     return flipped if flipped != n else None
 
 
+def _is_teen(n: int) -> bool:
+    return 11 <= n <= 19
+
+
 def _both_two_digit(p: Problem) -> bool:
     return all(10 <= n <= 99 for n in p.operands)
 
@@ -109,6 +113,8 @@ MISSING_ADDED_INSTEAD = Misconception("missing-added-instead", "picture")
 MISSING_GAVE_TOTAL = Misconception("missing-gave-total", "picture")
 MISSING_GAVE_PART = Misconception("missing-gave-part", "picture")
 MISCOUNTED = Misconception("miscounted", "picture")
+TEEN_REVERSED = Misconception("teen-reversed", "nudge")
+WROTE_TEN_AND_ONES = Misconception("wrote-ten-and-ones", "picture")
 WRONG_DIRECTION = Misconception("wrong-direction", "picture")
 REPEATED_NUMBER = Misconception("repeated-number", "picture")
 SWAPPED_TENS_ONES = Misconception("swapped-tens-ones", "picture")
@@ -269,6 +275,9 @@ RULES: dict[str, list[Rule]] = {
         (COUNTED_EXTRA, _off_by_one_over),
     ],
     "count": [
+        (TEEN_REVERSED, lambda p, g: _is_teen(p.answer) and g == _reversed_digits(p.answer)),
+        # 17 written as 107: "ten" then "seven", as in Kiswahili "kumi na saba".
+        (WROTE_TEN_AND_ONES, lambda p, g: _is_teen(p.answer) and g == 100 + p.answer % 10),
         (MISCOUNTED, lambda p, g: abs(g - p.answer) == 1),
     ],
     "number-after": [

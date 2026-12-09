@@ -56,6 +56,10 @@ EXAMPLES = [
     # Counting
     (_p("count", (7,), 7), 8, "miscounted"),
     (_p("count", (7,), 7), 6, "miscounted"),
+    (_p("count", (17,), 17), 71, "teen-reversed"),
+    (_p("count", (13,), 13), 31, "teen-reversed"),
+    (_p("count", (17,), 17), 107, "wrote-ten-and-ones"),
+    (_p("count", (11,), 11), 101, "wrote-ten-and-ones"),
     (_p("number-after", (39,), 40), 38, "wrong-direction"),
     (_p("number-after", (39,), 40), 39, "repeated-number"),
     (_p("number-before", (24,), 23), 25, "wrong-direction"),
@@ -143,6 +147,8 @@ def test_every_rule_has_an_example():
         (_p("missing-addend", (4, 10), 6), 9),
         (_p("subtract", (58, 23), 35), 34),  # a slip in a big number, not counting back
         (_p("subtract", (54, 14), 40), 4),
+        (_p("count", (20,), 20), 2),  # 20 isn't a teen: 02 is not a reversal
+        (_p("count", (7,), 7), 107),  # 7 isn't a teen
     ],
 )
 def test_unknown_mistakes_have_no_misconception(problem, given):
