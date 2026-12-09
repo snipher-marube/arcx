@@ -21,3 +21,23 @@ pattern-step-of-one:
   class_activity: >-
     Clap a pattern like 2, 4, 6, 8 together, then hop along a floor number line to see
     the jump of 2 each time.
+
+pattern-other-step:
+  feedback: >-
+    Check the jump. How much does it change from one number to the next?
+  teacher_note: >-
+    Counts on in a step they know, not the one in the pattern (5, 10, 15, 20, ? answered
+    22). Find the jump between two numbers first, then use that same jump.
+  class_activity: >-
+    Write a pattern on the board and draw a curved arrow between each pair of numbers.
+    The class says the jump on each arrow before anyone fills the gap.
+
+pattern-repeated:
+  feedback: >-
+    That's the number just before. What comes after it in the pattern?
+  teacher_note: >-
+    Copies the number before the gap (2, 4, 6, 8, ? answered 8). Say the pattern aloud,
+    pointing to each number, and keep going into the gap.
+  class_activity: >-
+    Children stand in a line, each saying the next number in a pattern. The child at the
+    gap must say a new number, never the one they just heard.
