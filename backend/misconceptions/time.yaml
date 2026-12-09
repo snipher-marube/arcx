@@ -1,0 +1,63 @@
+# What the app says about common mistakes in the sub-strand "Time".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+day-wrong-direction:
+  feedback: >-
+    That day is on the other side. Say the days in order and listen again.
+  teacher_note: >-
+    Mixes up before and after with days (the day after Tuesday answered Monday). Sing
+    the days song, pointing to day cards in a line; say 'after' with a step forward.
+  class_activity: >-
+    Seven children hold day cards in order. The class names the day after a chosen day
+    (one step forward) and the day before (one step back).
+
+clock-next-hour:
+  feedback: >-
+    Nearly! The short hand has only just passed the hour.
+  teacher_note: >-
+    Reads the number the hour hand is going towards at half past or quarter past (half
+    past 3 read as half past 4). Move a real clock's hands slowly from 3 to 4 o'clock.
+  class_activity: >-
+    Move the hands of a paper-plate clock slowly from 3 o'clock to 4 o'clock while the
+    class says the time at each quarter hour.
+
+clock-quarter-to-passed-hour:
+  feedback: >-
+    So close! At quarter to, we name the hour the short hand is nearly at.
+  teacher_note: >-
+    Names the hour just passed at quarter to (3:45 read as quarter to 3). Show that
+    quarter to 4 means 15 minutes before 4 o'clock: move the long hand on to 12.
+  class_activity: >-
+    Show quarter to 4 on a paper-plate clock and count on the 15 minutes to 4 o'clock
+    together.
+
+clock-swapped-hands:
+  feedback: >-
+    That's where the long hand points. The short hand shows the hour.
+  teacher_note: >-
+    Reads the minute hand as the hour (7 o'clock read as 12, half past 4 read as 6).
+    Name the hands: short hand, hour; long hand, minutes. Read the short hand first.
+  class_activity: >-
+    Give each child a short and a long paper strip. As you call times, they hold up
+    the short strip for the hour and the long strip for the minutes.
+
+duration-subtracted:
+  feedback: >-
+    The time goes past 12 o'clock. Count on to 12 first, then keep going.
+  teacher_note: >-
+    Takes the smaller time from the bigger one when the time passes 12 (8 o'clock to 1
+    o'clock answered 7). Count on round a real clock face: to 12, then on to 1.
+  class_activity: >-
+    Count round a big clock face together from 8 o'clock to 1 o'clock, raising one
+    finger for each hour.
+
+duration-counted-numbers:
+  feedback: >-
+    Nearly! Count the jumps from one hour to the next, not the numbers.
+  teacher_note: >-
+    Counts the hour numbers instead of the hours between them (8 o'clock to 11 o'clock
+    answered 4: 8, 9, 10, 11). Draw one jump per hour and count the jumps.
+  class_activity: >-
+    Draw a jump between each hour on a big clock face. The class counts the jumps, not
+    the numbers.

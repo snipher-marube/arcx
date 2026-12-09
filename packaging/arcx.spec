@@ -25,6 +25,7 @@ a = Analysis(  # noqa: F821
     pathex=[str(BACKEND)],
     datas=[
         (str(BACKEND / "skills"), "skills"),
+        (str(BACKEND / "misconceptions"), "misconceptions"),
         (str(BACKEND / "prompts"), "prompts"),
         (str(BACKEND / "locales"), "locales"),
         # The evaluation set, for `arcx --benchmark` (eval/benchmark.py).

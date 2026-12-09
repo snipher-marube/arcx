@@ -1,0 +1,53 @@
+# What the app says about common mistakes in the sub-strand "Shapes".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+square-or-rectangle:
+  feedback: >-
+    Close. Look at the sides again: are all 4 sides the same length?
+  teacher_note: >-
+    Mixes up squares and rectangles (a square with 4 equal sides called a rectangle).
+    Measure the sides with a strip of paper: a square's 4 sides all match.
+  class_activity: >-
+    Hold up paper squares and rectangles. Children fold each one corner to corner: a
+    square's sides match exactly, a rectangle's don't.
+
+counted-first-twice:
+  feedback: >-
+    Nearly! Did you count the first one again when you got back to it?
+  teacher_note: >-
+    Counts the first side or corner again on the way round (6 for a pentagon). Put a
+    mark on the first one and stop when you reach the mark.
+  class_activity: >-
+    Draw a big shape on the board, chalk a mark on the first side and count round
+    together, stopping at the mark.
+
+pentagon-or-hexagon:
+  feedback: >-
+    Close. A pentagon has 5 sides and a hexagon has 6. How many sides does it say?
+  teacher_note: >-
+    Mixes up pentagons and hexagons (5 sides called a hexagon). Count the sides of
+    real things: a hexagon has 6, like a honeycomb cell.
+  class_activity: >-
+    Make shapes from sticks on the floor, 5 sticks for a pentagon and 6 for a hexagon,
+    and count the sticks together.
+
+counted-all-lines:
+  feedback: >-
+    That's all the lines. Count only the kind it asks for: does each one bend?
+  teacher_note: >-
+    Counts every line, not only the kind asked for (5 lines counted when 2 are
+    curved). Sort lines drawn on cards into a straight pile and a curved pile first.
+  class_activity: >-
+    Draw straight and curved lines on the board. Children trace the air with a flat
+    hand for straight and a round hand for curved, then count one kind.
+
+straight-or-curved:
+  feedback: >-
+    Those are the other kind. A straight line doesn't bend; a curved line bends.
+  teacher_note: >-
+    Mixes up straight and curved (3 curved lines counted when it asked for straight).
+    Run a finger along a ruler's edge, then round a cup: straight, then curved.
+  class_activity: >-
+    Children walk a straight line and a curved line chalked on the floor and name each
+    one.

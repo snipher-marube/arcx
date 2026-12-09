@@ -2,18 +2,22 @@
 
 A wrong answer tells us *what* the child doesn't understand yet. Each rule below
 recognises one common mistake from the answer alone and gives short, kind feedback
-plus the hint-ladder step to show next. Everything is computed in code. See the
+plus the hint-ladder step to show next. Everything is computed in code; the words
+(feedback, teacher note, class activity) are in backend/misconceptions/*.yaml. See the
 misconceptions section of docs/PEDAGOGY.md.
 """
 
 from __future__ import annotations
 
+import random
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
 from services.messages import names
-from services.problems import SHAPES, Problem, pattern_terms
+from services.misconceptions import load_wording
+from services.problems import SHAPES, Problem, generate_problem, has_generator, pattern_terms
+from services.skill_map import Skill
 
 HintStep = Literal["nudge", "picture", "worked-example"]
 
@@ -21,9 +25,19 @@ HintStep = Literal["nudge", "picture", "worked-example"]
 @dataclass(frozen=True)
 class Misconception:
     id: str
-    feedback: str  # said to the child: short, kind, never shaming
     hint: HintStep  # which hint-ladder step to show next
-    teacher_note: str  # what the mistake means and what helps, for the class view
+
+    @property
+    def feedback(self) -> str:  # said to the child: short, kind, never shaming
+        return _WORDING[self.id].feedback
+
+    @property
+    def teacher_note(self) -> str:  # what the mistake means and what helps, for the class view
+        return _WORDING[self.id].teacher_note
+
+    @property
+    def class_activity(self) -> str:  # something to do with the whole class
+        return _WORDING[self.id].class_activity
 
 
 @dataclass(frozen=True)
@@ -84,404 +98,62 @@ def _tens_sum(p: Problem) -> int:
 
 # --- Mistakes ---------------------------------------------------------------------
 
-JOINED_DIGITS = Misconception(
-    id="joined-digits",
-    feedback="You put the numbers side by side. Let's add them by counting them all together.",
-    hint="picture",
-    teacher_note="Writes the two numbers next to each other (7 + 5 = 75). Revisit what '+' means.",
-)
-FORGOT_TO_REGROUP = Misconception(
-    id="forgot-to-regroup",
-    feedback="The ones made a new ten! Let's swap 10 ones for 1 ten and add it to the tens.",
-    hint="picture",
-    teacher_note=(
-        "Drops the ten made by the ones (27 + 15 = 32). Practise regrouping with base-ten blocks."
-    ),
-)
-WROTE_ONES_SUM = Misconception(
-    id="wrote-ones-sum",
-    feedback="The ones add up to more than 9. Let's swap 10 ones for 1 ten first.",
-    hint="picture",
-    teacher_note=(
-        "Writes the ones total without regrouping (27 + 15 = 312). With base-ten blocks, swap "
-        "10 ones for 1 ten."
-    ),
-)
-ADDED_ALL_DIGITS = Misconception(
-    id="added-all-digits",
-    feedback="Tens and ones are different. Let's add the tens together and the ones together.",
-    hint="picture",
-    teacher_note=(
-        "Adds every digit as ones (23 + 14 = 10). Revisit place value with a tens-and-ones chart."
-    ),
-)
-REVERSED_DIGITS = Misconception(
-    id="reversed-digits",
-    feedback="You found the right digits! Check which one is the tens and which is the ones.",
-    hint="nudge",
-    teacher_note=(
-        "Writes the digits of the answer backwards (23 + 14 = 73). Common when learning to "
-        "write numbers: point to the tens place and the ones place as they write."
-    ),
-)
-COUNTED_START = Misconception(
-    id="counted-start",
-    feedback="So close! Start on the first number, then count on one jump at a time.",
-    hint="picture",
-    teacher_note=(
-        "One less than the answer: counts the starting number when counting on (6 + 3 = 8). "
-        "Use a number line."
-    ),
-)
-COUNTED_EXTRA = Misconception(
-    id="counted-extra",
-    feedback="So close! Let's count again carefully, touching each one only once.",
-    hint="picture",
-    teacher_note=(
-        "One more than the answer: counts an object or jump twice (6 + 3 = 10). Have them "
-        "touch or move each object as they count it."
-    ),
-)
-MISSING_ADDED_INSTEAD = Misconception(
-    id="missing-added-instead",
-    feedback="We need the number that makes the total. How many more do we need to reach it?",
-    hint="picture",
-    teacher_note=(
-        "Adds the two numbers shown (4 + ? = 10 answered 14). Use a ten-frame to show the gap."
-    ),
-)
-MISSING_GAVE_TOTAL = Misconception(
-    id="missing-gave-total",
-    feedback="That's the total. We need the missing part. How many more do we need?",
-    hint="picture",
-    teacher_note=(
-        "Gives the total instead of the missing part (4 + ? = 10 answered 10). Use a ten-"
-        "frame: fill 4, then count the empty spaces."
-    ),
-)
-MISSING_GAVE_PART = Misconception(
-    id="missing-gave-part",
-    feedback="That's the number we already have. How many more make the total?",
-    hint="picture",
-    teacher_note=(
-        "Repeats the known part (4 + ? = 10 answered 4). Use a ten-frame: fill 4, then count "
-        "the empty spaces."
-    ),
-)
-MISCOUNTED = Misconception(
-    id="miscounted",
-    feedback="Nearly! Let's count again, touching each one as you say its number.",
-    hint="picture",
-    teacher_note=(
-        "Off by one when counting objects: skips one or counts one twice (7 bottle tops "
-        "counted as 6 or 8). Have them move each object aside as they say its number."
-    ),
-)
-WRONG_DIRECTION = Misconception(
-    id="wrong-direction",
-    feedback="Look again: do we need the number just before, or just after?",
-    hint="picture",
-    teacher_note=(
-        "Confuses 'before' and 'after' (the number after 15 answered 14). On a number line, "
-        "show that 'after' is one step to the right."
-    ),
-)
-REPEATED_NUMBER = Misconception(
-    id="repeated-number",
-    feedback="That's the number we started with. Which number comes next to it?",
-    hint="picture",
-    teacher_note=(
-        "Repeats the given number instead of the one before or after (the number after 15 "
-        "answered 15). Count aloud along a number line and stop on the next number."
-    ),
-)
-SWAPPED_TENS_ONES = Misconception(
-    id="swapped-tens-ones",
-    feedback="Check again: the tens digit is on the left, the ones digit is on the right.",
-    hint="picture",
-    teacher_note=(
-        "Swaps the tens and ones digits when naming place value (tens in 47 answered 7). Use a"
-        " tens-and-ones chart: tens on the left, ones on the right."
-    ),
-)
-HALF_OR_QUARTER = Misconception(
-    id="half-or-quarter",
-    feedback="Close. Half is 2 equal groups and a quarter is 4. Which one does it ask for?",
-    hint="picture",
-    teacher_note=(
-        "Confuses half and quarter (a quarter of 8 given as 4). "
-        "Share 8 mangoes between 2 children, then between 4: more children, smaller shares."
-    ),
-)
-TOOK_AWAY_PARTS = Misconception(
-    id="took-away-parts",
-    feedback="Half means sharing into 2 equal groups, not taking 2 away. Share them out.",
-    hint="picture",
-    teacher_note=(
-        "Takes away instead of sharing (half of 10 given as 8). "
-        "Deal real objects into 2 piles, one each, and count one pile."
-    ),
-)
-COUNTED_ALL_LINES = Misconception(
-    id="counted-all-lines",
-    feedback="That's all the lines. Count only the kind it asks for: does each one bend?",
-    hint="picture",
-    teacher_note=(
-        "Counts every line, not only the kind asked for (5 lines counted when 2 are curved). "
-        "Sort lines drawn on cards into a straight pile and a curved pile first."
-    ),
-)
-STRAIGHT_OR_CURVED = Misconception(
-    id="straight-or-curved",
-    feedback="Those are the other kind. A straight line doesn't bend; a curved line bends.",
-    hint="picture",
-    teacher_note=(
-        "Mixes up straight and curved (3 curved lines counted when it asked for straight). "
-        "Run a finger along a ruler's edge, then round a cup: straight, then curved."
-    ),
-)
-PATTERN_STEP_OF_ONE = Misconception(
-    id="pattern-step-of-one",
-    feedback="Look at how much it changes each time. Is it 1 each time, or more?",
-    hint="picture",
-    teacher_note=(
-        "Counts on 1 from the number before, ignoring the pattern (2, 4, 6, 8, ? answered 9). "
-        "Say the pattern aloud and clap on each number, then find the jump between two."
-    ),
-)
-PATTERN_WRONG_WAY = Misconception(
-    id="pattern-wrong-way",
-    feedback="The numbers are getting smaller. Count back, not on.",
-    hint="picture",
-    teacher_note=(
-        "Counts up in a pattern that counts down (500, 400, 300, ? answered 400). "
-        "Ask first whether the numbers are getting bigger or smaller."
-    ),
-)
-UNEQUAL_PARTS = Misconception(
-    id="unequal-parts",
-    feedback="Look again: are all the parts the same size? Halves and quarters are equal.",
-    hint="picture",
-    teacher_note=(
-        "Calls unequal pieces halves or quarters (2 pieces of different sizes called halves). "
-        "Fold a paper shape: halves match exactly when folded over."
-    ),
-)
-COUNT_THE_PARTS = Misconception(
-    id="count-the-parts",
-    feedback="Count the parts. 2 equal parts are halves, and 4 equal parts are quarters.",
-    hint="picture",
-    teacher_note=(
-        "Mixes up the names halves and quarters for equal parts (4 parts called halves). "
-        "Fold paper once for halves, twice for quarters, and count the parts."
-    ),
-)
-SQUARE_OR_RECTANGLE = Misconception(
-    id="square-or-rectangle",
-    feedback="Close. Look at the sides again: are all 4 sides the same length?",
-    hint="picture",
-    teacher_note=(
-        "Mixes up squares and rectangles (a square with 4 equal sides called a rectangle). "
-        "Measure the sides with a strip of paper: a square's 4 sides all match."
-    ),
-)
-PENTAGON_OR_HEXAGON = Misconception(
-    id="pentagon-or-hexagon",
-    feedback="Close. A pentagon has 5 sides and a hexagon has 6. How many sides does it say?",
-    hint="picture",
-    teacher_note=(
-        "Mixes up pentagons and hexagons (5 sides called a hexagon). "
-        "Count the sides of real things: a hexagon has 6, like a honeycomb cell."
-    ),
-)
-COUNTED_FIRST_TWICE = Misconception(
-    id="counted-first-twice",
-    feedback="Nearly! Did you count the first one again when you got back to it?",
-    hint="picture",
-    teacher_note=(
-        "Counts the first side or corner again on the way round (6 for a pentagon). "
-        "Put a mark on the first one and stop when you reach the mark."
-    ),
-)
+JOINED_DIGITS = Misconception("joined-digits", "picture")
+FORGOT_TO_REGROUP = Misconception("forgot-to-regroup", "picture")
+WROTE_ONES_SUM = Misconception("wrote-ones-sum", "picture")
+ADDED_ALL_DIGITS = Misconception("added-all-digits", "picture")
+REVERSED_DIGITS = Misconception("reversed-digits", "nudge")
+COUNTED_START = Misconception("counted-start", "picture")
+COUNTED_EXTRA = Misconception("counted-extra", "picture")
+MISSING_ADDED_INSTEAD = Misconception("missing-added-instead", "picture")
+MISSING_GAVE_TOTAL = Misconception("missing-gave-total", "picture")
+MISSING_GAVE_PART = Misconception("missing-gave-part", "picture")
+MISCOUNTED = Misconception("miscounted", "picture")
+WRONG_DIRECTION = Misconception("wrong-direction", "picture")
+REPEATED_NUMBER = Misconception("repeated-number", "picture")
+SWAPPED_TENS_ONES = Misconception("swapped-tens-ones", "picture")
+HALF_OR_QUARTER = Misconception("half-or-quarter", "picture")
+TOOK_AWAY_PARTS = Misconception("took-away-parts", "picture")
+COUNTED_ALL_LINES = Misconception("counted-all-lines", "picture")
+STRAIGHT_OR_CURVED = Misconception("straight-or-curved", "picture")
+PATTERN_STEP_OF_ONE = Misconception("pattern-step-of-one", "picture")
+PATTERN_WRONG_WAY = Misconception("pattern-wrong-way", "picture")
+UNEQUAL_PARTS = Misconception("unequal-parts", "picture")
+COUNT_THE_PARTS = Misconception("count-the-parts", "picture")
+SQUARE_OR_RECTANGLE = Misconception("square-or-rectangle", "picture")
+PENTAGON_OR_HEXAGON = Misconception("pentagon-or-hexagon", "picture")
+COUNTED_FIRST_TWICE = Misconception("counted-first-twice", "picture")
 
-DAY_WRONG_DIRECTION = Misconception(
-    id="day-wrong-direction",
-    feedback="That day is on the other side. Say the days in order and listen again.",
-    hint="picture",
-    teacher_note=(
-        "Mixes up before and after with days (the day after Tuesday answered Monday). Sing "
-        "the days song, pointing to day cards in a line; say 'after' with a step forward."
-    ),
-)
+DAY_WRONG_DIRECTION = Misconception("day-wrong-direction", "picture")
 
-CLOCK_NEXT_HOUR = Misconception(
-    id="clock-next-hour",
-    feedback="Nearly! The short hand has only just passed the hour.",
-    hint="picture",
-    teacher_note=(
-        "Reads the number the hour hand is going towards at half past or quarter past (half "
-        "past 3 read as half past 4). Move a real clock's hands slowly from 3 to 4 o'clock."
-    ),
-)
+CLOCK_NEXT_HOUR = Misconception("clock-next-hour", "picture")
 
-CLOCK_QUARTER_TO_PASSED_HOUR = Misconception(
-    id="clock-quarter-to-passed-hour",
-    feedback="So close! At quarter to, we name the hour the short hand is nearly at.",
-    hint="picture",
-    teacher_note=(
-        "Names the hour just passed at quarter to (3:45 read as quarter to 3). Show that "
-        "quarter to 4 means 15 minutes before 4 o'clock: move the long hand on to 12."
-    ),
-)
+CLOCK_QUARTER_TO_PASSED_HOUR = Misconception("clock-quarter-to-passed-hour", "picture")
 
-CLOCK_SWAPPED_HANDS = Misconception(
-    id="clock-swapped-hands",
-    feedback="That's where the long hand points. The short hand shows the hour.",
-    hint="picture",
-    teacher_note=(
-        "Reads the minute hand as the hour (7 o'clock read as 12, half past 4 read as 6). "
-        "Name the hands: short hand, hour; long hand, minutes. Read the short hand first."
-    ),
-)
+CLOCK_SWAPPED_HANDS = Misconception("clock-swapped-hands", "picture")
 
-DURATION_SUBTRACTED = Misconception(
-    id="duration-subtracted",
-    feedback="The time goes past 12 o'clock. Count on to 12 first, then keep going.",
-    hint="picture",
-    teacher_note=(
-        "Takes the smaller time from the bigger one when the time passes 12 (8 o'clock to 1 "
-        "o'clock answered 7). Count on round a real clock face: to 12, then on to 1."
-    ),
-)
+DURATION_SUBTRACTED = Misconception("duration-subtracted", "picture")
 
-DURATION_COUNTED_NUMBERS = Misconception(
-    id="duration-counted-numbers",
-    feedback="Nearly! Count the jumps from one hour to the next, not the numbers.",
-    hint="picture",
-    teacher_note=(
-        "Counts the hour numbers instead of the hours between them (8 o'clock to 11 "
-        "o'clock answered 4: 8, 9, 10, 11). Draw one jump per hour and count the jumps."
-    ),
-)
+DURATION_COUNTED_NUMBERS = Misconception("duration-counted-numbers", "picture")
 
-CHANGE_ADDED = Misconception(
-    id="change-added",
-    feedback="That's the price and the money put together. Change is what you get back.",
-    hint="nudge",
-    teacher_note=(
-        "Adds the price and the money paid (KSh 15 paid with KSh 20 answered 35). Play shop "
-        "with real coins: hand over the coin, then count the change back from the price."
-    ),
-)
+CHANGE_ADDED = Misconception("change-added", "nudge")
 
-CHANGE_GAVE_PRICE = Misconception(
-    id="change-gave-price",
-    feedback="That's what it costs. How much do you get back?",
-    hint="nudge",
-    teacher_note=(
-        "Gives the price instead of the change (KSh 37 paid with KSh 100 answered 37). "
-        "Ask what the shopkeeper keeps and what comes back to the buyer."
-    ),
-)
+CHANGE_GAVE_PRICE = Misconception("change-gave-price", "nudge")
 
-CHANGE_OFF_BY_TEN = Misconception(
-    id="change-off-by-ten",
-    feedback="Nearly! Count up to the next ten first, then check the tens.",
-    hint="picture",
-    teacher_note=(
-        "Ten too many or too few when finding change from KSh 50 or KSh 100 (KSh 100 − 37 "
-        "answered 73 or 53). Count up in two jumps: to the next ten, then in tens."
-    ),
-)
+CHANGE_OFF_BY_TEN = Misconception("change-off-by-ten", "picture")
 
-COUNTED_COINS = Misconception(
-    id="counted-coins",
-    feedback="That's how many there are. Now let's count the shillings each one is worth.",
-    hint="picture",
-    teacher_note=(
-        "Counts the coins instead of their value (a KSh 10 and a KSh 5 coin answered 2). "
-        "Use real coins: say each coin's value aloud, then count on from the biggest."
-    ),
-)
+COUNTED_COINS = Misconception("counted-coins", "picture")
 
-LEFT_OUT_COIN = Misconception(
-    id="left-out-coin",
-    feedback="Nearly! Did you count every one? Start with the biggest.",
-    hint="picture",
-    teacher_note=(
-        "Leaves out one coin when adding up money (KSh 10, KSh 5 and KSh 1 counted as 11). "
-        "Line the coins up, biggest first, and push each one aside as it is counted on."
-    ),
-)
+LEFT_OUT_COIN = Misconception("left-out-coin", "picture")
 
-GAVE_WHOLE_NUMBER = Misconception(
-    id="gave-whole-number",
-    feedback="That's the whole number. Let's find just the tens or just the ones.",
-    hint="picture",
-    teacher_note=(
-        "Gives the whole number when asked for one digit's value (tens in 47 answered 47). "
-        "Build it with bundles of ten sticks and loose sticks, then count only the bundles."
-    ),
-)
-ADDED_TENS_AND_ONES = Misconception(
-    id="added-tens-and-ones",
-    feedback="Each ten is worth 10. Let's count the tens in tens: 10, 20, 30...",
-    hint="picture",
-    teacher_note=(
-        "Adds the number of tens and ones (3 tens and 4 ones = 7). Revisit that a ten is worth 10."
-    ),
-)
-SMALLER_FROM_LARGER = Misconception(
-    id="smaller-from-larger",
-    feedback="There aren't enough ones to take away. Let's break 1 ten into 10 ones first.",
-    hint="picture",
-    teacher_note=(
-        "Takes the smaller ones digit from the bigger one (52 − 17 = 45). "
-        "Practise breaking a ten with base-ten blocks."
-    ),
-)
-FORGOT_TO_TAKE_TEN = Misconception(
-    id="forgot-to-take-ten",
-    feedback="You broke a ten into ones. Now there is one ten less. Let's fix the tens.",
-    hint="picture",
-    teacher_note=(
-        "Regroups the ones but doesn't take the ten from the tens (53 − 17 = 46). "
-        "Show the broken ten leaving the tens column."
-    ),
-)
-ADDED_INSTEAD = Misconception(
-    id="added-instead",
-    feedback="That's what we get when we add. This time we take away. Let's look again.",
-    hint="picture",
-    teacher_note="Adds instead of subtracting (9 − 4 = 13). Revisit what '−' means.",
-)
-COUNTED_BACK_START = Misconception(
-    id="counted-back-start",
-    feedback="So close! Start on the first number, then count back one jump at a time.",
-    hint="picture",
-    teacher_note=(
-        "One more than the answer: counts the starting number when counting back "
-        "(7 − 3 = 5 from '7, 6, 5'). Use a number line."
-    ),
-)
-COUNTED_BACK_EXTRA = Misconception(
-    id="counted-back-extra",
-    feedback="So close! Let's count back again carefully, one jump for each one we take.",
-    hint="picture",
-    teacher_note=(
-        "One less than the answer: takes away one too many when counting back (7 − 3 = 3). On "
-        "a number line, count the jumps, not the numbers."
-    ),
-)
-GAVE_AMOUNT_TAKEN = Misconception(
-    id="gave-amount-taken",
-    feedback="That's how many we took away. How many are left?",
-    hint="picture",
-    teacher_note=(
-        "Gives the number taken away instead of what is left (8 − 3 answered 3). Cross out the"
-        " 3 taken away, then count the ones left."
-    ),
-)
+GAVE_WHOLE_NUMBER = Misconception("gave-whole-number", "picture")
+ADDED_TENS_AND_ONES = Misconception("added-tens-and-ones", "picture")
+SMALLER_FROM_LARGER = Misconception("smaller-from-larger", "picture")
+FORGOT_TO_TAKE_TEN = Misconception("forgot-to-take-ten", "picture")
+ADDED_INSTEAD = Misconception("added-instead", "picture")
+COUNTED_BACK_START = Misconception("counted-back-start", "picture")
+COUNTED_BACK_EXTRA = Misconception("counted-back-extra", "picture")
+GAVE_AMOUNT_TAKEN = Misconception("gave-amount-taken", "picture")
 
 
 def _digits(n: int) -> tuple[int, int]:
@@ -674,3 +346,22 @@ RULES: dict[str, list[Rule]] = {
 
 # Every mistake by id, for looking up stored answers (the class view).
 MISCONCEPTIONS: dict[str, Misconception] = {m.id: m for rules in RULES.values() for m, _ in rules}
+_WORDING = load_wording(MISCONCEPTIONS)  # fails at start-up if a rule and the files disagree
+
+
+def possible_mistakes(skill: Skill) -> tuple[Misconception, ...]:
+    """Each mistake a skill's own problems can show, in rule order.
+
+    Rules are filed by problem kind, so "add" rules include regrouping, which can't happen
+    in Add within 10: a rule counts only if some wrong answer to a sample problem matches.
+    """
+    if not has_generator(skill.id):
+        return ()
+    # shortcut: 30 sample problems and answers below 10000; widen if a rare mistake is missed.
+    rng = random.Random(0)
+    found: dict[str, Misconception] = {}
+    for p in (generate_problem(skill, rng) for _ in range(30)):
+        for m, matches in RULES.get(p.kind, []):
+            if m.id not in found and any(g != p.answer and matches(p, g) for g in range(10000)):
+                found[m.id] = m
+    return tuple(found.values())

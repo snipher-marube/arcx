@@ -180,7 +180,7 @@ Each PR lists: **Depends on**, **Branch**, **Why**, **Scope**, **Acceptance crit
 - **Acceptance:** a learner set to Kiswahili sees reviewed Kiswahili strings and English for unreviewed ones.
 - **Tests:** fallback logic; catalogue keys match English.
 
-### [ ] PR-12 Misconception catalogue as reviewable data (M)
+### [x] PR-12 Misconception catalogue as reviewable data (M)
 
 - **Depends on:** PR-10. **Branch:** `content/pr-12-misconception-catalogue`
 - **Why:** misconceptions already exist in `services/answer_checker.py` (`Misconception` with `id`, `feedback`, `hint`, `teacher_note`, and `RULES`), but the wording is in code and coverage isn't enforced.

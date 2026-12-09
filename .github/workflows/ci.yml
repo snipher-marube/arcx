@@ -20,6 +20,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
+      # Skills recognising fewer than 3 mistakes: a report for now, an error from M2 (PR-13).
+      - run: uv run python -m services.misconceptions
       # Kill the tutor mid-answer 20 times; no acknowledged answer may be lost.
       - run: uv run python ../scripts/power_pull_test.py --cycles 20
       # A few simulated learners on a test server: every request must work.

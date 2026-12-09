@@ -152,7 +152,21 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | A square cut into a big and a small part | halves | Calls any 2 pieces halves, equal or not | Fold a paper shape: halves match exactly when folded over | Built |
 | ½ of 10 | 8 | Takes 2 away instead of sharing into 2 | Deal real objects into 2 piles, one each, and count one pile | Built |
 
-The built rules, with their feedback, are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.
+The rules that recognise each mistake are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.
+
+**Changing the wording (no Python needed):** what the app says about each mistake is in `backend/misconceptions/`, one file per sub-strand. Each entry is keyed by the mistake's id and has three parts:
+
+```yaml
+joined-digits:
+  feedback: >-        # said to the child: one or two short, kind sentences (20 words at most)
+    You put the numbers side by side. Let's add them by counting them all together.
+  teacher_note: >-    # for the class view: an example in brackets, then what helps
+    Writes the two numbers next to each other (7 + 5 = 75). Revisit what '+' means.
+  class_activity: >-  # something to do with the whole class
+    Hold up 7 bottle tops in one hand and 5 in the other...
+```
+
+Edit the text, keep the id, and run `make test`. The app refuses to start if an id has a rule but no entry, or an entry but no rule. `make misconceptions` lists how many mistakes each skill recognises; the aim is at least 3 per skill.
 
 **How a mistake is matched:** the checker only looks at the problem and the child's answer. Rules are tried in order, and the first match wins. If no rule matches, the answer is simply marked wrong, and the tutor moves to the next hint-ladder step. A rule must recognise a mistake children really make, so "one less than the answer" only means *counted the starting number* for small, single-digit sums. In `58 + 18`, an answer of 75 is just a slip.
 

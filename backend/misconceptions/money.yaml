@@ -1,0 +1,52 @@
+# What the app says about common mistakes in the sub-strand "Money".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+change-added:
+  feedback: >-
+    That's the price and the money put together. Change is what you get back.
+  teacher_note: >-
+    Adds the price and the money paid (KSh 15 paid with KSh 20 answered 35). Play shop
+    with real coins: hand over the coin, then count the change back from the price.
+  class_activity: >-
+    Play shop with real or paper coins. The shopkeeper counts the change back, from
+    the price up to the money paid.
+
+change-gave-price:
+  feedback: >-
+    That's what it costs. How much do you get back?
+  teacher_note: >-
+    Gives the price instead of the change (KSh 37 paid with KSh 100 answered 37). Ask
+    what the shopkeeper keeps and what comes back to the buyer.
+  class_activity: >-
+    Act out a shop: the buyer pays KSh 20 for something that costs KSh 15. Ask the
+    class what the shopkeeper keeps and what goes back to the buyer.
+
+change-off-by-ten:
+  feedback: >-
+    Nearly! Count up to the next ten first, then check the tens.
+  teacher_note: >-
+    Ten too many or too few when finding change from KSh 50 or KSh 100 (KSh 100 − 37
+    answered 73 or 53). Count up in two jumps: to the next ten, then in tens.
+  class_activity: >-
+    On a floor number line, count up from 37 to 40, then in tens to 100, and add up
+    the jumps.
+
+counted-coins:
+  feedback: >-
+    That's how many there are. Now let's count the shillings each one is worth.
+  teacher_note: >-
+    Counts the coins instead of their value (a KSh 10 and a KSh 5 coin answered 2).
+    Use real coins: say each coin's value aloud, then count on from the biggest.
+  class_activity: >-
+    Hold up coins one at a time. The class says each coin's value aloud and counts on.
+
+left-out-coin:
+  feedback: >-
+    Nearly! Did you count every one? Start with the biggest.
+  teacher_note: >-
+    Leaves out one coin when adding up money (KSh 10, KSh 5 and KSh 1 counted as 11).
+    Line the coins up, biggest first, and push each one aside as it is counted on.
+  class_activity: >-
+    Line up coins, biggest first. A child pushes each coin aside as the class counts
+    on.

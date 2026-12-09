@@ -1,0 +1,62 @@
+# What the app says about common mistakes in the sub-strand "Subtraction".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+smaller-from-larger:
+  feedback: >-
+    There aren't enough ones to take away. Let's break 1 ten into 10 ones first.
+  teacher_note: >-
+    Takes the smaller ones digit from the bigger one (52 − 17 = 45). Practise breaking
+    a ten with base-ten blocks.
+  class_activity: >-
+    In pairs, build 52 with bundles and loose sticks and try to take 7 ones away.
+    Untie a bundle into 10 ones first, then take them away.
+
+forgot-to-take-ten:
+  feedback: >-
+    You broke a ten into ones. Now there is one ten less. Let's fix the tens.
+  teacher_note: >-
+    Regroups the ones but doesn't take the ten from the tens (53 − 17 = 46). Show the
+    broken ten leaving the tens column.
+  class_activity: >-
+    On a tens-and-ones chart on the board, a child carries the untied ten across to
+    the ones while the class rubs one ten out of the tens column.
+
+added-instead:
+  feedback: >-
+    That's what we get when we add. This time we take away. Let's look again.
+  teacher_note: >-
+    Adds instead of subtracting (9 − 4 = 13). Revisit what '−' means.
+  class_activity: >-
+    Hold up a + card or a − card. The class acts out each sum with bottle tops: put
+    together for +, take away for −.
+
+counted-back-start:
+  feedback: >-
+    So close! Start on the first number, then count back one jump at a time.
+  teacher_note: >-
+    One more than the answer: counts the starting number when counting back (7 − 3 = 5
+    from '7, 6, 5'). Use a number line.
+  class_activity: >-
+    Draw a number line on the floor. A child stands on the first number and the class
+    counts each jump back aloud, starting from the number before.
+
+counted-back-extra:
+  feedback: >-
+    So close! Let's count back again carefully, one jump for each one we take.
+  teacher_note: >-
+    One less than the answer: takes away one too many when counting back (7 − 3 = 3).
+    On a number line, count the jumps, not the numbers.
+  class_activity: >-
+    Seven children stand at the front. The class takes away 3, one at a time, each
+    child sitting down, then counts who is still standing.
+
+gave-amount-taken:
+  feedback: >-
+    That's how many we took away. How many are left?
+  teacher_note: >-
+    Gives the number taken away instead of what is left (8 − 3 answered 3). Cross out
+    the 3 taken away, then count the ones left.
+  class_activity: >-
+    Act out a story: 8 children at the front, 3 go back to their seats. Ask "how many
+    went?" and "how many are left?", pointing to each group.

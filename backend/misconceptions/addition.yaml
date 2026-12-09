@@ -1,0 +1,93 @@
+# What the app says about common mistakes in the sub-strand "Addition".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+joined-digits:
+  feedback: >-
+    You put the numbers side by side. Let's add them by counting them all together.
+  teacher_note: >-
+    Writes the two numbers next to each other (7 + 5 = 75). Revisit what '+' means.
+  class_activity: >-
+    Hold up 7 bottle tops in one hand and 5 in the other. The class counts them all
+    together, then compares 12 with 75 written on the board.
+
+wrote-ones-sum:
+  feedback: >-
+    The ones add up to more than 9. Let's swap 10 ones for 1 ten first.
+  teacher_note: >-
+    Writes the ones total without regrouping (27 + 15 = 312). With base-ten blocks,
+    swap 10 ones for 1 ten.
+  class_activity: >-
+    In pairs, build both numbers with bundles of 10 sticks and loose sticks. Put the
+    loose sticks together and tie every 10 into a new bundle before counting.
+
+forgot-to-regroup:
+  feedback: >-
+    The ones made a new ten! Let's swap 10 ones for 1 ten and add it to the tens.
+  teacher_note: >-
+    Drops the ten made by the ones (27 + 15 = 32). Practise regrouping with base-ten
+    blocks.
+  class_activity: >-
+    On a big tens-and-ones chart on the board, children take turns moving 10 ones into
+    the tens column as a new bundle, saying "one new ten".
+
+added-all-digits:
+  feedback: >-
+    Tens and ones are different. Let's add the tens together and the ones together.
+  teacher_note: >-
+    Adds every digit as ones (23 + 14 = 10). Revisit place value with a tens-and-ones
+    chart.
+  class_activity: >-
+    Give half the class bundles of ten and half loose sticks. Bundles join bundles and
+    loose sticks join loose sticks, then the class counts the bundles in tens.
+
+counted-start:
+  feedback: >-
+    So close! Start on the first number, then count on one jump at a time.
+  teacher_note: >-
+    One less than the answer: counts the starting number when counting on (6 + 3 = 8).
+    Use a number line.
+  class_activity: >-
+    Draw a number line on the floor. A child stands on the first number and the class
+    counts each jump aloud, starting from the next number.
+
+counted-extra:
+  feedback: >-
+    So close! Let's count again carefully, touching each one only once.
+  teacher_note: >-
+    One more than the answer: counts an object or jump twice (6 + 3 = 10). Have them
+    touch or move each object as they count it.
+  class_activity: >-
+    In pairs, one child counts a pile of bottle tops, moving each one aside as it is
+    counted. The partner checks that every top is counted once.
+
+missing-added-instead:
+  feedback: >-
+    We need the number that makes the total. How many more do we need to reach it?
+  teacher_note: >-
+    Adds the two numbers shown (4 + ? = 10 answered 14). Use a ten-frame to show the
+    gap.
+  class_activity: >-
+    Show a ten-frame with 4 counters. The class fills the empty spaces one at a time,
+    counting only the new counters.
+
+missing-gave-total:
+  feedback: >-
+    That's the total. We need the missing part. How many more do we need?
+  teacher_note: >-
+    Gives the total instead of the missing part (4 + ? = 10 answered 10). Use a
+    ten-frame: fill 4, then count the empty spaces.
+  class_activity: >-
+    Hide some of 10 bottle tops under a cup and show the rest. The class works out how
+    many are hidden, then lifts the cup to check.
+
+missing-gave-part:
+  feedback: >-
+    That's the number we already have. How many more make the total?
+  teacher_note: >-
+    Repeats the known part (4 + ? = 10 answered 4). Use a ten-frame: fill 4, then
+    count the empty spaces.
+  class_activity: >-
+    Draw a part-whole diagram on the board: the whole on top, two parts below.
+    Children point to the whole, the part we have and the missing part before
+    answering.

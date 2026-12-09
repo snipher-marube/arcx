@@ -1,0 +1,23 @@
+# What the app says about common mistakes in the sub-strand "Patterns".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+pattern-wrong-way:
+  feedback: >-
+    The numbers are getting smaller. Count back, not on.
+  teacher_note: >-
+    Counts up in a pattern that counts down (500, 400, 300, ? answered 400). Ask first
+    whether the numbers are getting bigger or smaller.
+  class_activity: >-
+    Say a counting-down pattern together, crouching a little lower on each number, so
+    children feel it getting smaller.
+
+pattern-step-of-one:
+  feedback: >-
+    Look at how much it changes each time. Is it 1 each time, or more?
+  teacher_note: >-
+    Counts on 1 from the number before, ignoring the pattern (2, 4, 6, 8, ? answered
+    9). Say the pattern aloud and clap on each number, then find the jump between two.
+  class_activity: >-
+    Clap a pattern like 2, 4, 6, 8 together, then hop along a floor number line to see
+    the jump of 2 each time.

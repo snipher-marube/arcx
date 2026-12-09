@@ -12,8 +12,8 @@ Same format as the web app's catalogue (frontend/src/locales/en.json).
 The language is the learner's (`learners.language`): a route that knows the learner
 wraps its work in `with speaking(learner.language):`, and every msg() and names()
 inside uses it. Without that, English. Only English exists for now; Kiswahili
-comes in PR-11. Feedback for a recognised mistake moves to PR-12's
-misconceptions files, and the AI model's own wording isn't here: its prompts are
+comes in PR-11. Feedback for a recognised mistake is in backend/misconceptions/
+(services/misconceptions.py), and the AI model's own wording isn't here: its prompts are
 in backend/prompts/.
 """
 

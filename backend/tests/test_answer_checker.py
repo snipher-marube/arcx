@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from services.answer_checker import RULES, check_answer, wrong_answers
+from services.answer_checker import MISCONCEPTIONS, RULES, check_answer, wrong_answers
 from services.problems import Problem, generate_problem
 from services.skill_map import load_skill_map
 
@@ -28,103 +28,107 @@ def _mistake(problem: Problem, given: int) -> str | None:
 # --- Each mistake is recognised from a real example -----------------------------
 
 
-@pytest.mark.parametrize(
-    ("problem", "given", "expected"),
-    [
-        # Addition
-        (_p("add", (7, 5), 12), 75, "joined-digits"),
-        (_p("add", (27, 15), 42), 32, "forgot-to-regroup"),
-        (_p("add", (27, 15), 42), 312, "wrote-ones-sum"),
-        (_p("add", (23, 14), 37), 10, "added-all-digits"),
-        (_p("add", (23, 14), 37), 73, "reversed-digits"),
-        (_p("add", (6, 3), 9), 8, "counted-start"),
-        (_p("add", (6, 3), 9), 10, "counted-extra"),
-        (_p("add", (30, 40), 70), 7, "added-all-digits"),  # tens treated as ones
-        # Subtraction
-        (_p("subtract", (52, 17), 35), 45, "smaller-from-larger"),
-        (_p("subtract", (13, 5), 8), 12, "smaller-from-larger"),
-        (_p("subtract", (53, 17), 36), 46, "forgot-to-take-ten"),
-        (_p("subtract", (9, 4), 5), 13, "added-instead"),
-        (_p("subtract", (58, 23), 35), 53, "reversed-digits"),
-        (_p("subtract", (7, 3), 4), 5, "counted-back-start"),
-        (_p("subtract", (7, 3), 4), 3, "counted-back-extra"),
-        (_p("subtract", (8, 3), 5), 3, "gave-amount-taken"),
-        (_p("subtract", (70, 30), 40), 100, "added-instead"),
-        # Make 10 (missing addend)
-        (_p("missing-addend", (4, 10), 6), 14, "missing-added-instead"),
-        (_p("missing-addend", (4, 10), 6), 10, "missing-gave-total"),
-        (_p("missing-addend", (4, 10), 6), 4, "missing-gave-part"),
-        (_p("missing-addend", (4, 10), 6), 5, "counted-start"),
-        # Counting
-        (_p("count", (7,), 7), 8, "miscounted"),
-        (_p("count", (7,), 7), 6, "miscounted"),
-        (_p("number-after", (39,), 40), 38, "wrong-direction"),
-        (_p("number-after", (39,), 40), 39, "repeated-number"),
-        (_p("number-before", (24,), 23), 25, "wrong-direction"),
-        (_p("number-before", (24,), 23), 32, "reversed-digits"),
-        # Place value
-        (_p("count-tens", (47,), 4), 7, "swapped-tens-ones"),
-        (_p("count-tens", (47,), 4), 47, "gave-whole-number"),
-        (_p("count-ones", (47,), 7), 4, "swapped-tens-ones"),
-        (_p("compose-number", (3, 4), 34), 7, "added-tens-and-ones"),
-        (_p("compose-number", (3, 4), 34), 43, "reversed-digits"),
-        # Money
-        (_p("count-money", (10, 5, 1), 16), 3, "counted-coins"),
-        (_p("count-money", (10, 5, 1), 16), 6, "left-out-coin"),
-        (_p("count-money", (10, 5, 1), 16), 15, "left-out-coin"),
-        (
-            Problem("t", "name-shape", "?", (2, 3), 1, ("rectangle", "square", "circle")),
-            0,
-            "square-or-rectangle",
-        ),
-        (Problem("t", "count-sides", "?", (4, 0, 1), 5), 6, "counted-first-twice"),
-        (Problem("t", "fraction-of", "?", (8, 4), 2), 4, "half-or-quarter"),
-        (Problem("t", "name-parts", "?", (0, 2, 0), 2, PARTS), 0, "unequal-parts"),
-        (Problem("t", "count-lines", "?", (0b00101, 5, 1), 2), 5, "counted-all-lines"),
-        (Problem("t", "count-lines", "?", (0b00101, 5, 1), 2), 3, "straight-or-curved"),
-        (Problem("t", "pattern", "?", (2, 2, 0, 4), 10), 9, "pattern-step-of-one"),
-        (Problem("t", "pattern", "?", (700, 100, 1, 4), 300), 500, "pattern-wrong-way"),
-        (Problem("t", "name-parts", "?", (2, 4, 1), 1, PARTS), 0, "count-the-parts"),
-        (Problem("t", "fraction-of", "?", (12, 2), 6), 3, "half-or-quarter"),
-        (Problem("t", "fraction-of", "?", (10, 2), 5), 8, "took-away-parts"),
-        (
-            Problem("t", "shape-riddle", "?", (5,), 2, ("square", "pentagon", "hexagon")),
-            1,
-            "pentagon-or-hexagon",
-        ),
-        (
-            Problem("t", "shape-riddle", "?", (3,), 0, ("rectangle", "square", "circle")),
-            1,
-            "square-or-rectangle",
-        ),
-        (
-            Problem("t", "day-after", "?", (1,), 2, ("Monday", "Friday", "Wednesday")),
-            0,
-            "day-wrong-direction",
-        ),
-        (
-            Problem("t", "day-before", "?", (6,), 0, ("Saturday", "Monday", "Thursday")),
-            1,
-            "day-wrong-direction",
-        ),
-        (_p("read-clock", (3, 30), 3), 4, "clock-next-hour"),
-        (_p("read-clock", (12, 30), 12), 1, "clock-next-hour"),
-        (_p("read-clock", (7, 0), 7), 12, "clock-swapped-hands"),
-        (_p("read-clock", (4, 30), 4), 6, "clock-swapped-hands"),
-        (_p("read-clock", (2, 15), 2), 3, "clock-next-hour"),
-        (_p("read-clock", (3, 45), 4), 3, "clock-quarter-to-passed-hour"),
-        (_p("read-clock", (3, 45), 4), 9, "clock-swapped-hands"),
-        (_p("read-clock", (6, 15), 6), 3, "clock-swapped-hands"),
-        (_p("duration-hours", (8, 1), 5), 7, "duration-subtracted"),
-        (_p("duration-hours", (8, 11), 3), 4, "duration-counted-numbers"),
-        (_p("change", (15, 20), 5), 35, "change-added"),
-        (_p("change", (37, 100), 63), 37, "change-gave-price"),
-        (_p("change", (37, 100), 63), 73, "change-off-by-ten"),
-        (_p("change", (37, 100), 63), 53, "change-off-by-ten"),
-    ],
-)
+EXAMPLES = [
+    # Addition
+    (_p("add", (7, 5), 12), 75, "joined-digits"),
+    (_p("add", (27, 15), 42), 32, "forgot-to-regroup"),
+    (_p("add", (27, 15), 42), 312, "wrote-ones-sum"),
+    (_p("add", (23, 14), 37), 10, "added-all-digits"),
+    (_p("add", (23, 14), 37), 73, "reversed-digits"),
+    (_p("add", (6, 3), 9), 8, "counted-start"),
+    (_p("add", (6, 3), 9), 10, "counted-extra"),
+    (_p("add", (30, 40), 70), 7, "added-all-digits"),  # tens treated as ones
+    # Subtraction
+    (_p("subtract", (52, 17), 35), 45, "smaller-from-larger"),
+    (_p("subtract", (13, 5), 8), 12, "smaller-from-larger"),
+    (_p("subtract", (53, 17), 36), 46, "forgot-to-take-ten"),
+    (_p("subtract", (9, 4), 5), 13, "added-instead"),
+    (_p("subtract", (58, 23), 35), 53, "reversed-digits"),
+    (_p("subtract", (7, 3), 4), 5, "counted-back-start"),
+    (_p("subtract", (7, 3), 4), 3, "counted-back-extra"),
+    (_p("subtract", (8, 3), 5), 3, "gave-amount-taken"),
+    (_p("subtract", (70, 30), 40), 100, "added-instead"),
+    # Make 10 (missing addend)
+    (_p("missing-addend", (4, 10), 6), 14, "missing-added-instead"),
+    (_p("missing-addend", (4, 10), 6), 10, "missing-gave-total"),
+    (_p("missing-addend", (4, 10), 6), 4, "missing-gave-part"),
+    (_p("missing-addend", (4, 10), 6), 5, "counted-start"),
+    # Counting
+    (_p("count", (7,), 7), 8, "miscounted"),
+    (_p("count", (7,), 7), 6, "miscounted"),
+    (_p("number-after", (39,), 40), 38, "wrong-direction"),
+    (_p("number-after", (39,), 40), 39, "repeated-number"),
+    (_p("number-before", (24,), 23), 25, "wrong-direction"),
+    (_p("number-before", (24,), 23), 32, "reversed-digits"),
+    # Place value
+    (_p("count-tens", (47,), 4), 7, "swapped-tens-ones"),
+    (_p("count-tens", (47,), 4), 47, "gave-whole-number"),
+    (_p("count-ones", (47,), 7), 4, "swapped-tens-ones"),
+    (_p("compose-number", (3, 4), 34), 7, "added-tens-and-ones"),
+    (_p("compose-number", (3, 4), 34), 43, "reversed-digits"),
+    # Money
+    (_p("count-money", (10, 5, 1), 16), 3, "counted-coins"),
+    (_p("count-money", (10, 5, 1), 16), 6, "left-out-coin"),
+    (_p("count-money", (10, 5, 1), 16), 15, "left-out-coin"),
+    (
+        Problem("t", "name-shape", "?", (2, 3), 1, ("rectangle", "square", "circle")),
+        0,
+        "square-or-rectangle",
+    ),
+    (Problem("t", "count-sides", "?", (4, 0, 1), 5), 6, "counted-first-twice"),
+    (Problem("t", "fraction-of", "?", (8, 4), 2), 4, "half-or-quarter"),
+    (Problem("t", "name-parts", "?", (0, 2, 0), 2, PARTS), 0, "unequal-parts"),
+    (Problem("t", "count-lines", "?", (0b00101, 5, 1), 2), 5, "counted-all-lines"),
+    (Problem("t", "count-lines", "?", (0b00101, 5, 1), 2), 3, "straight-or-curved"),
+    (Problem("t", "pattern", "?", (2, 2, 0, 4), 10), 9, "pattern-step-of-one"),
+    (Problem("t", "pattern", "?", (700, 100, 1, 4), 300), 500, "pattern-wrong-way"),
+    (Problem("t", "name-parts", "?", (2, 4, 1), 1, PARTS), 0, "count-the-parts"),
+    (Problem("t", "fraction-of", "?", (12, 2), 6), 3, "half-or-quarter"),
+    (Problem("t", "fraction-of", "?", (10, 2), 5), 8, "took-away-parts"),
+    (
+        Problem("t", "shape-riddle", "?", (5,), 2, ("square", "pentagon", "hexagon")),
+        1,
+        "pentagon-or-hexagon",
+    ),
+    (
+        Problem("t", "shape-riddle", "?", (3,), 0, ("rectangle", "square", "circle")),
+        1,
+        "square-or-rectangle",
+    ),
+    (
+        Problem("t", "day-after", "?", (1,), 2, ("Monday", "Friday", "Wednesday")),
+        0,
+        "day-wrong-direction",
+    ),
+    (
+        Problem("t", "day-before", "?", (6,), 0, ("Saturday", "Monday", "Thursday")),
+        1,
+        "day-wrong-direction",
+    ),
+    (_p("read-clock", (3, 30), 3), 4, "clock-next-hour"),
+    (_p("read-clock", (12, 30), 12), 1, "clock-next-hour"),
+    (_p("read-clock", (7, 0), 7), 12, "clock-swapped-hands"),
+    (_p("read-clock", (4, 30), 4), 6, "clock-swapped-hands"),
+    (_p("read-clock", (2, 15), 2), 3, "clock-next-hour"),
+    (_p("read-clock", (3, 45), 4), 3, "clock-quarter-to-passed-hour"),
+    (_p("read-clock", (3, 45), 4), 9, "clock-swapped-hands"),
+    (_p("read-clock", (6, 15), 6), 3, "clock-swapped-hands"),
+    (_p("duration-hours", (8, 1), 5), 7, "duration-subtracted"),
+    (_p("duration-hours", (8, 11), 3), 4, "duration-counted-numbers"),
+    (_p("change", (15, 20), 5), 35, "change-added"),
+    (_p("change", (37, 100), 63), 37, "change-gave-price"),
+    (_p("change", (37, 100), 63), 73, "change-off-by-ten"),
+    (_p("change", (37, 100), 63), 53, "change-off-by-ten"),
+]
+
+
+@pytest.mark.parametrize(("problem", "given", "expected"), EXAMPLES)
 def test_recognises_mistake(problem, given, expected):
     assert _mistake(problem, given) == expected
+
+
+def test_every_rule_has_an_example():
+    assert {expected for _, _, expected in EXAMPLES} == MISCONCEPTIONS.keys()
 
 
 # --- Wrong for an unknown reason ------------------------------------------------

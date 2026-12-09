@@ -1,0 +1,43 @@
+# What the app says about common mistakes in the sub-strand "Fractions".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+unequal-parts:
+  feedback: >-
+    Look again: are all the parts the same size? Halves and quarters are equal.
+  teacher_note: >-
+    Calls unequal pieces halves or quarters (2 pieces of different sizes called
+    halves). Fold a paper shape: halves match exactly when folded over.
+  class_activity: >-
+    Tear one paper into two unequal pieces and fold another into two equal halves. The
+    class says which one shows halves.
+
+count-the-parts:
+  feedback: >-
+    Count the parts. 2 equal parts are halves, and 4 equal parts are quarters.
+  teacher_note: >-
+    Mixes up the names halves and quarters for equal parts (4 parts called halves).
+    Fold paper once for halves, twice for quarters, and count the parts.
+  class_activity: >-
+    Every child folds a paper once, opens it and counts 2 parts (halves), then folds
+    it twice and counts 4 parts (quarters).
+
+half-or-quarter:
+  feedback: >-
+    Close. Half is 2 equal groups and a quarter is 4. Which one does it ask for?
+  teacher_note: >-
+    Confuses half and quarter (a quarter of 8 given as 4). Share 8 mangoes between 2
+    children, then between 4: more children, smaller shares.
+  class_activity: >-
+    Share 8 bottle tops between 2 children at the front, then between 4. The class
+    compares the shares.
+
+took-away-parts:
+  feedback: >-
+    Half means sharing into 2 equal groups, not taking 2 away. Share them out.
+  teacher_note: >-
+    Takes away instead of sharing (half of 10 given as 8). Deal real objects into 2
+    piles, one each, and count one pile.
+  class_activity: >-
+    Deal 10 bottle tops into 2 piles, one to each pile in turn, then the class counts
+    one pile.

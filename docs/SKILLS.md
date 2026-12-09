@@ -97,7 +97,7 @@ Not comfortable with Git? Open an issue with the **Curriculum / learning content
 - **Small steps.** A skill should be something a child can master in a few short sessions. If it feels big, split it.
 - **One idea per skill.** "Add within 100 without regrouping" and "with regrouping" are separate skills, because regrouping is a new idea.
 - **Follow the CBE curriculum.** Check against [CURRICULUM.md](CURRICULUM.md) and the KICD curriculum designs.
-- **Think about common mistakes.** If you know a mistake children often make with a skill, note it in your pull request or issue. Misconception rules are coming next on the [roadmap](ROADMAP.md).
+- **Think about common mistakes.** If you know a mistake children often make with a skill, note it in your pull request or issue. The mistakes the app already recognises, and how to change what it says about them, are in [PEDAGOGY.md](PEDAGOGY.md#5-learn-from-wrong-answers-misconceptions).
 
 ## Every skill needs a problem generator
 
