@@ -197,7 +197,7 @@ Edit the text, keep the id, and run `make test`. The app refuses to start if an 
 - **Praise effort and strategy** ("You kept trying!", "You used the number line!"), not ability ("You're so smart").
 
 ### 7. Built for children who can't read well yet
-- **Read everything aloud** with offline text-to-speech. The question is read when it appears, feedback after each answer, and each hint as it opens. A 🔊 button repeats the question, and maths is spoken as a teacher would say it ("6 plus what equals 10").
+- **Read everything aloud** with offline text-to-speech. The question is read when it appears, feedback after each answer, and each hint as it opens. A 🔊 button repeats the question, and maths is spoken as a teacher would say it ("6 plus what equals 10"). Words with a **recording** play that instead: real voices, bundled in `frontend/public/audio/<language>/` with a `manifest.json` mapping the exact words to Opus files. Anything without one, or a file that won't play, uses the device's voice. `npm run audio` checks the manifests and lists what is still to record (the numbers 0-20 and the children's fixed sentences). None are recorded yet: that waits on a recording budget and voice actors.
 - **Pictures before text.** Keep words to a minimum.
 - **Answer by tapping** big number buttons or objects, not typing.
 - **Kiswahili** alongside English.

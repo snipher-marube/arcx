@@ -4,7 +4,8 @@
 //
 // - Install: cache the page and every built file it names (assets/ have hashed names).
 // - Pages: network first, so an update shows at once; the cached page when offline.
-// - Built files and icons: cache first (a new build has new names).
+// - Built files, icons and recordings: cache first (a new build has new names).
+// - Recordings' manifests (/audio/<lang>/manifest.json): network first.
 // - /api and /health: never cached. Answers must reach the hub.
 
 const CACHE = 'arcx-app-v1'
@@ -42,6 +43,20 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
   if (event.request.method !== 'GET' || url.origin !== location.origin) return
   if (url.pathname.startsWith('/api/') || url.pathname === '/health') return
+
+  // The recordings' list changes when recordings are added: network first, like pages.
+  if (url.pathname.startsWith('/audio/') && url.pathname.endsWith('/manifest.json')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone()
+          if (res.ok) caches.open(CACHE).then((cache) => cache.put(event.request, copy))
+          return res
+        })
+        .catch(() => caches.match(event.request, MATCH)),
+    )
+    return
+  }
 
   if (event.request.mode === 'navigate') {
     event.respondWith(

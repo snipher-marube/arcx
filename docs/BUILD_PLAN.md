@@ -221,7 +221,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** a teacher can go from opening the companion to a running Teach the class lesson in 3 taps.
 - **Tests:** component tests; viewport snapshot at 360 px.
 
-### [ ] PR-16 Bundled audio with fallback (M)
+### [x] PR-16 Bundled audio with fallback (M)
 
 - **Depends on:** PR-10. **Branch:** `feat/pr-16-bundled-audio`
 - **Scope:** audio manifest mapping message keys and number words to Opus files under `frontend/public/audio/<lang>/`; player uses a file when present and falls back to on-device TTS. Add a script to report missing recordings. **HUMAN DECISION:** recording budget and voice actors; until then, ship the mechanism with a handful of sample files.
