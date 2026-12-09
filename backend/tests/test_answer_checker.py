@@ -74,6 +74,8 @@ EXAMPLES = [
     (_p("count-money", (10, 5, 1), 16), 3, "counted-coins"),
     (_p("count-money", (10, 5, 1), 16), 6, "left-out-coin"),
     (_p("count-money", (10, 5, 1), 16), 15, "left-out-coin"),
+    (_p("count-money", (10, 5, 1), 16), 26, "counted-coin-twice"),
+    (_p("count-money", (50, 20, 1), 71), 91, "counted-coin-twice"),
     (
         Problem("t", "name-shape", "?", (2, 3), 1, ("rectangle", "square", "circle")),
         0,

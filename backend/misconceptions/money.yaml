@@ -41,6 +41,16 @@ counted-coins:
   class_activity: >-
     Hold up coins one at a time. The class says each coin's value aloud and counts on.
 
+counted-coin-twice:
+  feedback: >-
+    Nearly! Did you count one twice? Push each one aside once you have counted it.
+  teacher_note: >-
+    Counts one coin twice when adding up money (KSh 10, KSh 5 and KSh 1 counted as 21).
+    Line the coins up, biggest first, and push each one aside as it is counted on.
+  class_activity: >-
+    Put a few coins in one tin. A child moves them one at a time into a second tin while
+    the class counts on the value aloud, so each coin is counted once.
+
 left-out-coin:
   feedback: >-
     Nearly! Did you count every one? Start with the biggest.
