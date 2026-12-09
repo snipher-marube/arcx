@@ -219,12 +219,14 @@ def test_durations_are_whole_hours_and_some_go_past_12():
     assert past_12 > 0, "going past 12 o'clock is the hard part, so it must come up"
 
 
-def test_days_offer_three_different_days_including_the_mix_up():
+def test_days_offer_three_different_days_each_showing_a_mistake():
     for p in _many("days-of-week"):
         day = p.operands[0]
-        assert len(set(p.choices)) == 3 and DAYS[day] not in p.choices
-        other_side = DAYS[(day - 1) % 7] if p.kind == "day-after" else DAYS[(day + 1) % 7]
-        assert other_side in p.choices, "the before/after mix-up should be a choice"
+        step = 1 if p.kind == "day-after" else -1
+        assert len(set(p.choices)) == 3
+        assert DAYS[(day - step) % 7] in p.choices, "the before/after mix-up should be a choice"
+        # The third: the day in the question, or one day too far.
+        assert {DAYS[day], DAYS[(day + 2 * step) % 7]} & set(p.choices)
 
 
 def test_shapes_are_often_turned_and_squares_sit_with_rectangles():

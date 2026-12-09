@@ -366,8 +366,10 @@ def _days_of_week(skill: Skill, rng: random.Random) -> Problem:
     if not after:
         right, other_side = other_side, right
     # Three days to tap: the right one, the one on the other side (the usual mix-up),
-    # and one more that isn't the day in the question.
-    spare = rng.choice([d for d in range(7) if d not in (day, right, other_side)])
+    # and one that shows another mistake: the day in the question itself, or one day
+    # too far (the day after Tuesday answered Thursday).
+    step = 1 if after else -1
+    spare = rng.choice([day, (day + 2 * step) % 7])
     choices = [right, other_side, spare]
     rng.shuffle(choices)
     kind = "day-after" if after else "day-before"
