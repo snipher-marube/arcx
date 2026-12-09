@@ -124,6 +124,8 @@ COUNTED_ALL_LINES = Misconception("counted-all-lines", "picture")
 STRAIGHT_OR_CURVED = Misconception("straight-or-curved", "picture")
 PATTERN_STEP_OF_ONE = Misconception("pattern-step-of-one", "picture")
 PATTERN_WRONG_WAY = Misconception("pattern-wrong-way", "picture")
+PATTERN_OTHER_STEP = Misconception("pattern-other-step", "picture")
+PATTERN_REPEATED = Misconception("pattern-repeated", "picture")
 UNEQUAL_PARTS = Misconception("unequal-parts", "picture")
 COUNT_THE_PARTS = Misconception("count-the-parts", "picture")
 EQUAL_CALLED_UNEQUAL = Misconception("equal-called-unequal", "picture")
@@ -225,6 +227,16 @@ def _sides_off_by_one(p: Problem, g: int) -> bool:
 def _before_blank(p: Problem) -> int:
     """The number just before the missing one in a pattern."""
     return pattern_terms(p)[p.operands[3] - 1]
+
+
+_STEPS = (2, 3, 4, 5, 10, 50, 100)  # the steps the pattern skills count in
+
+
+def _pattern_other_step(p: Problem, g: int) -> bool:
+    """Counted on from the number before the gap in a different step (5s answered in 2s)."""
+    start, step, down, _ = p.operands
+    sign = -1 if down else 1
+    return g in {_before_blank(p) + sign * s for s in _STEPS if s != step}
 
 
 def _other_fraction(p: Problem) -> int | None:
@@ -361,6 +373,8 @@ RULES: dict[str, list[Rule]] = {
             lambda p, g: p.operands[2] == 1 and g == _before_blank(p) + p.operands[1],
         ),
         (PATTERN_STEP_OF_ONE, lambda p, g: p.operands[1] > 1 and abs(g - _before_blank(p)) == 1),
+        (PATTERN_REPEATED, lambda p, g: g == _before_blank(p)),
+        (PATTERN_OTHER_STEP, _pattern_other_step),
     ],
     "name-parts": [
         (UNEQUAL_PARTS, lambda p, g: p.operands[2] == 0 and g in (0, 1)),
