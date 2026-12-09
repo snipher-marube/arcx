@@ -134,6 +134,7 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | 9 − 4 | 13 | Adds instead of taking away | Cross out the ones taken away | Built |
 | 7 − 3 | 5 | Counts the starting number when counting back | Number line: start *on* 7, then jump back 3 | Built |
 | 8 − 3 | 3 | Gives the number taken away, not what is left | Cross out 3, count the ones left | Built |
+| 30 + 40 | 60 | A ten too few (or too many) when counting in tens | Count bundles of ten aloud, one bundle per ten | Built |
 | KSh 10 + KSh 5 + KSh 1 | 3 | Counts the coins, not their value | Say each coin's value, then count on from the biggest | Built |
 | KSh 10 + KSh 5 + KSh 1 | 11 | Leaves out a coin | Line the coins up biggest first, push each aside when counted | Built |
 | KSh 10 + KSh 5 + KSh 1 | 21 | Counts a coin twice | Line the coins up biggest first, push each aside when counted | Built |
@@ -181,7 +182,7 @@ joined-digits:
     Hold up 7 bottle tops in one hand and 5 in the other...
 ```
 
-Edit the text, keep the id, and run `make test`. The app refuses to start if an id has a rule but no entry, or an entry but no rule. `make misconceptions` lists how many mistakes each skill recognises; the aim is at least 3 per skill.
+Edit the text, keep the id, and run `make test`. The app refuses to start if an id has a rule but no entry, or an entry but no rule. `make misconceptions` lists how many mistakes each skill recognises. Every skill must recognise at least 3: the tests and CI fail if one doesn't, so a new skill needs its mistakes too.
 
 **How a mistake is matched:** the checker only looks at the problem and the child's answer. Rules are tried in order, and the first match wins. If no rule matches, the answer is simply marked wrong, and the tutor moves to the next hint-ladder step. A rule must recognise a mistake children really make, so "one less than the answer" only means *counted the starting number* for small, single-digit sums. In `58 + 18`, an answer of 75 is just a slip.
 

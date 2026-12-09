@@ -200,12 +200,12 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 
 ## M2 One-school pilot
 
-### [ ] PR-13 Fill misconception gaps, Grades 1-3 (content, several small PRs) (M each)
+### [x] PR-13 Fill misconception gaps, Grades 1-3 (content, several small PRs) (M each)
 
 - **Depends on:** PR-12. **Branch:** `content/pr-13x-<substrand>`
 - **Scope:** one PR per sub-strand until every skill has at least 3 misconceptions with detection rules, child feedback, teacher note, class activity and tests. Priorities: teen-number reversal (17 vs 71), counting the start number when counting on, quarter past vs quarter to, coin totals, place-value side-by-side digits.
 - **Acceptance:** coverage check turns into an error and passes.
-- **Done:** **13a** whole numbers: teen numbers written backwards (17 → 71) and as ten then ones (17 → 107); `count-to-20` now has 3. **13b** time: the day in the question or one day too far, minutes given for the hour (half past 3 → 30), the end time given for a duration; every time skill now has 3. **13c** money: a coin counted twice (KSh 10 + 5 + 1 → 21); both coin-counting skills now have 3. **13d** shapes: a turned shape misnamed, sides off by one, one side missed, a circle given corners, and miscounted lines; every shapes skill now has 3. **13e** fractions: a bigger number instead of sharing (½ of 6 → 12), and equal parts called not equal; every fractions skill now has 3. **13f** patterns: another step than the pattern's (5s answered in 2s), and the number before the gap copied; both pattern skills now have 3.
+- **Done:** **13a** whole numbers: teen numbers written backwards (17 → 71) and as ten then ones (17 → 107); `count-to-20` now has 3. **13b** time: the day in the question or one day too far, minutes given for the hour (half past 3 → 30), the end time given for a duration; every time skill now has 3. **13c** money: a coin counted twice (KSh 10 + 5 + 1 → 21); both coin-counting skills now have 3. **13d** shapes: a turned shape misnamed, sides off by one, one side missed, a circle given corners, and miscounted lines; every shapes skill now has 3. **13e** fractions: a bigger number instead of sharing (½ of 6 → 12), and equal parts called not equal; every fractions skill now has 3. **13f** patterns: another step than the pattern's (5s answered in 2s), and the number before the gap copied; both pattern skills now have 3. **13g** a ten too many or too few in sums of whole tens; every skill now has 3, and the coverage check is an error (tests and CI).
 
 ### [ ] PR-14 Weekly plan service for teachers (M)
 

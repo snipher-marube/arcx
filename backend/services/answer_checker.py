@@ -173,6 +173,7 @@ ADDED_INSTEAD = Misconception("added-instead", "picture")
 COUNTED_BACK_START = Misconception("counted-back-start", "picture")
 COUNTED_BACK_EXTRA = Misconception("counted-back-extra", "picture")
 GAVE_AMOUNT_TAKEN = Misconception("gave-amount-taken", "picture")
+TENS_OFF_BY_TEN = Misconception("tens-off-by-ten", "picture")
 
 
 def _digits(n: int) -> tuple[int, int]:
@@ -251,6 +252,14 @@ def _chose_day(p: Problem, g: int, step: int) -> bool:
     return 0 <= g < len(p.choices) and p.choices[g] == names("days")[(p.operands[0] + step) % 7]
 
 
+def _off_by_a_ten(p: Problem, g: int) -> bool:
+    """30 + 40 answered 60 or 80: a ten too few or too many when counting in tens.
+
+    Only for sums of whole tens; in 23 + 14, an answer of 47 is a slip, not counting in tens.
+    """
+    return all(n % 10 == 0 for n in p.operands) and abs(g - p.answer) == 10
+
+
 def _counting_sized(p: Problem) -> bool:
     """Small enough that the child is likely counting on (single-digit numbers).
 
@@ -295,6 +304,7 @@ RULES: dict[str, list[Rule]] = {
         (REVERSED_DIGITS, lambda p, g: g == _reversed_digits(p.answer)),
         (COUNTED_START, _off_by_one_under),
         (COUNTED_EXTRA, _off_by_one_over),
+        (TENS_OFF_BY_TEN, _off_by_a_ten),
     ],
     "subtract": [
         (SMALLER_FROM_LARGER, _smaller_from_larger),
@@ -304,6 +314,7 @@ RULES: dict[str, list[Rule]] = {
         (COUNTED_BACK_START, lambda p, g: p.operands[0] <= 10 and g == p.answer + 1),
         (COUNTED_BACK_EXTRA, lambda p, g: p.operands[0] <= 10 and g == p.answer - 1),
         (GAVE_AMOUNT_TAKEN, lambda p, g: g == p.operands[1]),
+        (TENS_OFF_BY_TEN, _off_by_a_ten),
     ],
     "missing-addend": [
         (MISSING_ADDED_INSTEAD, lambda p, g: g == sum(p.operands)),
