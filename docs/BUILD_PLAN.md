@@ -205,6 +205,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Depends on:** PR-12. **Branch:** `content/pr-13x-<substrand>`
 - **Scope:** one PR per sub-strand until every skill has at least 3 misconceptions with detection rules, child feedback, teacher note, class activity and tests. Priorities: teen-number reversal (17 vs 71), counting the start number when counting on, quarter past vs quarter to, coin totals, place-value side-by-side digits.
 - **Acceptance:** coverage check turns into an error and passes.
+- **Done:** **13a** whole numbers: teen numbers written backwards (17 → 71) and as ten then ones (17 → 107); `count-to-20` now has 3.
 
 ### [ ] PR-14 Weekly plan service for teachers (M)
 
