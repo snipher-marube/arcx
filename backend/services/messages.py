@@ -4,7 +4,8 @@
     msg("problem.count-money")               -> "How many shillings are there altogether?"
     names("days")                            -> ("Monday", ..., "Sunday")
 
-Keys are grouped by topic. `{name}` blanks are filled from the keyword arguments; an
+Keys are grouped by topic; most are for children, and `plan` is the weekly plan's
+sentences for teachers. `{name}` blanks are filled from the keyword arguments; an
 entry with "one" and "other" picks by `count`. A key missing from a language falls
 back to English, and a key missing from English is an error, so a typo fails a test.
 Same format as the web app's catalogue (frontend/src/locales/en.json).

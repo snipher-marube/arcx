@@ -207,7 +207,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** coverage check turns into an error and passes.
 - **Done:** **13a** whole numbers: teen numbers written backwards (17 → 71) and as ten then ones (17 → 107); `count-to-20` now has 3. **13b** time: the day in the question or one day too far, minutes given for the hour (half past 3 → 30), the end time given for a duration; every time skill now has 3. **13c** money: a coin counted twice (KSh 10 + 5 + 1 → 21); both coin-counting skills now have 3. **13d** shapes: a turned shape misnamed, sides off by one, one side missed, a circle given corners, and miscounted lines; every shapes skill now has 3. **13e** fractions: a bigger number instead of sharing (½ of 6 → 12), and equal parts called not equal; every fractions skill now has 3. **13f** patterns: another step than the pattern's (5s answered in 2s), and the number before the gap copied; both pattern skills now have 3. **13g** a ten too many or too few in sums of whole tens; every skill now has 3, and the coverage check is an error (tests and CI).
 
-### [ ] PR-14 Weekly plan service for teachers (M)
+### [x] PR-14 Weekly plan service for teachers (M)
 
 - **Depends on:** PR-04, PR-12. **Branch:** `feat/pr-14-weekly-plan`
 - **Scope:** `services/weekly_plan.py` builds up to three groups per class from progress and recent misconceptions (reuse the overview grouping), each with: skill, learners, the main misconception, a plain-language sentence, and suggested activities (Teach the class skill, worksheet, class activity from PR-12). Endpoint `GET /api/classes/{id}/plan`.

@@ -248,6 +248,22 @@ Every class, by grade then name: `[{"id": 1, "code": "my-class", "name": "My cla
 ### `DELETE /api/classes/{id}`
 🔒 Delete an empty class. `204`; `409` if it still has learners or is the only class.
 
+### `GET /api/classes/{id}/plan`
+🔒 This week's plan: up to 3 groups to teach. Each group is the learners working on one skill (biggest groups first, then in teaching order), with the mistake most of them keep making and what to do. Every word comes from code and the catalogues, never the AI model, so the same class always gets the same plan. `404` for an unknown class; `{"groups": []}` when the class is empty or everyone has mastered every skill.
+
+```json
+{ "groups": [
+  { "skill_id": "count-to-20", "learner_ids": [3, 5], "mistake_id": "teen-reversed",
+    "mistake_learner_ids": [3, 5],
+    "sentence": "2 learners are learning Count objects to 20. 2 of them keep making the same mistake: Writes teen numbers backwards (17 written as 71)…",
+    "activities": [ { "kind": "teach-the-class", "text": null },
+                    { "kind": "worksheet", "text": null },
+                    { "kind": "class-activity", "text": "Hold up one bundle of ten and 7 loose sticks…" } ] }
+] }
+```
+
+`teach-the-class` and `worksheet` open those screens for the group's skill. `class-activity` comes from the mistake's entry in `backend/misconceptions/`.
+
 ## Class overview
 
 ### `GET /api/overview`
