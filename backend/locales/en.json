@@ -310,5 +310,15 @@
       },
       "hours-so": "So it's {hours}."
     }
+  },
+  "plan": {
+    "working-on": {
+      "one": "1 learner is learning {skill}.",
+      "other": "{count} learners are learning {skill}."
+    },
+    "mistake": {
+      "one": "1 of them keeps making the same mistake: {note}",
+      "other": "{count} of them keep making the same mistake: {note}"
+    }
   }
 }

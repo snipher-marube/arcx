@@ -1,5 +1,5 @@
 """Classes on this hub: list them (open, for the learner picker); add, rename and
-delete them (behind the grown-ups PIN when one is set)."""
+delete them, and this week's plan for a class (behind the grown-ups PIN when one is set)."""
 
 from __future__ import annotations
 
@@ -8,8 +8,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, StringConstraints
 
-from dependencies import ClassStoreDep, require_grown_up
+from dependencies import (
+    ClassStoreDep,
+    LearnerStoreDep,
+    PlacementStoreDep,
+    SkillMapDep,
+    require_grown_up,
+)
+from routers.overview import get_overview
 from services.classes import ClassInUseError, ClassNameTakenError, SchoolClass
+from services.weekly_plan import MAX_GROUPS, ActivityKind, build_plan
 
 router = APIRouter(prefix="/api/classes", tags=["classes"])
 
@@ -74,3 +82,52 @@ def delete_class(class_id: int, store: ClassStoreDep) -> Response:
     if not deleted:
         raise HTTPException(404, "Class not found")
     return Response(status_code=204)
+
+
+class ActivityOut(BaseModel):
+    kind: ActivityKind = Field(
+        description="teach-the-class and worksheet open those screens for the group's skill; "
+        "class-activity is something to do with the whole class, in `text`"
+    )
+    text: str | None = None
+
+
+class PlanGroupOut(BaseModel):
+    skill_id: str
+    learner_ids: list[int]
+    mistake_id: str | None = Field(description="The mistake most of the group keeps making")
+    mistake_learner_ids: list[int] = Field(description="Who in the group makes it")
+    sentence: str = Field(description="What the group is learning and its main mistake, in words")
+    activities: list[ActivityOut]
+
+
+class PlanOut(BaseModel):
+    groups: list[PlanGroupOut] = Field(
+        description=f"Up to {MAX_GROUPS} groups: the skills most learners are working on. "
+        "Empty when the class has no learners or everyone has mastered every skill."
+    )
+
+
+@router.get(
+    "/{class_id}/plan",
+    response_model=PlanOut,
+    dependencies=GROWN_UP,
+    responses={404: {"description": "Class not found"}},
+)
+def class_plan(
+    class_id: int,
+    classes: ClassStoreDep,
+    store: LearnerStoreDep,
+    placements: PlacementStoreDep,
+    skill_map: SkillMapDep,
+) -> PlanOut:
+    """This week's plan: groups to teach, each with its main mistake and what to do."""
+    if classes.get(class_id) is None:
+        raise HTTPException(404, "Class not found")
+    overview = get_overview(store, placements, skill_map, class_id)
+    groups = build_plan(
+        skill_map,
+        working_on={lr.id: lr.working_on for lr in overview.learners},
+        mistakes={lr.id: [(m.id, m.problems) for m in lr.mistakes] for lr in overview.learners},
+    )
+    return PlanOut(groups=[PlanGroupOut.model_validate(g, from_attributes=True) for g in groups])
