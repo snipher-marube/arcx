@@ -152,6 +152,10 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | A square | rectangle | Mixes up squares and rectangles | Measure the sides with a strip of paper: a square's 4 sides all match | Built |
 | I have 5 straight sides | hexagon | Mixes up pentagons and hexagons | Count the sides of real things: a hexagon has 6, like a honeycomb cell | Built |
 | Corners of a pentagon | 6 | Counts the first corner again on the way round | Mark the first corner; stop when you reach the mark | Built |
+| Corners of a pentagon | 4 | Stops one short | Mark the first corner; keep going until you are back at it | Built |
+| Sides of a circle | 1 | Counts the curved edge as a side | Run a finger round a cup: no straight part, no corner | Built |
+| A triangle on its point | square | Doesn't know a shape when it is turned | Turn a paper shape slowly: still the same shape | Built |
+| A triangle | square | Names a shape with one side more or fewer | Count the sides aloud before naming | Built |
 | ½ of 8 | 2 | Confuses "half" with "quarter" | Share 8 mangoes between 2 children, then between 4: more children, smaller shares | Built |
 | 2, 4, 6, 8, ? | 9 | Counts on 1, ignoring the pattern | Say the pattern aloud, then find the jump between two numbers | Built |
 | 500, 400, 300, ? | 400 | Counts up in a pattern that goes down | Ask first whether the numbers get bigger or smaller | Built |

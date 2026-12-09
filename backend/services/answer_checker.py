@@ -16,7 +16,7 @@ from typing import Literal
 
 from services.messages import names
 from services.misconceptions import load_wording
-from services.problems import SHAPES, Problem, generate_problem, has_generator, pattern_terms
+from services.problems import SHAPES, SIDES, Problem, generate_problem, has_generator, pattern_terms
 from services.skill_map import Skill
 
 HintStep = Literal["nudge", "picture", "worked-example"]
@@ -129,6 +129,10 @@ COUNT_THE_PARTS = Misconception("count-the-parts", "picture")
 SQUARE_OR_RECTANGLE = Misconception("square-or-rectangle", "picture")
 PENTAGON_OR_HEXAGON = Misconception("pentagon-or-hexagon", "picture")
 COUNTED_FIRST_TWICE = Misconception("counted-first-twice", "picture")
+MISSED_A_SIDE = Misconception("missed-a-side", "picture")
+CIRCLE_HAS_CORNERS = Misconception("circle-has-corners", "picture")
+SHAPE_TURNED = Misconception("shape-turned", "picture")
+SIDES_OFF_BY_ONE = Misconception("sides-off-by-one", "picture")
 
 DAY_WRONG_DIRECTION = Misconception("day-wrong-direction", "picture")
 DAY_REPEATED = Misconception("day-repeated", "picture")
@@ -199,6 +203,21 @@ def _chose_mix_up(p: Problem, g: int, shapes: set[str]) -> bool:
     if shape not in shapes or not 0 <= g < len(p.choices):
         return False
     return p.choices[g] == names("shapes")[SHAPES.index(_SHAPE_MIX_UPS[shape])]
+
+
+def _chosen_shape(p: Problem, g: int) -> int | None:
+    """Which shape (an index into SHAPES) the child tapped, or None."""
+    if not 0 <= g < len(p.choices) or p.choices[g] not in names("shapes"):
+        return None
+    return names("shapes").index(p.choices[g])
+
+
+def _sides_off_by_one(p: Problem, g: int) -> bool:
+    """Tapped a shape with one straight side more or fewer (a triangle called a square)."""
+    chosen, shape = _chosen_shape(p, g), p.operands[0]
+    if chosen is None or 0 in (chosen, shape):  # a circle has no sides to miscount
+        return False
+    return abs(SIDES[chosen] - SIDES[shape]) == 1
 
 
 def _before_blank(p: Problem) -> int:
@@ -303,11 +322,21 @@ RULES: dict[str, list[Rule]] = {
         (SWAPPED_TENS_ONES, lambda p, g: g == p.operands[0] // 10),
         (GAVE_WHOLE_NUMBER, lambda p, g: g == p.operands[0]),
     ],
-    "name-shape": [(SQUARE_OR_RECTANGLE, lambda p, g: _chose_mix_up(p, g, _FOUR_SIDES))],
-    "count-sides": [(COUNTED_FIRST_TWICE, lambda p, g: p.answer > 0 and g == p.answer + 1)],
+    "name-shape": [
+        (SQUARE_OR_RECTANGLE, lambda p, g: _chose_mix_up(p, g, _FOUR_SIDES)),
+        # Turned, any other wrong name: children who know only the "standing up" picture.
+        (SHAPE_TURNED, lambda p, g: p.operands[1] != 0 and 0 <= g < len(p.choices)),
+        (SIDES_OFF_BY_ONE, _sides_off_by_one),
+    ],
+    "count-sides": [
+        (CIRCLE_HAS_CORNERS, lambda p, g: p.answer == 0 and g > 0),
+        (COUNTED_FIRST_TWICE, lambda p, g: p.answer > 0 and g == p.answer + 1),
+        (MISSED_A_SIDE, lambda p, g: p.answer > 0 and g == p.answer - 1),
+    ],
     "shape-riddle": [
         (SQUARE_OR_RECTANGLE, lambda p, g: _chose_mix_up(p, g, _FOUR_SIDES)),
         (PENTAGON_OR_HEXAGON, lambda p, g: _chose_mix_up(p, g, {"pentagon", "hexagon"})),
+        (SIDES_OFF_BY_ONE, _sides_off_by_one),
     ],
     "day-after": [
         (DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1)),
@@ -322,6 +351,7 @@ RULES: dict[str, list[Rule]] = {
     "count-lines": [
         (COUNTED_ALL_LINES, lambda p, g: g == p.operands[1]),
         (STRAIGHT_OR_CURVED, lambda p, g: g == p.operands[1] - p.answer),
+        (MISCOUNTED, lambda p, g: abs(g - p.answer) == 1),
     ],
     "pattern": [
         (

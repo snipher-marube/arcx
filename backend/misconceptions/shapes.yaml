@@ -51,3 +51,46 @@ straight-or-curved:
   class_activity: >-
     Children walk a straight line and a curved line chalked on the floor and name each
     one.
+
+missed-a-side:
+  feedback: >-
+    Nearly! Did you count them all? Put your finger on the first one and go all the way
+    round.
+  teacher_note: >-
+    Stops one short when counting sides or corners (4 for a pentagon). Put a mark on the
+    first one, count round, and keep going until you are back at the mark.
+  class_activity: >-
+    Chalk a big shape on the floor. A child walks along each side while the class counts,
+    and stops only when they are back where they started.
+
+circle-has-corners:
+  feedback: >-
+    A circle's edge is curved all the way round. Does it have any straight sides or
+    corners?
+  teacher_note: >-
+    Counts a circle's curved edge as a side or corner (a circle given 1 side). Run a
+    finger round a cup: no straight part and no corner to stop at.
+  class_activity: >-
+    Pass round a cup and a book. Children run a finger along the edges and say where they
+    find a corner: the book has 4, the cup has none.
+
+shape-turned:
+  feedback: >-
+    Turning a shape doesn't change it. Count its sides and corners to name it.
+  teacher_note: >-
+    Doesn't recognise a shape when it is turned (a triangle standing on its point, still
+    3 sides, called a square). Turn a paper shape slowly and ask each time whether it is
+    still the same shape.
+  class_activity: >-
+    Hold up a paper triangle and turn it round. The class calls out "still a triangle!"
+    at each turn and counts its 3 sides.
+
+sides-off-by-one:
+  feedback: >-
+    Close. Count the sides again. Which shape has that many sides?
+  teacher_note: >-
+    Names a shape with one side more or fewer (a triangle, 3 sides, called a square, 4
+    sides). Count the sides aloud, touching each one, before choosing the name.
+  class_activity: >-
+    Give pairs a set of paper shapes. They count each shape's sides aloud and sort the
+    shapes into piles of 3, 4, 5 and 6 sides.
