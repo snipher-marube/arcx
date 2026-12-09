@@ -9,6 +9,7 @@ from fastapi import Depends, Header, HTTPException, Path
 
 from config import settings
 from services import hub_pin
+from services.assessment_store import AssessmentStore
 from services.classes import ClassStore
 from services.db import Database
 from services.feedback_store import FeedbackStore
@@ -60,6 +61,10 @@ def get_feedback_store(db: Annotated[Database, Depends(get_db)]) -> FeedbackStor
     return FeedbackStore(db)
 
 
+def get_assessment_store(db: Annotated[Database, Depends(get_db)]) -> AssessmentStore:
+    return AssessmentStore(db)
+
+
 def get_story_store(db: Annotated[Database, Depends(get_db)]) -> StoryStore:
     return StoryStore(db)
 
@@ -80,6 +85,7 @@ ClassStoreDep = Annotated[ClassStore, Depends(get_class_store)]
 PlacementStoreDep = Annotated[PlacementStore, Depends(get_placement_store)]
 StoryStoreDep = Annotated[StoryStore, Depends(get_story_store)]
 FeedbackStoreDep = Annotated[FeedbackStore, Depends(get_feedback_store)]
+AssessmentStoreDep = Annotated[AssessmentStore, Depends(get_assessment_store)]
 
 
 def learner_pk(

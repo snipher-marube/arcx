@@ -26,6 +26,7 @@ a = Analysis(  # noqa: F821
     datas=[
         (str(BACKEND / "skills"), "skills"),
         (str(BACKEND / "misconceptions"), "misconceptions"),
+        (str(BACKEND / "assessment"), "assessment"),
         (str(BACKEND / "prompts"), "prompts"),
         (str(BACKEND / "locales"), "locales"),
         # The evaluation set, for `arcx --benchmark` (eval/benchmark.py).

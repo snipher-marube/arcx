@@ -228,7 +228,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** with audio files present, read-aloud plays them offline; with none, behaviour is as today.
 - **Tests:** player fallback logic; manifest validation.
 
-### [ ] PR-17 Assessment model and item bank (M)
+### [x] PR-17 Assessment model and item bank (M)
 
 - **Depends on:** PR-03, PR-05. **Branch:** `feat/pr-17-assessments`
 - **Scope:** migration adds `assessments(id, learner_id, kind[pre|post], term, started_at, finished_at)` and `assessment_items`. A fixed, versioned item bank in `backend/assessment/items.yaml` with EGMA-style subtasks (number identification, quantity discrimination, missing number, addition, subtraction) per grade, answers computed in code. Assessment answers never count towards mastery or practice.
