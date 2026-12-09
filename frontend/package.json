@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/no-external-urls.js dist",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audio": "node scripts/audio-report.js"
   },
   "dependencies": {
     "vue": "^3.5.44"

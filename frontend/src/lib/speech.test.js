@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as audio from './audio.js'
 import { setLanguage, t } from './i18n.js'
-import { offlineEnglishVoices, offlineVoices, toSpeech } from './speech.js'
+import { offlineEnglishVoices, offlineVoices, speak, toSpeech, useClips } from './speech.js'
 
 describe('toSpeech: maths read the way a teacher would say it', () => {
   it.each([
@@ -70,5 +71,41 @@ describe('read-aloud follows the learner language', () => {
 
   it('reads maths with the words of the catalogue', () => {
     expect(toSpeech('6 + ? = 10. KSh 20')).toBe(`6 ${t('speech.plus')} what equals 10. 20 shillings`)
+  })
+})
+
+describe('speak: a recording when there is one, else the device voice', () => {
+  afterEach(() => {
+    useClips({})
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  function fakeVoice() {
+    const synth = {
+      cancel: vi.fn(),
+      speak: vi.fn(),
+      getVoices: () => [{ name: 'Local', lang: 'en-GB', localService: true }],
+    }
+    vi.stubGlobal('speechSynthesis', synth)
+    vi.stubGlobal('SpeechSynthesisUtterance', function (text) {
+      this.text = text
+    })
+    return synth
+  }
+
+  it('plays the recording for words that have one', async () => {
+    const play = vi.spyOn(audio, 'playClip').mockResolvedValue()
+    useClips({ 'Well done!': '/audio/en/well-done.opus' })
+    speak('Well done!', { force: true })
+    expect(play).toHaveBeenCalledWith('/audio/en/well-done.opus')
+  })
+
+  it('uses the device voice when the recording will not play', async () => {
+    const synth = fakeVoice()
+    vi.spyOn(audio, 'playClip').mockRejectedValue(new Error('missing'))
+    useClips({ 'Well done!': '/audio/en/well-done.opus' })
+    speak('Well done!', { force: true })
+    await vi.waitFor(() => expect(synth.speak).toHaveBeenCalled())
   })
 })
