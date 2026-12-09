@@ -41,3 +41,25 @@ took-away-parts:
   class_activity: >-
     Deal 10 bottle tops into 2 piles, one to each pile in turn, then the class counts
     one pile.
+
+equal-called-unequal:
+  feedback: >-
+    Look again: the cut goes right through the middle. Are the parts the same size?
+  teacher_note: >-
+    Calls equal parts not equal (a square cut through the middle into 2 matching parts
+    called not equal). Cut a paper shape the same way and lay one part on top of the
+    other: they match.
+  class_activity: >-
+    Fold and cut paper squares into 2 or 4 parts. Pairs lay the parts on top of each
+    other and say "equal" when they match exactly.
+
+multiplied-instead:
+  feedback: >-
+    That's more than we started with! Sharing makes each part smaller, not bigger.
+  teacher_note: >-
+    Makes the number bigger instead of sharing (half of 6 answered 12, a quarter of 8
+    answered 32). Share real objects into piles and ask whether each pile has more or
+    fewer than we started with.
+  class_activity: >-
+    Share 6 bottle tops between 2 children at the front. Ask the class: does each child
+    have more or fewer than 6? Then write half of 6 is 3.

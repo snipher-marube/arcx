@@ -162,6 +162,8 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | How many curved lines? (2 of 5) | 5 | Counts every line, not only the kind asked | Sort lines drawn on cards into a straight pile and a curved pile | Built |
 | A square cut into a big and a small part | halves | Calls any 2 pieces halves, equal or not | Fold a paper shape: halves match exactly when folded over | Built |
 | ½ of 10 | 8 | Takes 2 away instead of sharing into 2 | Deal real objects into 2 piles, one each, and count one pile | Built |
+| ½ of 6 | 12 | Makes the number bigger instead of sharing | Share real objects: does each pile have more or fewer? | Built |
+| A square cut through the middle into 2 matching parts | not equal | Calls equal parts not equal | Lay one part on top of the other: they match | Built |
 
 The rules that recognise each mistake are in `backend/services/answer_checker.py`, alongside rules for counting, number order and place value. This list will grow, and teachers are the best people to add to it.
 
