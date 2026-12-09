@@ -126,6 +126,8 @@ PATTERN_STEP_OF_ONE = Misconception("pattern-step-of-one", "picture")
 PATTERN_WRONG_WAY = Misconception("pattern-wrong-way", "picture")
 UNEQUAL_PARTS = Misconception("unequal-parts", "picture")
 COUNT_THE_PARTS = Misconception("count-the-parts", "picture")
+EQUAL_CALLED_UNEQUAL = Misconception("equal-called-unequal", "picture")
+MULTIPLIED_INSTEAD = Misconception("multiplied-instead", "picture")
 SQUARE_OR_RECTANGLE = Misconception("square-or-rectangle", "picture")
 PENTAGON_OR_HEXAGON = Misconception("pentagon-or-hexagon", "picture")
 COUNTED_FIRST_TWICE = Misconception("counted-first-twice", "picture")
@@ -363,10 +365,12 @@ RULES: dict[str, list[Rule]] = {
     "name-parts": [
         (UNEQUAL_PARTS, lambda p, g: p.operands[2] == 0 and g in (0, 1)),
         (COUNT_THE_PARTS, lambda p, g: p.operands[2] == 1 and g in (0, 1)),
+        (EQUAL_CALLED_UNEQUAL, lambda p, g: p.operands[2] == 1 and g == 2),
     ],
     "fraction-of": [
         (HALF_OR_QUARTER, lambda p, g: _other_fraction(p) == g),
         (TOOK_AWAY_PARTS, lambda p, g: g == p.operands[0] - p.operands[1]),
+        (MULTIPLIED_INSTEAD, lambda p, g: g == p.operands[0] * p.operands[1]),
     ],
     "read-clock": [
         (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] in (15, 30) and g == p.answer % 12 + 1),

@@ -109,6 +109,9 @@ EXAMPLES = [
     (Problem("t", "name-parts", "?", (2, 4, 1), 1, PARTS), 0, "count-the-parts"),
     (Problem("t", "fraction-of", "?", (12, 2), 6), 3, "half-or-quarter"),
     (Problem("t", "fraction-of", "?", (10, 2), 5), 8, "took-away-parts"),
+    (Problem("t", "fraction-of", "?", (6, 2), 3), 12, "multiplied-instead"),
+    (Problem("t", "fraction-of", "?", (8, 4), 2), 32, "multiplied-instead"),
+    (Problem("t", "name-parts", "?", (2, 2, 1), 0, PARTS), 2, "equal-called-unequal"),
     (
         Problem("t", "shape-riddle", "?", (5,), 2, ("square", "pentagon", "hexagon")),
         1,
