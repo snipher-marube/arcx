@@ -12,6 +12,26 @@ day-wrong-direction:
     Seven children hold day cards in order. The class names the day after a chosen day
     (one step forward) and the day before (one step back).
 
+day-repeated:
+  feedback: >-
+    That's the day in the question. Which day comes next to it?
+  teacher_note: >-
+    Taps the day named in the question (the day after Tuesday answered Tuesday). Say the
+    days in order and stop on the next one, the way you count on from a number.
+  class_activity: >-
+    Seven children hold day cards in a line. Name one child's day; the class points to
+    the child after or before, never the one you named.
+
+day-skipped:
+  feedback: >-
+    Nearly! That's two days away. Which day is right next to it?
+  teacher_note: >-
+    Goes one day too far (the day after Tuesday answered Thursday). Take one step along a
+    line of day cards for "after" or "before", not two.
+  class_activity: >-
+    Lay day cards on the floor. A child stands on a named day and takes exactly one step
+    forward for "after" or back for "before", while the class reads the new day aloud.
+
 clock-next-hour:
   feedback: >-
     Nearly! The short hand has only just passed the hour.
@@ -42,6 +62,17 @@ clock-swapped-hands:
     Give each child a short and a long paper strip. As you call times, they hold up
     the short strip for the hour and the long strip for the minutes.
 
+clock-gave-minutes:
+  feedback: >-
+    That's the minutes. Look at the short hand: which hour is it?
+  teacher_note: >-
+    Gives the minutes instead of the hour (half past 3 answered 30), from digital clocks.
+    Say "half past" and "quarter past" while pointing to the long hand, then read the
+    short hand for the hour.
+  class_activity: >-
+    Show times on a paper-plate clock. The class says the long hand's words ("half
+    past"), then the short hand's hour, as two separate steps.
+
 duration-subtracted:
   feedback: >-
     The time goes past 12 o'clock. Count on to 12 first, then keep going.
@@ -61,3 +92,13 @@ duration-counted-numbers:
   class_activity: >-
     Draw a jump between each hour on a big clock face. The class counts the jumps, not
     the numbers.
+
+duration-gave-end:
+  feedback: >-
+    That's the time it ends. How many hours go by from the start to the end?
+  teacher_note: >-
+    Gives the end time instead of the number of hours (8 o'clock to 11 o'clock answered
+    11). Ask "how long?", then count the jumps from the start to the end on a clock.
+  class_activity: >-
+    Write a start time and an end time on the board. The class first says the end time,
+    then counts the hours between on a big clock face, to hear the difference.

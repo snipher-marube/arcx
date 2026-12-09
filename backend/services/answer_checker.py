@@ -131,16 +131,20 @@ PENTAGON_OR_HEXAGON = Misconception("pentagon-or-hexagon", "picture")
 COUNTED_FIRST_TWICE = Misconception("counted-first-twice", "picture")
 
 DAY_WRONG_DIRECTION = Misconception("day-wrong-direction", "picture")
+DAY_REPEATED = Misconception("day-repeated", "picture")
+DAY_SKIPPED = Misconception("day-skipped", "picture")
 
 CLOCK_NEXT_HOUR = Misconception("clock-next-hour", "picture")
 
 CLOCK_QUARTER_TO_PASSED_HOUR = Misconception("clock-quarter-to-passed-hour", "picture")
 
 CLOCK_SWAPPED_HANDS = Misconception("clock-swapped-hands", "picture")
+CLOCK_GAVE_MINUTES = Misconception("clock-gave-minutes", "picture")
 
 DURATION_SUBTRACTED = Misconception("duration-subtracted", "picture")
 
 DURATION_COUNTED_NUMBERS = Misconception("duration-counted-numbers", "picture")
+DURATION_GAVE_END = Misconception("duration-gave-end", "nudge")
 
 CHANGE_ADDED = Misconception("change-added", "nudge")
 
@@ -304,8 +308,16 @@ RULES: dict[str, list[Rule]] = {
         (SQUARE_OR_RECTANGLE, lambda p, g: _chose_mix_up(p, g, _FOUR_SIDES)),
         (PENTAGON_OR_HEXAGON, lambda p, g: _chose_mix_up(p, g, {"pentagon", "hexagon"})),
     ],
-    "day-after": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1))],
-    "day-before": [(DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1))],
+    "day-after": [
+        (DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, -1)),
+        (DAY_REPEATED, lambda p, g: _chose_day(p, g, 0)),
+        (DAY_SKIPPED, lambda p, g: _chose_day(p, g, +2)),
+    ],
+    "day-before": [
+        (DAY_WRONG_DIRECTION, lambda p, g: _chose_day(p, g, +1)),
+        (DAY_REPEATED, lambda p, g: _chose_day(p, g, 0)),
+        (DAY_SKIPPED, lambda p, g: _chose_day(p, g, -2)),
+    ],
     "count-lines": [
         (COUNTED_ALL_LINES, lambda p, g: g == p.operands[1]),
         (STRAIGHT_OR_CURVED, lambda p, g: g == p.operands[1] - p.answer),
@@ -329,6 +341,7 @@ RULES: dict[str, list[Rule]] = {
         (CLOCK_NEXT_HOUR, lambda p, g: p.operands[1] in (15, 30) and g == p.answer % 12 + 1),
         (CLOCK_QUARTER_TO_PASSED_HOUR, lambda p, g: p.operands[1] == 45 and g == p.operands[0]),
         (CLOCK_SWAPPED_HANDS, lambda p, g: g == (p.operands[1] // 5 or 12)),
+        (CLOCK_GAVE_MINUTES, lambda p, g: p.operands[1] > 0 and g == p.operands[1]),
     ],
     "duration-hours": [
         (
@@ -336,6 +349,7 @@ RULES: dict[str, list[Rule]] = {
             lambda p, g: p.operands[1] < p.operands[0] and g == p.operands[0] - p.operands[1],
         ),
         (DURATION_COUNTED_NUMBERS, lambda p, g: g == p.answer + 1),
+        (DURATION_GAVE_END, lambda p, g: g == p.operands[1]),
     ],
     "change": [
         (CHANGE_ADDED, lambda p, g: g == sum(p.operands)),

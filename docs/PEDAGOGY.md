@@ -140,10 +140,14 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | KSh 37, paid with KSh 100 | 73 | Ten out when finding change | Count up in two jumps: to KSh 40, then in tens to KSh 100 | Built |
 | Clock at half past 3 | 4 | Reads the number the hour hand is going towards | Move a clock's hands slowly from 3 o'clock to 4 o'clock | Built |
 | Clock at 7 o'clock | 12 | Reads the long (minute) hand as the hour | Name the hands, and read the short hand first | Built |
+| Clock at half past 3 | 30 | Gives the minutes, not the hour | Say "half past" for the long hand, then read the short hand | Built |
 | Clock at quarter to 4 | 3 | Names the hour just passed at quarter to | Quarter to 4 is 15 minutes before 4 o'clock: move the long hand on to 12 | Built |
 | 8 o'clock to 1 o'clock | 7 | Takes away across 12 o'clock | Count on round a clock face: to 12, then on to 1 | Built |
 | 8 o'clock to 11 o'clock | 4 | Counts the hour numbers, not the hours between them | One jump per hour; count the jumps | Built |
+| 8 o'clock to 11 o'clock | 11 | Gives the end time, not how long | Ask "how long?", then count the jumps on a clock | Built |
 | The day after Tuesday | Monday | Mixes up before and after | Say the days in order with day cards in a line; 'after' is a step forward | Built |
+| The day after Tuesday | Tuesday | Gives the day in the question | Say the days in order and stop on the next one | Built |
+| The day after Tuesday | Thursday | Goes one day too far | One step along the day cards, not two | Built |
 | A square | rectangle | Mixes up squares and rectangles | Measure the sides with a strip of paper: a square's 4 sides all match | Built |
 | I have 5 straight sides | hexagon | Mixes up pentagons and hexagons | Count the sides of real things: a hexagon has 6, like a honeycomb cell | Built |
 | Corners of a pentagon | 6 | Counts the first corner again on the way round | Mark the first corner; stop when you reach the mark | Built |
