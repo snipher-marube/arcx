@@ -1,0 +1,73 @@
+# What the app says about common mistakes in the sub-strand "Whole numbers".
+# How to read and edit this file: see docs/PEDAGOGY.md (misconceptions).
+# Each id is detected by a rule in backend/services/answer_checker.py.
+
+reversed-digits:
+  feedback: >-
+    You found the right digits! Check which one is the tens and which is the ones.
+  teacher_note: >-
+    Writes the digits of the answer backwards (23 + 14 = 73). Common when learning to
+    write numbers: point to the tens place and the ones place as they write.
+  class_activity: >-
+    Write 17 and 71 on the board. Children build each with bundles and loose sticks
+    and say which one has more tens.
+
+miscounted:
+  feedback: >-
+    Nearly! Let's count again, touching each one as you say its number.
+  teacher_note: >-
+    Off by one when counting objects: skips one or counts one twice (7 bottle tops
+    counted as 6 or 8). Have them move each object aside as they say its number.
+  class_activity: >-
+    Count a row of objects together, one child touching each object as the class says
+    its number.
+
+wrong-direction:
+  feedback: >-
+    Look again: do we need the number just before, or just after?
+  teacher_note: >-
+    Confuses 'before' and 'after' (the number after 15 answered 14). On a number line,
+    show that 'after' is one step to the right.
+  class_activity: >-
+    Children stand in a line holding number cards. The class names the number just
+    before or just after a child, who steps back or forward.
+
+repeated-number:
+  feedback: >-
+    That's the number we started with. Which number comes next to it?
+  teacher_note: >-
+    Repeats the given number instead of the one before or after (the number after 15
+    answered 15). Count aloud along a number line and stop on the next number.
+  class_activity: >-
+    Count round the class: each child says the number after the one they heard, never
+    the same number.
+
+swapped-tens-ones:
+  feedback: >-
+    Check again: the tens digit is on the left, the ones digit is on the right.
+  teacher_note: >-
+    Swaps the tens and ones digits when naming place value (tens in 47 answered 7).
+    Use a tens-and-ones chart: tens on the left, ones on the right.
+  class_activity: >-
+    Draw a tens-and-ones chart on the board. Children place digit cards for a called
+    number, saying "tens on the left, ones on the right".
+
+gave-whole-number:
+  feedback: >-
+    That's the whole number. Let's find just the tens or just the ones.
+  teacher_note: >-
+    Gives the whole number when asked for one digit's value (tens in 47 answered 47).
+    Build it with bundles of ten sticks and loose sticks, then count only the bundles.
+  class_activity: >-
+    Show a number with bundles and loose sticks. The class answers "how many bundles?"
+    and "how many loose sticks?" with their fingers.
+
+added-tens-and-ones:
+  feedback: >-
+    Each ten is worth 10. Let's count the tens in tens: 10, 20, 30...
+  teacher_note: >-
+    Adds the number of tens and ones (3 tens and 4 ones = 7). Revisit that a ten is
+    worth 10.
+  class_activity: >-
+    Hold up bundles of ten one at a time while the class counts in tens (10, 20, 30),
+    then count on the loose sticks (31, 32, 33, 34).

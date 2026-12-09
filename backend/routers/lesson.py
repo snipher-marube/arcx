@@ -28,7 +28,13 @@ from dependencies import (
     SkillMapDep,
     StoryStoreDep,
 )
-from services.answer_checker import RULES, HintStep, check_answer, wrong_answers
+from services.answer_checker import (
+    HintStep,
+    Misconception,
+    check_answer,
+    possible_mistakes,
+    wrong_answers,
+)
 from services.explanations import can_explain, explanation
 from services.feedback_store import FeedbackStore
 from services.hints import hint_ladder
@@ -213,29 +219,11 @@ def skill_mistakes(skill_id: str, skill_map: SkillMapDep) -> list[MistakeOut]:
     if skill_id not in skill_map:
         raise HTTPException(404, f"Unknown skill: {skill_id}")
     if skill_id not in _MISTAKES:
-        _MISTAKES[skill_id] = _possible_mistakes(skill_map.get(skill_id))
-    return [MistakeOut(id=i, teacher_note=note) for i, note in _MISTAKES[skill_id]]
+        _MISTAKES[skill_id] = possible_mistakes(skill_map.get(skill_id))
+    return [MistakeOut(id=m.id, teacher_note=m.teacher_note) for m in _MISTAKES[skill_id]]
 
 
-_MISTAKES: dict[str, tuple[tuple[str, str], ...]] = {}  # skills don't change while running
-
-
-def _possible_mistakes(skill) -> tuple[tuple[str, str], ...]:
-    """(id, teacher note) of each mistake a skill's own problems can show, in rule order.
-
-    Rules are filed by problem kind, so "add" rules include regrouping, which can't happen
-    in Add within 10: a rule counts only if some wrong answer to a sample problem matches.
-    """
-    if not has_generator(skill.id):
-        return ()
-    # shortcut: 30 sample problems and answers below 10000; widen if a rare mistake is missed.
-    rng = random.Random(0)
-    found: dict[str, str] = {}
-    for p in (generate_problem(skill, rng) for _ in range(30)):
-        for m, matches in RULES.get(p.kind, []):
-            if m.id not in found and any(g != p.answer and matches(p, g) for g in range(10000)):
-                found[m.id] = m.teacher_note
-    return tuple(found.items())
+_MISTAKES: dict[str, tuple[Misconception, ...]] = {}  # skills don't change while running
 
 
 @router.get(

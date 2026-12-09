@@ -36,7 +36,7 @@ A teaching engine written in code drives learning. The small AI model is a helpe
 | --- | --- | --- |
 | Skill map | Ordered skills per CBE sub-strand, with prerequisites, stored as data files teachers can review | Built: `skills/*.yaml`, `services/skill_map.py` ([SKILLS.md](SKILLS.md)) |
 | Problem generator | Creates problems for a skill. The correct answer is computed in code | Built: `services/problems.py` |
-| Answer checker | Marks answers and recognises common misconceptions | Built: `services/answer_checker.py` |
+| Answer checker | Marks answers and recognises common misconceptions | Built: `services/answer_checker.py` (rules); wording in `misconceptions/*.yaml` |
 | Hint ladder | Nudge, then picture, then worked example, then a new try | Built: `services/hints.py` |
 | Learner progress | Mastery per skill and review schedule, stored locally in SQLite | Built: `services/db.py`, `services/learners.py`, `services/mastery.py`, `services/review.py` |
 | Lesson API | Next problem, submit answer, get hint | Built: `routers/lesson.py` ([API.md](API.md#lesson-api)) |
