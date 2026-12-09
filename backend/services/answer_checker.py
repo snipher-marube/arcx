@@ -155,6 +155,7 @@ CHANGE_OFF_BY_TEN = Misconception("change-off-by-ten", "picture")
 COUNTED_COINS = Misconception("counted-coins", "picture")
 
 LEFT_OUT_COIN = Misconception("left-out-coin", "picture")
+COUNTED_COIN_TWICE = Misconception("counted-coin-twice", "picture")
 
 GAVE_WHOLE_NUMBER = Misconception("gave-whole-number", "picture")
 ADDED_TENS_AND_ONES = Misconception("added-tens-and-ones", "picture")
@@ -359,6 +360,7 @@ RULES: dict[str, list[Rule]] = {
     "count-money": [
         (COUNTED_COINS, lambda p, g: g == len(p.operands)),
         (LEFT_OUT_COIN, lambda p, g: g in {p.answer - coin for coin in p.operands}),
+        (COUNTED_COIN_TWICE, lambda p, g: g in {p.answer + coin for coin in p.operands}),
     ],
     "compose-number": [
         (ADDED_TENS_AND_ONES, lambda p, g: g == sum(p.operands)),

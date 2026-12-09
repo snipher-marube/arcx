@@ -136,6 +136,7 @@ A wrong answer tells us *what* the child doesn't understand yet. The answer chec
 | 8 − 3 | 3 | Gives the number taken away, not what is left | Cross out 3, count the ones left | Built |
 | KSh 10 + KSh 5 + KSh 1 | 3 | Counts the coins, not their value | Say each coin's value, then count on from the biggest | Built |
 | KSh 10 + KSh 5 + KSh 1 | 11 | Leaves out a coin | Line the coins up biggest first, push each aside when counted | Built |
+| KSh 10 + KSh 5 + KSh 1 | 21 | Counts a coin twice | Line the coins up biggest first, push each aside when counted | Built |
 | KSh 15, paid with KSh 20 | 35 | Adds the price and the money paid | Play shop: count the change back from the price | Built |
 | KSh 37, paid with KSh 100 | 73 | Ten out when finding change | Count up in two jumps: to KSh 40, then in tens to KSh 100 | Built |
 | Clock at half past 3 | 4 | Reads the number the hour hand is going towards | Move a clock's hands slowly from 3 o'clock to 4 o'clock | Built |
