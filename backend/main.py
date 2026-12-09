@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from dependencies import get_db, get_skill_map
 from frontend import has_build, serve_frontend
+from routers.assessments import router as assessments_router
 from routers.classes import router as classes_router
 from routers.hub import router as hub_router
 from routers.learners import router as learners_router
@@ -69,6 +70,7 @@ app.include_router(learners_router)
 app.include_router(overview_router)
 app.include_router(lesson_router)
 app.include_router(placement_router)
+app.include_router(assessments_router)
 app.include_router(tutor_router)
 app.include_router(updates_router)
 

@@ -320,5 +320,8 @@
       "one": "1 of them keeps making the same mistake: {note}",
       "other": "{count} of them keep making the same mistake: {note}"
     }
+  },
+  "assessment": {
+    "thanks": "Thank you."
   }
 }

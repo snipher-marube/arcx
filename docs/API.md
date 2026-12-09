@@ -266,6 +266,35 @@ Every class, by grade then name: `[{"id": 1, "code": "my-class", "name": "My cla
 
 `teach-the-class` and `worksheet` open those screens for the group's skill. `class-activity` comes from the mistake's entry in `backend/misconceptions/`.
 
+## Term assessments
+
+The same fixed questions before (`pre`) and after (`post`) a term, from `backend/assessment/items.yaml` (EGMA-style: number identification, quantity discrimination, missing number, addition, subtraction). The child is never told whether an answer was right, and the answers never count towards mastery or practice.
+
+### `POST /api/learners/{id}/assessments` (grown-ups)
+
+Body `{"kind": "pre", "term": "2027-T1", "grade": 2}`. `grade` defaults to the learner's class grade (422 when the class has none). Returns `201` with every question, never the answers:
+
+```json
+{ "id": 1, "learner_id": 3, "kind": "pre", "term": "2027-T1", "grade": 2, "bank_version": 1,
+  "started_at": "...", "finished_at": null,
+  "items": [ { "position": 1, "subtask": "number-identification", "values": [34], "choices": [43, 34, 304] },
+             { "position": 11, "subtask": "missing-number", "values": [10, 20, null, 40], "choices": [] } ] }
+```
+
+`choices` are numbers to tap; empty means the child types the answer. `null` in `values` is the gap.
+
+### `POST /api/assessments/{id}/answers`
+
+Body `{"position": 1, "answer": 34}`. Returns `{"message": "Thank you.", "answered": 1, "total": 25, "finished": false}`, the same words whether right or wrong. The last answer finishes the assessment. `409` if the question is already answered or the assessment is finished.
+
+### `POST /api/assessments/{id}/finish`
+
+Stop early (`204`). Unanswered questions count as wrong.
+
+### `GET /api/assessments/{id}` (grown-ups)
+
+The scores: `scores` is a list of `{subtask, correct, answered, total}`, plus overall `correct` and `total`. Compare scores only when `bank_version` matches.
+
 ## Class overview
 
 ### `GET /api/overview`

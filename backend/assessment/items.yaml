@@ -1,0 +1,65 @@
+# The term assessment's fixed items (PR-17): the same questions for every learner in a
+# grade, so a pre and a post score can be compared. EGMA-style subtasks. Answers are
+# worked out in code (services/assessment.py), never written here.
+#
+# Changing any item changes what a score means: bump `version`, so scores from
+# different versions are never compared. Each assessment stores the version it used.
+#
+#   number-identification: {number, choices}. The child hears the number and taps it.
+#   quantity-discrimination: [a, b]. Which is more? The answer is the bigger one.
+#   missing-number: a counting pattern with one gap (null). The answer fills the gap.
+#   addition: [a, b] is a + b.     subtraction: [a, b] is a - b.
+
+version: 1
+
+grades:
+  1: # numbers to 20, adding and taking away within 10
+    number-identification:
+      - {number: 7, choices: [1, 7, 4]}
+      - {number: 12, choices: [21, 12, 2]}
+      - {number: 15, choices: [51, 15, 5]}
+      - {number: 9, choices: [6, 9, 19]}
+      - {number: 18, choices: [8, 81, 18]}
+    quantity-discrimination: [[6, 9], [14, 11], [3, 8], [17, 19], [10, 7]]
+    missing-number:
+      - [2, 3, null, 5]
+      - [7, 8, 9, null]
+      - [null, 11, 12, 13]
+      - [2, 4, null, 8]
+      - [15, 16, null, 18]
+    addition: [[3, 4], [5, 2], [6, 3], [4, 4], [7, 3]]
+    subtraction: [[9, 5], [7, 2], [8, 4], [10, 3], [6, 6]]
+
+  2: # numbers to 100, adding and taking away within 20 and with tens
+    number-identification:
+      - {number: 34, choices: [43, 34, 304]}
+      - {number: 70, choices: [17, 70, 7]}
+      - {number: 58, choices: [85, 58, 508]}
+      - {number: 91, choices: [19, 91, 90]}
+      - {number: 26, choices: [62, 26, 206]}
+    quantity-discrimination: [[45, 54], [67, 61], [38, 83], [90, 89], [72, 27]]
+    missing-number:
+      - [10, 20, null, 40]
+      - [45, 46, null, 48]
+      - [null, 60, 70, 80]
+      - [5, 10, 15, null]
+      - [96, 97, 98, null]
+    addition: [[8, 7], [23, 5], [40, 30], [9, 6], [34, 12]]
+    subtraction: [[15, 8], [29, 6], [70, 40], [13, 9], [48, 23]]
+
+  3: # numbers to 1000, adding and taking away within 100
+    number-identification:
+      - {number: 245, choices: [254, 245, 425]}
+      - {number: 608, choices: [680, 608, 68]}
+      - {number: 990, choices: [909, 990, 99]}
+      - {number: 317, choices: [371, 317, 713]}
+      - {number: 500, choices: [50, 500, 5000]}
+    quantity-discrimination: [[356, 365], [702, 699], [481, 418], [830, 803], [999, 1000]]
+    missing-number:
+      - [100, 200, null, 400]
+      - [250, 260, null, 280]
+      - [null, 500, 600, 700]
+      - [995, 996, 997, null]
+      - [20, 40, null, 80]
+    addition: [[36, 47], [58, 25], [120, 80], [67, 19], [45, 45]]
+    subtraction: [[72, 38], [90, 45], [63, 27], [100, 36], [85, 58]]
