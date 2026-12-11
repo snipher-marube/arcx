@@ -17,6 +17,7 @@ from routers.overview import router as overview_router
 from routers.placement import router as placement_router
 from routers.tutor import router as tutor_router
 from routers.updates import router as updates_router
+from routers.usage import router as usage_router
 from services import background_writer, hub_pin
 from services.feedback_store import FeedbackStore
 from services.story_store import StoryStore
@@ -73,6 +74,7 @@ app.include_router(placement_router)
 app.include_router(assessments_router)
 app.include_router(tutor_router)
 app.include_router(updates_router)
+app.include_router(usage_router)
 
 
 @app.get("/health")

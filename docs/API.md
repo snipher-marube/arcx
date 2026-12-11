@@ -319,6 +319,20 @@ The term report, for printing. Nicknames only.
 - `mastered`: as in the class overview. `mistakes`: up to 5 that learners keep making in their recent answers, by how many learners.
 - `pre` / `post`: the latest finished assessment of each kind, or `null`. `subtasks` compares only learners with both, on the same grade and `bank_version`.
 
+## School usage
+
+### `GET /api/usage?weeks=8` (grown-ups)
+
+For the head teacher: every class's practice per week, this week first (weeks start on Monday, local time; `weeks` is 1 to 26). Computed on the hub; nothing leaves it.
+
+```json
+{ "break_minutes": 5,
+  "classes": [ { "id": 1, "name": "Grade 2 East", "grade": 2, "learners": 30,
+                 "weeks": [ { "week": "2026-03-09", "minutes": 412, "sessions": 61, "learners": 27 } ] } ] }
+```
+
+A **session** is a learner's run of answers with no gap over `break_minutes`; its minutes are the time between its first and last answer (the term report's rule), and it counts in the week it started. `learners` per week is who answered at least once; per class, who is in it now. See `backend/services/usage.py`.
+
 ## Class overview
 
 ### `GET /api/overview`

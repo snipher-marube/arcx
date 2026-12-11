@@ -13,6 +13,7 @@ describe('GrownUpsFrame', () => {
       'This week',
       'Class progress',
       'Term report',
+      'School usage',
       'Teach the class',
       'Station timer',
     ])
@@ -26,7 +27,7 @@ describe('GrownUpsFrame', () => {
 
   it('moves between screens, and back to the learners', async () => {
     const w = frame()
-    await w.findAll('nav button')[3].trigger('click')
+    await w.findAll('nav button')[4].trigger('click')
     expect(w.emitted('go')).toEqual([['teach']])
     await w.find('.exit').trigger('click')
     expect(w.emitted('exit')).toHaveLength(1)

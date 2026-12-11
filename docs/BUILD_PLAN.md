@@ -249,7 +249,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Scope:** optional self-signed certificate generated on first hub start (stdlib or `cryptography`; HUMAN DECISION if a new dependency), served when `ARCX_HTTPS=1`. Document trusting it on Android.
 - **Acceptance:** PWA installs over HTTPS on the hub's address.
 
-### [ ] PR-20 Pilot usage summary (S)
+### [x] PR-20 Pilot usage summary (S)
 
 - **Depends on:** PR-06. **Branch:** `feat/pr-20-usage-summary`
 - **Scope:** head-teacher page: minutes practised and sessions per class per week, computed on the hub. No data leaves the hub.

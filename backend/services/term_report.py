@@ -8,12 +8,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from services.assessment import SUBTASKS, SubtaskScore
-
-# A longer gap between two answers is a break, not practice, and isn't counted.
-BREAK = timedelta(minutes=5)
+from services.usage import sessions
 
 
 @dataclass(frozen=True)
@@ -26,11 +24,7 @@ class SubtaskChange:
 
 def practice_minutes(answer_times: Iterable[str]) -> int:
     """Minutes spent answering: the time between answers, leaving out breaks."""
-    times = sorted(datetime.fromisoformat(t) for t in answer_times)
-    spent = sum(
-        (b - a for a, b in zip(times, times[1:], strict=False) if b - a <= BREAK),
-        timedelta(),
-    )
+    spent = sum((s.length for s in sessions(answer_times)), timedelta())
     return round(spent / timedelta(minutes=1))
 
 
