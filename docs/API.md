@@ -338,6 +338,19 @@ Back to the previous pack of that kind, or to the app's own content. Returns the
 ### `GET /audio/{language}/{file}`
 Not grown-ups only, and not under `/api`: recordings for read-aloud, from the active audio pack, else the app's own. `404` when neither has the file.
 
+## Exports for the county
+
+🔒 All for grown-ups. Off unless `ARCX_EXPORT` is set and the county key is in `backend/exports/county_key.txt`. See [CHILD_SAFETY.md](CHILD_SAFETY.md#data-and-privacy).
+
+### `GET /api/exports`
+`{"off": "off" | "no-county-key" | null, "waiting": 8, "can_upload": true}`. `waiting`: weekly class summaries not yet sent (brought up to date first; 0 while off). `can_upload`: `COUNTY_URL` is set.
+
+### `GET /api/exports/usb` and `POST /api/exports/usb`
+`GET` lists plugged-in USB sticks (mount points under `/media`, `/run/media` or `/mnt`). `POST {"path": "..."}` saves every waiting summary there in one `.arcxexport` file: `{"summaries": 8, "file": "/media/.../arcx-....arcxexport"}`, or `{"summaries": 0, "file": null}` with nothing new. `404` for a path not in the list, `409` while off, `507` if the stick can't be written (nothing is marked sent).
+
+### `POST /api/exports/upload`
+Sends the same file to `COUNTY_URL`: `{"summaries": 8}`. `409` while off or without `COUNTY_URL`, `502` if the county service can't be reached or refuses it (nothing is marked sent).
+
 ## School usage
 
 ### `GET /api/usage?weeks=8` (grown-ups)
@@ -503,6 +516,8 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
 | `DATABASE_PATH` | `backend/data/arcx.db` | Local SQLite file for learners and progress. Never commit it |
 | `FRONTEND_DIST` | `frontend/dist` | The built web app. Served at `/` when it contains `index.html` |
+| `ARCX_EXPORT` | `false` | Lets grown-ups send weekly class summaries to the county (also needs the county key). Leave off until the DPIA, ODPC registration and county agreement are done |
+| `COUNTY_URL` | none | Where **Upload now** sends exports. None: USB only |
 | `ARCX_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
 | `ARCX_HOST` | `127.0.0.1` | Where the app listens. `0.0.0.0` is hub mode: other devices on the network can connect. Needs `ARCX_ADMIN_PIN`, or the app refuses to start |

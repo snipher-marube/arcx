@@ -490,7 +490,24 @@
     "minutes": "Minutes",
     "sessions": "Sessions",
     "learners": "Learners who practised",
-    "ofLearners": "{n} of {total}"
+    "ofLearners": "{n} of {total}",
+    "export": {
+      "title": "Send to the county",
+      "lead": "Weekly class totals only: no names, and nothing that counts fewer than 5 learners. The file is locked so only the county can open it.",
+      "off": "Sending to the county is switched off on this hub. It is switched on only once the county has agreed how the data is protected.",
+      "noKey": "Sending is switched on, but this hub doesn't have the county's key yet.",
+      "waiting": {
+        "one": "1 weekly class total is waiting to be sent.",
+        "other": "{count} weekly class totals are waiting to be sent."
+      },
+      "toUsb": "Save on a USB stick",
+      "upload": "Upload now",
+      "usbNone": "No USB stick found. Plug one in and try again.",
+      "save": "Save here",
+      "saved": "Saved {count} totals to the USB stick.",
+      "uploaded": "Sent {count} totals to the county.",
+      "nothing": "Nothing new to send."
+    }
   },
   "packs": {
     "title": "Content packs",

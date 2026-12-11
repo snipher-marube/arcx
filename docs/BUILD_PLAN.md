@@ -285,11 +285,12 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Scope:** `services/aggregates.py` computes per class per week: active learners, minutes, mastery counts per skill, top misconception ids, pre/post averages. Suppress any class or cell with fewer than 5 learners. Results go into an `outbox` table. No names, nicknames or learner ids in aggregates.
 - **Acceptance:** a test asserts no nickname, `public_id` or `learner_code` appears in any outbox payload.
 
-### [ ] PR-25 Signed export and USB transfer (M)
+### [x] PR-25 Signed export and USB transfer (M)
 
 - **Depends on:** PR-24, PR-21. **Branch:** `feat/pr-25-exports`
 - **Scope:** export the outbox as a signed, encrypted file (hub key pair; county public key bundled). Admin UI: "Export to USB" and "Upload now" (when online, to a configured county URL). Mark exported rows. **HUMAN DECISION:** this is the first PR that sends data off the hub. Requires the DPIA, ODPC registration and county agreement. Update `docs/CHILD_SAFETY.md` in the same PR.
 - **Acceptance:** export is off by default; county import of the same file twice creates no duplicates.
+- **Built off by default** (no county key or URL ships). Switching it on still waits on the DPIA, ODPC registration and county agreement.
 
 ### [ ] PR-26 County store and dashboard (L, split) (L)
 

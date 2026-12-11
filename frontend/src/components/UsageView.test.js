@@ -5,7 +5,7 @@ import UsageView from './UsageView.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { usage: vi.fn() },
+  api: { usage: vi.fn(), exports: vi.fn().mockResolvedValue({ off: 'off', waiting: 0, can_upload: false }) },
 }))
 
 const USAGE = {

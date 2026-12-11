@@ -11,6 +11,7 @@ from frontend import has_build, serve_frontend
 from routers.assessments import router as assessments_router
 from routers.audio import router as audio_router
 from routers.classes import router as classes_router
+from routers.exports import router as exports_router
 from routers.hub import router as hub_router
 from routers.learners import router as learners_router
 from routers.lesson import router as lesson_router
@@ -78,6 +79,7 @@ app.include_router(tutor_router)
 app.include_router(updates_router)
 app.include_router(usage_router)
 app.include_router(packs_router)
+app.include_router(exports_router)
 app.include_router(audio_router)
 
 

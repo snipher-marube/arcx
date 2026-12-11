@@ -1,9 +1,11 @@
 <script setup>
 // School usage, for the head teacher: minutes practised and sessions per class per
-// week, from GET /api/usage. Computed on the hub; nothing leaves it.
+// week, from GET /api/usage. Computed on the hub. Below, sending weekly totals to the
+// county (ExportPanel), off unless the hub is set up for it.
 import { onMounted, ref, watch } from 'vue'
 import { api } from '../lib/api.js'
 import { t } from '../lib/i18n.js'
+import ExportPanel from './ExportPanel.vue'
 
 const WEEKS = [4, 8, 13, 26]
 const weeks = ref(8)
@@ -66,6 +68,8 @@ watch(weeks, load)
       </table>
     </article>
     </template>
+
+    <ExportPanel />
   </section>
 </template>
 

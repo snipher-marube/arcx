@@ -42,6 +42,13 @@ class Settings(BaseSettings):
     # tells teachers and parents. No learner data is sent. False turns it off.
     # See services/updates.py.
     ARCX_UPDATE_CHECK: bool = True
+    # Export class summaries for the county (PR-25), to a USB stick or COUNTY_URL. Off
+    # until the DPIA, ODPC registration and county agreement are in place; it also needs
+    # the county's key in backend/exports/county_key.txt. See docs/CHILD_SAFETY.md.
+    ARCX_EXPORT: bool = False
+    # Where "Upload now" sends exports (POST). None: USB only. Use HTTPS; the file is
+    # encrypted and signed either way.
+    COUNTY_URL: str | None = None
     # Time zone for counting "different days" in the mastery rule.
     TIMEZONE: str = "Africa/Nairobi"
     # Grown-ups PIN (4-8 digits). When set, class progress, deleting learners,
