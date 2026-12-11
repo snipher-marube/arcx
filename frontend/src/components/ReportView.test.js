@@ -5,7 +5,7 @@ import ReportView from './ReportView.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { classes: vi.fn(), termReport: vi.fn(), startClassAssessment: vi.fn() },
+  api: { classes: vi.fn(), updateClass: vi.fn(), termReport: vi.fn(), startClassAssessment: vi.fn() },
 }))
 
 const REPORT = {
@@ -57,6 +57,28 @@ describe('ReportView', () => {
     await flushPromises()
     expect(api.startClassAssessment).toHaveBeenCalledWith(4, 'post', '2027-T1')
     expect(w.find('[role="status"]').text()).toBe('Started for 28 learners. 2 already had it.')
+  })
+
+  it('asks for the grade of a class without one, and saves it before starting', async () => {
+    api.classes.mockResolvedValue([{ id: 1, name: 'My class', grade: null, year: 2027 }])
+    api.termReport.mockResolvedValue({ ...REPORT, grade: null })
+    api.startClassAssessment.mockResolvedValue({ started: 2, skipped: 0 })
+    const w = await mountReport()
+    await w.findAll('select')[1].setValue('2')
+    await button(w, 'Start the pre assessment').trigger('click')
+    await flushPromises()
+    expect(api.updateClass).toHaveBeenCalledWith(1, { name: 'My class', year: 2027, grade: 2 })
+    expect(api.startClassAssessment).toHaveBeenCalledWith(1, 'pre', '2027-T1')
+    expect(w.findAll('select')).toHaveLength(1) // the class has a grade now
+  })
+
+  it('never asks for the grade of a class that has one', async () => {
+    const w = await mountReport()
+    expect(w.findAll('select')).toHaveLength(1)
+    api.startClassAssessment.mockResolvedValue({ started: 2, skipped: 0 })
+    await button(w, 'Start the pre assessment').trigger('click')
+    await flushPromises()
+    expect(api.updateClass).not.toHaveBeenCalled()
   })
 
   it('prints with the browser', async () => {

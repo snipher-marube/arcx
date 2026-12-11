@@ -439,6 +439,7 @@
   "report": {
     "nav": "Term report",
     "term": "Term",
+    "grade": "This class has no grade yet. Its grade, for the assessment questions:",
     "startPre": "Start the pre assessment",
     "startPost": "Start the post assessment",
     "startHelp": "Each learner gets it the next time they choose their name. Learners who already had it this term are skipped.",

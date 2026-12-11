@@ -19,6 +19,7 @@ const term = ref(thisTerm)
 const report = ref(null)
 const error = ref('')
 const started = ref('')
+const grade = ref(1) // for a class with no grade yet: saved on the class when starting
 const busy = ref(false)
 
 const subtaskName = (id) => t(`report.subtasks.${id}`)
@@ -40,6 +41,12 @@ async function start(kind) {
   busy.value = true
   error.value = ''
   try {
+    // The assessment asks the class grade's questions, so a class without one gets it first.
+    if (!report.value.grade) {
+      const { name, year } = (await api.classes()).find((c) => c.id === classId.value)
+      await api.updateClass(classId.value, { name, year, grade: grade.value })
+      report.value = { ...report.value, grade: grade.value }
+    }
     const res = await api.startClassAssessment(classId.value, kind, term.value)
     started.value = t('report.started', { started: res.started, skipped: res.skipped })
   } catch (e) {
@@ -64,11 +71,17 @@ watch(term, () => ((started.value = ''), load()))
           <option v-for="tm in TERMS" :key="tm" :value="tm">{{ tm }}</option>
         </select>
       </label>
+      <label v-if="report && !report.grade">
+        {{ t('report.grade') }}
+        <select v-model.number="grade">
+          <option v-for="g in [1, 2, 3]" :key="g" :value="g">{{ t('app.grade', { grade: g }) }}</option>
+        </select>
+      </label>
       <div class="actions">
-        <button type="button" :disabled="busy || !classId" @click="start('pre')">
+        <button type="button" :disabled="busy || !report" @click="start('pre')">
           {{ t('report.startPre') }}
         </button>
-        <button type="button" :disabled="busy || !classId" @click="start('post')">
+        <button type="button" :disabled="busy || !report" @click="start('post')">
           {{ t('report.startPost') }}
         </button>
         <button type="button" class="primary" :disabled="!report" @click="print">
