@@ -273,7 +273,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** importing a newer content pack changes problems and stories without restarting; rollback restores the previous one.
 - **Split:** **22a** import, activation, rollback, API, skills from the pack. **22b** admin UI. **22c** stories, feedback lines, misconception wording and audio from the pack.
 
-### [ ] PR-23 Content studio CLI and model-optional hubs (M)
+### [x] PR-23 Content studio CLI and model-optional hubs (M)
 
 - **Depends on:** PR-21. **Branch:** `feat/pr-23-content-studio`
 - **Scope:** reuse `services/word_problems.py` and `services/feedback_lines.py` in `python -m tools.studio` to generate, check and export stories and feedback lines into a content pack on a machine with Ollama. On hubs, `STORY_TARGET_PER_SKILL=0` and `FEEDBACK_TARGET_PER_SITUATION=0` become the hub defaults and the app starts cleanly without Ollama.

@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -59,6 +59,16 @@ class Settings(BaseSettings):
     # can install the app from the hub. Phones trust the hub once: see docs/SETUP.md.
     # Only the desktop app and hub (launcher.py); `make start` stays on HTTP.
     ARCX_HTTPS: bool = False
+
+    @model_validator(mode="after")
+    def _hubs_write_nothing(self) -> "Settings":
+        # Hubs get stories and feedback lines from content packs (tools/studio.py), so
+        # they start cleanly without Ollama. Setting a target still turns writing on.
+        if self.ARCX_HOST == "0.0.0.0":
+            for name in ("STORY_TARGET_PER_SKILL", "FEEDBACK_TARGET_PER_SITUATION"):
+                if name not in self.model_fields_set:
+                    setattr(self, name, 0)
+        return self
 
     @field_validator("TIMEZONE")
     @classmethod

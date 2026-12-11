@@ -173,7 +173,7 @@ def _import(pack: Path, keys: list[str] | None) -> tuple[str, Installed]:
     if not target.exists():
         _unpack(pack, manifest, target)
     if manifest.kind == "content":
-        _check_content(target)
+        check_content(target)
     else:
         _check_audio(target)
     installed = Installed(
@@ -231,7 +231,7 @@ def _unpack(pack: Path, manifest: Manifest, target: Path) -> None:
         raise
 
 
-def _check_content(folder: Path) -> None:
+def check_content(folder: Path) -> None:
     """Everything in a content pack must load before it is used. Its skills must keep
     every bundled skill, so learners' progress always has its skill."""
     from services.answer_checker import MISCONCEPTIONS  # imports this module

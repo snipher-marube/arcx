@@ -109,7 +109,7 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 | `services/classes.py` | Classes in the hub's one school (`schools`, `classes` tables). Learners belong to a class (`learners.class_id`); a class with learners, or the last class, can't be deleted |
 | `services/hub_pin.py` | The grown-ups PIN: signed short-lived tokens (HMAC, standard library) and a per-device lockout after wrong PINs |
 | `services/packs.py` | Packs on the hub (`/api/packs`): import from an upload or USB stick, unpack to a versioned folder, switch atomically, roll back; skills come from the active content pack (`get_skill_map`) |
-| `services/pack_format.py` | The `.arcxpack` format ([PACKS.md](PACKS.md)): build, sign and verify packs (Ed25519 via PyNaCl, SHA-256 per file); `python -m tools.pack` is its command line |
+| `services/pack_format.py` | The `.arcxpack` format ([PACKS.md](PACKS.md)): build, sign and verify packs (Ed25519 via PyNaCl, SHA-256 per file); `python -m tools.pack` is its command line. `python -m tools.studio` writes a content pack's stories and feedback lines with Ollama |
 | `services/hub_cert.py` | HTTPS on the hub (`ARCX_HTTPS=1`): a CA made once and a hub certificate for its current addresses, both with the `openssl` program |
 | `skills/` | Skill map data files, one per CBE sub-strand ([SKILLS.md](SKILLS.md)) |
 | `tests/` | Pytest suite. The model is always faked |
