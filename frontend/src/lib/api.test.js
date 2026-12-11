@@ -70,3 +70,16 @@ describe('lesson answers without the hub', () => {
     expect(localStorage.getItem('arcx-outbox')).toBeNull()
   })
 })
+
+describe('pack upload', () => {
+  it('sends the file as a form, letting the browser set the Content-Type', async () => {
+    const fetch = respond(201, { kind: 'content', pack: {} })
+    const file = new File(['zip'], 'kenya.arcxpack')
+    await api.uploadPack(file)
+    const [url, options] = fetch.mock.calls[0]
+    expect(url).toBe('/api/packs')
+    expect(options.headers['Content-Type']).toBeUndefined()
+    expect(options.body).toBeInstanceOf(FormData)
+    expect(options.body.get('file').name).toBe('kenya.arcxpack')
+  })
+})

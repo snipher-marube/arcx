@@ -45,7 +45,7 @@ So changing any file, adding or removing one, or changing the manifest makes the
 
 ## On the hub
 
-Grown-ups import a pack by uploading it or from a USB stick (`/api/packs`, [API.md](API.md#packs)). The hub (`services/packs.py`):
+Grown-ups use **Content packs** in the teachers' and parents' section: it shows the lessons and recordings in use, imports a pack from a file or a plugged-in USB stick, and goes back to the one before. A refused pack shows why. Behind it (`/api/packs`, [API.md](API.md#packs)), the hub (`services/packs.py`):
 
 1. **Verifies** it (above), and refuses it if it needs a newer app (`min_app_version`) or is an `app` pack (those come with hub updates, PR-29).
 2. **Unpacks** it to its own folder, `packs/<id>/<version>/` next to the database, checking every file again, through a temporary folder renamed into place.

@@ -25,14 +25,15 @@ export const grownUps = {
 }
 
 async function request(method, path, body) {
-  const headers = body === undefined ? {} : { 'Content-Type': 'application/json' }
+  const form = body instanceof FormData // a file upload: the browser sets its own Content-Type
+  const headers = body === undefined || form ? {} : { 'Content-Type': 'application/json' }
   if (grownUps.token) headers.Authorization = `Bearer ${grownUps.token}`
   let res
   try {
     res = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || form ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, t('app.cantReach'))
@@ -78,6 +79,15 @@ export const api = {
     request('GET', `/classes/${classId}/report?term=${encodeURIComponent(term)}`),
   startClassAssessment: (classId, kind, term) =>
     request('POST', `/classes/${classId}/assessments`, { kind, term }),
+  packs: () => request('GET', '/packs'),
+  uploadPack: (file) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request('POST', '/packs', form)
+  },
+  usbPacks: () => request('GET', '/packs/usb'),
+  importUsbPack: (path) => request('POST', '/packs/usb', { path }),
+  rollbackPack: (kind) => request('POST', `/packs/${kind}/rollback`),
   usage: (weeks = 8) => request('GET', `/usage?weeks=${weeks}`),
   openAssessment: (learnerId) => request('GET', `/learners/${learnerId}/assessment`),
   answerAssessment: (assessmentId, position, answer) =>
