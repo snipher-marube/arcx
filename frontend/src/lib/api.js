@@ -89,6 +89,10 @@ export const api = {
   importUsbPack: (path) => request('POST', '/packs/usb', { path }),
   rollbackPack: (kind) => request('POST', `/packs/${kind}/rollback`),
   usage: (weeks = 8) => request('GET', `/usage?weeks=${weeks}`),
+  exports: () => request('GET', '/exports'),
+  exportUsbFolders: () => request('GET', '/exports/usb'),
+  exportToUsb: (path) => request('POST', '/exports/usb', { path }),
+  uploadExport: () => request('POST', '/exports/upload'),
   openAssessment: (learnerId) => request('GET', `/learners/${learnerId}/assessment`),
   answerAssessment: (assessmentId, position, answer) =>
     request('POST', `/assessments/${assessmentId}/answers`, { position, answer }),

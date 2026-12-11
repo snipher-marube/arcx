@@ -105,6 +105,7 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 | `services/placement_store.py` | Saves placement checks and their results |
 | `services/usage.py` | Practice sessions and minutes from answer times, per class per week (`/api/usage`), for the head teacher; also the term report's minutes |
 | `services/aggregates.py` | Class summaries per finished week for the county, in the `outbox` table: no learner names or ids, nothing counting fewer than 5 learners. `python -m services.aggregates` writes and prints them |
+| `services/exports.py` | Exports the outbox for the county as one file, encrypted to the county's key and signed by the hub's (`/api/exports`, School usage screen): to a USB stick or `COUNTY_URL`. Off unless `ARCX_EXPORT` and the county key are set. `python -m tools.export` is the county's side (`keygen`, `read`) |
 | `services/term_report.py` | The term report's numbers (`/api/classes/{id}/report`): minutes practised from answer times, and the pre/post change per subtask |
 | `services/weekly_plan.py` | This week's plan for a class (`/api/classes/{id}/plan`): up to 3 groups from the class overview, each with its main mistake, a sentence and activities, all from code and the catalogues |
 | `services/classes.py` | Classes in the hub's one school (`schools`, `classes` tables). Learners belong to a class (`learners.class_id`); a class with learners, or the last class, can't be deleted |

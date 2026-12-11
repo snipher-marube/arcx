@@ -1,0 +1,3 @@
+# The county's public key (base64 Curve25519) that hub exports are encrypted to.
+# Only the county's own computer can read an export. Empty: hubs can't export.
+# The county makes the key pair with `python -m tools.export keygen` (docs/CHILD_SAFETY.md).

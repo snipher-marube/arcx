@@ -29,6 +29,8 @@ a = Analysis(  # noqa: F821
         (str(BACKEND / "assessment"), "assessment"),
         # Public keys trusted to sign .arcxpack packs (services/pack_format.py).
         (str(BACKEND / "packs"), "packs"),
+        # The county's public key that exports are encrypted to (services/exports.py).
+        (str(BACKEND / "exports"), "exports"),
         (str(BACKEND / "prompts"), "prompts"),
         (str(BACKEND / "locales"), "locales"),
         # The evaluation set, for `arcx --benchmark` (eval/benchmark.py).
@@ -43,6 +45,8 @@ a = Analysis(  # noqa: F821
         "main",
         "eval.benchmark",
         *collect_submodules("uvicorn"),
+        # PyNaCl's compiled module loads cffi's backend by name (packs and exports).
+        "_cffi_backend",
     ],
     excludes=["pytest", "ruff", "tkinter"],
 )
