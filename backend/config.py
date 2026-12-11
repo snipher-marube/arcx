@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     # The port the desktop app listens on (`make start` uses 8000). If it's taken by
     # another program, the desktop app picks a free one.
     ARCX_PORT: int = Field(default=8765, ge=1, le=65535)
+    # Serve HTTPS with a certificate this computer makes (needs `openssl`), so phones
+    # can install the app from the hub. Phones trust the hub once: see docs/SETUP.md.
+    # Only the desktop app and hub (launcher.py); `make start` stays on HTTP.
+    ARCX_HTTPS: bool = False
 
     @field_validator("TIMEZONE")
     @classmethod

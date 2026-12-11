@@ -1,7 +1,8 @@
-"""The hub: does it need a grown-ups PIN (and swap the PIN for a token), and is the
-AI helper ready."""
+"""The hub: does it need a grown-ups PIN (and swap the PIN for a token), is the AI
+helper ready, and the certificate phones trust when the hub serves HTTPS."""
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from config import settings
@@ -67,3 +68,17 @@ def unlock(body: UnlockIn, request: Request) -> UnlockOut:
     if not ok:
         raise HTTPException(401, "That PIN is not right.")
     return UnlockOut(token=hub_pin.issue_token(), expires_in=hub_pin.TOKEN_SECONDS)
+
+
+@router.get(
+    "/ca.crt",
+    response_class=FileResponse,
+    responses={404: {"description": "The hub isn't serving HTTPS"}},
+)
+def ca_certificate() -> FileResponse:
+    """The hub's CA certificate, for a phone or tablet to install once (ARCX_HTTPS=1).
+    Public by design: it holds no secret, only what lets a device check the hub."""
+    ca = settings.DATABASE_PATH.parent / "https" / "ca.crt"
+    if not settings.ARCX_HTTPS or not ca.exists():
+        raise HTTPException(404, "This hub isn't serving HTTPS.")
+    return FileResponse(ca, media_type="application/x-x509-ca-cert", filename="arcx-hub-ca.crt")

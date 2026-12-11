@@ -80,7 +80,21 @@ ARCX_HOST=0.0.0.0 make start              # PIN in backend/.env, or add ARCX_ADM
 
 The desktop app (`launcher.py`) reads the same settings from the environment or `backend/.env`; its port is `ARCX_PORT` (default `8765`). At start it prints the address other devices should open, such as `http://192.168.1.20:8765/`. Without a PIN, hub mode refuses to start and says why: otherwise any child on the Wi-Fi could open class progress or delete learners. Use it on a network you trust, such as a school's own Wi-Fi with no internet guests. If devices can't connect, check that the computer's firewall allows the port.
 
-**When the hub drops out:** if a tablet loses the hub mid-lesson (Wi-Fi drops, the hub restarts), the child can still answer the problem on screen. The tablet says "Saved! We'll check it when the tutor is back." and sends the answer when the hub returns, counted once. Over `http://` the page must stay open meanwhile. On `localhost`, or over HTTPS (PR-19), the app is also kept on the device, so it opens without the hub and can be installed to a phone's home screen: browsers only allow this on secure pages.
+**When the hub drops out:** if a tablet loses the hub mid-lesson (Wi-Fi drops, the hub restarts), the child can still answer the problem on screen. The tablet says "Saved! We'll check it when the tutor is back." and sends the answer when the hub returns, counted once. Over `http://` the page must stay open meanwhile. On `localhost`, or over HTTPS (below), the app is also kept on the device, so it opens without the hub and can be installed to a phone's home screen: browsers only allow this on secure pages.
+
+**HTTPS on the hub:** set `ARCX_HTTPS=1` (with hub mode) and start the desktop app (`launcher.py`; `make start` stays on HTTP). On first start the hub makes its own certificates with `openssl` (on Raspberry Pi OS, Debian and Ubuntu already; otherwise the hub says so and stays on HTTP). They are kept next to the database, in `https/`:
+
+- `ca.crt`, the hub's own certificate authority, made once. Each device trusts it once.
+- `hub.crt`, the hub's certificate for its current addresses. It is made again by itself when the hub's address changes (another Wi-Fi) or it is close to expiring; devices keep trusting it.
+
+The hub then prints `https://` addresses. **Trusting the hub on Android** (once per phone or tablet):
+
+1. In Chrome, open the hub's address, for example `https://192.168.1.20:8765/`. Chrome warns that the connection isn't private: tap **Advanced**, then **Proceed**.
+2. Open `https://192.168.1.20:8765/api/hub/ca.crt`. The file `arcx-hub-ca.crt` downloads.
+3. In **Settings**, search for **CA certificate** (usually *Security → More security settings → Encryption and credentials → Install a certificate → CA certificate*). Tap **Install anyway** and choose `arcx-hub-ca.crt`. Android asks for the phone's screen lock if it has none: one is needed for user certificates.
+4. Close Chrome fully and open the hub's address again: no warning, and the menu offers **Install app**.
+
+On the hub computer itself, its own browser warns the same way unless `ca.crt` is trusted there too. To start again from scratch (for example a new CA), stop the hub and delete the `https/` folder; every device then trusts the new `ca.crt` once. `ca.key` is the CA's private key: anyone with it could pretend to be the hub, so it stays on the hub (readable only by its user) and is never shared.
 
 **Several classes on one hub:** every install starts with one class. There is no screen for adding classes yet; on the hub, with its PIN:
 

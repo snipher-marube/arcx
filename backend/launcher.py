@@ -37,6 +37,7 @@ import json
 import os
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import threading
@@ -46,12 +47,19 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-from services import hub_pin
+from services import hub_cert, hub_pin
 from services.downloads import download
 
 APP_ID = "arcx"
 # Where this computer finds the tutor. In hub mode it also listens on the network.
 HOST = "127.0.0.1"
+# Set when serving HTTPS: trusts this hub's own CA, to check on our own server.
+_https: ssl.SSLContext | None = None
+
+
+def tutor_url(port: int, host: str = HOST) -> str:
+    return f"{'https' if _https else 'http'}://{host}:{port}/"
+
 
 OLLAMA_WINDOWS_SETUP = "https://ollama.com/download/OllamaSetup.exe"
 OLLAMA_LINUX_COMMAND = "curl -fsSL https://ollama.com/install.sh | sh"
@@ -94,7 +102,8 @@ def frontend_dist() -> Path:
 def is_tutor_running(port: int, timeout: float = 1.0) -> bool:
     """True when this app (not some other program) answers on the port."""
     try:
-        with urllib.request.urlopen(f"http://{HOST}:{port}/health", timeout=timeout) as res:
+        url = f"{tutor_url(port)}health"
+        with urllib.request.urlopen(url, timeout=timeout, context=_https) as res:
             return json.load(res).get("app") == APP_ID
     except (OSError, ValueError):
         return False
@@ -367,7 +376,7 @@ def open_when_ready(port: int, wait: float = 60.0) -> None:
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if is_tutor_running(port):
-            open_tutor(f"http://{HOST}:{port}/")
+            open_tutor(tutor_url(port))
             return
         time.sleep(0.3)
 
@@ -407,6 +416,18 @@ def main() -> None:
     host, port = settings.ARCX_HOST, settings.ARCX_PORT
     if refusal := hub_pin.lan_refusal(host, settings.ARCX_ADMIN_PIN):
         sys.exit(refusal)
+    https = {}
+    if settings.ARCX_HTTPS:
+        try:
+            cert, key, ca = hub_cert.ensure(
+                settings.DATABASE_PATH.parent / "https", lan_addresses()
+            )
+        except hub_cert.CertError as e:
+            print(f"{e} Using http for now.", flush=True)
+        else:
+            global _https
+            _https = ssl.create_default_context(cafile=ca)
+            https = {"ssl_certfile": str(cert), "ssl_keyfile": str(key)}
 
     after_update = "--after-update" in sys.argv[1:]
     ports = list(dict.fromkeys(p for p in (saved_port(), port) if p))
@@ -414,7 +435,7 @@ def main() -> None:
         wait_until_closed(ports)
     for running in ports:
         if is_tutor_running(running):
-            open_tutor(f"http://{HOST}:{running}/")
+            open_tutor(tutor_url(running))
             return
     if not port_is_free(port, host):
         port = free_port(host)
@@ -425,13 +446,19 @@ def main() -> None:
 
     from main import app
 
-    print(f"ARCx is running at http://{HOST}:{port}/", flush=True)
+    print(f"ARCx is running at {tutor_url(port)}", flush=True)
     if host != HOST:
         addresses = lan_addresses()
         for address in addresses:
-            print(f"Other devices on this network can open http://{address}:{port}/", flush=True)
+            print(f"Other devices on this network can open {tutor_url(port, address)}", flush=True)
         if not addresses:
             print("Other devices: use this computer's network address, port", port, flush=True)
+        if _https:
+            print(
+                "Each phone or tablet trusts this hub once: open the address above, then "
+                "api/hub/ca.crt, and install it as a CA certificate (see docs/SETUP.md).",
+                flush=True,
+            )
     print("Keep this window open while learners use the tutor. Close it to stop.", flush=True)
     if not after_update:  # after an update, the open tab reloads itself
         threading.Thread(target=open_when_ready, args=(port,), daemon=True).start()
@@ -448,7 +475,7 @@ def main() -> None:
             kwargs={"say": lambda line: print(line, flush=True)},
             daemon=True,
         ).start()
-    uvicorn.run(app, host=host, port=port, log_level="warning")
+    uvicorn.run(app, host=host, port=port, log_level="warning", **https)
 
 
 if __name__ == "__main__":

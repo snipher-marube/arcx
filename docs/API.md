@@ -388,6 +388,9 @@ Whether the AI helper is ready, for the "This computer" part of the teachers' an
 ### `POST /api/hub/unlock`
 Body `{"pin": "2580"}`. Returns `{"token": "...", "expires_in": 28800}`; the token works for 8 hours, or until the tutor restarts. `401` for a wrong PIN, `404` when no PIN is set, and `429` (with `Retry-After`) after 5 wrong PINs in a row from one device.
 
+### `GET /api/hub/ca.crt`
+The hub's CA certificate (`application/x-x509-ca-cert`, saved as `arcx-hub-ca.crt`), for a phone or tablet to install once when the hub serves HTTPS (`ARCX_HTTPS=1`). Open to everyone: it holds no secret. `404` when the hub isn't serving HTTPS. See `backend/services/hub_cert.py`.
+
 ## `POST /api/tutor/ask`
 Ask the tutor a free maths question. This is the "Ask a question" screen (❓ in a lesson). **Show the child `reply`**: it never contains maths that wasn't checked in code.
 
