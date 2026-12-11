@@ -46,6 +46,7 @@ nav:
       - Setup: SETUP.md
       - Architecture: ARCHITECTURE.md
       - API: API.md
+      - Packs: PACKS.md
       - Releasing: RELEASING.md
   - Roadmap: ROADMAP.md
   - Build plan: BUILD_PLAN.md

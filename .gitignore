@@ -32,3 +32,6 @@ eval-results.jsonl
 
 # MkDocs build output (make docs / mkdocs build)
 site/
+
+# Pack signing keys stay offline (docs/PACKS.md)
+*.key
