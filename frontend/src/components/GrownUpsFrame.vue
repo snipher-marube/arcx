@@ -1,6 +1,6 @@
 <script setup>
 // The frame around the grown-ups' screens: a sidebar to move between this week's
-// plan, class progress, teach the class and the station timer, and a way back to the learners.
+// plan, class progress, the term report, teach the class and the station timer, and a way back to the learners.
 // The screen itself goes in the slot.
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.vue'
@@ -12,6 +12,7 @@ const emit = defineEmits(['go', 'exit'])
 const NAV = [
   { screen: 'plan', icon: 'calendar', label: t('plan.title') },
   { screen: 'class', icon: 'users', label: t('classView.title') },
+  { screen: 'report', icon: 'clipboard-list', label: t('report.nav') },
   { screen: 'teach', icon: 'presentation', label: t('picker.teach') },
   { screen: 'timer', icon: 'timer', label: t('picker.timer') },
 ]

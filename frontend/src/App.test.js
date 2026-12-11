@@ -2,17 +2,28 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
 import GrownUpsFrame from './components/GrownUpsFrame.vue'
+import { api } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
 
 vi.mock('./lib/placement.js', () => ({ needsPlacement: vi.fn() }))
+vi.mock('./lib/api.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  api: { openAssessment: vi.fn() },
+}))
 
 const AMANI = { id: 1, public_id: '4f6c1c2e-0000-4000-8000-000000000001', nickname: 'Amani', avatar: 'zebra' }
 // The screens are tested on their own; here we only check which one shows.
 const stubs = {
   LearnerPicker: {
     template: '<div class="picker" />',
-    emits: ['chosen', 'check-level', 'class-progress', 'teach', 'timer'],
+    emits: ['chosen', 'check-level', 'class-progress', 'report', 'teach', 'timer'],
   },
+  AssessmentView: {
+    template: '<div class="assessment" />',
+    props: ['learner', 'assessment'],
+    emits: ['done', 'change-learner'],
+  },
+  ReportView: { template: '<div class="report" />', props: ['schoolClass'] },
   PlacementView: { template: '<div class="placement" />', emits: ['done', 'change-learner'] },
   LessonView: { template: '<div class="lesson" />', emits: ['change-learner'] },
   ClassView: { template: '<div class="class" />', props: ['schoolClass'], emits: ['teach'] },
@@ -21,9 +32,12 @@ const stubs = {
 }
 const app = () => mount(App, { global: { stubs } })
 const screen = (w) =>
-  ['picker', 'placement', 'lesson', 'class', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
+  ['picker', 'assessment', 'placement', 'lesson', 'class', 'report', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => {
+  vi.resetAllMocks()
+  api.openAssessment.mockResolvedValue(null)
+})
 
 describe('App screens', () => {
   it('sends a new learner to the placement check, then the lesson', async () => {
@@ -47,6 +61,28 @@ describe('App screens', () => {
     w.findComponent(stubs.LessonView).vm.$emit('change-learner')
     await flushPromises()
     expect(screen(w)).toBe('picker')
+  })
+
+  it('gives a learner the assessment their teacher started, then carries on as usual', async () => {
+    const assessment = { id: 7, items: [] }
+    api.openAssessment.mockResolvedValueOnce(assessment).mockResolvedValueOnce(null)
+    needsPlacement.mockResolvedValue(false)
+    const w = app()
+    w.findComponent(stubs.LearnerPicker).vm.$emit('chosen', AMANI)
+    await flushPromises()
+    expect(api.openAssessment).toHaveBeenCalledWith(AMANI.public_id)
+    expect(screen(w)).toBe('assessment')
+    expect(w.findComponent(stubs.AssessmentView).props('assessment')).toEqual(assessment)
+    w.findComponent(stubs.AssessmentView).vm.$emit('done')
+    await flushPromises()
+    expect(screen(w)).toBe('lesson')
+  })
+
+  it('opens the term report for the class chosen on the learner screen', async () => {
+    const w = app()
+    w.findComponent(stubs.LearnerPicker).vm.$emit('report', { id: 2, name: 'Grade 2' })
+    await flushPromises()
+    expect(w.findComponent(stubs.ReportView).props('schoolClass')).toEqual({ id: 2, name: 'Grade 2' })
   })
 
   it('lets a teacher re-run the check from the learner screen', async () => {
