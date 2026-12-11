@@ -7,7 +7,9 @@ cut leaves either the old pack or the new one active, never half of each. The pa
 replaced is kept, so a teacher can roll back. Older versions are deleted.
 
 One pack of each kind is active at a time. Content from the active content pack is
-used in place of the bundled files (see `content_dir`), without restarting.
+used in place of the bundled files (see `content_dir`), without restarting: skills,
+misconception wording, and stories and feedback lines (copied into the database by
+their stores, see `tag`). Recordings come from the active audio pack (routers/audio.py).
 """
 
 from __future__ import annotations
@@ -25,8 +27,12 @@ from functools import lru_cache
 from pathlib import Path
 
 from config import settings
+from services.feedback_lines import SITUATIONS, check_line
+from services.misconceptions import MisconceptionError, load_wording
 from services.pack_format import PAYLOAD, Manifest, PackError, verify
+from services.problems import Problem
 from services.skill_map import SKILLS_DIR, SkillMap, SkillMapError, load_skill_map
+from services.word_problems import STORY_KINDS, check_story
 from version import VERSION
 
 IMPORTABLE = ("content", "audio")  # app packs come with hub updates (PR-29)
@@ -65,14 +71,32 @@ def state() -> dict[str, dict[str, Installed | None]]:
     }
 
 
-def content_dir(name: str) -> Path | None:
-    """A folder (such as `skills`) in the active content pack, or None to use the
+def content_dir(name: str, kind: str = "content") -> Path | None:
+    """A folder (such as `skills`) in the active pack of this kind, or None to use the
     bundled one."""
-    active = state()["content"]["active"]
+    active = state()[kind]["active"]
     if active is None:
         return None
     folder = packs_dir() / active.id / active.version / name
     return folder if folder.is_dir() else None
+
+
+def tag(kind: str = "content") -> str | None:
+    """Marks database rows copied from the active pack (in their `model` column)."""
+    active = state()[kind]["active"]
+    return f"pack:{active.id}@{active.version}" if active else None
+
+
+def stories() -> tuple[Problem, ...]:
+    """Word problems from the active content pack: `stories/*.json`."""
+    folder = content_dir("stories")
+    return _load_stories(folder) if folder else ()
+
+
+def feedback_lines() -> dict[str, list[str]]:
+    """Feedback lines from the active content pack: `feedback/lines.json`."""
+    folder = content_dir("feedback")
+    return _load_feedback(folder) if folder else {}
 
 
 def skill_map() -> SkillMap:
@@ -83,6 +107,52 @@ def skill_map() -> SkillMap:
 @lru_cache(maxsize=4)
 def _load_skill_map(folder: Path) -> SkillMap:
     return load_skill_map(folder)  # cached per folder: a new pack has a new folder
+
+
+@lru_cache(maxsize=4)
+def _load_stories(folder: Path) -> tuple[Problem, ...]:
+    """Each file is a list of {skill_id, kind, operands: [a, b], story}. The answer is
+    computed here, never taken from the pack."""
+    found = []
+    for path in sorted(folder.glob("*.json")):
+        for i, raw in enumerate(_json(path)):
+            where = f"stories/{path.name}, story {i + 1}"
+            try:
+                skill_id, kind, (a, b), story = (
+                    raw["skill_id"], raw["kind"], raw["operands"], raw["story"]
+                )  # fmt: skip
+            except (KeyError, TypeError, ValueError):
+                raise PackError(f"{where}: needs skill_id, kind, two operands and story") from None
+            if kind not in STORY_KINDS or not all(type(n) is int for n in (a, b)):
+                raise PackError(f"{where}: kind must be add or subtract, with whole numbers")
+            answer = a + b if kind == "add" else a - b
+            problem = Problem(str(skill_id), kind, str(story), (a, b), answer)
+            if answer < 0 or (reasons := check_story(problem.question, problem)):
+                raise PackError(f"{where}: {'; '.join(reasons) or 'the answer is below 0'}")
+            found.append(problem)
+    return tuple(found)
+
+
+@lru_cache(maxsize=4)
+def _load_feedback(folder: Path) -> dict[str, list[str]]:
+    """`feedback/lines.json`: {situation: [line, ...]}, each line checked like the AI's."""
+    path = folder / "lines.json"
+    raw = _json(path) if path.exists() else {}
+    if not isinstance(raw, dict) or not set(raw) <= set(SITUATIONS):
+        raise PackError(f"feedback/lines.json: situations must be from {', '.join(SITUATIONS)}")
+    for situation, lines in raw.items():
+        for line in lines if isinstance(lines, list) else [None]:
+            if not isinstance(line, str) or (reasons := check_line(line, situation)):
+                why = "; ".join(reasons) if isinstance(line, str) else "not a list of lines"
+                raise PackError(f"feedback/lines.json, {situation}: {line!r}: {why}")
+    return raw
+
+
+def _json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise PackError(f"{path.parent.name}/{path.name} isn't valid JSON: {e}") from None
 
 
 def import_pack(pack: Path, keys: list[str] | None = None) -> tuple[str, Installed]:
@@ -104,6 +174,8 @@ def _import(pack: Path, keys: list[str] | None) -> tuple[str, Installed]:
         _unpack(pack, manifest, target)
     if manifest.kind == "content":
         _check_content(target)
+    else:
+        _check_audio(target)
     installed = Installed(
         manifest.id, manifest.version, list(manifest.languages), datetime.now(UTC).isoformat()
     )
@@ -160,18 +232,43 @@ def _unpack(pack: Path, manifest: Manifest, target: Path) -> None:
 
 
 def _check_content(folder: Path) -> None:
-    """A content pack's skills must load, and keep every bundled skill, so learners'
-    progress always has its skill."""
+    """Everything in a content pack must load before it is used. Its skills must keep
+    every bundled skill, so learners' progress always has its skill."""
+    from services.answer_checker import MISCONCEPTIONS  # imports this module
+
+    bundled = {s.id for s in load_skill_map(SKILLS_DIR)}
     skills = folder / "skills"
-    if not skills.is_dir():
-        return
-    try:
-        new = {s.id for s in load_skill_map(skills)}
-    except SkillMapError as e:
-        raise PackError(f"The pack's skills have problems: {e}") from None
-    missing = {s.id for s in load_skill_map(SKILLS_DIR)} - new
-    if missing:
-        raise PackError(f"The pack's skills leave out {', '.join(sorted(missing))}.")
+    if skills.is_dir():
+        try:
+            new = {s.id for s in load_skill_map(skills)}
+        except SkillMapError as e:
+            raise PackError(f"The pack's skills have problems: {e}") from None
+        if missing := bundled - new:
+            raise PackError(f"The pack's skills leave out {', '.join(sorted(missing))}.")
+        bundled = new
+    if (folder / "misconceptions").is_dir():
+        try:
+            load_wording(MISCONCEPTIONS, folder / "misconceptions")
+        except MisconceptionError as e:
+            raise PackError(f"The pack's mistake wording has problems: {e}") from None
+    if (folder / "stories").is_dir():
+        unknown = {p.skill_id for p in _load_stories(folder / "stories")} - bundled
+        if unknown:
+            raise PackError(
+                f"The pack has stories for unknown skills: {', '.join(sorted(unknown))}."
+            )
+    if (folder / "feedback").is_dir():
+        _load_feedback(folder / "feedback")
+
+
+def _check_audio(folder: Path) -> None:
+    """An audio pack is `<language>/manifest.json` and recordings, like
+    frontend/public/audio (frontend/src/lib/audio.js). Each manifest must parse."""
+    for path in folder.glob("*/manifest.json"):
+        raw = _json(path)
+        clips = raw.get("clips") if isinstance(raw, dict) else None
+        if not isinstance(clips, dict) or not all(isinstance(f, str) for f in clips.values()):
+            raise PackError(f"{path.parent.name}/manifest.json needs clips: {{words: file}}")
 
 
 def _switch(kind: str, active: Installed | None, previous: Installed | None) -> None:

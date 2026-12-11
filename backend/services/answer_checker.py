@@ -12,10 +12,13 @@ from __future__ import annotations
 import random
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
+from services import packs
 from services.messages import names
-from services.misconceptions import load_wording
+from services.misconceptions import MISCONCEPTIONS_DIR, MisconceptionError, Wording, load_wording
 from services.problems import SHAPES, SIDES, Problem, generate_problem, has_generator, pattern_terms
 from services.skill_map import Skill
 
@@ -29,15 +32,15 @@ class Misconception:
 
     @property
     def feedback(self) -> str:  # said to the child: short, kind, never shaming
-        return _WORDING[self.id].feedback
+        return _wording()[self.id].feedback
 
     @property
     def teacher_note(self) -> str:  # what the mistake means and what helps, for the class view
-        return _WORDING[self.id].teacher_note
+        return _wording()[self.id].teacher_note
 
     @property
     def class_activity(self) -> str:  # something to do with the whole class
-        return _WORDING[self.id].class_activity
+        return _wording()[self.id].class_activity
 
 
 @dataclass(frozen=True)
@@ -430,7 +433,20 @@ RULES: dict[str, list[Rule]] = {
 
 # Every mistake by id, for looking up stored answers (the class view).
 MISCONCEPTIONS: dict[str, Misconception] = {m.id: m for rules in RULES.values() for m, _ in rules}
-_WORDING = load_wording(MISCONCEPTIONS)  # fails at start-up if a rule and the files disagree
+load_wording(MISCONCEPTIONS)  # fails at start-up if a rule and the bundled files disagree
+
+
+def _wording() -> dict[str, Wording]:
+    """From the active content pack (checked when imported), or the bundled files."""
+    return _load_wording(packs.content_dir("misconceptions") or MISCONCEPTIONS_DIR)
+
+
+@lru_cache(maxsize=4)
+def _load_wording(folder: Path) -> dict[str, Wording]:
+    try:
+        return load_wording(MISCONCEPTIONS, folder)  # cached per folder, like the skills
+    except MisconceptionError:  # a pack older than a rule this app added
+        return load_wording(MISCONCEPTIONS)
 
 
 def possible_mistakes(skill: Skill) -> tuple[Misconception, ...]:

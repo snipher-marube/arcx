@@ -2,18 +2,47 @@
 
 The background writer (services/background_writer.py) adds lines; lessons take one
 after every answer, falling back to the fixed lines in services/feedback_lines.py.
+Lines from the active content pack are copied in too, like stories (story_store.py).
 """
 
 from __future__ import annotations
 
+import threading
+from pathlib import Path
+
+from services import packs
 from services.db import Database, now
 from services.feedback_lines import check_line, same_line_key
 from services.messages import current_language, msg
+
+_synced: dict[Path, str | None] = {}  # database -> the pack its lines came from
+_sync_lock = threading.Lock()
 
 
 class FeedbackStore:
     def __init__(self, db: Database):
         self._db = db
+
+    def _sync(self) -> None:
+        """Make the pack's lines match the active content pack."""
+        tag = packs.tag()
+        if _synced.get(self._db.path, "") == tag:
+            return
+        with _sync_lock, self._db.connect() as conn:
+            conn.execute(
+                "DELETE FROM feedback_lines WHERE model LIKE 'pack:%' AND model IS NOT ?", (tag,)
+            )
+            # OR IGNORE: a line the AI already wrote stays the AI's
+            conn.executemany(
+                """INSERT OR IGNORE INTO feedback_lines (situation, line, model, created_at)
+                   VALUES (?, ?, ?, ?)""",
+                [
+                    (situation, line, tag, now())
+                    for situation, lines in packs.feedback_lines().items()
+                    for line in lines
+                ],
+            )
+            _synced[self._db.path] = tag
 
     def add(self, situation: str, line: str, model: str) -> bool:
         """Save a checked line. False if the situation already has it.
@@ -35,6 +64,7 @@ class FeedbackStore:
 
     def counts(self) -> dict[str, int]:
         """How many lines each situation has. Situations with none are left out."""
+        self._sync()
         with self._db.connect() as conn:
             rows = conn.execute(
                 "SELECT situation, COUNT(*) AS n FROM feedback_lines GROUP BY situation"
@@ -60,6 +90,7 @@ class FeedbackStore:
         """
         if current_language() != "en":
             return msg(f"feedback.{situation}")
+        self._sync()
         with self._db.connect() as conn:
             while True:
                 row = conn.execute(

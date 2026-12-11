@@ -55,7 +55,17 @@ Grown-ups use **Content packs** in the teachers' and parents' section: it shows 
 
 One pack of each kind (`content`, `audio`) is active. Rolling back goes to the previous pack, then to the content that came with the app. A refused pack changes nothing.
 
-What a content pack can replace, today: `skills/` (the same files and format as `backend/skills/`, see [SKILLS.md](SKILLS.md)). Stories, feedback lines, misconception wording and audio follow in PR-22c.
+What a pack holds. Every part is optional, and is checked on import; a part a pack leaves out comes from the app.
+
+| Kind | Folder | Format | Used for |
+| --- | --- | --- | --- |
+| content | `skills/` | the same files as `backend/skills/` ([SKILLS.md](SKILLS.md)) | the skills |
+| content | `misconceptions/` | the same files as `backend/misconceptions/`; must cover every mistake the app recognises | what a child, and the class view, are told about a mistake |
+| content | `stories/*.json` | a list of `{"skill_id", "kind": "add" or "subtract", "operands": [a, b], "story"}`; each story passes the same checks as the AI's, and the answer is computed by the app | word problems, used like the ones the AI writes |
+| content | `feedback/lines.json` | `{"first-try" \| "after-trying" \| "not-yet": [line, ...]}`, English; each line passes the AI lines' checks | feedback after an answer |
+| audio | `<language>/manifest.json` and Opus files | like `frontend/public/audio/` (`frontend/src/lib/audio.js`) | recordings, served at `/audio/...` |
+
+Stories and feedback lines are copied into the hub's database, marked with the pack, and replaced when the pack changes; lines the AI wrote stay. An audio pack's `manifest.json` replaces the app's for that language; a file it names that the pack doesn't hold is served from the app. (Pack recordings need the built app: under Vite in development, `/audio` is Vite's.)
 
 ## The tool
 

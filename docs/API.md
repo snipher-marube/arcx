@@ -327,13 +327,16 @@ The term report, for printing. Nicknames only.
 `{"app_version": "0.19.1", "kinds": [{"kind": "content", "active": {"id": "kenya-g1", "version": "1.1.0", "languages": ["en"], "imported_at": "..."}, "previous": {...}}, {"kind": "audio", "active": null, "previous": null}]}`. `active: null` means the content that came with the app.
 
 ### `POST /api/packs`
-Upload a pack (multipart, field `file`, up to 500 MB). Verifies, unpacks and activates it: `201` with `{"kind": "content", "pack": {...}}`. `422` with the reason when it isn't accepted (signature, needs a newer app, skills with problems or missing); nothing changes then. `413` if too big.
+Upload a pack (multipart, field `file`, up to 500 MB). Verifies, unpacks and activates it: `201` with `{"kind": "content", "pack": {...}}`. `422` with the reason when it isn't accepted (signature, needs a newer app, or a part that fails its checks: skills, mistake wording, stories, feedback lines, recordings' manifests); nothing changes then. `413` if too big.
 
 ### `GET /api/packs/usb` and `POST /api/packs/usb`
 `GET` lists `.arcxpack` files on plugged-in USB sticks (under `/media`, `/run/media` or `/mnt`). `POST {"path": "..."}` imports one of them, as above; `404` for a path that isn't in that list.
 
 ### `POST /api/packs/{kind}/rollback`
 Back to the previous pack of that kind, or to the app's own content. Returns the kind's new `active` and `previous`. `409` when nothing is active.
+
+### `GET /audio/{language}/{file}`
+Not grown-ups only, and not under `/api`: recordings for read-aloud, from the active audio pack, else the app's own. `404` when neither has the file.
 
 ## School usage
 
