@@ -72,7 +72,15 @@ export const api = {
   createLearner: (nickname, avatar, classId = null) =>
     request('POST', '/learners', { nickname, avatar, class_id: classId }),
   classes: () => request('GET', '/classes'),
+  updateClass: (classId, schoolClass) => request('PUT', `/classes/${classId}`, schoolClass),
   plan: (classId) => request('GET', `/classes/${classId}/plan`),
+  termReport: (classId, term) =>
+    request('GET', `/classes/${classId}/report?term=${encodeURIComponent(term)}`),
+  startClassAssessment: (classId, kind, term) =>
+    request('POST', `/classes/${classId}/assessments`, { kind, term }),
+  openAssessment: (learnerId) => request('GET', `/learners/${learnerId}/assessment`),
+  answerAssessment: (assessmentId, position, answer) =>
+    request('POST', `/assessments/${assessmentId}/answers`, { position, answer }),
   nextSkill: (learnerId) => request('GET', `/learners/${learnerId}/next-skill`),
   newProblem: (skillId, learnerId) =>
     request('POST', '/lesson/problems', { skill_id: skillId, learner_id: learnerId }),

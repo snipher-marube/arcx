@@ -1,0 +1,61 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ReportView > shows nicknames, minutes, mastery, scores, change and mistakes (print layout) 1`] = `
+"<article data-v-5000936e="" class="sheet">
+  <h1 data-v-5000936e="">Grade 2 East: term report, 2027-T1</h1>
+  <p data-v-5000936e="" class="lead">Practice since 1/8/2027. 2 learners, 352 minutes practised.</p>
+  <h2 data-v-5000936e="">Learners</h2>
+  <table data-v-5000936e="">
+    <thead data-v-5000936e="">
+      <tr data-v-5000936e="">
+        <th data-v-5000936e="" scope="col">Nickname</th>
+        <th data-v-5000936e="" scope="col" class="num">Minutes</th>
+        <th data-v-5000936e="" scope="col" class="num">Skills mastered</th>
+        <th data-v-5000936e="" scope="col" class="num">Pre</th>
+        <th data-v-5000936e="" scope="col" class="num">Post</th>
+      </tr>
+    </thead>
+    <tbody data-v-5000936e="">
+      <tr data-v-5000936e="">
+        <th data-v-5000936e="" scope="row">Amani</th>
+        <td data-v-5000936e="" class="num">312</td>
+        <td data-v-5000936e="" class="num">9 of 41</td>
+        <td data-v-5000936e="" class="num">11 / 25</td>
+        <td data-v-5000936e="" class="num">19 / 25</td>
+      </tr>
+      <tr data-v-5000936e="">
+        <th data-v-5000936e="" scope="row">Baraka</th>
+        <td data-v-5000936e="" class="num">40</td>
+        <td data-v-5000936e="" class="num">2 of 41</td>
+        <td data-v-5000936e="" class="num">8 / 25</td>
+        <td data-v-5000936e="" class="num">–</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 data-v-5000936e="">Before and after, per subtask</h2>
+  <table data-v-5000936e="">
+    <thead data-v-5000936e="">
+      <tr data-v-5000936e="">
+        <th data-v-5000936e="" scope="col">Subtask</th>
+        <th data-v-5000936e="" scope="col" class="num">Learners</th>
+        <th data-v-5000936e="" scope="col" class="num">Pre</th>
+        <th data-v-5000936e="" scope="col" class="num">Post</th>
+        <th data-v-5000936e="" scope="col" class="num">Change</th>
+      </tr>
+    </thead>
+    <tbody data-v-5000936e="">
+      <tr data-v-5000936e="">
+        <th data-v-5000936e="" scope="row">Addition</th>
+        <td data-v-5000936e="" class="num">1</td>
+        <td data-v-5000936e="" class="num">40%</td>
+        <td data-v-5000936e="" class="num">80%</td>
+        <td data-v-5000936e="" class="num">+40</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 data-v-5000936e="">Mistakes learners keep making</h2>
+  <ol data-v-5000936e="" class="mistakes">
+    <li data-v-5000936e=""><strong data-v-5000936e="">2 learners:</strong> Writes the two numbers side by side.</li>
+  </ol>
+</article>"
+`;
