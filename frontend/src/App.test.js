@@ -16,7 +16,7 @@ const AMANI = { id: 1, public_id: '4f6c1c2e-0000-4000-8000-000000000001', nickna
 const stubs = {
   LearnerPicker: {
     template: '<div class="picker" />',
-    emits: ['chosen', 'check-level', 'class-progress', 'report', 'teach', 'timer'],
+    emits: ['chosen', 'check-level', 'class-progress', 'report', 'usage', 'teach', 'timer'],
   },
   AssessmentView: {
     template: '<div class="assessment" />',
@@ -24,6 +24,7 @@ const stubs = {
     emits: ['done', 'change-learner'],
   },
   ReportView: { template: '<div class="report" />', props: ['schoolClass'] },
+  UsageView: { template: '<div class="usage" />' },
   PlacementView: { template: '<div class="placement" />', emits: ['done', 'change-learner'] },
   LessonView: { template: '<div class="lesson" />', emits: ['change-learner'] },
   ClassView: { template: '<div class="class" />', props: ['schoolClass'], emits: ['teach'] },
@@ -32,7 +33,7 @@ const stubs = {
 }
 const app = () => mount(App, { global: { stubs } })
 const screen = (w) =>
-  ['picker', 'assessment', 'placement', 'lesson', 'class', 'report', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
+  ['picker', 'assessment', 'placement', 'lesson', 'class', 'report', 'usage', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -83,6 +84,13 @@ describe('App screens', () => {
     w.findComponent(stubs.LearnerPicker).vm.$emit('report', { id: 2, name: 'Grade 2' })
     await flushPromises()
     expect(w.findComponent(stubs.ReportView).props('schoolClass')).toEqual({ id: 2, name: 'Grade 2' })
+  })
+
+  it('opens school usage from the learner screen', async () => {
+    const w = app()
+    w.findComponent(stubs.LearnerPicker).vm.$emit('usage')
+    await flushPromises()
+    expect(screen(w)).toBe('usage')
   })
 
   it('lets a teacher re-run the check from the learner screen', async () => {

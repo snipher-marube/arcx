@@ -78,6 +78,7 @@ export const api = {
     request('GET', `/classes/${classId}/report?term=${encodeURIComponent(term)}`),
   startClassAssessment: (classId, kind, term) =>
     request('POST', `/classes/${classId}/assessments`, { kind, term }),
+  usage: (weeks = 8) => request('GET', `/usage?weeks=${weeks}`),
   openAssessment: (learnerId) => request('GET', `/learners/${learnerId}/assessment`),
   answerAssessment: (assessmentId, position, answer) =>
     request('POST', `/assessments/${assessmentId}/answers`, { position, answer }),

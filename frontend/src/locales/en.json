@@ -476,5 +476,20 @@
       "addition": "Addition",
       "subtraction": "Subtraction"
     }
+  },
+  "usage": {
+    "title": "School usage",
+    "lead": "Practice per class per week, worked out on this hub. A session is a learner's answers with no break over {minutes} minutes.",
+    "show": "Show",
+    "weeks": {
+      "one": "the last week",
+      "other": "the last {count} weeks"
+    },
+    "loading": "Adding up…",
+    "week": "Week of",
+    "minutes": "Minutes",
+    "sessions": "Sessions",
+    "learners": "Learners who practised",
+    "ofLearners": "{n} of {total}"
   }
 }
