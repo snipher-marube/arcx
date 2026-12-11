@@ -319,6 +319,22 @@ The term report, for printing. Nicknames only.
 - `mastered`: as in the class overview. `mistakes`: up to 5 that learners keep making in their recent answers, by how many learners.
 - `pre` / `post`: the latest finished assessment of each kind, or `null`. `subtasks` compares only learners with both, on the same grade and `bank_version`.
 
+## Packs
+
+🔒 All for grown-ups. See [PACKS.md](PACKS.md).
+
+### `GET /api/packs`
+`{"app_version": "0.19.1", "kinds": [{"kind": "content", "active": {"id": "kenya-g1", "version": "1.1.0", "languages": ["en"], "imported_at": "..."}, "previous": {...}}, {"kind": "audio", "active": null, "previous": null}]}`. `active: null` means the content that came with the app.
+
+### `POST /api/packs`
+Upload a pack (multipart, field `file`, up to 500 MB). Verifies, unpacks and activates it: `201` with `{"kind": "content", "pack": {...}}`. `422` with the reason when it isn't accepted (signature, needs a newer app, skills with problems or missing); nothing changes then. `413` if too big.
+
+### `GET /api/packs/usb` and `POST /api/packs/usb`
+`GET` lists `.arcxpack` files on plugged-in USB sticks (under `/media`, `/run/media` or `/mnt`). `POST {"path": "..."}` imports one of them, as above; `404` for a path that isn't in that list.
+
+### `POST /api/packs/{kind}/rollback`
+Back to the previous pack of that kind, or to the app's own content. Returns the kind's new `active` and `previous`. `409` when nothing is active.
+
 ## School usage
 
 ### `GET /api/usage?weeks=8` (grown-ups)
