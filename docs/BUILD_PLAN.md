@@ -235,7 +235,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** an assessment can be started, answered and scored via the API; scores per subtask returned.
 - **Tests:** scoring; separation from mastery.
 
-### [ ] PR-18 Assessment flow and term report (M)
+### [x] PR-18 Assessment flow and term report (M)
 
 - **Depends on:** PR-15, PR-17. **Branch:** `feat/pr-18-term-report`
 - **Scope:** learner-facing assessment screen (no hints, no feedback beyond "thank you"); teacher starts pre or post for a class. Printable term report per class (browser print to PDF): minutes practised, skills mastered, top misconceptions, pre/post change per subtask.
