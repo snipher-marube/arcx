@@ -496,8 +496,8 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `OLLAMA_TIMEOUT` | `120` | Max seconds to wait for a model reply before returning `504` |
 | `OLLAMA_MAX_REPLY_TOKENS` | `200` | Longest model reply, in tokens (about ¾ of a word each). Keeps answers short |
 | `OLLAMA_NUM_GPU` | unset | Model layers Ollama puts on the GPU. Unset lets Ollama decide. `0` uses only the CPU, which is much faster on laptops with a small GPU |
-| `STORY_TARGET_PER_SKILL` | `20` | Word problems the AI writes ahead of time for each adding and take-away skill, in the background while the app runs. `0` turns this off |
-| `FEEDBACK_TARGET_PER_SITUATION` | `30` | Feedback lines the AI writes ahead of time for each situation (right first time, right after trying, not yet), in the background. `0` turns this off |
+| `STORY_TARGET_PER_SKILL` | `20` | Word problems the AI writes ahead of time for each adding and take-away skill, in the background while the app runs. `0` turns this off. Hubs (`ARCX_HOST=0.0.0.0`) default to `0` and use content packs ([PACKS.md](PACKS.md)) |
+| `FEEDBACK_TARGET_PER_SITUATION` | `30` | Feedback lines the AI writes ahead of time for each situation (right first time, right after trying, not yet), in the background. `0` turns this off; `0` by default on hubs |
 | `STORY_SHARE` | `0.3` | How often a lesson problem is a saved word problem instead of a plain sum, when the skill has stories. `0` = never, `1` = always |
 | `GRADE_LEVEL` | `2` | Grade used when a request doesn't send one. Must be 1–3 |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |

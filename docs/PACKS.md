@@ -67,6 +67,17 @@ What a pack holds. Every part is optional, and is checked on import; a part a pa
 
 Stories and feedback lines are copied into the hub's database, marked with the pack, and replaced when the pack changes; lines the AI wrote stay. An audio pack's `manifest.json` replaces the app's for that language; a file it names that the pack doesn't hold is served from the app. (Pack recordings need the built app: under Vite in development, `/audio` is Vite's.)
 
+## Writing stories and feedback lines (the studio)
+
+Hubs don't need the AI model: in hub mode (`ARCX_HOST=0.0.0.0`) the background writer is off unless `STORY_TARGET_PER_SKILL` or `FEEDBACK_TARGET_PER_SITUATION` is set, and stories and feedback lines come from the content pack. They are written once, on a machine with Ollama, from `backend/`:
+
+```bash
+uv run python -m tools.studio write content/ --stories 20 --lines 30
+uv run python -m tools.studio check content/
+```
+
+`write` tops `content/stories/studio.json` up to 20 stories for each adding and take-away skill (from `content/skills/` if the folder has them), and `content/feedback/lines.json` up to 30 lines per situation. Each one passes the background writer's checks, and is saved as it is written: run it again to carry on. It then runs `check`, the checks a hub runs on import. Read the stories before packing them; then build and sign the folder with the tool below.
+
 ## The tool
 
 From `backend/`:
