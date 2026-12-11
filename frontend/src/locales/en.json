@@ -491,5 +491,27 @@
     "sessions": "Sessions",
     "learners": "Learners who practised",
     "ofLearners": "{n} of {total}"
+  },
+  "packs": {
+    "title": "Content packs",
+    "lead": "New lessons and recordings come as signed packs, on a USB stick or as a file. This hub checks each one before using it. App version {version}.",
+    "loading": "Looking at the packs…",
+    "kinds": {
+      "content": "Lessons",
+      "audio": "Recordings"
+    },
+    "active": "In use",
+    "previous": "Before that",
+    "builtIn": "What came with the app",
+    "none": "Nothing",
+    "pack": "{id} {version}, imported {date}",
+    "rollback": "Go back to the one before",
+    "rolledBack": "Gone back. Lessons use it from now on.",
+    "fromFile": "Import a pack file",
+    "fromUsb": "Look on USB sticks",
+    "usbNone": "No packs found. Plug in the USB stick, wait a moment, then look again.",
+    "import": "Import",
+    "importing": "Checking and importing…",
+    "imported": "Imported {id} {version}. Lessons use it from now on."
   }
 }
