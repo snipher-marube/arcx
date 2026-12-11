@@ -27,6 +27,21 @@ jobs:
       # A few simulated learners on a test server: every request must work.
       - run: uv run python ../scripts/load_test.py --clients 3 --duration 5 --think 0.2,0.5
 
+  county:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: county
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

@@ -506,7 +506,9 @@
       "save": "Save here",
       "saved": "Saved {count} totals to the USB stick.",
       "uploaded": "Sent {count} totals to the county.",
-      "nothing": "Nothing new to send."
+      "nothing": "Nothing new to send.",
+      "hubKey": "This hub's key",
+      "hubKeyHelp": "Give it to the county once, so they accept this hub's files."
     }
   },
   "packs": {

@@ -297,6 +297,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Depends on:** PR-25. **Branch:** `feat/pr-26x-county-*`
 - **Scope:** a separate small service in `county/` (FastAPI and SQLite or Postgres, HUMAN DECISION on hosting) that imports exports, de-duplicates by export id, and shows per-school and per-class dashboards with low-use alerts. Split into import, storage, and dashboard PRs.
 - **Acceptance:** dashboard numbers match the hub's aggregates for a fixture.
+- **Decided:** SQLite (one file, same stack as the hub). **Split:** **26a** the service, storage and import (USB files, CLI and `POST /api/imports`; registered hub keys; de-duplicated by file SHA-256 and by (hub, kind, ref)). **26b** dashboards and low-use alerts.
 
 ### [ ] PR-27 Encryption at rest on hubs (M)
 
