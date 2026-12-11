@@ -243,7 +243,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Tests:** report data service; print layout snapshot.
 - **Split:** **18a** backend: start for a class, the child's open assessment, report data (`/api/classes/{id}/report`). **18b** frontend: assessment screen, start buttons, printable report.
 
-### [ ] PR-19 HTTPS on the hub (S)
+### [x] PR-19 HTTPS on the hub (S)
 
 - **Depends on:** PR-01. **Branch:** `feat/pr-19-hub-https`
 - **Scope:** optional self-signed certificate generated on first hub start (stdlib or `cryptography`; HUMAN DECISION if a new dependency), served when `ARCX_HTTPS=1`. Document trusting it on Android.
