@@ -259,10 +259,10 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 
 ## M3 County pilot
 
-### [ ] PR-21 Pack format and signing tool (M)
+### [x] PR-21 Pack format and signing tool (M)
 
 - **Depends on:** PR-03. **Branch:** `feat/pr-21-pack-format`
-- **Scope:** spec in `docs/PACKS.md`: `.arcxpack` = zip with `manifest.json` (id, kind[content|audio|app], version, min_app_version, languages, sha256 per file) plus payload and an Ed25519 signature of the manifest. CLI `python -m tools.pack build|sign|verify`. Keys are never committed; the public key is bundled in the app. **HUMAN DECISION:** key custody.
+- **Scope:** spec in `docs/PACKS.md`: `.arcxpack` = zip with `manifest.json` (id, kind[content|audio|app], version, min_app_version, languages, sha256 per file) plus payload and an Ed25519 signature of the manifest. CLI `python -m tools.pack build|sign|verify`. Keys are never committed; the public key is bundled in the app. **HUMAN DECISION:** key custody. **Decided:** one offline maintainer key; signatures with PyNaCl (see `docs/PACKS.md`).
 - **Acceptance:** a tampered file or manifest fails verification.
 - **Tests:** build, sign, verify, tamper cases.
 

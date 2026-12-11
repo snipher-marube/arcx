@@ -27,6 +27,8 @@ a = Analysis(  # noqa: F821
         (str(BACKEND / "skills"), "skills"),
         (str(BACKEND / "misconceptions"), "misconceptions"),
         (str(BACKEND / "assessment"), "assessment"),
+        # Public keys trusted to sign .arcxpack packs (services/pack_format.py).
+        (str(BACKEND / "packs"), "packs"),
         (str(BACKEND / "prompts"), "prompts"),
         (str(BACKEND / "locales"), "locales"),
         # The evaluation set, for `arcx --benchmark` (eval/benchmark.py).
