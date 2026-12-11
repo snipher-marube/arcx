@@ -271,6 +271,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Depends on:** PR-21, PR-02. **Branch:** `feat/pr-22-pack-import`
 - **Scope:** `services/packs.py` imports from an upload or a USB path, verifies, unpacks to a versioned folder, switches atomically, keeps the previous version for rollback. Skills, misconceptions, stories, feedback lines and audio load from the active pack, falling back to the bundled defaults. Admin UI to import, list and roll back.
 - **Acceptance:** importing a newer content pack changes problems and stories without restarting; rollback restores the previous one.
+- **Split:** **22a** import, activation, rollback, API, skills from the pack. **22b** admin UI. **22c** stories, feedback lines, misconception wording and audio from the pack.
 
 ### [ ] PR-23 Content studio CLI and model-optional hubs (M)
 

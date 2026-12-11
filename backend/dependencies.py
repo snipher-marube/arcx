@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import Depends, Header, HTTPException, Path
 
 from config import settings
-from services import hub_pin
+from services import hub_pin, packs
 from services.assessment_store import AssessmentStore
 from services.classes import ClassStore
 from services.db import Database
@@ -16,7 +16,7 @@ from services.feedback_store import FeedbackStore
 from services.learners import LearnerStore
 from services.placement_store import PlacementStore
 from services.problem_store import ProblemStore
-from services.skill_map import SkillMap, load_skill_map
+from services.skill_map import SkillMap
 from services.story_store import StoryStore
 
 _db_lock = threading.Lock()
@@ -36,9 +36,10 @@ def get_db() -> Database:
         return _database()
 
 
-@lru_cache
 def get_skill_map() -> SkillMap:
-    return load_skill_map()
+    # From the active content pack when there is one (services/packs.py), so importing
+    # a pack changes the skills without restarting.
+    return packs.skill_map()
 
 
 def get_problem_store(db: Annotated[Database, Depends(get_db)]) -> ProblemStore:

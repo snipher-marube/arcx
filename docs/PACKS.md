@@ -1,6 +1,6 @@
 # Packs
 
-A **pack** (`.arcxpack`) carries new content, audio or an app update to a hub without the internet: by USB stick or upload. Every pack is signed, and a hub only accepts packs signed with a key it trusts, so a changed or fake pack is refused. Importing packs on a hub comes in PR-22; this page is the format and the tool that makes packs.
+A **pack** (`.arcxpack`) carries new content, audio or an app update to a hub without the internet: by USB stick or upload. Every pack is signed, and a hub only accepts packs signed with a key it trusts, so a changed or fake pack is refused.
 
 ## Format (version 1)
 
@@ -42,6 +42,20 @@ A pack is a zip file:
 3. The zip holds exactly the manifest's files under `payload/`, nothing else, each with its size and SHA-256.
 
 So changing any file, adding or removing one, or changing the manifest makes the pack fail. Re-signing needs the private key.
+
+## On the hub
+
+Grown-ups import a pack by uploading it or from a USB stick (`/api/packs`, [API.md](API.md#packs)). The hub (`services/packs.py`):
+
+1. **Verifies** it (above), and refuses it if it needs a newer app (`min_app_version`) or is an `app` pack (those come with hub updates, PR-29).
+2. **Unpacks** it to its own folder, `packs/<id>/<version>/` next to the database, checking every file again, through a temporary folder renamed into place.
+3. **Checks content**: a content pack's `skills/` must load, and must keep every skill the app ships with, so every learner's progress still has its skill.
+4. **Switches** by rewriting one small file, `packs/state.json` (written whole, then renamed): after a power cut the old pack or the new one is active, never half of each. The next request uses the new content: **no restart**.
+5. **Keeps** the pack it replaced for **rollback**, and deletes older versions.
+
+One pack of each kind (`content`, `audio`) is active. Rolling back goes to the previous pack, then to the content that came with the app. A refused pack changes nothing.
+
+What a content pack can replace, today: `skills/` (the same files and format as `backend/skills/`, see [SKILLS.md](SKILLS.md)). Stories, feedback lines, misconception wording and audio follow in PR-22c.
 
 ## The tool
 
