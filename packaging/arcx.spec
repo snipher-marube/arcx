@@ -45,6 +45,8 @@ a = Analysis(  # noqa: F821
         "main",
         "eval.benchmark",
         *collect_submodules("uvicorn"),
+        # PyNaCl's compiled module loads cffi's backend by name (packs and exports).
+        "_cffi_backend",
     ],
     excludes=["pytest", "ruff", "tkinter"],
 )
