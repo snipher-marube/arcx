@@ -426,5 +426,54 @@
     "teach": "Teach the class",
     "worksheet": "Worksheet",
     "activity": "Class activity"
+  },
+  "assessment": {
+    "intro": "Your teacher wants to see what you know. Some questions are easy and some are hard. Just try your best!",
+    "progress": "Question {n} of {total}",
+    "identify": "Tap the number you hear.",
+    "identifySpoken": "Tap the number {n}.",
+    "more": "Which number is more?",
+    "missing": "Which number is missing?",
+    "allDone": "All done, {name}! Thank you."
+  },
+  "report": {
+    "nav": "Term report",
+    "term": "Term",
+    "startPre": "Start the pre assessment",
+    "startPost": "Start the post assessment",
+    "startHelp": "Each learner gets it the next time they choose their name. Learners who already had it this term are skipped.",
+    "started": "Started for {started} learners. {skipped} already had it.",
+    "print": "Print",
+    "loading": "Making the report…",
+    "title": "{name}: term report, {term}",
+    "since": "Practice since {date}.",
+    "allTime": "All practice so far.",
+    "totals": "{learners} learners, {minutes} minutes practised.",
+    "learners": "Learners",
+    "noLearners": "This class has no learners yet.",
+    "nickname": "Nickname",
+    "minutes": "Minutes",
+    "mastered": "Skills mastered",
+    "ofSkills": "{n} of {total}",
+    "pre": "Pre",
+    "post": "Post",
+    "change": "Before and after, per subtask",
+    "noChange": "Shown when learners have finished both the pre and the post assessment.",
+    "subtask": "Subtask",
+    "learnersBoth": "Learners",
+    "difference": "Change",
+    "mistakes": "Mistakes learners keep making",
+    "noMistakes": "No mistakes that learners keep making.",
+    "learnerCount": {
+      "one": "{count} learner:",
+      "other": "{count} learners:"
+    },
+    "subtasks": {
+      "number-identification": "Number identification",
+      "quantity-discrimination": "Which is more",
+      "missing-number": "Missing number",
+      "addition": "Addition",
+      "subtraction": "Subtraction"
+    }
   }
 }
