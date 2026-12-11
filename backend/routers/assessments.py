@@ -3,6 +3,8 @@
 Flow:
   1. POST /api/learners/{id}/assessments  (grown-ups) -> every question, in order
      {"kind": "pre", "term": "2027-T1"}
+     or POST /api/classes/{id}/assessments (grown-ups) for every learner in a class;
+     each child's screen then finds theirs at GET /api/learners/{id}/assessment
   2. POST /api/assessments/{id}/answers                -> "Thank you", and how many are left
      {"position": 1, "answer": 7}
   3. POST /api/assessments/{id}/finish                 -> stop early (unanswered count as wrong)
@@ -50,6 +52,7 @@ class AssessmentItemOut(BaseModel):
     subtask: str
     values: list[int | None] = Field(description="What the screen shows; null is the gap")
     choices: list[int] = Field(description="Numbers to tap. Empty when the answer is typed.")
+    answered: bool = Field(description="Already answered: skip it when carrying on")
 
 
 class AssessmentOut(BaseModel):
@@ -62,6 +65,16 @@ class AssessmentOut(BaseModel):
     started_at: str
     finished_at: str | None
     items: list[AssessmentItemOut] = Field(description="Every question. Never the answers.")
+
+
+class ClassAssessmentIn(BaseModel):
+    kind: Literal["pre", "post"]
+    term: str = Field(pattern=r"^\d{4}-T[1-3]$", examples=["2027-T1"])
+
+
+class ClassAssessmentOut(BaseModel):
+    started: int = Field(description="Learners it was started for")
+    skipped: int = Field(description="Learners who already have this kind for this term")
 
 
 class AnswerIn(BaseModel):
@@ -130,6 +143,57 @@ def start_assessment(
     items = list(BANK.grades[grade])
     assessment = store.start(learner_id, body.kind, body.term, grade, BANK.version, items)
     return _out(assessment, store)
+
+
+@router.post(
+    "/classes/{class_id}/assessments",
+    response_model=ClassAssessmentOut,
+    status_code=201,
+    dependencies=GROWN_UP,
+    responses={
+        404: {"description": "Class not found"},
+        422: {"description": "The class has no grade with questions"},
+    },
+)
+def start_class_assessment(
+    class_id: int,
+    body: ClassAssessmentIn,
+    learners: LearnerStoreDep,
+    classes: ClassStoreDep,
+    store: AssessmentStoreDep,
+) -> ClassAssessmentOut:
+    """Start a pre or post assessment for every learner in a class who hasn't had it
+    this term. Each child gets it the next time they choose themselves."""
+    school_class = classes.get(class_id)
+    if school_class is None:
+        raise HTTPException(404, "Class not found")
+    if school_class.grade not in BANK.grades:
+        raise HTTPException(422, f"Give the class a grade first: {sorted(BANK.grades)}.")
+    started = skipped = 0
+    for learner in learners.list(class_id):
+        if store.started(learner.id, body.kind, body.term):
+            skipped += 1
+            continue
+        items = list(BANK.grades[school_class.grade])
+        store.start(learner.id, body.kind, body.term, school_class.grade, BANK.version, items)
+        started += 1
+    return ClassAssessmentOut(started=started, skipped=skipped)
+
+
+@router.get(
+    "/learners/{learner_id}/assessment",
+    response_model=AssessmentOut | None,
+    responses={404: {"description": "Learner not found"}},
+)
+def open_assessment(
+    learner_id: LearnerId, learners: LearnerStoreDep, store: AssessmentStoreDep
+) -> AssessmentOut | None:
+    """The learner's unfinished assessment, for their screen; null when there is none.
+    No PIN: the child carries on by themselves, and answers are never sent."""
+    if learners.get(learner_id) is None:
+        raise HTTPException(404, "Learner not found")
+    assessment = store.open_for(learner_id)
+    return _out(assessment, store) if assessment else None
 
 
 @router.post(
@@ -213,6 +277,7 @@ def _out(assessment: Assessment, store: AssessmentStore) -> AssessmentOut:
                 subtask=i.item.subtask,
                 values=list(i.item.values),
                 choices=list(i.item.choices),
+                answered=i.given is not None,
             )
             for i in store.items(assessment.id)
         ],
