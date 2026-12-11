@@ -172,6 +172,16 @@ class LearnerStore:
                 )
         return by_skill
 
+    def answer_times(self, learner_id: int, since: str | None = None) -> list[str]:
+        """When the learner answered, oldest first: practice and placement checks."""
+        with self._db.connect() as conn:
+            rows = conn.execute(
+                """SELECT a.created_at FROM attempts a JOIN problems p ON p.id = a.problem_id
+                   WHERE p.learner_id = ? AND a.created_at >= ? ORDER BY a.created_at""",
+                (learner_id, since or ""),
+            )
+            return [r["created_at"] for r in rows]
+
     def recent_mistakes(self, learner_id: int, answers: int) -> dict[str, tuple[int, str]]:
         """Mistake id -> (how many problems it was made on, the skill it was last made on),
         in the learner's last `answers` practice answers (not placement checks)."""

@@ -241,6 +241,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Scope:** learner-facing assessment screen (no hints, no feedback beyond "thank you"); teacher starts pre or post for a class. Printable term report per class (browser print to PDF): minutes practised, skills mastered, top misconceptions, pre/post change per subtask.
 - **Acceptance:** report prints on A4 with no cut-off; no learner full names (nicknames only).
 - **Tests:** report data service; print layout snapshot.
+- **Split:** **18a** backend: start for a class, the child's open assessment, report data (`/api/classes/{id}/report`). **18b** frontend: assessment screen, start buttons, printable report.
 
 ### [ ] PR-19 HTTPS on the hub (S)
 

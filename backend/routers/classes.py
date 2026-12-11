@@ -1,15 +1,18 @@
 """Classes on this hub: list them (open, for the learner picker); add, rename and
-delete them, and this week's plan for a class (behind the grown-ups PIN when one is set)."""
+delete them, this week's plan and the term report for a class (behind the grown-ups
+PIN when one is set)."""
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import asdict
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from dependencies import (
+    AssessmentStoreDep,
     ClassStoreDep,
     LearnerStoreDep,
     PlacementStoreDep,
@@ -17,7 +20,10 @@ from dependencies import (
     require_grown_up,
 )
 from routers.overview import get_overview
+from services.assessment import SubtaskScore, score
+from services.assessment_store import Assessment, AssessmentStore
 from services.classes import ClassInUseError, ClassNameTakenError, SchoolClass
+from services.term_report import practice_minutes, subtask_change
 from services.weekly_plan import MAX_GROUPS, ActivityKind, build_plan
 
 router = APIRouter(prefix="/api/classes", tags=["classes"])
@@ -153,3 +159,128 @@ def class_plan(
             for g in groups
         ]
     )
+
+
+# --- Term report ------------------------------------------------------------------
+
+TOP_MISTAKES = 5
+
+
+class ScoreOut(BaseModel):
+    correct: int
+    total: int
+
+
+class ReportLearnerOut(BaseModel):
+    nickname: str = Field(description="Nicknames only: the report never shows full names")
+    avatar: str | None
+    minutes: int = Field(description="Minutes answering since `since`, leaving out breaks")
+    mastered: int
+    pre: ScoreOut | None = Field(description="The finished pre assessment, if any")
+    post: ScoreOut | None = Field(description="The finished post assessment, if any")
+
+
+class ReportMistakeOut(BaseModel):
+    id: str
+    note: str
+    learners: int = Field(description="How many learners keep making it")
+
+
+class ReportSubtaskOut(BaseModel):
+    subtask: str
+    learners: int = Field(description="Learners who finished both, on the same questions")
+    pre_percent: int
+    post_percent: int
+
+
+class TermReportOut(BaseModel):
+    class_name: str
+    grade: int | None
+    term: str
+    since: str | None = Field(description="Minutes count from here: the first pre assessment")
+    skills: int = Field(description="Skills there are to master")
+    learners: list[ReportLearnerOut] = Field(description="By nickname")
+    mistakes: list[ReportMistakeOut] = Field(
+        description=f"Up to {TOP_MISTAKES} mistakes learners keep making, most learners first"
+    )
+    subtasks: list[ReportSubtaskOut] = Field(description="Pre/post change per subtask")
+
+
+@router.get(
+    "/{class_id}/report",
+    response_model=TermReportOut,
+    dependencies=GROWN_UP,
+    responses={404: {"description": "Class not found"}},
+)
+def term_report(
+    class_id: int,
+    classes: ClassStoreDep,
+    store: LearnerStoreDep,
+    placements: PlacementStoreDep,
+    skill_map: SkillMapDep,
+    assessments: AssessmentStoreDep,
+    term: Annotated[str, Query(pattern=r"^\d{4}-T[1-3]$", examples=["2027-T1"])],
+) -> TermReportOut:
+    """A class's term: minutes practised, skills mastered, top mistakes, and the
+    pre/post change per subtask. For printing; nicknames only."""
+    school_class = classes.get(class_id)
+    if school_class is None:
+        raise HTTPException(404, "Class not found")
+    overview = get_overview(store, placements, skill_map, class_id)
+    taken = {lr.id: assessments.in_term(lr.id, term) for lr in overview.learners}
+    pre_starts = [a.started_at for done in taken.values() for a in done if a.kind == "pre"]
+    since = min(pre_starts, default=None)
+
+    rows, pairs = [], []
+    for lr in overview.learners:
+        pre = _last_finished(taken[lr.id], "pre")
+        post = _last_finished(taken[lr.id], "post")
+        pre_scores, post_scores = _scores(assessments, pre), _scores(assessments, post)
+        # Only the same questions can be compared.
+        if pre and post and (pre.grade, pre.bank_version) == (post.grade, post.bank_version):
+            pairs.append((pre_scores, post_scores))
+        rows.append(
+            ReportLearnerOut(
+                nickname=lr.nickname,
+                avatar=lr.avatar,
+                minutes=practice_minutes(store.answer_times(lr.id, since)),
+                mastered=lr.mastered,
+                pre=_total(pre_scores),
+                post=_total(post_scores),
+            )
+        )
+
+    made = Counter(m.id for lr in overview.learners for m in lr.mistakes)
+    notes = {m.id: m.note for lr in overview.learners for m in lr.mistakes}
+    return TermReportOut(
+        class_name=school_class.name,
+        grade=school_class.grade,
+        term=term,
+        since=since,
+        skills=len(overview.skills),
+        learners=rows,
+        mistakes=[
+            ReportMistakeOut(id=mid, note=notes[mid], learners=n)
+            for mid, n in sorted(made.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP_MISTAKES]
+        ],
+        subtasks=[ReportSubtaskOut(**asdict(c)) for c in subtask_change(pairs)],
+    )
+
+
+def _scores(
+    assessments: AssessmentStore, assessment: Assessment | None
+) -> list[SubtaskScore] | None:
+    if assessment is None:
+        return None
+    return score((i.item.subtask, i.correct) for i in assessments.items(assessment.id))
+
+
+def _total(scores: list[SubtaskScore] | None) -> ScoreOut | None:
+    if scores is None:
+        return None
+    return ScoreOut(correct=sum(s.correct for s in scores), total=sum(s.total for s in scores))
+
+
+def _last_finished(taken: list[Assessment], kind: str) -> Assessment | None:
+    done = [a for a in taken if a.kind == kind and a.finished_at is not None]
+    return done[-1] if done else None

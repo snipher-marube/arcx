@@ -281,7 +281,15 @@ Body `{"kind": "pre", "term": "2027-T1", "grade": 2}`. `grade` defaults to the l
              { "position": 11, "subtask": "missing-number", "values": [10, 20, null, 40], "choices": [] } ] }
 ```
 
-`choices` are numbers to tap; empty means the child types the answer. `null` in `values` is the gap.
+`choices` are numbers to tap; empty means the child types the answer. `null` in `values` is the gap. `answered` is `true` for questions already answered.
+
+### `POST /api/classes/{id}/assessments` (grown-ups)
+
+Body `{"kind": "pre", "term": "2027-T1"}`. Starts it for every learner in the class who hasn't had that kind this term, on the class grade's questions. Returns `201` with `{"started": 28, "skipped": 2}`. `404` for an unknown class, `422` when the class has no grade.
+
+### `GET /api/learners/{id}/assessment`
+
+The learner's unfinished assessment, in the same shape as above, or `null` when there is none. No PIN: the child's screen calls it after they choose themselves, and carries on from the first question not `answered`.
 
 ### `POST /api/assessments/{id}/answers`
 
@@ -294,6 +302,22 @@ Stop early (`204`). Unanswered questions count as wrong.
 ### `GET /api/assessments/{id}` (grown-ups)
 
 The scores: `scores` is a list of `{subtask, correct, answered, total}`, plus overall `correct` and `total`. Compare scores only when `bank_version` matches.
+
+### `GET /api/classes/{id}/report?term=2027-T1` (grown-ups)
+
+The term report, for printing. Nicknames only.
+
+```json
+{ "class_name": "Grade 2 East", "grade": 2, "term": "2027-T1", "since": "2027-01-08T06:12:00+00:00", "skills": 41,
+  "learners": [ { "nickname": "Amani", "avatar": "lion", "minutes": 312, "mastered": 9,
+                  "pre": {"correct": 11, "total": 25}, "post": {"correct": 19, "total": 25} } ],
+  "mistakes": [ { "id": "joined-digits", "note": "...", "learners": 6 } ],
+  "subtasks": [ { "subtask": "addition", "learners": 24, "pre_percent": 42, "post_percent": 71 } ] }
+```
+
+- `minutes`: time between the learner's answers since `since` (the class's first pre assessment this term; all time when there is none). A gap over 5 minutes is a break and isn't counted.
+- `mastered`: as in the class overview. `mistakes`: up to 5 that learners keep making in their recent answers, by how many learners.
+- `pre` / `post`: the latest finished assessment of each kind, or `null`. `subtasks` compares only learners with both, on the same grade and `bank_version`.
 
 ## Class overview
 

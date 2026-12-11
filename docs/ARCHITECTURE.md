@@ -103,6 +103,7 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 | `services/review.py` | Spaced review: when each mastered skill should come back |
 | `services/placement.py` | The adaptive placement check: which skill to ask next, and when to stop |
 | `services/placement_store.py` | Saves placement checks and their results |
+| `services/term_report.py` | The term report's numbers (`/api/classes/{id}/report`): minutes practised from answer times, and the pre/post change per subtask |
 | `services/weekly_plan.py` | This week's plan for a class (`/api/classes/{id}/plan`): up to 3 groups from the class overview, each with its main mistake, a sentence and activities, all from code and the catalogues |
 | `services/classes.py` | Classes in the hub's one school (`schools`, `classes` tables). Learners belong to a class (`learners.class_id`); a class with learners, or the last class, can't be deleted |
 | `services/hub_pin.py` | The grown-ups PIN: signed short-lived tokens (HMAC, standard library) and a per-device lockout after wrong PINs |

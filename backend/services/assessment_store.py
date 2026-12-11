@@ -74,6 +74,35 @@ class AssessmentStore:
             ).fetchone()
         return Assessment(**dict(row)) if row else None
 
+    def open_for(self, learner_id: int) -> Assessment | None:
+        """The learner's unfinished assessment, newest first: what their screen shows."""
+        with self._db.connect() as conn:
+            row = conn.execute(
+                """SELECT * FROM assessments WHERE learner_id = ? AND finished_at IS NULL
+                   ORDER BY id DESC LIMIT 1""",
+                (learner_id,),
+            ).fetchone()
+        return Assessment(**dict(row)) if row else None
+
+    def started(self, learner_id: int, kind: str, term: str) -> bool:
+        with self._db.connect() as conn:
+            return (
+                conn.execute(
+                    "SELECT 1 FROM assessments WHERE learner_id = ? AND kind = ? AND term = ?",
+                    (learner_id, kind, term),
+                ).fetchone()
+                is not None
+            )
+
+    def in_term(self, learner_id: int, term: str) -> list[Assessment]:
+        """The learner's assessments in a term, oldest first."""
+        with self._db.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM assessments WHERE learner_id = ? AND term = ? ORDER BY id",
+                (learner_id, term),
+            ).fetchall()
+        return [Assessment(**dict(r)) for r in rows]
+
     def items(self, assessment_id: int) -> list[StoredItem]:
         with self._db.connect() as conn:
             rows = conn.execute(
