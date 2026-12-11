@@ -27,6 +27,7 @@ from services.migrations import (
     v0009_attempt_events,
     v0010_learner_language,
     v0011_assessments,
+    v0012_outbox,
 )
 
 Migration = Callable[[sqlite3.Connection], None]
@@ -41,6 +42,7 @@ STEPS = (
     v0009_attempt_events,
     v0010_learner_language,
     v0011_assessments,
+    v0012_outbox,
 )
 
 

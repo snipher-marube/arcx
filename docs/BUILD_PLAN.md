@@ -279,7 +279,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Scope:** reuse `services/word_problems.py` and `services/feedback_lines.py` in `python -m tools.studio` to generate, check and export stories and feedback lines into a content pack on a machine with Ollama. On hubs, `STORY_TARGET_PER_SKILL=0` and `FEEDBACK_TARGET_PER_SITUATION=0` become the hub defaults and the app starts cleanly without Ollama.
 - **Acceptance:** a hub with no Ollama shows pack stories and varied feedback lines.
 
-### [ ] PR-24 Outbox and class aggregates (M)
+### [x] PR-24 Outbox and class aggregates (M)
 
 - **Depends on:** PR-06, PR-17. **Branch:** `feat/pr-24-outbox`
 - **Scope:** `services/aggregates.py` computes per class per week: active learners, minutes, mastery counts per skill, top misconception ids, pre/post averages. Suppress any class or cell with fewer than 5 learners. Results go into an `outbox` table. No names, nicknames or learner ids in aggregates.
