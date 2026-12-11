@@ -266,7 +266,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** a tampered file or manifest fails verification.
 - **Tests:** build, sign, verify, tamper cases.
 
-### [ ] PR-22 Pack import, activation and rollback on the hub (M)
+### [x] PR-22 Pack import, activation and rollback on the hub (M)
 
 - **Depends on:** PR-21, PR-02. **Branch:** `feat/pr-22-pack-import`
 - **Scope:** `services/packs.py` imports from an upload or a USB path, verifies, unpacks to a versioned folder, switches atomically, keeps the previous version for rollback. Skills, misconceptions, stories, feedback lines and audio load from the active pack, falling back to the bundled defaults. Admin UI to import, list and roll back.

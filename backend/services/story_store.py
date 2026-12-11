@@ -2,14 +2,18 @@
 
 The background writer (services/background_writer.py) adds stories; lessons take them.
 Each story keeps the sum it was written from, so the answer is still the one
-computed in code.
+computed in code. Stories from the active content pack are copied in too (`_sync`),
+marked with the pack in `model`, and replaced when the pack changes.
 """
 
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import dataclass
+from pathlib import Path
 
+from services import packs
 from services.db import Database, now
 from services.problems import Problem
 
@@ -22,9 +26,39 @@ class Story:
     times_used: int
 
 
+_synced: dict[Path, str | None] = {}  # database -> the pack its stories came from
+_sync_lock = threading.Lock()
+
+
 class StoryStore:
     def __init__(self, db: Database):
         self._db = db
+
+    def _sync(self) -> None:
+        """Make the pack's stories match the active content pack."""
+        tag = packs.tag()
+        if _synced.get(self._db.path, "") == tag:
+            return
+        with _sync_lock, self._db.connect() as conn:
+            conn.execute("DELETE FROM stories WHERE model LIKE 'pack:%' AND model IS NOT ?", (tag,))
+            if tag and not conn.execute("SELECT 1 FROM stories WHERE model = ?", (tag,)).fetchone():
+                conn.executemany(
+                    """INSERT INTO stories (skill_id, kind, operands, answer, story, model,
+                       created_at) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    [
+                        (
+                            p.skill_id,
+                            p.kind,
+                            json.dumps(p.operands),
+                            p.answer,
+                            p.question,
+                            tag,
+                            now(),
+                        )
+                        for p in packs.stories()
+                    ],
+                )
+            _synced[self._db.path] = tag
 
     def add(self, problem: Problem, story: str, model: str) -> int:
         """Save a checked story for `problem`. Returns its id."""
@@ -46,6 +80,7 @@ class StoryStore:
 
     def counts(self) -> dict[str, int]:
         """How many stories each skill has. Skills with none are left out."""
+        self._sync()
         with self._db.connect() as conn:
             rows = conn.execute("SELECT skill_id, COUNT(*) AS n FROM stories GROUP BY skill_id")
             return {r["skill_id"]: r["n"] for r in rows}
@@ -55,6 +90,7 @@ class StoryStore:
 
         Counts as one use, so children see every story before any repeats.
         """
+        self._sync()
         with self._db.connect() as conn:
             row = conn.execute(
                 "SELECT * FROM stories WHERE skill_id = ? ORDER BY times_used, RANDOM() LIMIT 1",
