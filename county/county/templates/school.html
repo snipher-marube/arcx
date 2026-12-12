@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ school.name }}{% endblock %}
+{% block body %}
+<p><a href="/">All schools</a></p>
+<h1>{{ school.name }}</h1>
+<p class="note">Last import: {{ school.last_import or "never" }}. Highlighted weeks are low use.
+Assessment averages are percent correct.</p>
+
+{% for class_id, weeks in school.classes.items() %}
+<h2>Grade {{ weeks[0].grade }}, class {{ class_id }}</h2>
+<table>
+  <thead><tr>
+    <th>Week of</th><th class="num">Learners</th><th class="num">Practised</th>
+    <th class="num">Minutes</th><th class="num">Sessions</th>
+    <th class="num">Skills mastered by 5+</th><th class="num">Pre</th><th class="num">Post</th>
+    <th>Common mistakes</th>
+  </tr></thead>
+  <tbody>
+  {% for w in weeks %}
+    <tr{% if low_use(w) %} class="low"{% endif %}>
+      <td>{{ w.week }}</td>
+      <td class="num">{{ w.learners }}</td>
+      <td class="num">{{ w.active_learners | or_under_5 }}</td>
+      <td class="num">{{ w.minutes | or_under_5 }}</td>
+      <td class="num">{{ w.sessions | or_under_5 }}</td>
+      <td class="num">{{ w.mastered | length }}</td>
+      <td class="num">{{ "–" if w.pre_average is none else w.pre_average }}</td>
+      <td class="num">{{ "–" if w.post_average is none else w.post_average }}</td>
+      <td>{{ w.top_mistakes | join(", ") or "–" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Nothing imported from this school yet.</p>
+{% endfor %}
+{% endblock %}
