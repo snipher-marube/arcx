@@ -10,6 +10,7 @@ A GitHub Release with two installers, both built by the [Release workflow](https
 | --- | --- | --- |
 | `ARCxSetup-<version>.exe` | Windows 10/11, 64-bit | PyInstaller + [Inno Setup](https://jrsoftware.org/isinfo.php) ([`packaging/windows/arcx.iss`](https://github.com/snipher-marube/arcx/blob/main/packaging/windows/arcx.iss)) |
 | `arcx_<version>_amd64.deb` | Ubuntu, Debian, Mint, 64-bit | PyInstaller + `dpkg-deb` ([`packaging/linux/build-deb.sh`](https://github.com/snipher-marube/arcx/blob/main/packaging/linux/build-deb.sh)) |
+| `arcx-hub-<version>.img.xz` | Raspberry Pi 5 hub card image ([Hub image](HUB_IMAGE.md)) | arm64 `.deb` + pi-gen (`hub-image.yml`, called by the release) |
 
 Both contain the same thing: a PyInstaller bundle ([`packaging/arcx.spec`](https://github.com/snipher-marube/arcx/blob/main/packaging/arcx.spec)) of the backend, the built web app and the skill files, started by [`backend/launcher.py`](https://github.com/snipher-marube/arcx/blob/main/backend/launcher.py). Neither contains Ollama or the model:
 

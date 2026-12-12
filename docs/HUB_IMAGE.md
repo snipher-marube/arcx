@@ -2,11 +2,12 @@
 
 A card image that turns a Raspberry Pi 5 into a school hub with no keyboard or screen (PR-30). **Not yet tested on a real Pi**: until it is, treat it as a preview.
 
-**Status:** the image (30a) and its own Wi-Fi with a sign-in page (30b) are done. The read-only system with watchdog (30c) is still to come.
+**Status:** built in three parts, all done: the image (30a), its own Wi-Fi with a sign-in page (30b), and the read-only system with watchdog and releases (30c).
 
 ## Getting an image
 
-- **From GitHub:** Actions → **Hub image** → the latest run → artifact `arcx-hub-image` (kept 7 days), or **Run workflow** for a new one.
+- **From a release:** `arcx-hub-<version>.img.xz` on the [releases page](https://github.com/snipher-marube/arcx/releases).
+- **From GitHub Actions:** Actions → **Hub image** → the latest run → artifact `arcx-hub-image` (kept 7 days), or **Run workflow** for a new one.
 - **Build it yourself** on an arm64 Linux machine with Docker: build the web app and the bundle as for the Linux package ([Releasing](RELEASING.md)), then:
 
 ```bash
@@ -32,6 +33,9 @@ packaging/hub/build-image.sh dist/arcx_0.30.0_arm64.deb   # dist/arcx-hub.img
 - **Data partition:** the database and keys sit on the encrypted data partition, mounted at `/var/lib/arcx` (`arcx-data.service`, PR-27).
 - **No AI helper yet:** Ollama needs the internet to install and to fetch its model. Lessons, hints and placement work without it.
 - **No login:** the `arcx-admin` account is locked and SSH is off. To change settings, edit `arcx.txt` on the card.
+- **Read-only system:** changes to the system are kept in memory and gone at the next start (`overlayroot`), so pulling the power can't damage it. Only the data partition (learners' progress) and the boot partition (`arcx.txt`) are written. **To change a setting**, edit `arcx.txt` and restart the hub.
+- **Watchdog:** if the whole system hangs, the Pi's hardware watchdog restarts it. If the tutor stops answering for 3 minutes, it is restarted (`arcx-tick.timer`); if it crashes, systemd restarts it at once.
+- **Clock:** lessons need real days (mastery needs right answers on two of them). A hub with no internet keeps time only while powered, unless the Pi 5 has its **RTC battery** (the official one plugs into the board's `BAT` connector): fit one. Without it, the hub saves the time every minute on the data partition and starts from there, so the clock never goes backwards but loses the hours the hub was off.
 - **Root file system stays small:** Raspberry Pi OS normally grows the system partition on first start. This image turns that off, because it would wait for a key press with the data partition after it. The data partition grows instead.
 
 The pieces are in `packaging/hub/`. `test-image-tools.sh` checks the parts that need no root, and `test-data-crypt.sh` checks the encrypted partition (root).

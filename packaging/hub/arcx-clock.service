@@ -1,0 +1,15 @@
+# The hub's clock across restarts (PR-30c): see arcx-tick.
+[Unit]
+Description=ARCx clock
+Requires=arcx-data.service
+After=arcx-data.service
+Before=arcx.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/arcx/arcx-tick restore
+ExecStop=/usr/lib/arcx/arcx-tick save
+
+[Install]
+WantedBy=multi-user.target

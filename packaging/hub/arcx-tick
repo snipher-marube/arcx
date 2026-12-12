@@ -1,0 +1,41 @@
+#!/bin/sh
+# The hub's clock and health (PR-30c).
+#   arcx-tick restore  at start: never start earlier than the last saved time
+#   arcx-tick save     keep the time on the data partition
+#   arcx-tick check    every minute (arcx-tick.timer): save the time, and restart the
+#                      tutor after 3 failed health checks in a row (a hang, not a crash:
+#                      systemd restarts a crash by itself)
+# A Pi 5 with no RTC battery and no internet starts each time from the time it last
+# saved; the root is read-only (overlayroot), so that time lives on the data
+# partition. Lessons need real days: mastery needs right answers on two of them.
+set -eu
+
+CLOCK=${ARCX_CLOCK_FILE:-/var/lib/arcx/clock}
+FAILS=${ARCX_FAILS_FILE:-/run/arcx/health-fails}
+URL=${ARCX_HEALTH_URL:-http://127.0.0.1/health}
+
+save() { date +%s >"$CLOCK.new" && mv "$CLOCK.new" "$CLOCK"; }
+
+case ${1:-} in
+restore)
+    saved=$(cat "$CLOCK" 2>/dev/null || echo 0)
+    case $saved in *[!0-9]* | "") saved=0 ;; esac
+    if [ "$(date +%s)" -lt "$saved" ]; then date -s "@$saved" >/dev/null; fi
+    ;;
+save) save ;;
+check)
+    save
+    if curl -fs --max-time 10 "$URL" >/dev/null; then
+        rm -f "$FAILS"
+    else
+        n=$(( $(cat "$FAILS" 2>/dev/null || echo 0) + 1 ))
+        mkdir -p "$(dirname "$FAILS")" && echo "$n" >"$FAILS"
+        if [ "$n" -ge 3 ]; then
+            echo "arcx-tick: the tutor hasn't answered for 3 minutes; restarting it" >&2
+            rm -f "$FAILS"
+            systemctl restart arcx.service
+        fi
+    fi
+    ;;
+*) echo "usage: arcx-tick restore|save|check" >&2; exit 2 ;;
+esac

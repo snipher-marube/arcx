@@ -1,7 +1,8 @@
 name: Hub image
 
-# PR-30: the flashable Raspberry Pi 5 image. Built when its files change, or by hand
-# (Actions → Hub image → Run workflow). The image is kept as an artifact for 7 days.
+# PR-30: the flashable Raspberry Pi 5 image. Built when its files change, by hand
+# (Actions → Hub image → Run workflow), or for a release (release.yml calls it with the
+# version). The image is kept as an artifact for 7 days.
 on:
   pull_request:
     paths:
@@ -9,6 +10,11 @@ on:
       - packaging/linux/build-deb.sh
       - .github/workflows/hub-image.yml
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
 
 jobs:
   image:
@@ -34,12 +40,14 @@ jobs:
           uv sync --locked --group packaging
           uv run pyinstaller ../packaging/arcx.spec --distpath ../dist --workpath ../build --noconfirm
       - name: Build the arm64 .deb
-        run: packaging/linux/build-deb.sh "0.0.0~hub${GITHUB_RUN_NUMBER}"
+        env:
+          VERSION: ${{ inputs.version }}
+        run: packaging/linux/build-deb.sh "${VERSION:-0.0.0~hub${GITHUB_RUN_NUMBER}}"
       - name: Build the image
         run: packaging/hub/build-image.sh dist/arcx_*_arm64.deb
       - name: Check the image
         run: |
-          sudo apt-get install -y mtools
+          sudo apt-get install -y mtools initramfs-tools-core
           img=dist/arcx-hub.img
           sfdisk --dump "$img"
           [ "$(sfdisk --dump "$img" | grep -c 'start=')" = 3 ]
@@ -49,6 +57,10 @@ jobs:
           boot=$(( $(sfdisk --dump "$img" | grep -m1 'start=' | sed 's/.*start= *\([0-9]*\),.*/\1/') * 512 ))
           mcopy -i "$img@@$boot" ::cmdline.txt - | tee cmdline.txt
           ! grep -q firstboot cmdline.txt
+          # Read-only root: asked for at boot, and built into the Pi 5's initramfs.
+          grep -q 'overlayroot=tmpfs:recurse=0' cmdline.txt
+          mcopy -i "$img@@$boot" ::initramfs_2712 initramfs_2712
+          lsinitramfs initramfs_2712 | grep -q overlayroot
           mcopy -i "$img@@$boot" ::arcx.txt - | grep -q '^ARCX_ADMIN_PIN='
           xz -T0 -6 "$img"
       - uses: actions/upload-artifact@v4

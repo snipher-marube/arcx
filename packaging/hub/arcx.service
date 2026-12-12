@@ -4,7 +4,7 @@
 [Unit]
 Description=ARCx tutor
 Requires=arcx-data.service
-After=arcx-data.service network.target
+After=arcx-data.service arcx-clock.service network.target
 
 [Service]
 User=arcx
