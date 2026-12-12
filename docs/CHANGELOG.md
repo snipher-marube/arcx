@@ -5,6 +5,7 @@ Changes in each release, in plain words. The full list of merged pull requests i
 ## Next release (after 0.20.0)
 
 - **Forgotten PIN:** close ARC<sub>x</sub> and run `arcx --reset-pins`, then choose new PINs. Learners are kept. Tablets are switched off until then: tick **Let tablets and phones connect** again.
+- **Welcome back:** each session after the first starts with a short hello: the child's animal, their stars, the warm-up and today's skill, read aloud. One tap starts the lesson.
 - **Step-by-step manuals:** [a Linux computer as the hub](manuals/linux-hub.md), [teachers](manuals/teachers.md), [helping children use it](manuals/learners.md) and [parents](manuals/parents.md).
 
 ## 0.20.0 (December 2026)

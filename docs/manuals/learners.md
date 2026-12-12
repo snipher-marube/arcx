@@ -20,6 +20,10 @@ On a tablet, the child first opens the address the teacher gives (such as `http:
 
 ARC<sub>x</sub> says *"Let's see what you already know"* and asks a few questions, some easy and some hard. Tell the child: "Just try your best. It's not a test." Then **Start learning →**.
 
+## Every time after that: welcome back
+
+After the pictures, ARC<sub>x</sub> says *"Welcome back"* with the child's animal and their stars (one for each skill learned). It also says what comes first: sometimes a quick warm-up on a skill they already know, then today's skill. All of it is read aloud. The child taps **Let's go →** to start.
+
 ## A lesson
 
 Show the child these buttons the first time:
