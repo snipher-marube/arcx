@@ -64,6 +64,8 @@ A child moves to the next skill only after **showing mastery**. The rule, simple
 - The tutor then offers the **next skill**: the first one in teaching order that isn't mastered yet and whose prerequisites all are. Skills the latest placement check found known count as mastered too. A new learner who hasn't done the check starts at the first skill.
 - **Term assessments** are kept apart from all of this. Before and after a term, each learner answers the same fixed questions for their grade (`backend/assessment/items.yaml`, EGMA-style: number identification, quantity discrimination, missing number, addition, subtraction). They get no hints and no right-or-wrong, only "Thank you." The answers are stored in their own tables and never count towards mastery or practice, so measuring a child never changes what they are taught. Resetting a learner's progress keeps them, so a term's pre and post can still be compared. Changing any item means bumping the bank's `version`: scores are compared only within one version.
 
+- **Easier, then harder, within a skill.** Each problem is tagged by how big its numbers are for the skill, whether it needs regrouping (carrying, borrowing, bridging through 10), and whether the child reads a picture, plain symbols or words. Practice starts a skill with small numbers, moves to bigger ones after a right first try, and to the biggest after three in a row; a wrong first try goes back to small numbers. Skills whose numbers aren't amounts (shapes, days, clocks) aren't stepped. This only chooses which problem comes next: the mastery rule above is unchanged. See `backend/services/difficulty.py`.
+
 Mastery is per skill, not per grade. The rule is in `backend/services/mastery.py`.
 
 ### 2. Teach at the right level, not the right grade
