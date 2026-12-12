@@ -516,6 +516,7 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
 | `DATABASE_PATH` | `backend/data/arcx.db` | Local SQLite file for learners and progress. Never commit it |
 | `FRONTEND_DIST` | `frontend/dist` | The built web app. Served at `/` when it contains `index.html` |
+| `ARCX_KNOWLEDGE` | `false` | The knowledge estimate: put a known skill aside for the day when it can't be mastered until tomorrow, and review skills sooner as the estimate fades. See [PEDAGOGY.md](PEDAGOGY.md) |
 | `ARCX_RETENTION` | `true` | On 1 January, delete the learners (and everything about them) of classes whose school year has ended. See [CHILD_SAFETY.md](CHILD_SAFETY.md#data-and-privacy) |
 | `ARCX_EXPORT` | `false` | Lets grown-ups send weekly class summaries to the county (also needs the county key). Leave off until the DPIA, ODPC registration and county agreement are done |
 | `COUNTY_URL` | none | Where **Upload now** sends exports. None: USB only |

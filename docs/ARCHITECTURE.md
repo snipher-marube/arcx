@@ -101,6 +101,7 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 | `services/learners.py` | Learners (nickname and avatar only, plus a random `public_id` UUID, 6-character `learner_code` and their `language`) and per-skill progress, with reset and delete. Nicknames are unique per class |
 | `services/mastery.py` | The mastery rule and choosing a learner's next skill |
 | `services/review.py` | Spaced review: when each mastered skill should come back |
+| `services/knowledge.py` | Knowledge estimate (BKT with daily forgetting), off unless `ARCX_KNOWLEDGE`: pauses a known skill that can't be mastered until tomorrow, and brings reviews forward as the estimate fades. Parameters from the content pack's `knowledge/params.yaml` |
 | `services/placement.py` | The adaptive placement check: which skill to ask next, and when to stop |
 | `services/placement_store.py` | Saves placement checks and their results |
 | `services/usage.py` | Practice sessions and minutes from answer times, per class per week (`/api/usage`), for the head teacher; also the term report's minutes |

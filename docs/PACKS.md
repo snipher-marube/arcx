@@ -62,6 +62,7 @@ What a pack holds. Every part is optional, and is checked on import; a part a pa
 | content | `skills/` | the same files as `backend/skills/` ([SKILLS.md](SKILLS.md)) | the skills |
 | content | `misconceptions/` | the same files as `backend/misconceptions/`; must cover every mistake the app recognises | what a child, and the class view, are told about a mistake |
 | content | `stories/*.json` | a list of `{"skill_id", "kind": "add" or "subtract", "operands": [a, b], "story"}`; each story passes the same checks as the AI's, and the answer is computed by the app | word problems, used like the ones the AI writes |
+| content | `knowledge/params.yaml` | `default:` and `skills: {skill id: ...}`, each `{known, learn, slip, guess, forget}` between 0 and 1 (`forget` may be 0), `slip + guess` under 1; only skills the pack's skill map has | the knowledge estimate's parameters (`services/knowledge.py`), when `ARCX_KNOWLEDGE` is on |
 | content | `feedback/lines.json` | `{"first-try" \| "after-trying" \| "not-yet": [line, ...]}`, English; each line passes the AI lines' checks | feedback after an answer |
 | audio | `<language>/manifest.json` and Opus files | like `frontend/public/audio/` (`frontend/src/lib/audio.js`) | recordings, served at `/audio/...` |
 | app | the whole pack | a built web app (`npm run build`'s `frontend/dist/`), `index.html` at the top; `version` is the app version it carries, `min_app_version` the backend it needs | the web app every device on the hub loads |

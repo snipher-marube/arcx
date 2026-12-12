@@ -108,6 +108,8 @@ def test_only_the_active_and_previous_versions_are_kept(tmp_path):
         (lambda t: _with(t, "feedback/lines.json", {"cheer": ["Yes!"]}), "situations must be"),
         (lambda t: _with(t, "feedback/lines.json", {"first-try": [""]}), "empty"),
         (lambda t: _with(t, "misconceptions/a.yaml", {}), "mistake wording"),
+        (lambda t: _with(t, "knowledge/params.yaml", {"default": {"slip": 2}}), "between 0"),
+        (lambda t: _with(t, "knowledge/params.yaml", {"skills": {"flying": {}}}), "unknown skills"),
         (lambda t: _audio_pack(t, {"en/manifest.json": "[]"}), "needs clips"),
     ],
 )

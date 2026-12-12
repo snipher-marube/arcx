@@ -195,6 +195,10 @@ Edit the text, keep the id, and run `make test`. The app refuses to start if an 
   - A **wrong** first answer starts the gaps again from 1 day. A single slip keeps the skill mastered (4 of the last 5 still holds); more mistakes send it back to practising.
   - Due reviews come **first** in a lesson, as a short warm-up, most overdue first. A skill is only reviewed while the skills it needs are still mastered.
   - Skills from the placement check are first reviewed **the day after** the check.
+- **Knowledge estimate (off by default, `ARCX_KNOWLEDGE=1`):** Bayesian knowledge tracing on each skill's first answers estimates the chance a learner knows it (`backend/services/knowledge.py`). The mastery rule stays the gate; the estimate only changes what comes next:
+  - **Pause:** when the estimate is at least 95%, and the learner has enough right answers but all on one day, more problems today can't master the skill. It is put aside until tomorrow: the lesson moves to another open skill, or says "come back tomorrow". A learner still short of right answers is never paused.
+  - **Review sooner:** the estimate fades 2% a day without practice. A mastered skill comes back on the day it falls below 80%, if that is before the schedule's day. In effect, review gaps stop growing at about 8 to 10 days.
+  - Simulated learners, one skill, up to 10 problems a day (`backend/tests/test_knowledge.py`): problems to mastery fall from about 11 to 4 for a learner right 95% of the time. Review problems in 30 days rise from 6.9 to 7.5 for one right 70% of the time, and stay at 3.6 for the strong learner. Over 90 days both get more reviews (weak 15 → 23, strong 6 → 12), because the gaps stop at about 10 days.
 - **Praise effort and strategy** ("You kept trying!", "You used the number line!"), not ability ("You're so smart").
 
 ### 7. Built for children who can't read well yet
