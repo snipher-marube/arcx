@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from config import settings
 from dependencies import get_db, require_hub_runner
-from services import hub_health, hub_pin, packs, pins
+from services import hub_health, hub_network, hub_pin, packs, pins
 from services.db import Database
 from services.ollama_client import AiStatus, ai_status
 from version import VERSION
@@ -112,6 +112,43 @@ def health(db: DbDep) -> HealthOut:
 
 # Only the computer itself may choose the first PIN: never a tablet on the Wi-Fi.
 LOCAL_CLIENTS = {"127.0.0.1", "::1"}
+
+
+class NetworkOut(BaseModel):
+    on: bool = Field(description="Tablets and phones can connect now (hub mode)")
+    saved: bool = Field(description="The switch: hub mode from the next start of ARCx")
+    addresses: list[str] = Field(description="What tablets and phones open, while `on`")
+
+
+class NetworkIn(BaseModel):
+    on: bool
+
+
+@router.get("/network", response_model=NetworkOut, dependencies=[Depends(require_hub_runner)])
+def network(request: Request) -> NetworkOut:
+    """Whether tablets and phones can connect, for the switch under This computer."""
+    on = settings.ARCX_HOST != "127.0.0.1"
+    port = request.url.port
+    addresses = [
+        f"{request.url.scheme}://{a}{f':{port}' if port else ''}/"
+        for a in (hub_network.lan_addresses() if on else [])
+    ]
+    return NetworkOut(on=on, saved=hub_network.saved(settings.DATABASE_PATH), addresses=addresses)
+
+
+@router.put(
+    "/network",
+    response_model=NetworkOut,
+    dependencies=[Depends(require_hub_runner)],
+    responses={403: {"description": "Not from this computer itself"}},
+)
+def set_network(body: NetworkIn, request: Request) -> NetworkOut:
+    """Turn hub mode on or off from the next start of the desktop app. Only on the
+    computer itself, so a tablet can't open the hub to the network."""
+    if (request.client.host if request.client else "") not in LOCAL_CLIENTS:
+        raise HTTPException(403, "Change this on the computer ARCx runs on.")
+    hub_network.save(settings.DATABASE_PATH, body.on)
+    return network(request)
 
 
 @router.post(

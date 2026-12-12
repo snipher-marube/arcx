@@ -24,7 +24,7 @@ from routers.placement import router as placement_router
 from routers.tutor import router as tutor_router
 from routers.updates import router as updates_router
 from routers.usage import router as usage_router
-from services import background_writer, hub_pin, retention
+from services import background_writer, hub_network, hub_pin, retention
 from services.feedback_store import FeedbackStore
 from services.story_store import StoryStore
 from version import VERSION
@@ -33,7 +33,10 @@ logger = logging.getLogger(__name__)
 RETENTION_EVERY = 6 * 3600  # seconds
 
 # `make start` and `fastapi run` bind ARCX_HOST too: never on the network without a PIN.
-if refusal := hub_pin.lan_refusal(settings.ARCX_HOST, settings.ARCX_ADMIN_PIN):
+if refusal := hub_pin.lan_refusal(
+    settings.ARCX_HOST,
+    settings.ARCX_ADMIN_PIN is not None or hub_network.pin_chosen(settings.DATABASE_PATH),
+):
     raise SystemExit(refusal)
 
 

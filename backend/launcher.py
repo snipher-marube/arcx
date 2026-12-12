@@ -47,8 +47,9 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-from services import hub_cert, hub_pin
+from services import hub_cert, hub_network, hub_pin
 from services.downloads import download
+from services.hub_network import lan_addresses
 
 APP_ID = "arcx"
 # Where this computer finds the tutor. In hub mode it also listens on the network.
@@ -126,22 +127,6 @@ def free_port(host: str = HOST) -> int:
     with socket.socket() as s:
         s.bind((host, 0))
         return s.getsockname()[1]
-
-
-def lan_addresses() -> list[str]:
-    """This computer's addresses on the local network, for other devices to type in."""
-    found = set()
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        try:  # picks the address of the default route; a UDP connect sends nothing
-            s.connect(("10.255.255.255", 1))
-            found.add(s.getsockname()[0])
-        except OSError:
-            pass
-    try:
-        found.update(socket.gethostbyname_ex(socket.gethostname())[2])
-    except OSError:
-        pass
-    return sorted(a for a in found if not a.startswith("127."))
 
 
 def port_file() -> Path:
@@ -419,11 +404,13 @@ def main() -> None:
         adopt_old_database(data_dir() / "arcx.db")
     os.environ.setdefault("DATABASE_PATH", str(data_dir() / "arcx.db"))
     os.environ.setdefault("FRONTEND_DIST", str(frontend_dist()))
+    hub_network.load(Path(os.environ["DATABASE_PATH"]))  # "Let tablets and phones connect"
     from config import Settings
 
     settings = Settings()  # read now, so ARCX_* set after import still count
     host, port = settings.ARCX_HOST, settings.ARCX_PORT
-    if refusal := hub_pin.lan_refusal(host, settings.ARCX_ADMIN_PIN):
+    has_pin = settings.ARCX_ADMIN_PIN is not None or hub_network.pin_chosen(settings.DATABASE_PATH)
+    if refusal := hub_pin.lan_refusal(host, has_pin):
         sys.exit(refusal)
     https = {}
     if settings.ARCX_HTTPS:

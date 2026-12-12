@@ -453,6 +453,14 @@ Whether the AI helper is ready, for the "This computer" part of the teachers' an
 ### `POST /api/hub/unlock`
 Body `{"pin": "2580"}`. Returns `{"token": "...", "expires_in": 28800, "roles": ["teacher", "hub"]}`; the token works for 8 hours, or until the tutor restarts. `401` for a wrong PIN, `409` when no PIN is chosen yet, and `429` (with `Retry-After`) after 5 wrong PINs in a row from one device.
 
+### `GET /api/hub/network` and `PUT /api/hub/network`
+The **Let tablets and phones connect** switch under This computer (hub PIN). `GET` returns `{"on": false, "saved": true, "addresses": []}`:
+- `on`: tablets and phones can connect now.
+- `saved`: the switch, which takes effect the next time the desktop app starts.
+- `addresses`: what to open on a tablet, while `on`.
+
+`PUT {"on": true}` saves the switch as `hub.env` next to the database, and only works on the computer itself (`403` from a tablet). The desktop app reads it at start; an `ARCX_HOST` set by hand still wins. Hub mode needs a hub PIN, either `ARCX_ADMIN_PIN` or one chosen in the app.
+
 ### `GET /api/hub/ca.crt`
 The hub's CA certificate (`application/x-x509-ca-cert`, saved as `arcx-hub-ca.crt`), for a phone or tablet to install once when the hub serves HTTPS (`ARCX_HTTPS=1`). Open to everyone: it holds no secret. `404` when the hub isn't serving HTTPS. See `backend/services/hub_cert.py`.
 

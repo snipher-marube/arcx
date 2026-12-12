@@ -95,14 +95,16 @@ def pin_role(given: str, admin_pin: str, teacher_pin: str | None) -> Role | None
     return None
 
 
-def lan_refusal(host: str, pin: str | None) -> str | None:
-    """Why the app must not listen on the network, or None when it may."""
-    if host == "127.0.0.1" or pin is not None:
+def lan_refusal(host: str, has_pin: bool) -> str | None:
+    """Why the app must not listen on the network, or None when it may. `has_pin`:
+    ARCX_ADMIN_PIN is set, or a hub PIN was chosen in the app."""
+    if host == "127.0.0.1" or has_pin:
         return None
     return (
         f"ARCX_HOST={host} lets other devices connect, so a grown-ups PIN is needed first: "
         "without one, any child on the Wi-Fi could open class progress or delete learners. "
-        "Set ARCX_ADMIN_PIN (4 to 8 digits) and start again. See docs/SETUP.md."
+        "Choose one in ARCx (For teachers and parents) or set ARCX_ADMIN_PIN (4 to 8 "
+        "digits), and start again. See docs/SETUP.md."
     )
 
 

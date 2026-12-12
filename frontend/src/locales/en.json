@@ -632,5 +632,15 @@
     "allDone": "All done! Well done.",
     "sendLater": "Your answers go to your teacher next time this phone is at school.",
     "finish": "Finish"
+  },
+  "network": {
+    "label": "Tablets and phones",
+    "on": "Can connect",
+    "off": "This computer only",
+    "what": "Let the class use ARCx on their own tablets and phones, on the same Wi-Fi as this computer (or its hotspot).",
+    "open": "On the same Wi-Fi, they open:",
+    "switch": "Let tablets and phones connect",
+    "restartOn": "Close ARCx and open it again to let them connect.",
+    "restartOff": "Close ARCx and open it again: then only this computer can use it."
   }
 }

@@ -2,7 +2,27 @@
 
 For the **hub admin**: the head teacher or ICT lead who looks after the computer the class's tablets connect to. Signed in with the hub PIN, the screens say **Hub admin**.
 
-**Set up, once** (in `backend/.env`, or the installed app's settings; see [Setup](../SETUP.md#run-the-tutor-as-one-app)):
+## A laptop or desktop as the hub
+
+No Raspberry Pi or server is needed: the computer ARC<sub>x</sub> is installed on can serve the class.
+
+1. Install ARC<sub>x</sub> ([Install](../INSTALL.md)) and open it.
+2. Tap **For teachers and parents** and choose the grown-ups PIN.
+3. Under **This computer**, tick **Let tablets and phones connect**. Close ARC<sub>x</sub> and open it again.
+4. **This computer** now shows the address to open, such as `http://192.168.1.20:8765/`. Write it on the board.
+5. Tablets and phones join the same Wi-Fi: the school's, or the laptop's own hotspot (Windows: *Settings → Network & internet → Mobile hotspot*; Ubuntu: *Settings → Wi-Fi → Turn On Wi-Fi Hotspot*). With a hotspot, no router or internet is needed.
+
+**Keep in mind** (a [Raspberry Pi hub](../HUB_IMAGE.md) does these by itself):
+
+- **Stay awake:** keep the laptop plugged in and stop it sleeping during lessons (Windows: *Settings → System → Power*). If it sleeps, the tablets lose the tutor until it wakes; answers given meanwhile are kept on the tablets and sent when it's back.
+- **Firewall:** if Windows asks whether ARC<sub>x</sub> may use the network, choose **Private networks** and **Allow**.
+- **Privacy:** the children's progress is on this computer. Give it its own password, and turn on disk encryption (BitLocker on Windows, encryption when installing Ubuntu) so a lost laptop can't be read.
+- **The address can change** with another Wi-Fi: check **This computer** each time.
+- **Phones keeping the app:** they need the hub's HTTPS, which is set up by hand ([Setup](../SETUP.md#run-the-tutor-as-one-app)).
+
+## Settings by hand
+
+**Set up, once** (in `backend/.env`, or as environment variables; see [Setup](../SETUP.md#run-the-tutor-as-one-app)). `ARCX_HOST` does the same as the switch above:
 
 ```bash
 ARCX_HOST=0.0.0.0        # hub mode: tablets on the Wi-Fi can connect

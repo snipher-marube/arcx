@@ -117,6 +117,8 @@ export const api = {
   // The cards to tap: only this device's class, when given.
   listLearners: (classId = null) => request('GET', classId ? `/learners?class_id=${classId}` : '/learners'),
   hubStatus: () => request('GET', '/hub'),
+  network: () => request('GET', '/hub/network'),
+  setNetwork: (on) => request('PUT', '/hub/network', { on }),
   aiStatus: () => request('GET', '/hub/ai'),
   unlockHub: async (pin) => signIn(await request('POST', '/hub/unlock', { pin })),
   // The first PIN, chosen on the computer ARCx runs on (and teachers' own, if given).
