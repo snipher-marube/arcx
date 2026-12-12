@@ -1,6 +1,6 @@
 # Developers and content authors
 
-**Where:** the code on [GitHub](https://github.com/snipher-marube/arcx). These docs are also at [math-tutor-ai.readthedocs.io](https://math-tutor-ai.readthedocs.io/en/latest/).
+**Where:** the code on [GitHub](https://github.com/snipher-marube/arcx). These docs are also at [arcx.readthedocs.io](https://arcx.readthedocs.io/en/latest/) (`latest` follows `main`; `stable` is the latest release).
 
 | To | Read |
 | --- | --- |
