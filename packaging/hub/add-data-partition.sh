@@ -8,8 +8,11 @@ set -eu
 IMG=${1:?usage: add-data-partition.sh IMAGE [MIB]}
 MIB=${2:-256}
 
+field() { sfdisk --dump "$IMG" | tail -n 1 | sed -n "s/.*$1= *\([0-9]*\),.*/\1/p"; }
+
 truncate -s "+${MIB}M" "$IMG"
-echo ',+,83' | sfdisk --quiet --append "$IMG"
-start=$(sfdisk --dump "$IMG" | tail -n 1 | sed -n 's/.*start= *\([0-9]*\),.*/\1/p')
-size=$(sfdisk --dump "$IMG" | tail -n 1 | sed -n 's/.*size= *\([0-9]*\),.*/\1/p')
+# After the last partition, on a 1 MiB boundary: not in the gap before the first one.
+start=$(( ($(field start) + $(field size) + 2047) / 2048 * 2048 ))
+echo "$start,+,83" | sfdisk --quiet --append "$IMG"
+size=$(field size)
 mkfs.ext4 -q -F -L arcx-data -E "offset=$((start * 512))" "$IMG" "$((size / 2))k"
