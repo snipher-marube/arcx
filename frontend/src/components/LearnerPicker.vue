@@ -1,7 +1,7 @@
 <script setup>
 // Choose who is learning: tap your card, then your 3 secret pictures. A grown-up makes
 // the cards (NewLearner.vue). Nicknames only, never real names. See docs/CHILD_SAFETY.md.
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
 import Logo from './Logo.vue'
 import { t } from '../lib/i18n.js'
@@ -10,23 +10,11 @@ import LearnerPictures from './LearnerPictures.vue'
 
 const emit = defineEmits(['chosen', 'grown-ups'])
 
-const allLearners = ref([])
-// With more than one class, each device remembers the class it was last used for.
+// Only this device's class, which a teacher sets on their home page (GrownUpsHome.vue):
+// children can't switch to another class's cards.
 const CLASS_KEY = 'arcx-class'
-const classes = ref([])
-const classId = ref(Number(localStorage.getItem(CLASS_KEY)) || null)
-const chosenClass = computed(() =>
-  classes.value.length > 1 ? (classes.value.find((c) => c.id === classId.value) ?? null) : null,
-)
-const learners = computed(() =>
-  chosenClass.value
-    ? allLearners.value.filter((l) => l.class_id === chosenClass.value.id)
-    : allLearners.value,
-)
-watch(classId, (id) => {
-  localStorage.setItem(CLASS_KEY, String(id))
-  clearSearch()
-})
+const learners = ref([])
+const className = ref('') // shown with more than one class
 
 // Finding your card in a big class: tap the first letter of your name (easy for a
 // six-year-old), or type it (easier for a teacher). Only shown when there are more
@@ -68,10 +56,11 @@ const signingIn = ref(null)
 async function load() {
   loadError.value = ''
   try {
-    const [list, found] = await Promise.all([api.listLearners(), api.classes()])
-    allLearners.value = list
-    classes.value = found ?? []
-    if (classes.value.length > 1 && !chosenClass.value) classId.value = classes.value[0].id
+    const classes = (await api.classes()) ?? []
+    const saved = Number(localStorage.getItem(CLASS_KEY))
+    const chosen = classes.length > 1 ? (classes.find((c) => c.id === saved) ?? classes[0]) : null
+    className.value = chosen?.name ?? ''
+    learners.value = await api.listLearners(chosen?.id)
     loaded.value = true
   } catch (e) {
     loadError.value = e.message
@@ -95,17 +84,7 @@ onMounted(load)
     </p>
     <h1>{{ t('picker.who') }}</h1>
 
-    <div v-if="classes.length > 1" class="classes" role="group" :aria-label="t('picker.class')">
-      <button
-        v-for="c in classes"
-        :key="c.id"
-        type="button"
-        :aria-pressed="c.id === classId ? 'true' : 'false'"
-        @click="classId = c.id"
-      >
-        {{ c.name }}
-      </button>
-    </div>
+    <p v-if="className" class="class-name">{{ className }}</p>
 
     <p v-if="loadError" role="alert" class="error">
       {{ loadError }}
@@ -172,16 +151,9 @@ onMounted(load)
 </template>
 
 <style scoped>
-.classes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.classes button[aria-pressed='true'] {
-  border-color: var(--brand);
-  background: var(--brand-soft);
+.class-name {
+  margin: -16px 0 0;
+  color: var(--muted);
   font-weight: 600;
 }
 

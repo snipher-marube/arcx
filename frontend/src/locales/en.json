@@ -581,7 +581,7 @@
   },
   "learners": {
     "title": "Learners and their pictures",
-    "note": "Each learner signs in by tapping their card, then their 3 secret pictures in this order. Show each child theirs; print this page to give out cards.",
+    "note": "Each learner signs in by tapping their card, then their 3 secret pictures in this order, left to right. Show each child theirs; print this page to give out cards.",
     "add": "Make a learner card",
     "nickname": "Nickname",
     "nicknameHint": "A nickname, never a real name. Letters only.",
@@ -590,10 +590,11 @@
     "made": "{name}'s card is ready. Their secret pictures:",
     "newPictures": "New pictures",
     "print": "Print the cards",
-    "picturesFor": "{name}'s secret pictures"
+    "picturesFor": "{name}'s secret pictures",
+    "deviceClass": "Cards this device shows:"
   },
   "pictures": {
-    "title": "Tap your 3 secret pictures",
+    "title": "Tap your 3 secret pictures, in order",
     "tapped": {
       "one": "{count} picture tapped",
       "other": "{count} pictures tapped"
