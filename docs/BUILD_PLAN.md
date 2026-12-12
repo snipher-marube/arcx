@@ -335,6 +335,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 
 ### [ ] PR-32 Home practice sync (M)
 
+- **Decided:** the phone downloads a batch at school (problems with answers and hints, checked on the phone), practises offline, and replays the answers on school Wi-Fi. **Split:** **32a** backend: `POST /api/lesson/home-batch`, `answered_at` on answers, home problems counted only once answered ✅ · **32b** frontend: take the batch home, practise offline, send the answers back.
 - **Depends on:** PR-05, PR-09. **Scope:** a parent's phone installs the PWA from the hub, signs in with `learner_code`, practises offline at home, and replays attempts to the hub when back on school Wi-Fi. Attempts are idempotent by `device_id` + `seq`. **Acceptance:** home attempts appear in class progress without duplicates.
 
 ### [x] PR-33 Knowledge estimate (BKT) for item selection (M)

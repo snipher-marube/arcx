@@ -77,6 +77,10 @@ Check the child's answer (a whole number from 0 to 10,000).
 { "answer": 80, "device_id": "9b2f...", "session_id": "c41e...", "seq": 17 }
 ```
 `device_id`, `session_id` and `seq` say where the answer came from, so answers can later be synced and replayed safely. They're optional for older clients, but `device_id` and `seq` go together. `device_id` is a random UUID the browser keeps, `session_id` a random UUID per app start, `seq` the device's own answer counter. The same `device_id` and `seq` sent again returns `409` ("This answer was already saved."), and the answer isn't counted twice. The placement answer below takes the same fields.
+`answered_at` (optional, an ISO time with a time zone) is when an answer sent later was really given, such as home practice replayed at school. It is kept only between the problem being made and now, so a wrong device clock can't move an answer anywhere else; without it, the answer counts now.
+
+### `POST /api/lesson/home-batch`
+Problems to practise at home with no hub (PR-32). Body `{"learner_id": "<public_id>", "count": 15}` (`count` 1 to 30); needs that learner's sign-in or a grown-up's. Returns `201` with `{"skill_id": "add-within-10", "name": "...", "problems": [...]}`: the learner's next skill, a third each small, medium and large numbers. Each problem is a new problem as above plus `answer` and `hints` (the whole hint ladder), so the phone checks answers and gives hints offline. `skill_id` is `null` and `problems` empty when there is nothing left to practise. The problems are stored for the learner but count in progress only once answered. Send the answers back to `/answer` with `device_id`, `seq` and `answered_at`.
 Wrong, with a recognised mistake:
 ```json
 { "correct": false,
