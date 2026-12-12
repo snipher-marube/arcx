@@ -46,4 +46,27 @@ cp "$HERE/arcx.txt" "$ARCX_BOOT_CONFIG" && echo "ARCX_WIFI_PASSWORD=short" >>"$A
 PATH="$WORK/bin:$PATH" "$HERE/arcx-hotspot" 2>/dev/null
 grep -q "ssid ARCx " "$WORK/nmcli.log" || fail "default name not used"
 grep -q "psk" "$WORK/nmcli.log" && fail "a too-short password was used"
-echo "ok: data partition added, PIN read or picked once, Wi-Fi set up from arcx.txt"
+
+# arcx-tick: the clock never goes back past the saved time; 3 failed checks restart.
+export ARCX_CLOCK_FILE="$WORK/clock" ARCX_FAILS_FILE="$WORK/fails" ARCX_HEALTH_URL=http://127.0.0.1:9/
+cat >"$WORK/bin/date" <<'FAKE'
+#!/bin/sh
+if [ "$1" = "-s" ]; then echo "set $2" >>"$WORK/date.log"; else echo "${NOW:-1000}"; fi
+FAKE
+printf '#!/bin/sh\necho "$*" >>"%s"\n' "$WORK/systemctl.log" >"$WORK/bin/systemctl"
+chmod +x "$WORK/bin/date" "$WORK/bin/systemctl"
+export WORK
+echo 5000 >"$ARCX_CLOCK_FILE"
+PATH="$WORK/bin:$PATH" "$HERE/arcx-tick" restore
+grep -qx "set @5000" "$WORK/date.log" || fail "clock not moved forward to the saved time"
+: >"$WORK/date.log"
+NOW=9000 PATH="$WORK/bin:$PATH" "$HERE/arcx-tick" restore
+[ -s "$WORK/date.log" ] && fail "clock moved back"
+echo junk >"$ARCX_CLOCK_FILE" && PATH="$WORK/bin:$PATH" "$HERE/arcx-tick" restore
+NOW=7000 PATH="$WORK/bin:$PATH" "$HERE/arcx-tick" save
+[ "$(cat "$ARCX_CLOCK_FILE")" = 7000 ] || fail "clock not saved"
+for i in 1 2; do PATH="$WORK/bin:$PATH" "$HERE/arcx-tick" check 2>/dev/null; done
+[ -e "$WORK/systemctl.log" ] && fail "restarted too soon"
+PATH="$WORK/bin:$PATH" "$HERE/arcx-tick" check 2>/dev/null
+grep -qx "restart arcx.service" "$WORK/systemctl.log" || fail "not restarted after 3 failures"
+echo "ok: data partition, PIN, Wi-Fi, clock and health check"

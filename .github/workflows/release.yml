@@ -200,9 +200,18 @@ jobs:
           path: dist/ARCxSetup-*.exe
           if-no-files-found: error
 
+  # The Raspberry Pi 5 hub image (docs/HUB_IMAGE.md), for releases only: pull requests
+  # that touch it build it in hub-image.yml.
+  hub:
+    if: github.ref_type == 'tag'
+    needs: version
+    uses: ./.github/workflows/hub-image.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
   publish:
     if: github.ref_type == 'tag'
-    needs: [version, linux, windows]
+    needs: [version, linux, windows, hub]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -219,6 +228,7 @@ jobs:
           V="${GITHUB_REF_NAME#v}"
           cp "dist/ARCxSetup-$V.exe" "dist/MathTutorSetup-$V.exe"
           cp "dist/arcx_${V}_amd64.deb" "dist/math-tutor_${V}_amd64.deb"
+          mv dist/arcx-hub.img.xz "dist/arcx-hub-$V.img.xz"
           # "Update now" in the app only runs an installer that matches this file.
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* \

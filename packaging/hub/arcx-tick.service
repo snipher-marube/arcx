@@ -1,0 +1,8 @@
+[Unit]
+Description=ARCx clock and health check
+Requires=arcx-data.service
+After=arcx-data.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/arcx/arcx-tick check

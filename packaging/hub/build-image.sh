@@ -20,7 +20,8 @@ F="$WORK/stage-arcx/00-arcx/files"
 mkdir -p "$F"
 cp "$HUB/arcx-data-key" "$HUB/arcx-data-open" "$HUB/arcx-hub-env" "$HUB/arcx-hotspot" \
     "$HUB/arcx-data.service" "$HUB/arcx.service" "$HUB/arcx-hotspot.service" \
-    "$HUB/arcx-captive.conf" "$HUB/arcx.txt" "$F/"
+    "$HUB/arcx-captive.conf" "$HUB/arcx.txt" "$HUB/arcx-tick" "$HUB/arcx-clock.service" \
+    "$HUB/arcx-tick.service" "$HUB/arcx-tick.timer" "$HUB/arcx-watchdog.conf" "$F/"
 cp "$DEB" "$F/arcx.deb"
 
 (cd "$WORK" && ./build-docker.sh)
