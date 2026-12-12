@@ -1,6 +1,6 @@
 # Learners
 
-For Grade 1–3 children. A grown-up usually sets things up the first time.
+For Grade 1–3 children. A grown-up usually sets things up the first time: the [manual for helping children](../manuals/learners.md) has a script for it.
 
 **Where:** the ARC<sub>x</sub> window on the computer, or on a classroom tablet the address the teacher gives you (such as `http://192.168.1.20:8765`).
 

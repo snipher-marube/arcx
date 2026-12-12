@@ -13,11 +13,11 @@ ARC<sub>x</sub> is a product of [Blooming World International (BLWI)](https://bl
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Many Kenyan schools and homes have little or no internet. ARC<sub>x</sub> runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
+Many Kenyan schools and homes have little or no internet. ARC<sub>x</sub> needs none: it runs on one modest laptop, or on a Raspberry Pi 5, and serves a whole class of tablets and phones over its own Wi-Fi, with no data bundle and no cloud account.
 
 It isn't just a chatbot. A **teaching engine** written in code decides what each child should learn next, gives problems with answers it has worked out itself, spots the specific mistake a child makes, and gives hints instead of answers. A small local AI model (through [Ollama](https://ollama.com)) helps with the language: child-friendly wording, Kenyan stories and encouragement. Read **[how it teaches](docs/PEDAGOGY.md)**.
 
-> **Status: v0.19, getting ready for a first school pilot.** Children get a placement check, lessons across Grades 1–3 (numbers, adding and taking away, money, time, shapes, fractions and patterns), hints, read-aloud, Kenyan word problems and "My path". Teachers get class progress with a mark book, Teach the class on a projector, printable worksheets and a station timer. One computer can serve a whole class of tablets over the school Wi-Fi. Windows and Linux installers update themselves. Kiswahili and the pilot itself are next: see the [Roadmap](docs/ROADMAP.md) and the [Build plan](docs/BUILD_PLAN.md).
+> **Status: v0.20, ready for a first school pilot.** Children sign in with their card and 3 secret pictures, take a placement check, and learn across Grades 1–3 (numbers, adding and taking away, money, time, shapes, fractions and patterns) with hints, read-aloud, Kenyan word problems, "My path" and home practice on a phone. Teachers get this week's plan, class progress with a mark book, term assessments and reports, Teach the class on a projector, printable worksheets and a station timer. A laptop or a Raspberry Pi 5 serves the whole class; content and updates arrive by USB stick; an optional county service shows class totals, never names. Kiswahili, a real Raspberry Pi test and the pilot itself are next: see [What's new](docs/CHANGELOG.md), the [Roadmap](docs/ROADMAP.md) and the [Build plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -41,8 +41,12 @@ Full details: **[docs/PEDAGOGY.md](docs/PEDAGOGY.md)**.
 - 📚 **CBE-aligned.** Grades 1–3 Mathematics strands: Numbers, Measurement and Geometry. See [docs/CURRICULUM.md](docs/CURRICULUM.md).
 - ✅ **Maths in code.** Correct answers are always calculated in code, never trusted to the AI.
 - 🪶 **Lightweight.** The default model is `qwen2.5:1.5b` (about 1 GB), and you can swap in a different one.
-- 🏫 **One computer, a whole class.** In hub mode, tablets and phones on the school Wi-Fi use one computer's tutor, behind a grown-ups PIN. Answers given while the Wi-Fi drops are kept and sent later.
-- 👩‍🏫 **Tools for teachers.** Class progress with a mark book and suggested groups, Teach the class on a projector, printable worksheets with answer keys, and a station timer.
+- 🏫 **One computer, a whole class.** Tick **Let tablets and phones connect** and the class's tablets and phones use one laptop's tutor, on the school Wi-Fi or the laptop's hotspot. Or flash the **Raspberry Pi 5 hub image**: its own Wi-Fi, encrypted data, and it survives power cuts. Answers given while the Wi-Fi drops are kept and sent later.
+- 🔐 **Everyone signs in.** Each child taps their card and 3 secret pictures (no reading or typing). Teachers and whoever runs the hub have their own PINs, and every grown-up screen says whose it is.
+- 👩‍🏫 **Tools for teachers.** This week's plan, class progress with a mark book, term assessments with a printable report, Teach the class on a projector, worksheets with answer keys, and a station timer.
+- 🏠 **Home practice.** A child takes 15 problems home on a phone and practises offline; the answers reach the teacher at school, counted once.
+- 📦 **Updates by USB stick.** Signed content packs bring new stories, recordings, mistake wording and app updates to a hub with no internet.
+- 🛡️ **Private by design.** Learners use nicknames, their data stays on the hub, and it is deleted at the end of their school year. The optional county service gets weekly class totals only, encrypted, never a name. See [Child safety](docs/CHILD_SAFETY.md).
 - 🔌 **Simple API.** A FastAPI backend that any frontend (web, desktop, kiosk) can call.
 
 ## How it works
@@ -60,7 +64,16 @@ The browser can be on the same computer or, in hub mode, on a tablet on the same
 
 ## Install
 
-**Just want to use it?** Download the Windows or Linux installer from the [ARC<sub>x</sub> download page](https://blwi.org/en/tally-ai/download/) (or the [latest release](https://github.com/snipher-marube/arcx/releases/latest) on GitHub) and follow **[docs/INSTALL.md](docs/INSTALL.md)**. No programming needed.
+**Just want to use it?** No programming needed. First [choose a setup](docs/CHOOSING_A_SETUP.md), then follow its manual:
+
+| Setup | Download | Manual |
+| --- | --- | --- |
+| One computer, one child at a time | Windows `.exe` or Linux `.deb` | [Install](docs/INSTALL.md) |
+| A Linux computer serves the class | Linux `.deb` | [Linux computer as the hub](docs/manuals/linux-hub.md) |
+| A Windows laptop serves the class | Windows `.exe` | [A laptop or desktop as the hub](docs/guides/hub-runner.md#a-laptop-or-desktop-as-the-hub) |
+| A Raspberry Pi 5 serves the class | `arcx-hub-<version>.img.xz` | [Hub image](docs/HUB_IMAGE.md) |
+
+Downloads are on the [ARC<sub>x</sub> download page](https://blwi.org/en/tally-ai/download/) and the [latest release](https://github.com/snipher-marube/arcx/releases/latest) on GitHub. Then each person has a manual for their part: [learners](docs/guides/learners.md), [teachers](docs/guides/teachers.md), [parents](docs/guides/parents.md), [whoever runs the hub](docs/guides/hub-runner.md) and [county staff](docs/guides/county.md).
 
 ## Quick start (for developers)
 
@@ -135,8 +148,8 @@ arcx/
 │   ├── main.py              App entry point, CORS, health routes
 │   ├── config.py            Settings (env vars / .env)
 │   ├── launcher.py          Desktop entry point for the installed app
-│   ├── routers/             /api endpoints: lesson, learners, placement, classes,
-│   │                        overview (class progress), hub (PIN, AI status), updates, tutor
+│   ├── routers/             /api endpoints: lesson, learners, placement, classes, assessments,
+│   │                        overview, hub, packs, exports, usage, updates, tutor
 │   ├── services/            Teaching engine, database and migrations, Ollama client, checks
 │   ├── skills/              Skill map: one YAML file per CBE sub-strand
 │   ├── locales/en.json      Words a child reads that the backend writes
@@ -145,7 +158,8 @@ arcx/
 │   ├── data/                Local learner database (created on first run, never committed)
 │   └── tests/               Pytest tests (Ollama is mocked)
 ├── frontend/                Vue 3 + Vite web app: learner screens and the grown-ups' screens
-├── packaging/               Windows and Linux installers
+├── county/                  County service: imports hub exports, dashboards per school
+├── packaging/               Windows and Linux installers; hub/ is the Raspberry Pi 5 image
 ├── scripts/                 Load test and power-cut test
 ├── docs/                    Contributor and project documentation
 └── .github/                 CI, issue and PR templates
@@ -157,7 +171,8 @@ The guides in `docs/` are also published as a website: **https://arcx.readthedoc
 
 | Doc | For |
 | --- | --- |
-| [docs/WHO_USES_WHAT.md](docs/WHO_USES_WHAT.md) | **Which part is yours:** learners, teachers, parents, whoever runs the hub, county staff and developers, each with a short guide |
+| [docs/WHO_USES_WHAT.md](docs/WHO_USES_WHAT.md) | **Which part is yours:** learners, teachers, parents, whoever runs the hub, county staff and developers, each with a step-by-step manual |
+| [docs/manuals/linux-hub.md](docs/manuals/linux-hub.md) | Setting up a Linux computer as a school's hub, from the `.deb`, and running it day to day |
 | [docs/PEDAGOGY.md](docs/PEDAGOGY.md) | **Start here.** How the tutor teaches, and why, plus an FAQ |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute: workflow, branches, commits, PRs |
 | [docs/CHOOSING_A_SETUP.md](docs/CHOOSING_A_SETUP.md) | One computer, a laptop serving the class, or a Raspberry Pi 5 hub: which fits your school |

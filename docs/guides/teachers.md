@@ -1,5 +1,7 @@
 # Teachers
 
+Step by step, from the first day to the end of the year: the [teachers' manual](../manuals/teachers.md).
+
 **Where:** the ARC<sub>x</sub> app (on the hub computer or any tablet on the school Wi-Fi). Tap **For teachers and parents** at the bottom of the card screen to open the sign-in page.
 
 **Getting in:** type the **teacher PIN** from whoever runs the hub. It works in that browser tab for 8 hours, or until the hub restarts. After 5 wrong PINs, that device waits a minute. **Back to learners** signs you out, so children can't open your screens.

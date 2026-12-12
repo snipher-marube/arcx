@@ -1,6 +1,6 @@
 # Who uses what
 
-ARC<sub>x</sub> has six kinds of user. Each one opens a different place, gets in a different way, and sees only what they need. Pick yours:
+ARC<sub>x</sub> has six kinds of user. Each one opens a different place, gets in a different way, and sees only what they need. Pick yours. The guides say what each screen is for; the step-by-step manuals walk through the jobs: [setting up a Linux computer as the hub](manuals/linux-hub.md), [teachers](manuals/teachers.md), [helping children use it](manuals/learners.md) and [parents](manuals/parents.md).
 
 | You are | Open | How you get in | Your guide |
 | --- | --- | --- | --- |

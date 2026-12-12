@@ -2,6 +2,11 @@
 
 Changes in each release, in plain words. The full list of merged pull requests is on each [GitHub release](https://github.com/snipher-marube/arcx/releases).
 
+## Next release (after 0.20.0)
+
+- **Forgotten PIN:** close ARC<sub>x</sub> and run `arcx --reset-pins`, then choose new PINs. Learners are kept. Tablets are switched off until then: tick **Let tablets and phones connect** again.
+- **Step-by-step manuals:** [a Linux computer as the hub](manuals/linux-hub.md), [teachers](manuals/teachers.md), [helping children use it](manuals/learners.md) and [parents](manuals/parents.md).
+
 ## 0.20.0 (December 2026)
 
 A big release: ARC<sub>x</sub> becomes a school system. One computer, or a Raspberry Pi 5, serves a whole class on its own Wi-Fi, with sign-in for every child and grown-up, term assessments, content packs, home practice and an optional county dashboard.
