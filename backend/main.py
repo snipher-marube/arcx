@@ -1,10 +1,12 @@
 import asyncio
 import contextlib
 import logging
+import re
 from collections.abc import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from config import settings
 from dependencies import get_db, get_skill_map
@@ -84,6 +86,19 @@ app.add_middleware(
     allow_headers=["*"],
     allow_methods=["*"],
 )
+
+# Hosts that are the hub itself: its names, and any address typed as numbers.
+_OWN_HOST = re.compile(r"^(arcx(\.local)?|localhost|[\d.]+|\[[\da-f:.]+\])(:\d+)?$", re.I)
+
+
+@app.middleware("http")
+async def captive_portal(request: Request, call_next):
+    """On the hub's own Wi-Fi, send requests for other sites to the tutor (PR-30b)."""
+    host = request.headers.get("host", "")
+    if settings.ARCX_CAPTIVE_URL and host and not _OWN_HOST.match(host):
+        return RedirectResponse(settings.ARCX_CAPTIVE_URL, status_code=302)
+    return await call_next(request)
+
 
 app.include_router(hub_router)
 app.include_router(classes_router)

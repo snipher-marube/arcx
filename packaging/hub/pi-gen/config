@@ -9,6 +9,8 @@ DISABLE_FIRST_BOOT_USER_RENAME=1
 ENABLE_SSH=0
 LOCALE_DEFAULT=en_GB.UTF-8
 TIMEZONE_DEFAULT=Africa/Nairobi
+# Wi-Fi stays off on Raspberry Pi OS until the country is set (radio rules).
+WPA_COUNTRY=KE
 KEYBOARD_KEYMAP=us
 KEYBOARD_LAYOUT="English (US)"
 DEPLOY_COMPRESSION=none

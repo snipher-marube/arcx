@@ -1,0 +1,30 @@
+#!/bin/sh
+# Starts the hub's own Wi-Fi (PR-30b) with NetworkManager, from arcx.txt on the boot
+# partition. Phones that join get an address from the hub (10.42.0.1), and every name
+# they look up leads to the hub (arcx-captive.conf), so they open ARCx as the
+# network's sign-in page. With no password, the network is open: grown-ups' screens
+# still need the PIN, and each child's card their pictures.
+set -eu
+
+BOOT=${ARCX_BOOT_CONFIG:-/boot/firmware/arcx.txt}
+CON=arcx-hotspot
+
+# The last line wins; Windows line endings are fine.
+text() { [ -r "$BOOT" ] && tr -d '\r' <"$BOOT" | sed -n "s/^$1=\(.*[^[:space:]]\)[[:space:]]*$/\1/p" | tail -n 1; }
+
+name=$(text ARCX_WIFI_NAME || true)
+name=${name:-ARCx}
+password=$(text ARCX_WIFI_PASSWORD || true)
+if [ -n "$password" ] && { [ ${#password} -lt 8 ] || [ ${#password} -gt 63 ]; }; then
+    echo "arcx-hotspot: ARCX_WIFI_PASSWORD needs 8 to 63 characters; starting an open network" >&2
+    password=""
+fi
+
+nmcli connection delete "$CON" >/dev/null 2>&1 || true
+nmcli connection add type wifi ifname wlan0 con-name "$CON" autoconnect yes ssid "$name" \
+    802-11-wireless.mode ap 802-11-wireless.band bg \
+    ipv4.method shared ipv4.addresses 10.42.0.1/24 ipv6.method disabled >/dev/null
+[ -z "$password" ] ||
+    nmcli connection modify "$CON" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$password"
+nmcli connection up "$CON" >/dev/null
+echo "arcx-hotspot: Wi-Fi \"$name\" is on ($([ -n "$password" ] && echo with || echo no) password)" >&2

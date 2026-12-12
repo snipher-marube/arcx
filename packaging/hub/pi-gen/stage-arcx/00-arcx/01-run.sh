@@ -1,8 +1,9 @@
 #!/bin/bash -e
 # Puts ARCx on the hub (PR-30). build-image.sh fills files/.
 install -d "${ROOTFS_DIR}/usr/lib/arcx"
-install -m 755 files/arcx-data-key files/arcx-data-open files/arcx-hub-env "${ROOTFS_DIR}/usr/lib/arcx/"
-install -m 644 files/arcx-data.service files/arcx.service "${ROOTFS_DIR}/etc/systemd/system/"
+install -m 755 files/arcx-data-key files/arcx-data-open files/arcx-hub-env files/arcx-hotspot "${ROOTFS_DIR}/usr/lib/arcx/"
+install -m 644 files/arcx-data.service files/arcx.service files/arcx-hotspot.service "${ROOTFS_DIR}/etc/systemd/system/"
+install -D -m 644 files/arcx-captive.conf "${ROOTFS_DIR}/etc/NetworkManager/dnsmasq-shared.d/arcx-captive.conf"
 install -m 644 files/arcx.txt "${ROOTFS_DIR}/boot/firmware/arcx.txt"
 install -m 644 files/arcx.deb "${ROOTFS_DIR}/tmp/arcx.deb"
 # The Pi 5's OTP secret keys the data partition; written once, on the first start.
