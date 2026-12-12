@@ -294,6 +294,11 @@
     "teachWith": "Teach with {skill}",
     "thisSkill": "this skill",
     "download": "Download CSV",
+    "retention": {
+      "soon": "On 1 January {year}, the school year ends and ARCx deletes this class's {count} learners and everything they did, to protect their privacy. Download the CSV first if you need their results, or keep the class another year.",
+      "ended": "This class's school year has ended. ARCx deletes its {count} learners and everything they did as soon as its summaries have been sent to the county. Download the CSV first if you need their results.",
+      "keep": "Keep the class for {year}"
+    },
     "downloadHint": "Saved on this computer, for Excel, LibreOffice or Google Sheets. It has the learners' nicknames, so keep it with your class records and don't share it publicly.",
     "each": "Each learner",
     "byCheck": "mastered by a check",

@@ -60,7 +60,7 @@ def test_a_new_database_has_one_class_and_new_learners_join_it():
 def test_create_rename_and_delete_a_class():
     made = _class("Grade 2 East", grade=2)
     assert made == {"id": made["id"], "code": "grade-2-east", "name": "Grade 2 East",
-                    "grade": 2, "year": 2027}  # fmt: skip
+                    "grade": 2, "year": 2027, "deletes_on": "2028-01-01"}  # fmt: skip
     res = client.put(f"/api/classes/{made['id']}", json={"name": "Grade 2 West", "grade": 2})
     assert res.json()["code"] == "grade-2-west"
     assert client.delete(f"/api/classes/{made['id']}").status_code == 204

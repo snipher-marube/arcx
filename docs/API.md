@@ -240,10 +240,10 @@ The learner's latest finished check (the `result` object above). Re-running the 
 A hub can serve several classes. Every database starts with one, "My class", and an upgrade puts all existing learners in it, so a single-class install looks as before. The learner picker only shows a class choice when there is more than one.
 
 ### `GET /api/classes`
-Every class, by grade then name: `[{"id": 1, "code": "my-class", "name": "My class", "grade": null, "year": null}]`. Open to everyone (the learner picker needs it).
+Every class, by grade then name: `[{"id": 1, "code": "my-class", "name": "My class", "grade": null, "year": 2026, "deletes_on": "2027-01-01"}]`. `deletes_on` is when the class's learners are deleted at the end of its school year (later if its county summaries are still waiting to be exported), or `null` if they never are (no `year`, or `ARCX_RETENTION` off). Open to everyone (the learner picker needs it).
 
 ### `POST /api/classes` and `PUT /api/classes/{id}`
-🔒 Add or rename a class. Body `{"name": "Grade 2 East", "grade": 2, "year": 2027}`; `grade` (1–3) and `year` are optional. `code` is made from the name. `201`/`200`, `409` if a class already has that name, `404` for an unknown class.
+🔒 Add or rename a class. Body `{"name": "Grade 2 East", "grade": 2, "year": 2027}`; `grade` (1–3) and `year` are optional; a new class's `year` is this year, and `null` means its learners are never deleted automatically. `code` is made from the name. `201`/`200`, `409` if a class already has that name, `404` for an unknown class.
 
 ### `DELETE /api/classes/{id}`
 🔒 Delete an empty class. `204`; `409` if it still has learners or is the only class.
@@ -516,6 +516,7 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list of allowed frontend origins |
 | `DATABASE_PATH` | `backend/data/arcx.db` | Local SQLite file for learners and progress. Never commit it |
 | `FRONTEND_DIST` | `frontend/dist` | The built web app. Served at `/` when it contains `index.html` |
+| `ARCX_RETENTION` | `true` | On 1 January, delete the learners (and everything about them) of classes whose school year has ended. See [CHILD_SAFETY.md](CHILD_SAFETY.md#data-and-privacy) |
 | `ARCX_EXPORT` | `false` | Lets grown-ups send weekly class summaries to the county (also needs the county key). Leave off until the DPIA, ODPC registration and county agreement are done |
 | `COUNTY_URL` | none | Where **Upload now** sends exports. None: USB only |
 | `ARCX_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |

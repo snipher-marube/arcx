@@ -305,11 +305,12 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Scope:** **HUMAN DECISION:** SQLCipher (native dependency) or file-system encryption on the hub image. Implement the chosen option with key derivation from a hub secret, and a migration path for plain databases.
 - **Acceptance:** the database file is unreadable without the key; performance stays within Gate 1 targets.
 
-### [ ] PR-28 Retention and deletion (S)
+### [x] PR-28 Retention and deletion (S)
 
 - **Depends on:** PR-04. **Branch:** `feat/pr-28-retention`
 - **Scope:** configurable end-of-year deletion of attempts and learners per class (default on), with a clear admin warning and an export-first option.
 - **Acceptance:** retention job deletes only past-year data and logs counts.
+- **Decided:** past year is by class year (existing and new classes get the current year; a teacher keeps a class by moving its year on). With county export on, a class waits until its summaries are exported.
 
 ### [ ] PR-29 Updates through the hub (S)
 

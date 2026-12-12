@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import asdict
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -20,6 +21,7 @@ from dependencies import (
     require_grown_up,
 )
 from routers.overview import get_overview
+from services import retention
 from services.assessment import SubtaskScore, score
 from services.assessment_store import Assessment, AssessmentStore
 from services.classes import ClassInUseError, ClassNameTakenError, SchoolClass
@@ -36,7 +38,13 @@ ClassName = Annotated[
 class ClassIn(BaseModel):
     name: ClassName = Field(examples=["Grade 2 East"])
     grade: int | None = Field(default=None, ge=1, le=3, description="None for a mixed class")
-    year: int | None = Field(default=None, ge=2000, le=2100, examples=[2027])
+    year: int | None = Field(
+        default=None,
+        ge=2000,
+        le=2100,
+        examples=[2027],
+        description="School year. New classes: this year. None: learners are never deleted",
+    )
 
 
 class ClassOut(BaseModel):
@@ -45,6 +53,10 @@ class ClassOut(BaseModel):
     name: str
     grade: int | None
     year: int | None
+    deletes_on: date | None = Field(
+        description="When this class's learners are deleted (end of its school year), "
+        "or later if its county summaries are still waiting; None if never"
+    )
 
 
 TAKEN = "There is already a class with that name."
@@ -52,7 +64,7 @@ GROWN_UP = [Depends(require_grown_up)]
 
 
 def _out(c: SchoolClass) -> ClassOut:
-    return ClassOut(**c.__dict__)
+    return ClassOut(**c.__dict__, deletes_on=retention.deletes_on(c))
 
 
 @router.get("", response_model=list[ClassOut])

@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import logging
 from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
@@ -21,10 +22,13 @@ from routers.placement import router as placement_router
 from routers.tutor import router as tutor_router
 from routers.updates import router as updates_router
 from routers.usage import router as usage_router
-from services import background_writer, hub_pin
+from services import background_writer, hub_pin, retention
 from services.feedback_store import FeedbackStore
 from services.story_store import StoryStore
 from version import VERSION
+
+logger = logging.getLogger(__name__)
+RETENTION_EVERY = 6 * 3600  # seconds
 
 # `make start` and `fastapi run` bind ARCX_HOST too: never on the network without a PIN.
 if refusal := hub_pin.lan_refusal(settings.ARCX_HOST, settings.ARCX_ADMIN_PIN):
@@ -45,11 +49,24 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 StoryStore(db), FeedbackStore(db), get_skill_map(), story_target, feedback_target
             )
         )
+    keeper = asyncio.create_task(_retention(app.dependency_overrides.get(get_db, get_db)()))
     yield
-    if task is not None:
-        task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await task
+    for running in (task, keeper):
+        if running is not None:
+            running.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await running
+
+
+async def _retention(db) -> None:
+    """End-of-year deletion, at start and every few hours: a hub may run past 1 January."""
+    skill_ids = [s.id for s in get_skill_map()]
+    while True:
+        try:
+            await asyncio.to_thread(retention.run, db, skill_ids, settings.TIMEZONE)
+        except Exception:
+            logger.exception("Retention failed; trying again later")
+        await asyncio.sleep(RETENTION_EVERY)
 
 
 app = FastAPI(

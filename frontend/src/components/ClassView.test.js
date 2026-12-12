@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../lib/api.js'
 import ClassView from './ClassView.vue'
 import { saveCsv } from '../lib/classCsv.js'
@@ -10,7 +10,7 @@ vi.mock('../lib/classCsv.js', async (importOriginal) => ({
 }))
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { overview: vi.fn() },
+  api: { overview: vi.fn(), updateClass: vi.fn() },
 }))
 
 const SKILLS = [
@@ -240,5 +240,48 @@ describe('ClassView skills confirmed by a check', () => {
     const w = await view()
     expect(w.find('.summary').text()).toMatch(/^Mastered 1 of 3 skills\./)
     expect(w.findAll('.mark.checked')).toHaveLength(1) // only the legend
+  })
+})
+
+describe('ClassView end of the school year', () => {
+  const EAST = { id: 4, name: 'Grade 2 East', grade: 2, year: 2026, deletes_on: '2027-01-01' }
+  const at = (date) => vi.useFakeTimers({ now: new Date(date), toFake: ['Date'] })
+  const mountFor = async (schoolClass) => {
+    const w = mount(ClassView, { props: { schoolClass } })
+    await flushPromises()
+    return w
+  }
+
+  afterEach(() => vi.useRealTimers())
+
+  it('warns from October that the learners will be deleted on 1 January', async () => {
+    at('2026-09-15T09:00:00')
+    expect((await mountFor(EAST)).find('.retention').exists()).toBe(false)
+    at('2026-12-12T09:00:00')
+    const warning = (await mountFor(EAST)).find('.retention')
+    expect(warning.attributes('role')).toBe('status')
+    expect(warning.text()).toContain("On 1 January 2027, the school year ends and ARCx deletes this class's 3 learners")
+  })
+
+  it('says when the year has ended and the class waits for its summaries', async () => {
+    at('2027-01-03T09:00:00')
+    expect((await mountFor(EAST)).find('.retention').text()).toContain('as soon as its summaries')
+  })
+
+  it('keeps the class another year', async () => {
+    at('2026-12-12T09:00:00')
+    api.updateClass.mockResolvedValue({ ...EAST, year: 2027, deletes_on: '2028-01-01' })
+    const w = await mountFor(EAST)
+    await w.find('.retention button').trigger('click')
+    await flushPromises()
+    expect(api.updateClass).toHaveBeenCalledWith(4, { name: 'Grade 2 East', grade: 2, year: 2027 })
+    expect(w.find('.retention').exists()).toBe(false)
+  })
+
+  it('warns about nothing when the class is never deleted or has no learners', async () => {
+    at('2026-12-12T09:00:00')
+    expect((await mountFor({ ...EAST, deletes_on: null })).find('.retention').exists()).toBe(false)
+    api.overview.mockResolvedValue({ ...OVERVIEW, learners: [] })
+    expect((await mountFor(EAST)).find('.retention').exists()).toBe(false)
   })
 })

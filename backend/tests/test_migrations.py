@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from services import migrations
+from config import settings
+from services import migrations, review
 from services.db import Database
 from services.migrations import baseline
 
@@ -74,8 +75,12 @@ def test_a_version_6_database_upgrades_with_no_data_loss(tmp_path):
     assert _read(path, "SELECT id, nickname, class_name FROM learners") == [(1, "Simba", None)]
     assert _read(path, "SELECT id, answer FROM problems") == [("p1", 7)]
     assert _read(path, "SELECT problem_id, given FROM attempts") == [("p1", 7)]
-    # The app still works on it.
-    assert Database(path).init() is None
+    # The real migrations bring a version 6 database up to date, keeping its data.
+    real = _version_6_database(tmp_path / "real.db")
+    assert Database(real).init() is None
+    assert _read(real, "SELECT nickname, class_id FROM learners") == [("Simba", 1)]
+    assert _read(real, "SELECT year FROM classes") == [(review.today(settings.TIMEZONE).year,)]
+    assert _read(real, "SELECT problem_id, given FROM attempts") == [("p1", 7)]
 
 
 def test_the_backup_is_the_database_before_migrating(tmp_path):
