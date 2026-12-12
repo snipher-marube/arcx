@@ -8,12 +8,14 @@ import { t } from '../lib/i18n.js'
 import Icon from './Icon.vue'
 import Logo from './Logo.vue'
 
-defineProps({ screen: { type: String, required: true } })
+import { computed } from 'vue'
+
+const props = defineProps({ screen: { type: String, required: true } })
 const emit = defineEmits(['go', 'exit'])
 
 // `role`: the PIN that opens the screen (services/hub_pin.py). Others are left out.
 const NAV = [
-  { screen: 'grown-ups', icon: 'map', label: t('frame.home') },
+  { screen: 'grown-ups', icon: 'map' },
   { screen: 'plan', icon: 'calendar', label: t('plan.title'), role: 'teacher' },
   { screen: 'class', icon: 'users', label: t('classView.title'), role: 'teacher' },
   { screen: 'report', icon: 'clipboard-list', label: t('report.nav'), role: 'teacher' },
@@ -23,12 +25,20 @@ const NAV = [
   { screen: 'packs', icon: 'package', label: t('packs.title'), role: 'hub' },
   { screen: 'health', icon: 'activity', label: t('health.title'), role: 'hub' },
 ]
+// Every screen says whose it is: the home, who is signed in; the others, their role.
+const who = computed(() => (grownUps.who() ? t(`roles.${grownUps.who()}`) : null))
+const label = (item) => item.label ?? (who.value ? t('frame.home', { role: who.value }) : t('frame.nav'))
+const screenRole = computed(() => {
+  const role = NAV.find((i) => i.screen === props.screen)?.role
+  return role ? t('frame.screenFor', { role: t(`roles.${role}`) }) : null
+})
 </script>
 
 <template>
   <div class="frame">
     <aside class="sidebar">
       <p class="brand"><Logo /></p>
+      <p v-if="who" class="who">{{ t('frame.signedInAs') }} <strong>{{ who }}</strong></p>
       <nav :aria-label="t('frame.nav')">
         <ul>
           <li v-for="item in NAV.filter((i) => !i.role || grownUps.can(i.role))" :key="item.screen">
@@ -39,7 +49,7 @@ const NAV = [
               @click="emit('go', item.screen)"
             >
               <Icon :name="item.icon" />
-              {{ item.label }}
+              {{ label(item) }}
             </button>
           </li>
         </ul>
@@ -50,6 +60,7 @@ const NAV = [
       </button>
     </aside>
     <main class="content">
+      <p v-if="screenRole" class="role-tag">{{ screenRole }}</p>
       <slot />
     </main>
   </div>
@@ -112,6 +123,37 @@ nav ul {
 
 .exit {
   margin-block-start: auto;
+}
+
+.who {
+  margin: -12px 0 0;
+  padding-inline: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.who strong {
+  display: block;
+  color: var(--text);
+}
+
+/* Whose screen this is, above its own title. */
+.role-tag {
+  inline-size: fit-content;
+  margin: 0 0 12px;
+  padding: 2px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media print {
+  .role-tag {
+    display: none;
+  }
 }
 
 .content {

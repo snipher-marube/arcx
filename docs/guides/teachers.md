@@ -4,7 +4,7 @@
 
 **Getting in:** type the **teacher PIN** from whoever runs the hub. It works in that browser tab for 8 hours, or until the hub restarts. After 5 wrong PINs, that device waits a minute. **Back to learners** signs you out, so children can't open your screens.
 
-**Teaching** (what the teacher PIN opens):
+**Teaching** (what the teacher PIN opens; each screen is tagged **Teacher screen**):
 
 | Screen | What it's for |
 | --- | --- |

@@ -75,7 +75,7 @@ onMounted(async () => {
 
 <template>
   <section class="home">
-    <h1>{{ t('frame.home') }}</h1>
+    <h1 v-if="grownUps.who()">{{ t('frame.home', { role: t(`roles.${grownUps.who()}`) }) }}</h1>
   <div class="panel">
       <UpdateNotice v-if="updateStatus && grownUps.can('hub')" :status="updateStatus" />
 

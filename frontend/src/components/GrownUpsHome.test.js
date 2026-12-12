@@ -48,11 +48,13 @@ describe('GrownUpsHome', () => {
   it('shows each PIN only its own part: teaching, or running the hub', async () => {
     const headings = (w) => w.findAll('h2').map((h) => h.text())
     const teacher = await home({ roles: ['teacher'] })
+    expect(teacher.find('h1').text()).toBe('Teacher home')
     expect(headings(teacher)).toEqual(['Teaching', "Check a learner's level"])
     expect(teacher.text()).not.toContain('Content packs')
     expect(api.aiStatus).not.toHaveBeenCalled()
 
     const hub = await home({ roles: ['hub'] })
+    expect(hub.find('h1').text()).toBe('Hub admin home')
     expect(headings(hub)).toEqual(['Running this hub', 'This computer'])
     expect(hub.text()).not.toContain('See class progress')
     await button(hub, 'Hub health').trigger('click')

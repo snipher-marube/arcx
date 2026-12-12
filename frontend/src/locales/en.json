@@ -430,7 +430,9 @@
   "frame": {
     "nav": "Teachers and parents",
     "exit": "Back to learners",
-    "home": "Grown-ups home"
+    "home": "{role} home",
+    "signedInAs": "Signed in as",
+    "screenFor": "{role} screen"
   },
   "plan": {
     "title": "This week",
@@ -576,5 +578,10 @@
     "importing": "Checking and importing…",
     "imported": "Imported {id} {version}. Lessons use it from now on.",
     "importedApp": "Imported {id} {version}. Each device gets the new app the next time it opens or reloads ARCx."
+  },
+  "roles": {
+    "teacher": "Teacher",
+    "hub": "Hub admin",
+    "both": "Teacher and hub admin"
   }
 }

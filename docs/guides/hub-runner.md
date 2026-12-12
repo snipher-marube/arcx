@@ -1,6 +1,6 @@
 # Running a hub
 
-For the head teacher or ICT lead who looks after the computer the class's tablets connect to.
+For the **hub admin**: the head teacher or ICT lead who looks after the computer the class's tablets connect to. Signed in with the hub PIN, the screens say **Hub admin**.
 
 **Set up, once** (in `backend/.env`, or the installed app's settings; see [Setup](../SETUP.md#run-the-tutor-as-one-app)):
 

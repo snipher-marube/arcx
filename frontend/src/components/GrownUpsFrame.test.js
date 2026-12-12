@@ -18,7 +18,7 @@ describe('GrownUpsFrame', () => {
     const w = frame()
     expect(w.find('main .page').exists()).toBe(true)
     expect(w.findAll('nav button').map((b) => b.text())).toEqual([
-      'Grown-ups home',
+      'Teacher and hub admin home',
       'This week',
       'Class progress',
       'Term report',
@@ -47,10 +47,21 @@ describe('GrownUpsFrame', () => {
   it('lists only the screens the typed PIN opens', () => {
     grownUps.roles = ['hub']
     expect(frame('usage').findAll('nav button').map((b) => b.text())).toEqual([
-      'Grown-ups home',
+      'Hub admin home',
       'School usage',
       'Content packs',
       'Hub health',
     ])
+  })
+
+  it('says who is signed in, and whose each screen is', () => {
+    grownUps.roles = ['teacher']
+    const w = frame('class')
+    expect(w.find('.who').text()).toBe('Signed in as Teacher')
+    expect(w.find('.role-tag').text()).toBe('Teacher screen')
+    expect(w.find('nav button').text()).toBe('Teacher home')
+    grownUps.roles = ['teacher', 'hub']
+    expect(frame('packs').find('.role-tag').text()).toBe('Hub admin screen')
+    expect(frame('grown-ups').find('.role-tag').exists()).toBe(false)
   })
 })

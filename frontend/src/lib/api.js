@@ -36,6 +36,12 @@ export const grownUps = {
     roles.value = value ?? []
   },
   can: (role) => Boolean(token.value) && roles.value.includes(role),
+  // Who is signed in, for the screens' labels: 'teacher', 'hub' (the hub admin), 'both',
+  // or null when nobody is (such as a token that just ran out).
+  who: () =>
+    grownUps.can('teacher') && grownUps.can('hub')
+      ? 'both'
+      : (['teacher', 'hub'].find((r) => grownUps.can(r)) ?? null),
   signOut() {
     grownUps.token = grownUps.roles = null
   },
