@@ -92,7 +92,7 @@ def health(db: DbDep) -> HealthOut:
             for kind, slots in packs.state().items()
             if slots["active"]
         ],
-        storage=StorageOut(**vars(hub_health.storage(settings.DATABASE_PATH))),
+        storage=StorageOut(**vars(hub_health.storage(db.path))),
         battery=BatteryOut(**vars(found)) if found else None,
         last_export=hub_health.last_export(db),
     )
