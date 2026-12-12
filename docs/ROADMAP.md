@@ -86,12 +86,21 @@ The plan follows [PEDAGOGY.md](PEDAGOGY.md): a **teaching engine** (written in c
 - [x] Every word the app shows or says in one file per language (`locales/en.json`), and a language per learner
 - [x] Restyled screens: big and warm for children, a dense frame with a mark book for grown-ups, and no scrolling on a laptop
 - [x] AI helper status for teachers, with how to turn it on
+- [x] Sign-in: each child with their card and 3 secret pictures; separate teacher and hub PINs; every grown-up screen says whose it is
+- [x] Term assessments and a printable term report; this week's plan for a class
+- [x] Read-aloud recordings, with the computer's voice as a fallback
+- [x] Content packs by USB stick: stories, feedback lines, mistake wording, recordings and app updates, signed ([PACKS.md](PACKS.md))
+- [x] County service: hubs export weekly class summaries (no names, encrypted), county dashboards with low-use alerts
+- [x] Learners deleted at the end of their class's school year, unless a teacher keeps the class
+- [x] Home practice: 15 problems on a phone, practised offline, answers sent back at school
+- [x] A laptop as the hub, switched on in the app ([Choosing a setup](CHOOSING_A_SETUP.md))
+- [x] Raspberry Pi 5 hub image: own Wi-Fi, sign-in page, encrypted data, survives power cuts ([HUB_IMAGE.md](HUB_IMAGE.md)); still to test on a real Pi
 - [ ] Kiswahili catalogue, reviewed by a teacher before children see it
-- [ ] Misconception wording as data teachers can edit
+- [x] Misconception wording as data teachers can edit
 
 ## v1.0: Deployable and proven
 - [x] One-command install: Windows and Linux installers ([INSTALL.md](INSTALL.md))
-- [ ] Run on low-cost hardware (Raspberry Pi 5 / old laptops) and document the performance. Started: memory use and speed with fewer CPU threads are in [Older computers](INSTALL.md#older-computers); a real old laptop and a Raspberry Pi are still to test, now with "Measure this computer" (`arcx --benchmark`) in the app
+- [ ] Run on low-cost hardware (Raspberry Pi 5 / old laptops) and document the performance. Started: memory use and speed with fewer CPU threads are in [Older computers](INSTALL.md#older-computers), and the [Pi 5 hub image](HUB_IMAGE.md) is built; a real old laptop and a real Raspberry Pi are still to test, with "Measure this computer" (`arcx --benchmark`) in the app
 - [x] Serve the built frontend from FastAPI, so there's only one process to run (`make start`)
 - [ ] Field testing in real Grade 1–3 classrooms, with pre- and post-checks per skill
 

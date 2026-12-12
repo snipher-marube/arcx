@@ -34,6 +34,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - What's new: CHANGELOG.md
   - Who uses what:
       - Start here: WHO_USES_WHAT.md
       - Learners: guides/learners.md
@@ -43,7 +44,9 @@ nav:
       - County staff: guides/county.md
       - Developers: guides/developers.md
   - Use it:
+      - Choosing a setup: CHOOSING_A_SETUP.md
       - Install: INSTALL.md
+      - Hub image (Raspberry Pi 5): HUB_IMAGE.md
   - How it teaches:
       - Pedagogy: PEDAGOGY.md
       - Curriculum: CURRICULUM.md
@@ -55,7 +58,6 @@ nav:
       - Architecture: ARCHITECTURE.md
       - API: API.md
       - Packs: PACKS.md
-      - Hub image: HUB_IMAGE.md
       - Releasing: RELEASING.md
   - Roadmap: ROADMAP.md
   - Build plan: BUILD_PLAN.md

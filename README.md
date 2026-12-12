@@ -160,10 +160,14 @@ The guides in `docs/` are also published as a website: **https://math-tutor-ai.r
 | [docs/WHO_USES_WHAT.md](docs/WHO_USES_WHAT.md) | **Which part is yours:** learners, teachers, parents, whoever runs the hub, county staff and developers, each with a short guide |
 | [docs/PEDAGOGY.md](docs/PEDAGOGY.md) | **Start here.** How the tutor teaches, and why, plus an FAQ |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute: workflow, branches, commits, PRs |
+| [docs/CHOOSING_A_SETUP.md](docs/CHOOSING_A_SETUP.md) | One computer, a laptop serving the class, or a Raspberry Pi 5 hub: which fits your school |
 | [docs/INSTALL.md](docs/INSTALL.md) | Install the tutor on Windows or Linux (for parents, teachers and schools) |
+| [docs/HUB_IMAGE.md](docs/HUB_IMAGE.md) | Raspberry Pi 5 hub image: flashing, settings, first start |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | What's new in each release, and what to do before updating |
 | [docs/SETUP.md](docs/SETUP.md) | Detailed dev setup on Linux, macOS and Windows, plus troubleshooting |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Current system, target design, and design principles |
 | [docs/API.md](docs/API.md) | Backend endpoints and configuration |
+| [docs/PACKS.md](docs/PACKS.md) | Content packs: stories, recordings and app updates by USB, signed |
 | [docs/CURRICULUM.md](docs/CURRICULUM.md) | CBE Grades 1–3 Mathematics scope and skill progression |
 | [docs/SKILLS.md](docs/SKILLS.md) | How to read, add and check skills (for teachers, no coding needed) |
 | [docs/CHILD_SAFETY.md](docs/CHILD_SAFETY.md) | Rules for content, prompts and learner data |

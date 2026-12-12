@@ -23,7 +23,9 @@ Each kind of user has a short guide: **[Who uses what](WHO_USES_WHAT.md)**.
 | A parent at home | [Parents](guides/parents.md), then [Install](INSTALL.md) |
 | Running a school's hub | [Running a hub](guides/hub-runner.md) |
 | County staff | [County staff](guides/county.md) |
+| A school deciding how to run it (one computer, a laptop or a Raspberry Pi serving the class) | [Choosing a setup](CHOOSING_A_SETUP.md) |
 | A parent, teacher or school that wants to use the tutor | [Install](INSTALL.md) |
+| Updating from an earlier version | [What's new](CHANGELOG.md): read "Before you update" first |
 | Curious how it teaches | [Pedagogy](PEDAGOGY.md), then [Curriculum](CURRICULUM.md) |
 | A teacher who wants to add or fix skills (no coding needed) | [Skills](SKILLS.md) |
 | A developer | [Setup](SETUP.md), [Architecture](ARCHITECTURE.md) and [API](API.md) |
