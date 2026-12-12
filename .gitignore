@@ -35,3 +35,6 @@ site/
 
 # Pack signing keys stay offline (docs/PACKS.md)
 *.key
+
+# County service data (database and private key)
+county/data/

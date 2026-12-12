@@ -62,6 +62,11 @@ onMounted(() => run(async () => null))
             <Icon name="upload" /> {{ t('usage.export.upload') }}
           </button>
         </div>
+        <details class="key">
+          <summary>{{ t('usage.export.hubKey') }}</summary>
+          <p class="muted">{{ t('usage.export.hubKeyHelp') }}</p>
+          <code>{{ info.hub_key }}</code>
+        </details>
         <template v-if="usb">
           <p v-if="!usb.length" class="muted">{{ t('usage.export.usbNone') }}</p>
           <ul v-else class="usb">
@@ -122,6 +127,11 @@ h2 {
 
 .usb span {
   overflow-wrap: anywhere;
+}
+
+.key code {
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
 .done {

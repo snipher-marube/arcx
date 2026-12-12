@@ -25,6 +25,9 @@ class ExportsOut(BaseModel):
     )
     waiting: int = Field(description="Summaries not yet exported (0 while off)")
     can_upload: bool = Field(description="A county URL is set")
+    hub_key: str | None = Field(
+        description="This hub's public key, for the county to register it (null while off)"
+    )
 
 
 class UsbIn(BaseModel):
@@ -49,6 +52,7 @@ def status(skill_map: SkillMapDep, db: DbDep) -> ExportsOut:
         off=off,
         waiting=0 if off else exports.waiting(db, [s.id for s in skill_map]),
         can_upload=settings.COUNTY_URL is not None,
+        hub_key=None if off else exports.hub_public_key(),
     )
 
 

@@ -43,7 +43,12 @@ def _waiting():
 
 def test_exports_are_off_by_default(school, stick):  # noqa: F811
     assert settings.ARCX_EXPORT is False and exports.county_key() is None
-    assert client.get("/api/exports").json() == {"off": "off", "waiting": 0, "can_upload": False}
+    assert client.get("/api/exports").json() == {
+        "off": "off",
+        "waiting": 0,
+        "can_upload": False,
+        "hub_key": None,
+    }
     assert client.post("/api/exports/usb", json={"path": str(stick)}).status_code == 409
     assert list(stick.iterdir()) == []
 
@@ -55,6 +60,7 @@ def test_switched_on_without_the_county_key_still_exports_nothing(school, monkey
 
 def test_a_usb_export_only_the_county_can_read_and_twice_stores_once(switched_on, stick, tmp_path):
     assert _waiting() == 8  # Grade 2 East's last 8 finished weeks; Grade 1 is too small
+    hub_key = client.get("/api/exports").json()["hub_key"]
     res = client.post("/api/exports/usb", json={"path": str(stick)}).json()
     assert res["summaries"] == 8
     data = (stick / res["file"].rsplit("/", 1)[1]).read_bytes()
@@ -65,6 +71,7 @@ def test_a_usb_export_only_the_county_can_read_and_twice_stores_once(switched_on
     store = {}  # the county's: one row per (hub, kind, ref)
     for _ in range(2):
         hub, items = exports.read(data, COUNTY_PRIVATE)
+        assert hub == hub_key  # what the county registers
         store |= {(hub, i["kind"], i["ref"]): i["payload"] for i in items}
     assert len(store) == 8
 

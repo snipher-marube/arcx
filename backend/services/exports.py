@@ -72,6 +72,10 @@ def hub_key() -> SigningKey:
     return key
 
 
+def hub_public_key() -> str:
+    return base64.b64encode(bytes(hub_key().verify_key)).decode()
+
+
 def waiting(db: Database, skill_ids: list[str]) -> int:
     """Bring the outbox up to date; how many summaries are not yet exported."""
     aggregates.refresh(db, skill_ids, settings.TIMEZONE)
@@ -91,7 +95,7 @@ def make(db: Database, skill_ids: list[str]) -> Export | None:
     if not rows:
         return None
     key = hub_key()
-    hub = base64.b64encode(bytes(key.verify_key)).decode()
+    hub = hub_public_key()
     body = {
         "hub": hub,
         "created_at": now(),

@@ -13,7 +13,7 @@ vi.mock('../lib/api.js', async (importOriginal) => ({
   },
 }))
 
-const ON = { off: null, waiting: 8, can_upload: true }
+const ON = { off: null, waiting: 8, can_upload: true, hub_key: 'aHViLWtleQ==' }
 
 async function mountPanel() {
   const w = mount(ExportPanel)
@@ -45,6 +45,7 @@ describe('ExportPanel', () => {
     api.exportToUsb.mockResolvedValue({ summaries: 8, file: '/media/head/USB/arcx.arcxexport' })
     const w = await mountPanel()
     expect(w.text()).toContain('8 weekly class totals are waiting')
+    expect(w.find('.key code').text()).toBe('aHViLWtleQ==') // for the county to register
     await button(w, 'Save on a USB stick').trigger('click')
     await flushPromises()
     api.exports.mockResolvedValue({ ...ON, waiting: 0 })
