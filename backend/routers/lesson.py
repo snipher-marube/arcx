@@ -15,9 +15,10 @@ See docs/PEDAGOGY.md and docs/API.md.
 from __future__ import annotations
 
 import random
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 
 from config import settings
@@ -27,6 +28,7 @@ from dependencies import (
     ProblemStoreDep,
     SkillMapDep,
     StoryStoreDep,
+    check_learner,
 )
 from services.answer_checker import (
     HintStep,
@@ -282,6 +284,7 @@ def new_problem(
     store: ProblemStoreDep,
     learners: LearnerStoreDep,
     stories: StoryStoreDep,
+    authorization: Annotated[str | None, Header()] = None,
 ) -> ProblemOut:
     """A new problem for a skill. The answer stays on the server."""
     if body.skill_id not in skill_map:
@@ -291,6 +294,8 @@ def new_problem(
     learner = None if body.learner_id is None else learners.get(body.learner_id)
     if body.learner_id is not None and learner is None:
         raise HTTPException(404, f"Unknown learner: {body.learner_id}")
+    if learner is not None:
+        check_learner(learner.public_id, authorization)
 
     with speaking(learner.language if learner else "en"):
         problem = _pick_problem(body.skill_id, skill_map, stories)

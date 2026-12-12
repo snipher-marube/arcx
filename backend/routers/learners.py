@@ -1,7 +1,8 @@
 """Learners: nicknames and progress, stored only on this device.
 
-There are no accounts or passwords. Anyone using the device can view or reset
-progress, which suits a shared family or classroom device. See docs/CHILD_SAFETY.md.
+A teacher (or parent) makes each learner's card. A learner signs in with their card
+and 3 secret pictures (services/learner_sign_in.py); then only they, or a grown-up,
+can see or add to their progress. See docs/CHILD_SAFETY.md.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from config import settings
@@ -21,9 +22,10 @@ from dependencies import (
     LearnerStoreDep,
     PlacementStoreDep,
     SkillMapDep,
+    is_grown_up,
     require_grown_up,
 )
-from services import knowledge, review
+from services import knowledge, learner_sign_in, review
 from services.learners import AVATARS, Learner, LearnerStore, NicknameTakenError
 from services.mastery import (
     QUICK_CHECK,
@@ -92,6 +94,22 @@ class LearnerOut(BaseModel):
     public_id: str = Field(description="Use this id in requests; `id` is deprecated")
     learner_code: str = Field(description="6 characters, for signing in on another device")
     language: str = Field(description="The words they read and hear, like en")
+    pictures: list[str] | None = Field(
+        default=None, description="Their 3 secret pictures, in order: only for grown-ups"
+    )
+
+
+class SignInIn(BaseModel):
+    pictures: list[str] = Field(
+        min_length=learner_sign_in.COUNT,
+        max_length=learner_sign_in.COUNT,
+        description=f"The learner's secret pictures, in order: of {learner_sign_in.PICTURES}",
+    )
+
+
+class SignInOut(BaseModel):
+    token: str = Field(description="Send as `Authorization: Bearer <token>`")
+    expires_in: int
 
 
 MASTERY_RULE = (
@@ -157,8 +175,10 @@ class ReviewOut(BaseModel):
     due: bool = Field(description=REVIEW_RULE)
 
 
-def _out(learner: Learner) -> LearnerOut:
-    return LearnerOut(**learner.__dict__)
+def _out(learner: Learner, grown_up: bool = False) -> LearnerOut:
+    """The learner_code and pictures sign a learner in, so only grown-ups see them."""
+    out = learner.__dict__ | {"pictures": learner.pictures.split(",") if grown_up else None}
+    return LearnerOut(**out if grown_up else out | {"learner_code": ""})
 
 
 def _mastery(store: LearnerStore, learner_id: int) -> dict[str, SkillMastery]:
@@ -265,6 +285,7 @@ def _get_or_404(store: LearnerStore, learner_id: int) -> Learner:
     "",
     response_model=LearnerOut,
     status_code=201,
+    dependencies=[Depends(require_grown_up)],
     responses={
         404: {"description": "Class not found"},
         409: {"description": "That nickname is already used on this device"},
@@ -276,20 +297,73 @@ def create_learner(
     if body.class_id is not None and classes.get(body.class_id) is None:
         raise HTTPException(404, "Class not found")
     try:
-        return _out(store.create(body.nickname, body.avatar, body.class_id, body.language))
+        return _out(store.create(body.nickname, body.avatar, body.class_id, body.language), True)
     except NicknameTakenError:
         raise HTTPException(409, "That nickname is already used. Try another one.") from None
 
 
 @router.get("", response_model=list[LearnerOut])
-def list_learners(store: LearnerStoreDep, class_id: int | None = None) -> list[LearnerOut]:
-    """Every learner, or only those in `class_id`."""
-    return [_out(learner) for learner in store.list(class_id)]
+def list_learners(
+    store: LearnerStoreDep,
+    class_id: int | None = None,
+    authorization: Annotated[str | None, Header()] = None,
+) -> list[LearnerOut]:
+    """Every learner, or only those in `class_id`: the cards to tap. Grown-ups also get
+    each one's learner_code and pictures."""
+    grown_up = is_grown_up(authorization)
+    return [_out(learner, grown_up) for learner in store.list(class_id)]
+
+
+@router.post(
+    "/{learner_id}/sign-in",
+    response_model=SignInOut,
+    responses={
+        401: {"description": "Not their pictures"},
+        404: {"description": "Learner not found"},
+        429: {"description": "Too many wrong tries on this card; wait Retry-After seconds"},
+    },
+)
+def sign_in(learner_id: str, body: SignInIn, request: Request, store: LearnerStoreDep) -> SignInOut:
+    """Sign a learner in with their secret pictures. Their token opens only their own
+    lessons and progress."""
+    learner = store.get(learner_id)
+    if learner is None:
+        raise HTTPException(404, "Learner not found")
+    # Per device and card: a wrong guess at one card doesn't lock the others out.
+    key = f"{request.client.host if request.client else 'unknown'}:{learner.public_id}"
+    wait = learner_sign_in.limiter.wait_seconds(key)
+    if wait:
+        raise HTTPException(
+            429, f"Too many tries. Try again in {wait} seconds.", {"Retry-After": str(wait)}
+        )
+    ok = learner_sign_in.matches(body.pictures, learner.pictures)
+    learner_sign_in.limiter.record(key, ok)
+    if not ok:
+        raise HTTPException(401, "Those are not your pictures. Try again.")
+    return SignInOut(
+        token=learner_sign_in.issue_token(learner.public_id),
+        expires_in=learner_sign_in.hub_pin.TOKEN_SECONDS,
+    )
+
+
+@router.post(
+    "/{learner_id}/pictures",
+    response_model=LearnerOut,
+    dependencies=[Depends(require_grown_up)],
+)
+def new_pictures(learner_id: LearnerId, store: LearnerStoreDep) -> LearnerOut:
+    """Give the learner new secret pictures, for when they forget or someone saw them."""
+    store.new_pictures(learner_id)
+    return _out(_get_or_404(store, learner_id), True)
 
 
 @router.get("/{learner_id}", response_model=LearnerOut)
-def get_learner(learner_id: LearnerId, store: LearnerStoreDep) -> LearnerOut:
-    return _out(_get_or_404(store, learner_id))
+def get_learner(
+    learner_id: LearnerId,
+    store: LearnerStoreDep,
+    authorization: Annotated[str | None, Header()] = None,
+) -> LearnerOut:
+    return _out(_get_or_404(store, learner_id), is_grown_up(authorization))
 
 
 @router.get("/{learner_id}/progress", response_model=list[SkillProgressOut])

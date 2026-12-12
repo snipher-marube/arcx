@@ -38,6 +38,7 @@ import httpx
 BACKEND = Path(__file__).resolve().parent.parent / "backend"
 WRONG_SHARE = 1 / 3
 HINT_SHARE = 0.2
+PIN = "2580"  # the test server's grown-ups PIN
 
 
 def nickname(n: int) -> str:
@@ -89,17 +90,28 @@ def p(values: list[float], percent: int) -> float:
     return statistics.quantiles(values, n=100, method="inclusive")[percent - 1]
 
 
-async def learner(n: int, url: str, until: float, think: tuple[float, float], stats: Stats):
+async def learner(
+    n: int, url: str, until: float, think: tuple[float, float], stats: Stats, grown_up: dict
+):
     rng = random.Random(n)
     device, seq = str(uuid.uuid4()), 0
     async with httpx.AsyncClient(base_url=url, timeout=30) as client:
         await asyncio.sleep(rng.uniform(0, think[1]))  # children don't all start at once
+        # The teacher makes the card; the child signs in with its pictures.
         me = await stats.call(
-            client, "join", "POST", "/api/learners", json={"nickname": nickname(n)}
-        )
+            client, "join", "POST", "/api/learners", json={"nickname": nickname(n)},
+            headers=grown_up,
+        )  # fmt: skip
         if me is None:
             return
         who = me["public_id"]
+        signed_in = await stats.call(
+            client, "sign-in", "POST", f"/api/learners/{who}/sign-in",
+            json={"pictures": me["pictures"]},
+        )  # fmt: skip
+        if signed_in is None:
+            return
+        client.headers["Authorization"] = f"Bearer {signed_in['token']}"
         while time.monotonic() < until:
             nxt = await stats.call(client, "next-skill", "GET", f"/api/learners/{who}/next-skill")
             if not nxt or not nxt["skill_id"]:
@@ -144,6 +156,7 @@ def start_server(db_dir: str) -> tuple[subprocess.Popen, str]:
         "FEEDBACK_TARGET_PER_SITUATION": "0",
         "FRONTEND_DIST": "/nonexistent",
         "ARCX_HOST": "127.0.0.1",
+        "ARCX_ADMIN_PIN": PIN,
     }
     cmd = [
         sys.executable,
@@ -168,10 +181,18 @@ def start_server(db_dir: str) -> tuple[subprocess.Popen, str]:
     raise SystemExit("The server didn't start. Run this from backend/ with `uv run`.")
 
 
-async def run(url: str, clients: int, duration: float, think: tuple[float, float]) -> Stats:
+async def run(
+    url: str, clients: int, duration: float, think: tuple[float, float], pin: str
+) -> Stats:
     stats = Stats()
+    unlocked = httpx.post(f"{url}/api/hub/unlock", json={"pin": pin}, timeout=30)
+    if unlocked.status_code != 200:
+        raise SystemExit(f"The hub refused the PIN: {unlocked.text}")
+    grown_up = {"Authorization": f"Bearer {unlocked.json()['token']}"}
     until = time.monotonic() + duration
-    await asyncio.gather(*(learner(n, url, until, think, stats) for n in range(clients)))
+    await asyncio.gather(
+        *(learner(n, url, until, think, stats, grown_up) for n in range(clients))
+    )
     return stats
 
 
@@ -182,6 +203,9 @@ def main() -> int:
     parser.add_argument("--think", default="2,6", help="seconds a child thinks: min,max")
     parser.add_argument("--url", help="a running hub; default: start a test server")
     parser.add_argument("--max-p95-ms", type=float, help="fail if p95 is above this")
+    parser.add_argument(
+        "--pin", default=PIN, help="the hub's grown-ups PIN, to make the learners' cards"
+    )
     args = parser.parse_args()
     if not 1 <= args.clients <= 26 * 26:
         parser.error("--clients must be 1 to 676")
@@ -191,7 +215,7 @@ def main() -> int:
         server, url = (None, args.url) if args.url else start_server(tmp)
         try:
             print(f"{args.clients} learners for {args.duration:.0f} s against {url} ...")
-            stats = asyncio.run(run(url, args.clients, args.duration, think))
+            stats = asyncio.run(run(url, args.clients, args.duration, think, args.pin))
         finally:
             if server:
                 server.terminate()

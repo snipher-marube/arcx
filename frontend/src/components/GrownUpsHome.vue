@@ -3,10 +3,11 @@
 // part (backend/services/hub_pin.py). Teachers teach; whoever runs the hub looks
 // after it. With one PIN, both show.
 import { computed, onMounted, ref } from 'vue'
-import { AVATARS, api, grownUps } from '../lib/api.js'
+import { AVATARS, PICTURES, api, grownUps } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.vue'
+import NewLearner from './NewLearner.vue'
 import UpdateNotice from './UpdateNotice.vue'
 
 const emit = defineEmits(['check-level', 'plan', 'class-progress', 'report', 'usage', 'packs', 'health', 'teach', 'timer'])
@@ -55,8 +56,33 @@ async function loadUpdate() {
   }
 }
 
+const print = () => window.print()
+
 const START_AI_COMMAND = 'sudo systemctl start ollama'
 const VOICE_COMMAND = 'sudo apt install speech-dispatcher-espeak-ng'
+
+// Learners' secret pictures, shown only here (the card screen never gets them).
+const made = ref(null) // the card just made, with its pictures
+const pictureError = ref('')
+const pictureNames = (learner) =>
+  t('learners.picturesFor', { name: learner.nickname }) +
+  ': ' +
+  (learner.pictures ?? []).map((p) => t(`pictures.names.${p}`)).join(', ')
+
+function created(learner) {
+  made.value = learner
+  allLearners.value = [...allLearners.value, learner]
+}
+
+async function newPictures(learner) {
+  pictureError.value = ''
+  try {
+    const updated = await api.newPictures(learner.public_id)
+    allLearners.value = allLearners.value.map((l) => (l.id === updated.id ? updated : l))
+  } catch (e) {
+    pictureError.value = e.message
+  }
+}
 
 onMounted(async () => {
   if (grownUps.can('hub')) {
@@ -171,21 +197,43 @@ onMounted(async () => {
         </dl>
       </section>
 
-      <section v-if="learners.length && grownUps.can('teacher')">
-        <h2>{{ t('picker.levels') }}</h2>
-        <p class="note">{{ t('picker.checkLevelHint') }}</p>
-        <ul class="levels">
+      <section v-if="grownUps.can('teacher')" class="cards">
+        <h2>{{ t('learners.title') }}</h2>
+        <p class="note">{{ t('learners.note') }} {{ t('picker.checkLevelHint') }}</p>
+        <p v-if="made" class="made" role="status">
+          {{ t('learners.made', { name: made.nickname }) }}
+          <span class="secret" :aria-label="pictureNames(made)">
+            <span v-for="(p, i) in made.pictures" :key="i" aria-hidden="true">{{ PICTURES[p] }}</span>
+          </span>
+        </p>
+        <p v-if="pictureError" role="alert" class="error">{{ pictureError }}</p>
+        <ul v-if="learners.length" class="levels">
           <li v-for="learner in learners" :key="learner.id">
             <span>
               <span aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
               {{ learner.nickname }}
             </span>
-            <button type="button" @click="emit('check-level', learner)">
-              {{ t('picker.checkLevel')
-              }}<span class="visually-hidden">{{ t('picker.forLearner', { name: learner.nickname }) }}</span>
-            </button>
+            <span class="secret" :aria-label="pictureNames(learner)">
+              <span v-for="(p, i) in learner.pictures ?? []" :key="i" aria-hidden="true">{{
+                PICTURES[p]
+              }}</span>
+            </span>
+            <span class="row-actions">
+              <button type="button" @click="newPictures(learner)">
+                {{ t('learners.newPictures')
+                }}<span class="visually-hidden">{{ t('picker.forLearner', { name: learner.nickname }) }}</span>
+              </button>
+              <button type="button" @click="emit('check-level', learner)">
+                {{ t('picker.checkLevel')
+                }}<span class="visually-hidden">{{ t('picker.forLearner', { name: learner.nickname }) }}</span>
+              </button>
+            </span>
           </li>
         </ul>
+        <button v-if="learners.length" type="button" class="print" @click="print()">
+          <Icon name="printer" /> {{ t('learners.print') }}
+        </button>
+        <NewLearner :class-id="chosenClass?.id ?? null" @created="created" />
       </section>
     </div>
   </section>
@@ -320,5 +368,48 @@ onMounted(async () => {
 
 .levels button {
   min-block-size: 32px;
+}
+
+.secret {
+  font-size: 1.4rem;
+  letter-spacing: 0.2em;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.made {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+}
+
+.error {
+  margin: 0;
+  color: var(--try);
+  font-weight: 600;
+}
+
+/* Printed: only the learners' cards, to cut out and give each child theirs. */
+@media print {
+  .panel > section:not(.cards),
+  .home > h1,
+  .cards > .note,
+  .cards button,
+  .cards .new,
+  .made {
+    display: none;
+  }
+  .levels {
+    max-block-size: none;
+    overflow: visible;
+  }
+  .levels li {
+    break-inside: avoid;
+    padding-block: 12px;
+  }
 }
 </style>

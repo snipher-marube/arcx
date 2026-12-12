@@ -29,6 +29,8 @@ import time
 import uuid
 from pathlib import Path
 
+PIN = "2580"  # the test hub's grown-ups PIN
+
 BACKEND = Path(__file__).resolve().parent.parent / "backend"
 
 
@@ -40,11 +42,17 @@ def worker(device_id: str, first_seq: int) -> None:
     from main import app
 
     client = TestClient(app)
-    learner = client.post("/api/learners", json={"nickname": "Power"})
+    # As in a classroom: a grown-up makes the card, then the learner signs in with it.
+    pin = client.post("/api/hub/unlock", json={"pin": PIN}).json()["token"]
+    grown_up = {"Authorization": f"Bearer {pin}"}
+    learner = client.post("/api/learners", json={"nickname": "Power"}, headers=grown_up)
     if learner.status_code == 409:  # made by an earlier cycle
-        learner_id = client.get("/api/learners").json()[0]["public_id"]
+        me = client.get("/api/learners", headers=grown_up).json()[0]
     else:
-        learner_id = learner.json()["public_id"]
+        me = learner.json()
+    learner_id = me["public_id"]
+    signed_in = client.post(f"/api/learners/{learner_id}/sign-in", json={"pictures": me["pictures"]})
+    client.headers["Authorization"] = f"Bearer {signed_in.json()['token']}"
     print("READY", flush=True)
     seq = first_seq
     while True:
@@ -67,6 +75,7 @@ def run_cycle(db_path: Path, device_id: str, first_seq: int, rng: random.Random)
         "FEEDBACK_TARGET_PER_SITUATION": "0",
         "FRONTEND_DIST": "/nonexistent",
         "ARCX_HOST": "127.0.0.1",
+        "ARCX_ADMIN_PIN": PIN,
     }
     proc = subprocess.Popen(
         [sys.executable, __file__, "--worker", device_id, str(first_seq)],

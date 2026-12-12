@@ -10,8 +10,10 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from config import Settings, settings
+from dependencies import get_db
 from main import app
-from services import hub_pin
+from services import hub_pin, learner_sign_in
+from services.learners import LearnerStore
 from services.placement_store import PlacementStore
 
 client = TestClient(app)
@@ -32,7 +34,13 @@ def _token() -> dict[str, str]:
 
 
 def _learner(nickname: str = "Simba") -> int:
-    return client.post("/api/learners", json={"nickname": nickname, "avatar": "lion"}).json()["id"]
+    return LearnerStore(app.dependency_overrides[get_db]()).create(nickname, "lion").id
+
+
+def _signed_in(learner_id: int) -> dict:
+    """The learner's own sign-in, as after tapping their card and pictures."""
+    learner = LearnerStore(app.dependency_overrides[get_db]()).get(learner_id)
+    return {"Authorization": f"Bearer {learner_sign_in.issue_token(learner.public_id)}"}
 
 
 # --- Service -----------------------------------------------------------------------
@@ -127,20 +135,25 @@ def test_grown_up_endpoints_need_a_valid_token(pin, method, path):
     assert getattr(client, method)(url, headers=_token()).status_code != 401
 
 
-def test_learner_endpoints_stay_open_with_a_pin(pin):
-    learner = _learner()
-    assert client.get("/api/learners").status_code == 200
-    assert client.get(f"/api/learners/{learner}/progress").status_code == 200
+def test_learner_endpoints_are_for_that_learner_or_a_grown_up(pin):
+    learner, other = _learner(), _learner("Baraka")
+    assert client.get("/api/learners").status_code == 200  # the cards to tap
+    url = f"/api/learners/{learner}/progress"
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=_signed_in(other)).status_code == 401
+    assert client.get(url, headers=_signed_in(learner)).status_code == 200
+    assert client.get(url, headers=_token()).status_code == 200
     assert client.get("/api/hub").status_code == 200
 
 
 def test_first_placement_is_open_but_rerun_needs_the_pin(pin, db):
     learner = _learner()
-    started = client.post(f"/api/learners/{learner}/placement")
+    me = _signed_in(learner)
+    started = client.post(f"/api/learners/{learner}/placement", headers=me)
     assert started.status_code == 201
     # Finish that check, so the next one is a re-run.
     PlacementStore(db).finish(started.json()["placement_id"], "done", [])
-    assert client.post(f"/api/learners/{learner}/placement").status_code == 401
+    assert client.post(f"/api/learners/{learner}/placement", headers=me).status_code == 401
     res = client.post(f"/api/learners/{learner}/placement", headers=_token())
     assert res.status_code == 201
 

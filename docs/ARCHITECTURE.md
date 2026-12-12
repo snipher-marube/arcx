@@ -137,7 +137,7 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 2. **Maths in code, language in the model.** Correct answers, mistake detection and mastery are computed in code. The AI model only handles wording.
 3. **Offline first.** No runtime dependency on the internet: no CDNs, cloud APIs or telemetry.
 4. **Small and cheap.** Target 4–8 GB RAM CPU-only machines. Prefer models of 2B parameters or fewer.
-5. **Child safe by default.** See [CHILD_SAFETY.md](CHILD_SAFETY.md). No accounts, and no personal data leaves the device.
+5. **Child safe by default.** See [CHILD_SAFETY.md](CHILD_SAFETY.md). No accounts with personal details (a nickname and 3 secret pictures), and no personal data leaves the device.
 6. **Swappable parts.** The model name, URL, timeout and default grade are settings, not hard-coded values.
 
 ## Known limitations

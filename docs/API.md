@@ -118,7 +118,7 @@ Only for a problem asked for **without** a `learner_id`. A learner's problem (le
 
 ## Learners
 
-Learners and their progress are stored **only on this device**, in a local SQLite file (`DATABASE_PATH`). There are no accounts or passwords: anyone using the device can view or reset progress. See [CHILD_SAFETY.md](CHILD_SAFETY.md#data-and-privacy).
+Learners and their progress are stored **only on this device**, in a local SQLite file (`DATABASE_PATH`). A grown-up makes each learner's card; the learner signs in with their card and 3 secret pictures (`POST /api/learners/{id}/sign-in`). Every route with a learner's `{id}` (and `POST /api/lesson/problems` with a `learner_id`, and assessment answers) needs that learner's token or a grown-up's, else `401`. Answers to a problem need neither: the problem's id is a secret only its learner was given. See `backend/services/learner_sign_in.py` and [CHILD_SAFETY.md](CHILD_SAFETY.md#data-and-privacy).
 
 
 ### `POST /api/lesson/problems/{id}/explain`
@@ -129,17 +129,20 @@ Learners and their progress are stored **only on this device**, in a local SQLit
 Written in code, not by the AI model, so it is instant and works without a model. It only shows the problem's own numbers and their tens and ones, never a worked-out result, so it never gives the answer. `text` is `null` for problems that can't be explained this way (only adding and take-away sums can): show the hints instead. New problems have `can_explain` so the screen knows when to offer it. `404` if the problem isn't known.
 
 ### `POST /api/learners`
-Create a learner. Returns `201`.
+🔒 Create a learner's card (teacher or parent). Returns `201`, with the card's secret `pictures`.
 ```json
 { "nickname": "Simba", "avatar": "lion", "class_id": 1, "language": "en" }
 ```
 ```json
 { "id": 1, "nickname": "Simba", "avatar": "lion", "created_at": "2026-11-26T11:57:25+00:00", "class_id": 1,
-  "public_id": "1b4e28ba-2fa1-41d2-883f-0016d3cca427", "learner_code": "K7MQ2D", "language": "en" }
+  "public_id": "1b4e28ba-2fa1-41d2-883f-0016d3cca427", "learner_code": "K7MQ2D", "language": "en",
+  "pictures": ["sun", "fish", "car"] }
 ```
 - `public_id`: a random UUID that never changes and is safe to use between devices. **Use it wherever a route says `{id}`.**
 - `id` (deprecated): the integer id. Routes still accept it for one more release (until v0.20), then only `public_id`. Integer ids differ between devices, so they can't be synced.
 - `learner_code`: 6 letters and digits, without look-alikes (no 0/O or 1/I/L), unique on the hub. For signing in on another device later (home practice); random, so it says nothing about the child.
+- `pictures`: the 3 secret pictures the learner taps, in order, to sign in: each one of `sun`, `star`, `tree`, `flower`, `fish`, `bird`, `ball`, `drum`, `cup`, `car`, `house`, `banana`. Stored as they are (the teacher shows and prints them), so they stop one child opening another's card, no more.
+- `learner_code` and `pictures` are only returned to grown-ups: elsewhere `learner_code` is `""` and `pictures` is `null`.
 - `nickname`: **a nickname, never a real full name.** 1–20 letters (any language), with single spaces, hyphens or apostrophes between words. Digits and symbols aren't allowed, so phone numbers and email addresses can't be used. Must be unique in the learner's class, ignoring case: two classes can each have an Amina.
 - `avatar` (optional): one of `lion`, `elephant`, `giraffe`, `zebra`, `cheetah`, `rhino`, `hippo`, `monkey`.
 - `class_id` (optional): the learner's [class](#classes). Unset puts them in the first class.
@@ -150,7 +153,13 @@ Errors: `404` if the class doesn't exist, `409` if the nickname is taken in that
 In the routes below, `{id}` is the learner's `public_id` (or, deprecated, the integer `id`). An unknown `public_id` is `404`.
 
 ### `GET /api/learners` and `GET /api/learners/{id}`
-List all learners (by nickname), or get one. `?class_id=1` lists only that class.
+List all learners (by nickname): the cards to tap, open to everyone. Or get one (that learner or a grown-up). `?class_id=1` lists only that class.
+
+### `POST /api/learners/{id}/sign-in`
+Body `{"pictures": ["sun", "fish", "car"]}`. Returns `{"token": "...", "expires_in": 28800}`: send it as `Authorization: Bearer <token>`. It opens only this learner's routes, never a grown-up's. `401` for the wrong pictures; `429` (with `Retry-After`) after 5 wrong tries at this card from this device, and other cards still work.
+
+### `POST /api/learners/{id}/pictures`
+🔒 New secret pictures for a learner who forgot theirs, or whose were seen. Returns the learner, with `pictures`.
 
 ### `GET /api/learners/{id}/progress`
 Totals and mastery for each skill the learner has practised, most recent first.

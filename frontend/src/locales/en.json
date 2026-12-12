@@ -26,7 +26,6 @@
   "picker": {
     "who": "Who is learning today?",
     "class": "Class",
-    "new": "I'm new here",
     "grownUps": "For teachers and parents",
     "noVoice": "This browser has no English voice on this computer.",
     "noVoiceFix": "Windows: Settings → Time & language → Speech → Add voices (English). Linux: install the voices with",
@@ -38,13 +37,8 @@
     "checkLevelHint": "Run the placement check again to find where a learner should start. The new result replaces the old one.",
     "checkLevel": "Check level",
     "forLearner": " for {name}",
-    "makeCard": "Make your learner card",
-    "nickname": "Your nickname",
-    "nicknameHint": "A nickname, not your real name. Letters only.",
     "nicknameRule": "Use letters only, like Simba or Wa-Njeri (up to 20).",
     "nicknameTaken": "That nickname is already used. Try another one.",
-    "pickAnimal": "Pick your animal",
-    "start": "Let's start!",
     "find": "Find your name",
     "letters": "Names starting with a letter",
     "all": "All",
@@ -66,7 +60,8 @@
       "noModelFix": "Connect this computer to the internet once and reopen ARCx: it downloads {model} (about 1 GB).",
       "checkAgain": "Check again"
     },
-    "plan": "This week"
+    "plan": "This week",
+    "noCards": "No cards yet. Ask your teacher to make your card."
   },
   "pin": {
     "label": "Grown-ups PIN",
@@ -583,5 +578,42 @@
     "teacher": "Teacher",
     "hub": "Hub admin",
     "both": "Teacher and hub admin"
+  },
+  "learners": {
+    "title": "Learners and their pictures",
+    "note": "Each learner signs in by tapping their card, then their 3 secret pictures in this order. Show each child theirs; print this page to give out cards.",
+    "add": "Make a learner card",
+    "nickname": "Nickname",
+    "nicknameHint": "A nickname, never a real name. Letters only.",
+    "pickAnimal": "Their animal",
+    "make": "Make the card",
+    "made": "{name}'s card is ready. Their secret pictures:",
+    "newPictures": "New pictures",
+    "print": "Print the cards",
+    "picturesFor": "{name}'s secret pictures"
+  },
+  "pictures": {
+    "title": "Tap your 3 secret pictures",
+    "tapped": {
+      "one": "{count} picture tapped",
+      "other": "{count} pictures tapped"
+    },
+    "wrong": "Those are not your pictures. Try again, or ask your teacher.",
+    "again": "Start again",
+    "notMe": "Not me",
+    "names": {
+      "sun": "Sun",
+      "star": "Star",
+      "tree": "Tree",
+      "flower": "Flower",
+      "fish": "Fish",
+      "bird": "Bird",
+      "ball": "Ball",
+      "drum": "Drum",
+      "cup": "Cup",
+      "car": "Car",
+      "house": "House",
+      "banana": "Banana"
+    }
   }
 }
