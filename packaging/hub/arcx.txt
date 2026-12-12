@@ -1,0 +1,9 @@
+# ARCx hub settings. Edit this file on any computer before the hub's first start.
+#
+# The grown-ups PIN (4 to 8 numbers): for setting up classes and learners' cards.
+# Leave it empty and the hub picks one on its first start and writes it at the end of
+# this file: put the card back in a computer to read it.
+ARCX_ADMIN_PIN=
+#
+# Optional: teachers' own PIN, for class progress only.
+ARCX_TEACHER_PIN=

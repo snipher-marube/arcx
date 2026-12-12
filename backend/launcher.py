@@ -371,8 +371,17 @@ def open_tutor(url: str) -> None:
     webbrowser.open(url)
 
 
+def has_screen() -> bool:
+    """False on a Linux computer with no desktop, such as a hub built from the image."""
+    return sys.platform != "linux" or bool(
+        os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
+    )
+
+
 def open_when_ready(port: int, wait: float = 60.0) -> None:
     """Open the browser once the server answers, so the child never sees an error page."""
+    if not has_screen():
+        return
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if is_tutor_running(port):

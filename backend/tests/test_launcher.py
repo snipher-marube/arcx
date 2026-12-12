@@ -642,3 +642,13 @@ def test_hub_mode_with_a_pin_listens_on_the_network_and_says_where(monkeypatch, 
 
 def test_lan_addresses_never_lists_loopback():
     assert all(not a.startswith("127.") for a in launcher.lan_addresses())
+
+
+def test_a_computer_with_no_desktop_opens_no_browser(monkeypatch):
+    monkeypatch.setattr(launcher.sys, "platform", "linux")
+    monkeypatch.delenv("DISPLAY", raising=False)
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+    monkeypatch.setattr(launcher, "is_tutor_running", lambda port: pytest.fail("waited"))
+    launcher.open_when_ready(8765)
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
+    assert launcher.has_screen()
