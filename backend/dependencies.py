@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import Depends, Header, HTTPException, Path
 
 from config import settings
-from services import hub_pin, packs, pins
+from services import hub_pin, learner_sign_in, packs, pins
 from services.assessment_store import AssessmentStore
 from services.classes import ClassStore
 from services.db import Database
@@ -115,18 +115,33 @@ FeedbackStoreDep = Annotated[FeedbackStore, Depends(get_feedback_store)]
 AssessmentStoreDep = Annotated[AssessmentStore, Depends(get_assessment_store)]
 
 
+def is_grown_up(authorization: str | None) -> bool:
+    return grown_up_role(authorization) is not None
+
+
+def check_learner(public_id: str, authorization: str | None) -> None:
+    """Only the learner themselves (signed in with their pictures) or a grown-up may act
+    for a learner (services/learner_sign_in.py)."""
+    if is_grown_up(authorization):
+        return
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or learner_sign_in.token_learner(token) != public_id:
+        raise HTTPException(401, "Tap your card and your secret pictures first.")
+
+
 def learner_pk(
     learner_id: Annotated[
         int | UUID, Path(description="The learner's public_id, or (deprecated) integer id")
     ],
     store: LearnerStoreDep,
+    authorization: Annotated[str | None, Header()] = None,
 ) -> int:
-    """The learner's integer id, from either form. Routes 404 unknown integer ids."""
-    if isinstance(learner_id, int):
-        return learner_id
+    """The learner's integer id, from either form, for the learner themselves or a
+    grown-up (check_learner)."""
     learner = store.get(learner_id)
     if learner is None:
         raise HTTPException(404, "Learner not found")
+    check_learner(learner.public_id, authorization)
     return learner.id
 
 

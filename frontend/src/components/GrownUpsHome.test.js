@@ -12,10 +12,10 @@ vi.mock('../lib/speech.js', async (importOriginal) => {
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), updateStatus: vi.fn(), classes: vi.fn(), aiStatus: vi.fn() },
+  api: { listLearners: vi.fn(), updateStatus: vi.fn(), classes: vi.fn(), aiStatus: vi.fn(), newPictures: vi.fn() },
 }))
 
-const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra', created_at: '' }
+const AMANI = { id: 1, public_id: 'p-1', nickname: 'Amani', avatar: 'zebra', created_at: '', pictures: ['sun', 'fish', 'car'] }
 const NEWER = (file) => ({
   current: '0.1.1',
   available: {
@@ -49,7 +49,7 @@ describe('GrownUpsHome', () => {
     const headings = (w) => w.findAll('h2').map((h) => h.text())
     const teacher = await home({ roles: ['teacher'] })
     expect(teacher.find('h1').text()).toBe('Teacher home')
-    expect(headings(teacher)).toEqual(['Teaching', "Check a learner's level"])
+    expect(headings(teacher)).toEqual(['Teaching', 'Learners and their pictures', 'Make a learner card'])
     expect(teacher.text()).not.toContain('Content packs')
     expect(api.aiStatus).not.toHaveBeenCalled()
 
@@ -165,5 +165,33 @@ describe('GrownUpsHome AI helper status', () => {
       await flushPromises()
       expect(row(w).find('.state').text()).toBe(state)
     }
+  })
+})
+
+describe('GrownUpsHome learner cards', () => {
+  it('shows each learner\'s secret pictures, and gives new ones', async () => {
+    const w = await home({ roles: ['teacher'] })
+    const secret = w.find('.levels .secret')
+    expect(secret.text()).toBe('☀️🐟🚗')
+    expect(secret.attributes('aria-label')).toBe("Amani's secret pictures: Sun, Fish, Car")
+    api.newPictures.mockResolvedValue({ ...AMANI, pictures: ['star', 'drum', 'cup'] })
+    await button(w, 'New pictures').trigger('click')
+    await flushPromises()
+    expect(api.newPictures).toHaveBeenCalledWith('p-1')
+    expect(w.find('.levels .secret').text()).toBe('⭐🥁☕')
+  })
+
+  it('shows a new card\'s pictures once it is made', async () => {
+    const w = await home({ roles: ['teacher'], learners: [] })
+    const baraka = { ...AMANI, id: 2, nickname: 'Baraka', pictures: ['ball', 'house', 'banana'] }
+    await w.findComponent({ name: 'NewLearner' }).vm.$emit('created', baraka)
+    expect(w.find('.made').text()).toContain("Baraka's card is ready")
+    expect(w.find('.made .secret').text()).toBe('⚽🏠🍌')
+    expect(w.findAll('.levels li')).toHaveLength(1)
+  })
+
+  it('is not for the hub admin', async () => {
+    const w = await home({ roles: ['hub'] })
+    expect(w.find('.cards').exists()).toBe(false)
   })
 })

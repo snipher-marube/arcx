@@ -1,11 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, api } from '../lib/api.js'
+import { api } from '../lib/api.js'
 import LearnerPicker from './LearnerPicker.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), createLearner: vi.fn(), classes: vi.fn() },
+  api: { listLearners: vi.fn(), classes: vi.fn() },
 }))
 
 const AMANI = { id: 1, nickname: 'Amani', avatar: 'zebra', created_at: '' }
@@ -20,23 +20,24 @@ async function picker(learners = [AMANI]) {
 beforeEach(() => vi.resetAllMocks())
 afterEach(() => vi.restoreAllMocks())
 
-// happy-dom checks `pattern` without Unicode support, so the nickname pattern
-// ([\p{L}]...) never matches there. Real browsers do support it, so for the form
-// tests the browser's own check is treated as passing. The backend checks too.
-function browserAcceptsNickname() {
-  vi.spyOn(HTMLFormElement.prototype, 'checkValidity').mockReturnValue(true)
-}
-
 describe('LearnerPicker', () => {
-  it('lists learners and picks one', async () => {
+  it('asks for the secret pictures before the card opens', async () => {
     const w = await picker()
     await w.find('button.learner').trigger('click')
+    const pad = w.findComponent({ name: 'LearnerPictures' })
+    expect(pad.props('learner')).toEqual(AMANI)
+    expect(w.emitted('chosen')).toBeUndefined()
+    await pad.vm.$emit('back')
+    expect(w.find('button.learner').exists()).toBe(true)
+    await w.find('button.learner').trigger('click')
+    await w.findComponent({ name: 'LearnerPictures' }).vm.$emit('signed-in')
     expect(w.emitted('chosen')[0]).toEqual([AMANI])
   })
 
-  it('opens the new learner form straight away on a new device', async () => {
+  it('asks children to see their teacher when there are no cards yet', async () => {
     const w = await picker([])
-    expect(w.find('form.new').exists()).toBe(true)
+    expect(w.text()).toContain('Ask your teacher to make your card')
+    expect(w.find('form').exists()).toBe(false)
   })
 
   it('shows children nothing for grown-ups: only a way to their sign-in page', async () => {
@@ -46,38 +47,6 @@ describe('LearnerPicker', () => {
     expect(w.find('#grown-ups-pin').exists()).toBe(false)
     await w.find('button.grown-ups').trigger('click')
     expect(w.emitted('grown-ups')).toHaveLength(1)
-  })
-
-  it('creates a learner card with a nickname and an animal', async () => {
-    const created = { id: 2, nickname: 'Baraka', avatar: 'lion', created_at: '' }
-    api.createLearner.mockResolvedValue(created)
-    browserAcceptsNickname()
-    const w = await picker([])
-    await w.find('#nickname').setValue('  Baraka ')
-    await w.find('form.new').trigger('submit')
-    await flushPromises()
-    expect(api.createLearner).toHaveBeenCalledWith('Baraka', 'lion', null)
-    expect(w.emitted('chosen')[0]).toEqual([created])
-  })
-
-  it('asks for letters only when the browser rejects the nickname', async () => {
-    vi.spyOn(HTMLFormElement.prototype, 'checkValidity').mockReturnValue(false)
-    const w = await picker([])
-    await w.find('#nickname').setValue('0712345678')
-    await w.find('form.new').trigger('submit')
-    expect(w.find('#nickname-error').text()).toContain('Use letters only')
-    expect(api.createLearner).not.toHaveBeenCalled()
-  })
-
-  it('says kindly when a nickname is taken', async () => {
-    api.createLearner.mockRejectedValue(new ApiError(409, 'taken'))
-    browserAcceptsNickname()
-    const w = await picker([])
-    await w.find('#nickname').setValue('Amani')
-    await w.find('form.new').trigger('submit')
-    await flushPromises()
-    expect(w.find('#nickname-error').text()).toContain('That nickname is already used')
-    expect(w.find('#nickname').attributes('aria-invalid')).toBe('true')
   })
 
   describe('with more than one class', () => {
@@ -102,18 +71,6 @@ describe('LearnerPicker', () => {
       expect(names(w)).toEqual(['🦁 Baraka'])
       expect(localStorage.getItem('arcx-class')).toBe('2')
       expect(names(await twoClasses())).toEqual(['🦁 Baraka'])
-    })
-
-    it('adds a new learner to the chosen class', async () => {
-      browserAcceptsNickname()
-      localStorage.setItem('arcx-class', '2')
-      api.createLearner.mockResolvedValue(BARAKA)
-      const w = await twoClasses()
-      await w.find('.primary').trigger('click') // "I'm new here"
-      await w.find('#nickname').setValue('Zawadi')
-      await w.find('form.new').trigger('submit')
-      await flushPromises()
-      expect(api.createLearner).toHaveBeenCalledWith('Zawadi', 'lion', 2)
     })
 
     it('shows no class choice with one class', async () => {

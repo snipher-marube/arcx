@@ -13,6 +13,7 @@ import uuid
 from dataclasses import dataclass
 
 from services.db import Database, now
+from services.learner_sign_in import random_pictures
 from services.mastery import FirstAnswer
 
 # Placement-check problems don't count as practice.
@@ -65,6 +66,7 @@ class Learner:
     public_id: str  # UUID4: the id to use between devices (integer ids are per hub)
     learner_code: str  # shortcut: unique per hub, which is per school while a hub has one
     language: str = "en"  # a catalogue in backend/locales: the words they read and hear
+    pictures: str = ""  # their 3 secret pictures, "sun,fish,car" (services/learner_sign_in.py)
 
 
 @dataclass(frozen=True)
@@ -89,7 +91,7 @@ class LearnerStore:
     ) -> Learner:
         """Add a learner to the class (the first class when none is given, as before
         classes existed). The caller checks that the class exists."""
-        created_at, public_id = now(), str(uuid.uuid4())
+        created_at, public_id, pictures = now(), str(uuid.uuid4()), random_pictures()
         with self._db.connect() as conn:
             if class_id is None:
                 class_id = conn.execute("SELECT MIN(id) FROM classes").fetchone()[0]
@@ -99,17 +101,41 @@ class LearnerStore:
                     cur = conn.execute(
                         """INSERT INTO learners
                            (nickname, avatar, created_at, class_id, public_id, learner_code,
-                            language)
-                           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                        (nickname, avatar, created_at, class_id, public_id, code, language),
+                            language, pictures)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            nickname,
+                            avatar,
+                            created_at,
+                            class_id,
+                            public_id,
+                            code,
+                            language,
+                            pictures,
+                        ),
                     )
                     break
                 except sqlite3.IntegrityError as e:
                     if "learner_code" not in str(e):  # a code clash: try another code
                         raise NicknameTakenError(nickname) from e
         return Learner(
-            cur.lastrowid, nickname, avatar, created_at, class_id, public_id, code, language
+            cur.lastrowid,
+            nickname,
+            avatar,
+            created_at,
+            class_id,
+            public_id,
+            code,
+            language,
+            pictures,
         )
+
+    def new_pictures(self, learner_id: int) -> None:
+        """Give the learner new secret pictures (they forgot, or someone saw them)."""
+        with self._db.connect() as conn:
+            conn.execute(
+                "UPDATE learners SET pictures = ? WHERE id = ?", (random_pictures(), learner_id)
+            )
 
     def list(self, class_id: int | None = None) -> list[Learner]:
         """Every learner, or only those in one class."""

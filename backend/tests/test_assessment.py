@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from config import settings
 from main import app
-from services import hub_pin
+from services import hub_pin, learner_sign_in
 from services.assessment import BANK, SUBTASKS, BankError, load_bank, score
 from services.learners import LearnerStore
 
@@ -188,9 +188,13 @@ def test_starting_and_scores_are_for_grown_ups(db, monkeypatch):
         json={"kind": "pre", "term": "2027-T1"},
         headers=auth,
     ).json()
-    # The child answers without the PIN.
-    res = client.post(f"/api/assessments/{a['id']}/answers", json={"position": 1, "answer": 7})
-    assert res.status_code == 200
+    # The child answers without the PIN, signed in as themselves.
+    answer = {"position": 1, "answer": 7}
+    url = f"/api/assessments/{a['id']}/answers"
+    assert client.post(url, json=answer).status_code == 401
+    public_id = LearnerStore(db).get(learner_id).public_id
+    me = {"Authorization": f"Bearer {learner_sign_in.issue_token(public_id)}"}
+    assert client.post(url, json=answer, headers=me).status_code == 200
     assert client.get(f"/api/assessments/{a['id']}").status_code == 401
     assert client.get(f"/api/assessments/{a['id']}", headers=auth).status_code == 200
 

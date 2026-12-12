@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, grownUps, sendOutbox } from './api.js'
+import { api, grownUps, learnerSignIn, sendOutbox } from './api.js'
 
 function respond(status, body) {
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }))
@@ -10,6 +10,7 @@ function respond(status, body) {
 afterEach(() => {
   vi.unstubAllGlobals()
   grownUps.signOut()
+  learnerSignIn.signOut()
 })
 
 describe('grown-ups token', () => {
@@ -26,6 +27,17 @@ describe('grown-ups token', () => {
     const fetch = respond(200, [])
     await api.listLearners()
     expect(fetch.mock.calls[0][1].headers.Authorization).toBeUndefined()
+  })
+
+  it('sends the learner\'s own sign-in when no grown-up is signed in', async () => {
+    respond(200, { token: 'learner.p-1.9.sig', expires_in: 60 })
+    await api.learnerSignIn('p-1', ['sun', 'fish', 'car'])
+    const fetch = respond(200, {})
+    await api.path('p-1')
+    expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer learner.p-1.9.sig')
+    respond(401, { detail: 'Tap your card and your secret pictures first.' })
+    await expect(api.path('p-1')).rejects.toMatchObject({ status: 401 })
+    expect(learnerSignIn.token).toBeNull()
   })
 
   it('is forgotten when the hub refuses it', async () => {

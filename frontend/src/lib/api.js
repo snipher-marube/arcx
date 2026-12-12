@@ -47,6 +47,24 @@ export const grownUps = {
   },
 }
 
+// The learner signed in on this tab (their card and 3 secret pictures), until they
+// change learner or the tab reloads. Their token opens only their own lessons.
+const LEARNER_KEY = 'arcx-learner-token'
+const learnerToken = ref(sessionStorage.getItem(LEARNER_KEY))
+export const learnerSignIn = {
+  get token() {
+    return learnerToken.value
+  },
+  set token(value) {
+    if (value) sessionStorage.setItem(LEARNER_KEY, value)
+    else sessionStorage.removeItem(LEARNER_KEY)
+    learnerToken.value = value ?? null
+  },
+  signOut() {
+    learnerSignIn.token = null
+  },
+}
+
 function signIn({ token, roles }) {
   grownUps.token = token
   grownUps.roles = roles
@@ -55,7 +73,8 @@ function signIn({ token, roles }) {
 async function request(method, path, body) {
   const form = body instanceof FormData // a file upload: the browser sets its own Content-Type
   const headers = body === undefined || form ? {} : { 'Content-Type': 'application/json' }
-  if (grownUps.token) headers.Authorization = `Bearer ${grownUps.token}`
+  const token = grownUps.token ?? learnerSignIn.token
+  if (token) headers.Authorization = `Bearer ${token}`
   let res
   try {
     res = await fetch(`/api${path}`, {
@@ -66,8 +85,11 @@ async function request(method, path, body) {
   } catch {
     throw new ApiError(0, t('app.cantReach'))
   }
-  // The token expired or the hub restarted: ask for the PIN again next time.
-  if (res.status === 401) grownUps.signOut()
+  // The token expired or the hub restarted: sign in again next time.
+  if (res.status === 401) {
+    grownUps.signOut()
+    learnerSignIn.signOut()
+  }
   if (res.status === 204) return null
   const data = await res.json().catch(() => null)
   if (!res.ok) throw new ApiError(res.status, data?.detail)
@@ -99,6 +121,10 @@ export const api = {
   // The first PIN, chosen on the computer ARCx runs on (and teachers' own, if given).
   setupHub: async (pin, teacherPin) =>
     signIn(await request('POST', '/hub/setup', { pin, teacher_pin: teacherPin || null })),
+  learnerSignIn: async (learnerId, pictures) => {
+    learnerSignIn.token = (await request('POST', `/learners/${learnerId}/sign-in`, { pictures })).token
+  },
+  newPictures: (learnerId) => request('POST', `/learners/${learnerId}/pictures`),
   createLearner: (nickname, avatar, classId = null) =>
     request('POST', '/learners', { nickname, avatar, class_id: classId }),
   classes: () => request('GET', '/classes'),
@@ -154,6 +180,22 @@ export const api = {
   solution: (problemId) => request('GET', `/lesson/problems/${problemId}/solution`),
   hints: (problemId, start) =>
     request('GET', `/lesson/problems/${problemId}/hints?start=${encodeURIComponent(start)}`),
+}
+
+// A learner's secret pictures: keys match PICTURES in backend/services/learner_sign_in.py.
+export const PICTURES = {
+  sun: '☀️',
+  star: '⭐',
+  tree: '🌳',
+  flower: '🌻',
+  fish: '🐟',
+  bird: '🐦',
+  ball: '⚽',
+  drum: '🥁',
+  cup: '☕',
+  car: '🚗',
+  house: '🏠',
+  banana: '🍌',
 }
 
 // The animal pictures a learner can choose. Keys match the backend's AVATARS.

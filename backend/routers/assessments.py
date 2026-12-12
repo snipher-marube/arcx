@@ -16,9 +16,9 @@ The answers never count towards mastery. See services/assessment.py.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from dependencies import (
@@ -26,10 +26,12 @@ from dependencies import (
     ClassStoreDep,
     LearnerId,
     LearnerStoreDep,
+    check_learner,
     require_grown_up,
 )
 from services.assessment import BANK, score
 from services.assessment_store import AlreadyAnsweredError, Assessment, AssessmentStore
+from services.learners import LearnerStore
 from services.messages import msg, speaking
 
 router = APIRouter(prefix="/api", tags=["assessments"])
@@ -205,10 +207,14 @@ def open_assessment(
     },
 )
 def answer(
-    assessment_id: int, body: AnswerIn, learners: LearnerStoreDep, store: AssessmentStoreDep
+    assessment_id: int,
+    body: AnswerIn,
+    learners: LearnerStoreDep,
+    store: AssessmentStoreDep,
+    authorization: Annotated[str | None, Header()] = None,
 ) -> AnswerOut:
     """Save one answer. The reply never says whether it was right."""
-    assessment = _get(assessment_id, store)
+    assessment = _for_learner(assessment_id, store, learners, authorization)
     if assessment.finished_at is not None:
         raise HTTPException(409, "This assessment is already finished.")
     if body.position > len(store.items(assessment_id)):
@@ -234,9 +240,14 @@ def answer(
     status_code=204,
     responses={404: {"description": "Assessment not found"}},
 )
-def finish(assessment_id: int, store: AssessmentStoreDep) -> None:
+def finish(
+    assessment_id: int,
+    store: AssessmentStoreDep,
+    learners: LearnerStoreDep,
+    authorization: Annotated[str | None, Header()] = None,
+) -> None:
     """Stop early, for a child who is tired. Unanswered questions count as wrong."""
-    _get(assessment_id, store)
+    _for_learner(assessment_id, store, learners, authorization)
     store.finish(assessment_id)
 
 
@@ -265,6 +276,16 @@ def _get(assessment_id: int, store: AssessmentStore) -> Assessment:
     assessment = store.get(assessment_id)
     if assessment is None:
         raise HTTPException(404, "Assessment not found")
+    return assessment
+
+
+def _for_learner(
+    assessment_id: int, store: AssessmentStore, learners: LearnerStore, authorization: str | None
+) -> Assessment:
+    """The assessment, for the learner taking it (signed in) or a grown-up."""
+    assessment = _get(assessment_id, store)
+    learner = learners.get(assessment.learner_id)
+    check_learner(learner.public_id if learner else "", authorization)
     return assessment
 
 

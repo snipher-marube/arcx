@@ -19,7 +19,7 @@ import ReportView from './components/ReportView.vue'
 import UsageView from './components/UsageView.vue'
 import StationTimer from './components/StationTimer.vue'
 import TeachView from './components/TeachView.vue'
-import { api, grownUps } from './lib/api.js'
+import { api, grownUps, learnerSignIn } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
 import { setLanguage } from './lib/i18n.js'
 
@@ -31,12 +31,14 @@ const progressClass = ref(null) // the class shown in the plan and class progres
 const assessment = ref(null) // the learner's open term assessment, when a teacher started one
 const GROWN_UPS = ['grown-ups', 'plan', 'class', 'report', 'usage', 'packs', 'health', 'teach', 'timer']
 
-// Back with the learners (or a reload), grown-ups are signed out, so a child never
-// finds their screens open. Re-running a placement check keeps it until it starts.
+// Back with the learners (or a reload), everyone is signed out, so the next child
+// finds no one's screens open. Grown-ups are also signed out once a lesson starts.
+const rerun = ref(false) // a placement check a teacher re-ran from their screens
 watch(
   screen,
   (now) => {
     if (['pick', 'lesson', 'assessment'].includes(now)) grownUps.signOut()
+    if (now === 'pick') learnerSignIn.signOut()
   },
   { immediate: true },
 )
@@ -62,17 +64,26 @@ async function choose(chosen) {
 }
 
 // From the teachers' and parents' section: re-run the placement check.
+// The teacher stays signed in for it, and comes back to their screens afterwards.
 function checkLevel(chosen) {
   error.value = ''
   setLanguage(chosen.language)
   learner.value = chosen
+  rerun.value = true
   screen.value = 'placement'
+}
+
+function placementDone() {
+  if (!rerun.value) return (screen.value = 'lesson')
+  changeLearner()
+  screen.value = 'grown-ups' // before the card screen can show: still signed in
 }
 
 // The picker and the grown-ups' screens are shared, so they stay in English.
 function changeLearner() {
   setLanguage('en')
   learner.value = null
+  rerun.value = false
   screen.value = 'pick'
 }
 </script>
@@ -128,7 +139,7 @@ function changeLearner() {
       v-else-if="learner && screen === 'placement'"
       :key="`placement-${learner.id}`"
       :learner="learner"
-      @done="screen = 'lesson'"
+      @done="placementDone"
       @change-learner="changeLearner"
     />
     <LessonView

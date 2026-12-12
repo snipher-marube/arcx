@@ -4,7 +4,7 @@ ARC<sub>x</sub> has six kinds of user. Each one opens a different place, gets in
 
 | You are | Open | How you get in | Your guide |
 | --- | --- | --- | --- |
-| **A learner** (Grade 1–3 child) | The ARC<sub>x</sub> app: the desktop window, or the hub's address on a tablet | Tap your card. No password | [Learners](guides/learners.md) |
+| **A learner** (Grade 1–3 child) | The ARC<sub>x</sub> app: the desktop window, or the hub's address on a tablet | Tap your card, then your 3 secret pictures | [Learners](guides/learners.md) |
 | **A teacher** | The same app: **For teachers and parents** at the bottom of the card screen opens a sign-in page | The **teacher PIN** | [Teachers](guides/teachers.md) |
 | **A parent** at home | The app on your own computer | The PIN you choose the first time | [Parents](guides/parents.md) |
 | **The hub admin** (whoever runs the hub: head teacher or ICT lead) | The same app, **For teachers and parents** | The **hub PIN** | [Running a hub](guides/hub-runner.md) |

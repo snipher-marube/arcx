@@ -1,11 +1,12 @@
 <script setup>
-// Choose who is learning, or add a new learner (nickname + animal picture).
-// Nicknames only, never real names. See docs/CHILD_SAFETY.md.
+// Choose who is learning: tap your card, then your 3 secret pictures. A grown-up makes
+// the cards (NewLearner.vue). Nicknames only, never real names. See docs/CHILD_SAFETY.md.
 import { computed, onMounted, ref, watch } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
 import Logo from './Logo.vue'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.vue'
+import LearnerPictures from './LearnerPictures.vue'
 
 const emit = defineEmits(['chosen', 'grown-ups'])
 
@@ -24,7 +25,6 @@ const learners = computed(() =>
 )
 watch(classId, (id) => {
   localStorage.setItem(CLASS_KEY, String(id))
-  adding.value = learners.value.length === 0
   clearSearch()
 })
 
@@ -62,12 +62,9 @@ function searchEnter() {
   if (shown.value.length === 1) emit('chosen', shown.value[0])
 }
 const loadError = ref('')
-const adding = ref(false)
-const nickname = ref('')
-const avatar = ref('lion')
-const formError = ref('')
-const saving = ref(false)
-const describedBy = computed(() => (formError.value ? 'nickname-hint nickname-error' : 'nickname-hint'))
+const loaded = ref(false)
+// The card tapped: its learner signs in with their pictures before anything opens.
+const signingIn = ref(null)
 async function load() {
   loadError.value = ''
   try {
@@ -75,35 +72,9 @@ async function load() {
     allLearners.value = list
     classes.value = found ?? []
     if (classes.value.length > 1 && !chosenClass.value) classId.value = classes.value[0].id
-    adding.value = learners.value.length === 0
+    loaded.value = true
   } catch (e) {
     loadError.value = e.message
-  }
-}
-
-async function add(event) {
-  formError.value = ''
-  if (!event.target.checkValidity()) {
-    formError.value = t('picker.nicknameRule')
-    return
-  }
-  saving.value = true
-  try {
-    const learner = await api.createLearner(
-      nickname.value.trim(),
-      avatar.value,
-      chosenClass.value?.id ?? null,
-    )
-    emit('chosen', learner)
-  } catch (e) {
-    formError.value =
-      e.status === 409
-        ? t('picker.nicknameTaken')
-        : e.status === 422
-          ? t('picker.nicknameRule')
-          : e.message
-  } finally {
-    saving.value = false
   }
 }
 
@@ -111,7 +82,14 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="picker">
+  <!-- After tapping a card: that learner's secret pictures (LearnerPictures.vue). -->
+  <LearnerPictures
+    v-if="signingIn"
+    :learner="signingIn"
+    @signed-in="emit('chosen', signingIn)"
+    @back="signingIn = null"
+  />
+  <section v-else class="picker">
     <p class="brand">
       <Logo />
     </p>
@@ -176,55 +154,20 @@ onMounted(load)
 
     <ul v-if="shown.length" class="learners">
       <li v-for="learner in shown" :key="learner.id">
-        <button type="button" class="learner" @click="emit('chosen', learner)">
+        <button type="button" class="learner" @click="signingIn = learner">
           <span class="avatar" aria-hidden="true">{{ AVATARS[learner.avatar] ?? '🙂' }}</span>
           {{ learner.nickname }}
         </button>
       </li>
     </ul>
 
-    <button v-if="!adding && !loadError" type="button" class="primary" @click="adding = true">
-      {{ t('picker.new') }}
-    </button>
+    <p v-if="!loadError && loaded && !learners.length" class="note">{{ t('picker.noCards') }}</p>
 
     <!-- Grown-ups sign in on their own page (GrownUpsSignIn.vue), never here. -->
     <button v-if="!loadError" type="button" class="grown-ups" @click="emit('grown-ups')">
       <Icon name="chevron-right" /> {{ t('picker.grownUps') }}
     </button>
 
-    <form v-if="adding" class="new" novalidate @submit.prevent="add">
-      <h2>{{ t('picker.makeCard') }}</h2>
-
-      <div class="field">
-        <label for="nickname">{{ t('picker.nickname') }}</label>
-        <span id="nickname-hint" class="hint">{{ t('picker.nicknameHint') }}</span>
-        <input
-          id="nickname"
-          v-model="nickname"
-          name="nickname"
-          required
-          maxlength="20"
-          :pattern="NICKNAME_PATTERN"
-          autocomplete="off"
-          :aria-describedby="describedBy"
-          :aria-invalid="formError ? 'true' : 'false'"
-        />
-        <p v-if="formError" id="nickname-error" class="error">
-          <Icon name="warning" /><span class="visually-hidden">{{ t('app.error') }}</span> {{ formError }}
-        </p>
-      </div>
-
-      <fieldset class="avatars">
-        <legend>{{ t('picker.pickAnimal') }}</legend>
-        <label v-for="(emoji, name) in AVATARS" :key="name" class="avatar-choice">
-          <input v-model="avatar" type="radio" name="avatar" :value="name" />
-          <span class="avatar" aria-hidden="true">{{ emoji }}</span>
-          <span class="visually-hidden">{{ t(`avatars.${name}`) }}</span>
-        </label>
-      </fieldset>
-
-      <button type="submit" class="primary" :disabled="saving">{{ t('picker.start') }}</button>
-    </form>
   </section>
 </template>
 
@@ -286,118 +229,6 @@ onMounted(load)
   line-height: 1;
 }
 
-/* The avatars in the "make your card" form stay their own size. */
-.avatars .avatar {
-  font-size: 2.6rem;
-}
-
-.new {
-  display: grid;
-  gap: 1rem;
-  inline-size: min(100%, 26rem);
-  text-align: start;
-  padding: 1.2rem;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 2px solid var(--border);
-}
-
-.new h2 {
-  margin: 0;
-  text-align: center;
-}
-
-.field {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.field label {
-  font-weight: 600;
-}
-
-.hint {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.field input {
-  padding: 0.4rem 0.8rem;
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg);
-}
-
-.field input[aria-invalid='true'] {
-  border-color: var(--try);
-}
-
-.error {
-  margin: 0;
-  color: var(--try);
-  font-weight: 600;
-}
-
-/* Four across, so the eight animals sit in two even rows. */
-.avatars {
-  display: grid;
-  grid-template-columns: repeat(4, 3.6rem);
-  gap: 0.4rem;
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-
-.avatars legend {
-  font-weight: 600;
-  margin-block-end: 0.4rem;
-}
-
-.avatar-choice {
-  position: relative;
-  cursor: pointer;
-}
-
-.avatar-choice input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-
-/* Quiet and out of the children's way. */
-.grown-ups {
-  min-block-size: 40px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.grown-ups:hover {
-  color: var(--text);
-}
-
-/* The picture is the visible control. Sibling selectors work in every browser. */
-.avatar-choice .avatar {
-  display: grid;
-  place-items: center;
-  inline-size: 3.6rem;
-  block-size: 3.6rem;
-  border: 3px solid transparent;
-  border-radius: 14px;
-}
-
-.avatar-choice input:checked + .avatar {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-
-.avatar-choice input:focus-visible + .avatar {
-  outline: 4px solid var(--focus);
-  outline-offset: 2px;
-}
 /* Finding a card: a search box, and big first-letter buttons for children. */
 .find {
   display: grid;

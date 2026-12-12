@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
 import GrownUpsFrame from './components/GrownUpsFrame.vue'
-import { api, grownUps } from './lib/api.js'
+import { api, grownUps, learnerSignIn } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
 
 vi.mock('./lib/placement.js', () => ({ needsPlacement: vi.fn() }))
@@ -196,5 +196,32 @@ describe('App screens', () => {
     expect(screen(w)).toBe('picker')
     expect(grownUps.token).toBeNull()
     expect(grownUps.can('teacher')).toBe(false)
+  })
+
+  it('brings a teacher back to their screens after re-running a learner\'s check', async () => {
+    const w = app()
+    const home = await signIn(w)
+    grownUps.token = 'teacher.1.sig'
+    grownUps.roles = ['teacher']
+    home.vm.$emit('check-level', AMANI)
+    await flushPromises()
+    expect(screen(w)).toBe('placement')
+    w.findComponent(stubs.PlacementView).vm.$emit('done')
+    await flushPromises()
+    expect(screen(w)).toBe('home')
+    expect(grownUps.token).toBe('teacher.1.sig')
+    grownUps.signOut()
+  })
+
+  it('signs the learner out when the cards show again', async () => {
+    needsPlacement.mockResolvedValue(false)
+    const w = app()
+    learnerSignIn.token = 'learner.p-1.1.sig'
+    w.findComponent(stubs.LearnerPicker).vm.$emit('chosen', AMANI)
+    await flushPromises()
+    expect(learnerSignIn.token).toBe('learner.p-1.1.sig')
+    w.findComponent(stubs.LessonView).vm.$emit('change-learner')
+    await flushPromises()
+    expect(learnerSignIn.token).toBeNull()
   })
 })

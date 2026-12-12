@@ -30,6 +30,7 @@ from services.migrations import (
     v0012_outbox,
     v0013_class_years,
     v0014_grown_up_pins,
+    v0015_learner_pictures,
 )
 
 Migration = Callable[[sqlite3.Connection], None]
@@ -47,6 +48,7 @@ STEPS = (
     v0012_outbox,
     v0013_class_years,
     v0014_grown_up_pins,
+    v0015_learner_pictures,
 )
 
 
