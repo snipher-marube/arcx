@@ -1,4 +1,4 @@
-<img src="assets/logo.svg" alt="" width="220">
+<img src="assets/logo.png" alt="ARCx: Assisted Reading and Counting" width="420">
 
 # ARC<sub>x</sub> 🇰🇪
 
