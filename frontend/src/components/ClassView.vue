@@ -104,6 +104,27 @@ async function load() {
 
 const download = () => saveCsv(classCsv(overview.value), csvFilename())
 
+// End of the school year: the hub deletes the class's learners on 1 January (the
+// backend's services/retention.py). Warn from 1 October, and let the teacher keep it.
+const WARN_DAYS = 92
+const kept = ref(null) // the class after "Keep", since the prop isn't updated
+const deletion = computed(() => {
+  const on = (kept.value ?? props.schoolClass)?.deletes_on
+  if (!on || !overview.value?.learners.length) return null
+  const year = Number(on.slice(0, 4))
+  const days = (new Date(year, 0, 1) - new Date()) / (24 * 60 * 60 * 1000)
+  return days > WARN_DAYS ? null : { year, ended: days <= 0 }
+})
+
+async function keepAnotherYear() {
+  const { name, grade, year } = kept.value ?? props.schoolClass
+  try {
+    kept.value = await api.updateClass(props.schoolClass.id, { name, grade, year: year + 1 })
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
 onMounted(load)
 </script>
 
@@ -128,6 +149,19 @@ onMounted(load)
       {{ error }}
       <button type="button" @click="load">{{ t('app.tryAgain') }}</button>
     </p>
+
+    <div v-if="deletion" role="status" class="retention">
+      <p>
+        {{
+          deletion.ended
+            ? t('classView.retention.ended', { count: overview.learners.length })
+            : t('classView.retention.soon', { year: deletion.year, count: overview.learners.length })
+        }}
+      </p>
+      <button type="button" @click="keepAnotherYear">
+        {{ t('classView.retention.keep', { year: deletion.year }) }}
+      </button>
+    </div>
 
     <template v-if="overview">
       <p v-if="!overview.learners.length" class="empty">{{ t('classView.empty') }}</p>
@@ -651,5 +685,20 @@ tbody .total {
 .error {
   margin: 0;
   color: var(--try);
+}
+
+.retention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--try-soft);
+}
+
+.retention p {
+  flex: 1 1 24rem;
+  margin: 0;
 }
 </style>

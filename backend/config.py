@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     # until the DPIA, ODPC registration and county agreement are in place; it also needs
     # the county's key in backend/exports/county_key.txt. See docs/CHILD_SAFETY.md.
     ARCX_EXPORT: bool = False
+    # End-of-year deletion (services/retention.py): on 1 January, delete the learners of
+    # classes whose school year has ended, and everything about them. On by default.
+    ARCX_RETENTION: bool = True
     # Where "Upload now" sends exports (POST). None: USB only. Use HTTPS; the file is
     # encrypted and signed either way.
     COUNTY_URL: str | None = None

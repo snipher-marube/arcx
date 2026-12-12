@@ -9,6 +9,8 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
+from config import settings
+from services import review
 from services.db import Database
 
 SCHOOL_ID = 1  # shortcut: one school per hub; add a school id when a hub serves several.
@@ -51,7 +53,10 @@ class ClassStore:
         return _class(row) if row else None
 
     def create(self, name: str, grade: int | None = None, year: int | None = None) -> SchoolClass:
+        """`year` is the school year, this one by default: its learners are deleted when
+        it ends (services/retention.py)."""
         code = code_for(name)
+        year = year if year is not None else review.today(settings.TIMEZONE).year
         try:
             with self._db.connect() as conn:
                 cur = conn.execute(
