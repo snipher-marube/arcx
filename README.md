@@ -157,6 +157,7 @@ The guides in `docs/` are also published as a website: **https://math-tutor-ai.r
 
 | Doc | For |
 | --- | --- |
+| [docs/WHO_USES_WHAT.md](docs/WHO_USES_WHAT.md) | **Which part is yours:** learners, teachers, parents, whoever runs the hub, county staff and developers, each with a short guide |
 | [docs/PEDAGOGY.md](docs/PEDAGOGY.md) | **Start here.** How the tutor teaches, and why, plus an FAQ |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute: workflow, branches, commits, PRs |
 | [docs/INSTALL.md](docs/INSTALL.md) | Install the tutor on Windows or Linux (for parents, teachers and schools) |

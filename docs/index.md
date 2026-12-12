@@ -14,8 +14,15 @@ It isn't just a chatbot. A **teaching engine** written in code decides what each
 
 ## Where to start
 
+Each kind of user has a short guide: **[Who uses what](WHO_USES_WHAT.md)**.
+
 | You are... | Read |
 | --- | --- |
+| A learner | [Learners](guides/learners.md) |
+| A teacher | [Teachers](guides/teachers.md), then [Pedagogy](PEDAGOGY.md) |
+| A parent at home | [Parents](guides/parents.md), then [Install](INSTALL.md) |
+| Running a school's hub | [Running a hub](guides/hub-runner.md) |
+| County staff | [County staff](guides/county.md) |
 | A parent, teacher or school that wants to use the tutor | [Install](INSTALL.md) |
 | Curious how it teaches | [Pedagogy](PEDAGOGY.md), then [Curriculum](CURRICULUM.md) |
 | A teacher who wants to add or fix skills (no coding needed) | [Skills](SKILLS.md) |

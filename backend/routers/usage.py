@@ -11,11 +11,11 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from config import settings
-from dependencies import ClassStoreDep, LearnerStoreDep, require_grown_up
+from dependencies import ClassStoreDep, LearnerStoreDep, require_hub_runner
 from services import review
 from services.usage import BREAK, weekly
 
-router = APIRouter(prefix="/api/usage", tags=["usage"], dependencies=[Depends(require_grown_up)])
+router = APIRouter(prefix="/api/usage", tags=["usage"], dependencies=[Depends(require_hub_runner)])
 
 
 class WeekOut(BaseModel):

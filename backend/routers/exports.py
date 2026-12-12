@@ -9,12 +9,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from config import settings
-from dependencies import SkillMapDep, get_db, require_grown_up
+from dependencies import SkillMapDep, get_db, require_hub_runner
 from services import exports
 from services.db import Database
 
 router = APIRouter(
-    prefix="/api/exports", tags=["exports"], dependencies=[Depends(require_grown_up)]
+    prefix="/api/exports", tags=["exports"], dependencies=[Depends(require_hub_runner)]
 )
 DbDep = Annotated[Database, Depends(get_db)]
 

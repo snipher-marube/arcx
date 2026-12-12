@@ -34,6 +34,14 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Who uses what:
+      - Start here: WHO_USES_WHAT.md
+      - Learners: guides/learners.md
+      - Teachers: guides/teachers.md
+      - Parents: guides/parents.md
+      - Running a hub: guides/hub-runner.md
+      - County staff: guides/county.md
+      - Developers: guides/developers.md
   - Use it:
       - Install: INSTALL.md
   - How it teaches:

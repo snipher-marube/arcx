@@ -2,6 +2,7 @@
 // dev server proxies to FastAPI (see vite.config.js).
 import { attemptSource } from './device.js'
 import { enqueue, flush, startOutbox } from './outbox.js'
+import { ref } from 'vue'
 import { t } from './i18n.js'
 
 export class ApiError extends Error {
@@ -12,8 +13,13 @@ export class ApiError extends Error {
   }
 }
 
-// The grown-ups token from unlockHub, kept until the browser tab closes.
+// The grown-ups token from unlockHub, kept until the browser tab closes, and what it
+// opens: 'teacher' (teaching screens) and/or 'hub' (running the hub). With no PIN on
+// this hub nothing is stored, and both are shown (the server locks nothing either).
 const TOKEN_KEY = 'arcx-grown-ups-token'
+const ROLES_KEY = 'arcx-grown-ups-roles'
+const ALL_ROLES = ['teacher', 'hub']
+const roles = ref(JSON.parse(sessionStorage.getItem(ROLES_KEY) ?? 'null') ?? ALL_ROLES)
 export const grownUps = {
   get token() {
     return sessionStorage.getItem(TOKEN_KEY)
@@ -22,6 +28,13 @@ export const grownUps = {
     if (value) sessionStorage.setItem(TOKEN_KEY, value)
     else sessionStorage.removeItem(TOKEN_KEY)
   },
+  set roles(value) {
+    if (value) sessionStorage.setItem(ROLES_KEY, JSON.stringify(value))
+    else sessionStorage.removeItem(ROLES_KEY)
+    roles.value = value ?? ALL_ROLES
+  },
+  // Reactive: screens and tiles show or hide as soon as a PIN is typed.
+  can: (role) => roles.value.includes(role),
 }
 
 async function request(method, path, body) {
@@ -39,7 +52,7 @@ async function request(method, path, body) {
     throw new ApiError(0, t('app.cantReach'))
   }
   // The token expired or the hub restarted: ask for the PIN again next time.
-  if (res.status === 401) grownUps.token = null
+  if (res.status === 401) grownUps.token = grownUps.roles = null
   if (res.status === 204) return null
   const data = await res.json().catch(() => null)
   if (!res.ok) throw new ApiError(res.status, data?.detail)
@@ -68,7 +81,9 @@ export const api = {
   hubStatus: () => request('GET', '/hub'),
   aiStatus: () => request('GET', '/hub/ai'),
   unlockHub: async (pin) => {
-    grownUps.token = (await request('POST', '/hub/unlock', { pin })).token
+    const unlocked = await request('POST', '/hub/unlock', { pin })
+    grownUps.token = unlocked.token
+    grownUps.roles = unlocked.roles
   },
   createLearner: (nickname, avatar, classId = null) =>
     request('POST', '/learners', { nickname, avatar, class_id: classId }),

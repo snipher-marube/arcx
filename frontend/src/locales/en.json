@@ -51,7 +51,8 @@
     "all": "All",
     "startsWith": "Names starting with {letter}",
     "noMatch": "No name like that yet. Tap All to see everyone.",
-    "goTo": "Go to",
+    "teaching": "Teaching",
+    "runningHub": "Running this hub",
     "thisComputer": "This computer",
     "levels": "Check a learner's level",
     "ai": {

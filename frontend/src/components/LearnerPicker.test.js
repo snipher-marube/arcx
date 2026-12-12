@@ -196,6 +196,27 @@ describe('LearnerPicker', () => {
     expect(w.find('details.grown-ups').text()).toContain('See class progress')
   })
 
+  it('shows each PIN only its own part: teaching, or running the hub', async () => {
+    api.hubStatus.mockResolvedValue({ pin_required: false })
+    const headings = (w) => w.find('details.grown-ups').findAll('h2').map((h) => h.text())
+    try {
+      grownUps.roles = ['teacher']
+      const teacher = await picker()
+      expect(headings(teacher)).toEqual(['Teaching', "Check a learner's level"])
+      expect(teacher.text()).not.toContain('Content packs')
+
+      grownUps.roles = ['hub']
+      const hub = await picker()
+      expect(headings(hub)).toEqual(['Running this hub', 'This computer'])
+      expect(hub.text()).not.toContain('See class progress')
+      const health = hub.findAll('button').find((b) => b.text() === 'Hub health')
+      await health.trigger('click')
+      expect(hub.emitted('health')).toHaveLength(1)
+    } finally {
+      grownUps.roles = null
+    }
+  })
+
   describe('with more than one class', () => {
     const CLASSES = [
       { id: 1, code: 'g1', name: 'Grade 1', grade: 1, year: 2027 },

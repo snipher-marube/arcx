@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from config import settings
-from dependencies import get_db, require_grown_up
+from dependencies import get_db, require_hub_runner
 from services import hub_health, hub_pin, packs
 from services.db import Database
 from services.ollama_client import AiStatus, ai_status
@@ -38,6 +38,9 @@ class UnlockIn(BaseModel):
 class UnlockOut(BaseModel):
     token: str = Field(description="Send as `Authorization: Bearer <token>`")
     expires_in: int = Field(description="Seconds until the token stops working")
+    roles: list[hub_pin.Role] = Field(
+        description="What the token opens: teacher (teaching screens), hub (running the hub)"
+    )
 
 
 @router.get("", response_model=HubOut)
@@ -79,7 +82,7 @@ class HealthOut(BaseModel):
     last_export: str | None = Field(description="When summaries last went to the county")
 
 
-@router.get("/health", response_model=HealthOut, dependencies=[Depends(require_grown_up)])
+@router.get("/health", response_model=HealthOut, dependencies=[Depends(require_hub_runner)])
 def health(db: DbDep) -> HealthOut:
     """How the hub is doing, for the Hub health screen."""
     found = hub_health.battery()
@@ -117,11 +120,15 @@ def unlock(body: UnlockIn, request: Request) -> UnlockOut:
         raise HTTPException(
             429, f"Too many wrong PINs. Try again in {wait} seconds.", {"Retry-After": str(wait)}
         )
-    ok = hub_pin.pin_matches(body.pin, pin)
-    hub_pin.limiter.record(client, ok)
-    if not ok:
+    role = hub_pin.pin_role(body.pin, pin, settings.ARCX_TEACHER_PIN)
+    hub_pin.limiter.record(client, role is not None)
+    if role is None:
         raise HTTPException(401, "That PIN is not right.")
-    return UnlockOut(token=hub_pin.issue_token(), expires_in=hub_pin.TOKEN_SECONDS)
+    return UnlockOut(
+        token=hub_pin.issue_token(role),
+        expires_in=hub_pin.TOKEN_SECONDS,
+        roles=hub_pin.opens(role, settings.ARCX_TEACHER_PIN),
+    )
 
 
 @router.get(

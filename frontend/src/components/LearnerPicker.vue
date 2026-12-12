@@ -10,7 +10,7 @@ import PinPad from './PinPad.vue'
 import UpdateNotice from './UpdateNotice.vue'
 import Icon from './Icon.vue'
 
-const emit = defineEmits(['chosen', 'check-level', 'plan', 'class-progress', 'report', 'usage', 'packs', 'teach', 'timer'])
+const emit = defineEmits(['chosen', 'check-level', 'plan', 'class-progress', 'report', 'usage', 'packs', 'health', 'teach', 'timer'])
 
 const allLearners = ref([])
 // With more than one class, each device remembers the class it was last used for.
@@ -249,10 +249,12 @@ onMounted(() => {
       </summary>
       <PinPad v-if="locked" @unlocked="((locked = false), loadAi())" />
       <div v-else class="frame panel">
-        <UpdateNotice v-if="updateStatus" :status="updateStatus" />
+        <UpdateNotice v-if="updateStatus && grownUps.can('hub')" :status="updateStatus" />
 
-        <section>
-          <h2>{{ t('picker.goTo') }}</h2>
+        <!-- Each PIN opens only its own part (services/hub_pin.py): teachers teach,
+             whoever runs the hub looks after it. With one PIN, both show. -->
+        <section v-if="grownUps.can('teacher')">
+          <h2>{{ t('picker.teaching') }}</h2>
           <div class="tiles">
             <button
               v-if="learners.length"
@@ -278,12 +280,6 @@ onMounted(() => {
             >
               <Icon name="clipboard-list" :size="22" /> {{ t('report.nav') }}
             </button>
-            <button v-if="learners.length" type="button" class="tile" @click="emit('usage')">
-              <Icon name="bar-chart" :size="22" /> {{ t('usage.title') }}
-            </button>
-            <button type="button" class="tile" @click="emit('packs')">
-              <Icon name="package" :size="22" /> {{ t('packs.title') }}
-            </button>
             <button type="button" class="tile" @click="emit('teach')">
               <Icon name="presentation" :size="22" /> {{ t('picker.teach') }}
             </button>
@@ -293,7 +289,22 @@ onMounted(() => {
           </div>
         </section>
 
-        <section>
+        <section v-if="grownUps.can('hub')">
+          <h2>{{ t('picker.runningHub') }}</h2>
+          <div class="tiles">
+            <button v-if="learners.length" type="button" class="tile" @click="emit('usage')">
+              <Icon name="bar-chart" :size="22" /> {{ t('usage.title') }}
+            </button>
+            <button type="button" class="tile" @click="emit('packs')">
+              <Icon name="package" :size="22" /> {{ t('packs.title') }}
+            </button>
+            <button type="button" class="tile" @click="emit('health')">
+              <Icon name="activity" :size="22" /> {{ t('health.title') }}
+            </button>
+          </div>
+        </section>
+
+        <section v-if="grownUps.can('hub')">
           <h2>{{ t('picker.thisComputer') }}</h2>
           <dl class="status">
             <div class="row">
@@ -332,7 +343,7 @@ onMounted(() => {
           </dl>
         </section>
 
-        <section v-if="learners.length">
+        <section v-if="learners.length && grownUps.can('teacher')">
           <h2>{{ t('picker.levels') }}</h2>
           <p class="note">{{ t('picker.checkLevelHint') }}</p>
           <ul class="levels">

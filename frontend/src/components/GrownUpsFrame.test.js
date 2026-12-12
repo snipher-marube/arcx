@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { grownUps } from '../lib/api.js'
 import GrownUpsFrame from './GrownUpsFrame.vue'
 
 const frame = (screen = 'class') =>
@@ -13,11 +14,11 @@ describe('GrownUpsFrame', () => {
       'This week',
       'Class progress',
       'Term report',
+      'Teach the class',
+      'Station timer',
       'School usage',
       'Content packs',
       'Hub health',
-      'Teach the class',
-      'Station timer',
     ])
   })
 
@@ -29,9 +30,22 @@ describe('GrownUpsFrame', () => {
 
   it('moves between screens, and back to the learners', async () => {
     const w = frame()
-    await w.findAll('nav button')[6].trigger('click')
+    await w.findAll('nav button')[3].trigger('click')
     expect(w.emitted('go')).toEqual([['teach']])
     await w.find('.exit').trigger('click')
     expect(w.emitted('exit')).toHaveLength(1)
+  })
+
+  it('lists only the screens the typed PIN opens', () => {
+    try {
+      grownUps.roles = ['hub']
+      expect(frame('usage').findAll('nav button').map((b) => b.text())).toEqual([
+        'School usage',
+        'Content packs',
+        'Hub health',
+      ])
+    } finally {
+      grownUps.roles = null
+    }
   })
 })

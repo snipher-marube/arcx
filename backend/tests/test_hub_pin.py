@@ -179,3 +179,63 @@ def test_make_start_refuses_hub_mode_without_a_pin(tmp_path):
     )
     assert result.returncode != 0
     assert "ARCX_ADMIN_PIN" in result.stderr
+
+
+# --- Two PINs: teachers and whoever runs the hub ---------------------------------------
+
+TEACHING = [("get", "/api/overview"), ("delete", "/api/learners/{id}/progress")]
+RUNNING = [("get", "/api/packs"), ("get", "/api/hub/health"), ("get", "/api/usage"),
+           ("get", "/api/exports"), ("post", "/api/update/install")]  # fmt: skip
+
+
+@pytest.fixture
+def two_pins(pin, monkeypatch):
+    monkeypatch.setattr(settings, "ARCX_TEACHER_PIN", "4567")
+
+
+def _unlock(code):
+    res = client.post("/api/hub/unlock", json={"pin": code}).json()
+    return res["roles"], {"Authorization": f"Bearer {res['token']}"}
+
+
+def test_one_pin_opens_everything_as_before(pin):
+    roles, headers = _unlock("0123")
+    assert roles == ["teacher", "hub"]
+    learner = _learner()
+    for method, path in TEACHING + RUNNING:
+        url = path.format(id=learner)
+        assert getattr(client, method)(url, headers=headers).status_code not in (401, 403), path
+
+
+def test_with_two_pins_each_opens_only_its_own_screens(two_pins):
+    teacher_roles, teacher = _unlock("4567")
+    hub_roles, hub = _unlock("0123")
+    assert (teacher_roles, hub_roles) == (["teacher"], ["hub"])
+    learner = _learner()
+    for method, path in TEACHING:
+        url = path.format(id=learner)
+        assert getattr(client, method)(url, headers=hub).status_code == 403, path
+        assert getattr(client, method)(url, headers=teacher).status_code not in (401, 403), path
+    for method, path in RUNNING:
+        assert getattr(client, method)(path, headers=teacher).status_code == 403, path
+        assert getattr(client, method)(path, headers=hub).status_code not in (401, 403), path
+    assert "the hub's PIN" in client.get("/api/packs", headers=teacher).json()["detail"]
+
+
+def test_a_token_cannot_be_changed_to_another_role():
+    teacher = hub_pin.issue_token("teacher", now=0)
+    forged = "hub" + teacher.removeprefix("teacher")
+    assert hub_pin.token_role(teacher, now=0) == "teacher"
+    assert hub_pin.token_role(forged, now=0) is None
+
+
+@pytest.mark.parametrize(
+    ("values", "problem"),
+    [
+        ({"ARCX_TEACHER_PIN": "4567"}, "needs ARCX_ADMIN_PIN"),
+        ({"ARCX_ADMIN_PIN": "4567", "ARCX_TEACHER_PIN": "4567"}, "must differ"),
+    ],
+)
+def test_teacher_pin_settings_that_are_refused(values, problem):
+    with pytest.raises(ValidationError, match=problem):
+        Settings(**values)

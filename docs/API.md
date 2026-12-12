@@ -423,7 +423,7 @@ Whether a newer version is out, for the "For teachers and parents" section. Only
 
 ## Grown-ups PIN
 
-When `ARCX_ADMIN_PIN` is set, endpoints marked 🔒 return `401` unless the request sends `Authorization: Bearer <token>`. With no PIN set, nothing is locked. See `backend/services/hub_pin.py`.
+When `ARCX_ADMIN_PIN` is set, endpoints marked 🔒 return `401` unless the request sends `Authorization: Bearer <token>`. With no PIN set, nothing is locked. With `ARCX_TEACHER_PIN` set too, the token's role matters: the teacher PIN opens the teaching endpoints (overview, classes, plan, report, assessments, placement re-runs, resetting or deleting learners), and the hub PIN opens running the hub (`/api/packs`, `/api/exports`, `/api/usage`, `/api/hub/health`, `/api/update/install`). The wrong role gets `403`. `POST /api/hub/unlock` returns `roles`: what the token opens. See `backend/services/hub_pin.py` and [Who uses what](WHO_USES_WHAT.md).
 
 ### `GET /api/hub`
 `{"pin_required": true}` when this tutor has a grown-ups PIN.
@@ -527,4 +527,5 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
 | `ARCX_HOST` | `127.0.0.1` | Where the app listens. `0.0.0.0` is hub mode: other devices on the network can connect. Needs `ARCX_ADMIN_PIN`, or the app refuses to start |
 | `ARCX_PORT` | `8765` | The desktop app's port (`make start` uses `8000`). A taken port makes the desktop app pick a free one |
-| `ARCX_ADMIN_PIN` | unset | Grown-ups PIN, 4 to 8 digits. Locks the 🔒 endpoints (class progress, re-running placement, reset, delete, update install). Unset = no PIN |
+| `ARCX_ADMIN_PIN` | unset | The hub's PIN, 4 to 8 digits, for whoever runs the hub. Locks the 🔒 endpoints. Alone, it opens all of them; with `ARCX_TEACHER_PIN`, only running the hub (packs, hub health, usage, county export, updates). Unset = no PIN |
+| `ARCX_TEACHER_PIN` | unset | Teachers' PIN, 4 to 8 digits, different from `ARCX_ADMIN_PIN` (which it needs). Opens the teaching endpoints only |

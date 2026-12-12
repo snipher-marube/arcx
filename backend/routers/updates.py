@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
 from config import settings
-from dependencies import require_grown_up
+from dependencies import require_hub_runner
 from services import update_installer, updates
 from version import VERSION
 
@@ -60,7 +60,7 @@ def update_status() -> UpdateStatus:
 
 
 @router.post(
-    "/install", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_grown_up)]
+    "/install", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_hub_runner)]
 )
 def install_update() -> dict[str, str]:
     """Download, check and run the new installer. Watch progress with GET /api/update."""

@@ -122,6 +122,7 @@ function changeLearner() {
       @report="((progressClass = $event ?? null), (screen = 'report'))"
       @usage="screen = 'usage'"
       @packs="screen = 'packs'"
+      @health="screen = 'health'"
       @teach="screen = 'teach'"
       @timer="screen = 'timer'"
     />
