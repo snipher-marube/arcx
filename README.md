@@ -4,7 +4,7 @@
 
 *ARC<sub>x</sub> (Assisted Reading & Counting), formerly Tally AI and Math Tutor, is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
 
-ARC<sub>x</sub> is a product of [Blooming World International (BLWI)](https://blwi.org/en/tally-ai/).
+ARC<sub>x</sub> is a product of [Blooming World International (BLWI)](https://blwi.org/en/arcx/).
 
 **An open-source, offline math tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
@@ -73,7 +73,7 @@ The browser can be on the same computer or, in hub mode, on a tablet on the same
 | A Windows laptop serves the class | Windows `.exe` | [A laptop or desktop as the hub](docs/guides/hub-runner.md#a-laptop-or-desktop-as-the-hub) |
 | A Raspberry Pi 5 serves the class | `arcx-hub-<version>.img.xz` | [Hub image](docs/HUB_IMAGE.md) |
 
-Downloads are on the [ARC<sub>x</sub> download page](https://blwi.org/en/tally-ai/download/) and the [latest release](https://github.com/snipher-marube/arcx/releases/latest) on GitHub. Then each person has a manual for their part: [learners](docs/guides/learners.md), [teachers](docs/guides/teachers.md), [parents](docs/guides/parents.md), [whoever runs the hub](docs/guides/hub-runner.md) and [county staff](docs/guides/county.md).
+**Download:** [Windows](https://github.com/snipher-marube/arcx/releases/latest/download/ARCxSetup.exe) · [Linux (.deb)](https://github.com/snipher-marube/arcx/releases/latest/download/arcx_amd64.deb) · [Raspberry Pi 5 image](https://github.com/snipher-marube/arcx/releases/latest/download/arcx-hub.img.xz) (or the [Download page](https://arcx.readthedocs.io/en/stable/DOWNLOAD/), and every version on [GitHub releases](https://github.com/snipher-marube/arcx/releases)). Then each person has a manual for their part: [learners](docs/guides/learners.md), [teachers](docs/guides/teachers.md), [parents](docs/guides/parents.md), [whoever runs the hub](docs/guides/hub-runner.md) and [county staff](docs/guides/county.md).
 
 ## Quick start (for developers)
 
