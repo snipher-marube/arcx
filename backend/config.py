@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     # End-of-year deletion (services/retention.py): on 1 January, delete the learners of
     # classes whose school year has ended, and everything about them. On by default.
     ARCX_RETENTION: bool = True
+    # Knowledge estimate (services/knowledge.py): put a known skill aside for the day when
+    # it can't be mastered until tomorrow, and review shaky skills sooner. Off by default.
+    ARCX_KNOWLEDGE: bool = False
     # Where "Upload now" sends exports (POST). None: USB only. Use HTTPS; the file is
     # encrypted and signed either way.
     COUNTY_URL: str | None = None

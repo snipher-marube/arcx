@@ -337,9 +337,10 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 
 - **Depends on:** PR-05, PR-09. **Scope:** a parent's phone installs the PWA from the hub, signs in with `learner_code`, practises offline at home, and replays attempts to the hub when back on school Wi-Fi. Attempts are idempotent by `device_id` + `seq`. **Acceptance:** home attempts appear in class progress without duplicates.
 
-### [ ] PR-33 Knowledge estimate (BKT) for item selection (M)
+### [x] PR-33 Knowledge estimate (BKT) for item selection (M)
 
 - **Depends on:** PR-06. **Scope:** `services/knowledge.py` with per-skill Bayesian knowledge tracing updated on each first-try answer; used to order practice and schedule review. The mastery rule stays the gate. Parameters live in a content pack. **Acceptance:** with BKT off, behaviour is identical to today; with it on, simulations show fewer problems to mastery for strong learners and more practice for weak ones.
+- **Decided:** BKT pauses a known skill until tomorrow when only the second-day part of the mastery rule is missing, and brings reviews forward as the estimate fades (forgetting, 2%/day, chosen by simulation). Default parameters ship with the app; a content pack overrides them. **Result:** problems to mastery about 11 to 4 for strong learners; reviews in 30 days 6.9 to 7.5 for weak learners and unchanged for strong ones. Over 90 days strong learners also get more reviews (6 to 12), because the review gaps stop at about 10 days (see PEDAGOGY.md).
 
 ### [ ] PR-34 Item difficulty features (S)
 

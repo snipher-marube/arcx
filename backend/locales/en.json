@@ -85,6 +85,7 @@
   },
   "next-skill": {
     "all-mastered": "Every skill is mastered. Well done!",
+    "come-back": "Great work today! Come back tomorrow to finish learning it.",
     "keep-practising": "Keep practising: not mastered yet.",
     "start-here": "Start here: this skill doesn't need any other skills first.",
     "ready": "Ready to start: all the skills it needs are mastered.",

@@ -26,7 +26,7 @@ See the skill map and mastery section of docs/PEDAGOGY.md.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
@@ -112,17 +112,22 @@ def quick_checked(
     return confirmed
 
 
-def next_skill(skill_map: SkillMap, statuses: Mapping[str, Status]) -> NextSkill:
+def next_skill(
+    skill_map: SkillMap, statuses: Mapping[str, Status], paused: Collection[str] = ()
+) -> NextSkill:
     """The first skill, in teaching order, that isn't mastered and whose prerequisites are.
 
     `statuses` maps skill ids to their status. Missing skills count as not started.
+    `paused` skills are put aside for today (services/knowledge.py).
     """
     for skill in skill_map:
         status = statuses.get(skill.id, "not-started")
-        if status == "mastered":
+        if status == "mastered" or skill.id in paused:
             continue
         if all(statuses.get(req) == "mastered" for req in skill.requires):
             return NextSkill(skill, status, _reason(skill, status))
+    if paused:
+        return NextSkill(None, None, msg("next-skill.come-back"))
     return NextSkill(None, None, msg("next-skill.all-mastered"))
 
 

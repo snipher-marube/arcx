@@ -274,6 +274,17 @@ def check_content(folder: Path) -> None:
             )
     if (folder / "feedback").is_dir():
         _load_feedback(folder / "feedback")
+    if (folder / "knowledge").is_dir():
+        from services.knowledge import KnowledgeError, load_params
+
+        try:
+            unknown = set(load_params(folder / "knowledge")) - bundled - {""}
+        except KnowledgeError as e:
+            raise PackError(str(e)) from None
+        if unknown:
+            raise PackError(
+                f"knowledge/params.yaml names unknown skills: {', '.join(sorted(unknown))}"
+            )
 
 
 def _check_audio(folder: Path) -> None:

@@ -6,6 +6,7 @@ progress, which suits a shared family or classroom device. See docs/CHILD_SAFETY
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date
 from typing import Annotated, Literal
@@ -22,7 +23,7 @@ from dependencies import (
     SkillMapDep,
     require_grown_up,
 )
-from services import review
+from services import knowledge, review
 from services.learners import AVATARS, Learner, LearnerStore, NicknameTakenError
 from services.mastery import (
     QUICK_CHECK,
@@ -228,6 +229,8 @@ def _plans(learning: _Learning, skill_map: SkillMap) -> list[ReviewPlan]:
     plans = review_plans(
         skill_map, learning.statuses, learning.answers, settings.TIMEZONE, learning.placed
     )
+    if settings.ARCX_KNOWLEDGE:
+        plans = knowledge.sooner(plans, learning.answers, learning.placed)
     return [p for p in plans if has_generator(p.skill_id)]
 
 
@@ -238,8 +241,10 @@ def _review_reason(plan: ReviewPlan, today: date) -> str:
     return msg("next-skill.review", days=days)
 
 
-def next_skill_out(skill_map: SkillMap, statuses: dict[str, Status]) -> NextSkillOut:
-    nxt = next_skill(skill_map, statuses)
+def next_skill_out(
+    skill_map: SkillMap, statuses: dict[str, Status], paused: Collection[str] = ()
+) -> NextSkillOut:
+    nxt = next_skill(skill_map, statuses, paused)
     return NextSkillOut(
         skill_id=nxt.skill.id if nxt.skill else None,
         name=nxt.skill.name if nxt.skill else None,
@@ -343,7 +348,12 @@ def _next_skill(learning: _Learning, skill_map: SkillMap) -> NextSkillOut:
             review=True,
             reason=_review_reason(due[0], today),
         )
-    return next_skill_out(skill_map, learning.statuses)
+    paused = (
+        knowledge.paused(learning.answers, learning.statuses, settings.TIMEZONE, today)
+        if settings.ARCX_KNOWLEDGE
+        else set()
+    )
+    return next_skill_out(skill_map, learning.statuses, paused)
 
 
 @router.get("/{learner_id}/path", response_model=PathOut)
