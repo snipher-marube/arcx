@@ -14,6 +14,7 @@ import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
 import PlanView from './components/PlanView.vue'
 import PlacementView from './components/PlacementView.vue'
+import WelcomeBack from './components/WelcomeBack.vue'
 import HubHealthView from './components/HubHealthView.vue'
 import PacksView from './components/PacksView.vue'
 import ReportView from './components/ReportView.vue'
@@ -25,7 +26,7 @@ import { needsPlacement } from './lib/placement.js'
 import { setLanguage } from './lib/i18n.js'
 
 const learner = ref(null)
-const screen = ref('pick') // 'pick' | 'sign-in' | 'grown-ups' | 'assessment' | 'placement' | 'lesson' | 'plan' | 'class' | 'report' | 'usage' | 'packs' | 'health' | 'teach' | 'timer'
+const screen = ref('pick') // 'pick' | 'sign-in' | 'grown-ups' | 'assessment' | 'placement' | 'welcome' | 'lesson' | 'plan' | 'class' | 'report' | 'usage' | 'packs' | 'health' | 'teach' | 'timer'
 const error = ref('')
 const teachStart = ref(null) // { skillId, worksheet } when opened from a group
 const progressClass = ref(null) // the class shown in the plan and class progress, when there are several
@@ -38,7 +39,7 @@ const rerun = ref(false) // a placement check a teacher re-ran from their screen
 watch(
   screen,
   (now) => {
-    if (['pick', 'lesson', 'assessment'].includes(now)) grownUps.signOut()
+    if (['pick', 'welcome', 'lesson', 'assessment'].includes(now)) grownUps.signOut()
     if (now === 'pick') learnerSignIn.signOut()
   },
   { immediate: true },
@@ -56,7 +57,8 @@ async function choose(chosen) {
     // A term assessment the teacher started comes first, then a new learner's placement check.
     assessment.value = await api.openAssessment(chosen.public_id)
     if (assessment.value) screen.value = 'assessment'
-    else screen.value = (await needsPlacement(api, chosen.public_id)) ? 'placement' : 'lesson'
+    // Otherwise a short welcome back, then the lesson.
+    else screen.value = (await needsPlacement(api, chosen.public_id)) ? 'placement' : 'welcome'
     setLanguage(chosen.language)
     learner.value = chosen
   } catch (e) {
@@ -141,6 +143,13 @@ function changeLearner() {
       :key="`placement-${learner.id}`"
       :learner="learner"
       @done="placementDone"
+      @change-learner="changeLearner"
+    />
+    <WelcomeBack
+      v-else-if="learner && screen === 'welcome'"
+      :key="`welcome-${learner.id}`"
+      :learner="learner"
+      @done="screen = 'lesson'"
       @change-learner="changeLearner"
     />
     <LessonView
