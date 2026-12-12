@@ -1,6 +1,5 @@
-# Unlocks and mounts the encrypted data partition (PR-27). The tutor's unit (PR-30)
-# adds Requires=arcx-data.service and After=arcx-data.service, and keeps its
-# database there: DATABASE_PATH=/var/lib/arcx/arcx.db.
+# Unlocks and mounts the encrypted data partition (PR-27), then writes the tutor's
+# settings from the boot partition (arcx-hub-env). arcx.service needs it.
 [Unit]
 Description=ARCx encrypted data partition
 DefaultDependencies=no
@@ -12,6 +11,7 @@ Type=oneshot
 RemainAfterExit=yes
 EnvironmentFile=-/etc/default/arcx-data
 ExecStart=/usr/lib/arcx/arcx-data-open
+ExecStartPost=/usr/lib/arcx/arcx-hub-env
 ExecStop=/bin/sh -c 'umount "${ARCX_DATA_MOUNT:-/var/lib/arcx}"; cryptsetup close "${ARCX_DATA_NAME:-arcx-data}"'
 TimeoutStartSec=30min
 

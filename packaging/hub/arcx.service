@@ -1,0 +1,21 @@
+# The tutor on a hub built from the image (PR-30): on port 80, so phones open
+# http://arcx.local, with its database on the encrypted data partition.
+[Unit]
+Description=ARCx tutor
+Requires=arcx-data.service
+After=arcx-data.service network.target
+
+[Service]
+User=arcx
+Group=arcx
+EnvironmentFile=/run/arcx/hub.env
+Environment=HOME=/var/lib/arcx XDG_DATA_HOME=/var/lib/arcx
+Environment=DATABASE_PATH=/var/lib/arcx/arcx.db
+Environment=ARCX_HOST=0.0.0.0 ARCX_PORT=80 ARCX_UPDATE_CHECK=0
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ExecStart=/opt/arcx/arcx
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

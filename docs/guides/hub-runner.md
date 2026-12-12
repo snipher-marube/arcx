@@ -29,4 +29,6 @@ Give teachers the teacher PIN, never the hub PIN. Without `ARCX_TEACHER_PIN`, yo
 
 **What you don't see** when a teacher PIN is set: the teaching screens (class progress, plan, report). Learners' names never leave the hub.
 
+**A Raspberry Pi 5 as the hub:** flash the [hub image](../HUB_IMAGE.md) and set the PIN in `arcx.txt` on the card; no keyboard or screen needed.
+
 Every setting: [API, configuration](../API.md#configuration).

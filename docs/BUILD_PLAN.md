@@ -329,6 +329,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Depends on:** PR-01, PR-19, PR-22. **Branch:** `feat/pr-30x-hub-image`
 - **Scope:** `packaging/hub/` scripts (pi-gen or Debian live-build) producing a flashable image: systemd service, `hostapd` hotspot, captive portal to `http://arcx.local`, watchdog, read-only root with a data partition. Release workflow builds it.
 - **Acceptance:** a fresh Pi 5 flashed with the image serves a lesson to a phone within 3 minutes of power-on, with no keyboard or screen attached.
+- **Split (built without a Pi; acceptance waits for one):** **30a** the image: pi-gen stage, arm64 package, `arcx.service` on port 80, PIN from `arcx.txt` on the boot partition, data partition added and encrypted on first start, CI workflow `hub-image.yml` ✅ ([Hub image](HUB_IMAGE.md)) · **30b** hotspot (`hostapd`) and captive portal to `http://arcx.local` · **30c** read-only root, watchdog, image in the release workflow.
 
 ### [x] PR-31 Hub health page (S)
 

@@ -55,6 +55,7 @@ nav:
       - Architecture: ARCHITECTURE.md
       - API: API.md
       - Packs: PACKS.md
+      - Hub image: HUB_IMAGE.md
       - Releasing: RELEASING.md
   - Roadmap: ROADMAP.md
   - Build plan: BUILD_PLAN.md

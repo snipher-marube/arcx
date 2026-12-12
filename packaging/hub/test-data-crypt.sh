@@ -31,6 +31,7 @@ grep -qa "$MARK" "$DEV" || fail "the marker should be readable before"
 
 "$HERE/arcx-data-open"
 cryptsetup isLuks "$DEV" || fail "not encrypted"
+[ "$(blkid -o value -s LABEL "$DEV")" = arcx-data ] || fail "lost its label"
 [ "$(sqlite3 "$WORK/mnt/arcx.db" 'SELECT v FROM t')" = "$MARK" ] || fail "data lost"
 sqlite3 "$WORK/mnt/arcx.db" "INSERT INTO t VALUES ('$MARK-after');"
 umount "$WORK/mnt" && cryptsetup close "$ARCX_DATA_NAME"

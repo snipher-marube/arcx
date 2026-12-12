@@ -1,0 +1,15 @@
+# pi-gen settings for the ARCx hub image (PR-30). build-image.sh copies this in.
+IMG_NAME=arcx-hub
+RELEASE=bookworm
+TARGET_HOSTNAME=arcx
+# The account is locked in the chroot (02-run-chroot.sh) and there is no SSH: nothing
+# to log in to. pi-gen still wants a password (build-image.sh adds a random one).
+FIRST_USER_NAME=arcx-admin
+DISABLE_FIRST_BOOT_USER_RENAME=1
+ENABLE_SSH=0
+LOCALE_DEFAULT=en_GB.UTF-8
+TIMEZONE_DEFAULT=Africa/Nairobi
+KEYBOARD_KEYMAP=us
+KEYBOARD_LAYOUT="English (US)"
+DEPLOY_COMPRESSION=none
+STAGE_LIST="stage0 stage1 stage2 stage-arcx"

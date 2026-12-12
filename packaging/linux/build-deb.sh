@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build the Linux package from the PyInstaller bundle in dist/arcx/.
 #   packaging/linux/build-deb.sh 0.5.0      -> dist/arcx_0.5.0_amd64.deb
+# (arm64 when built on an arm64 machine, for the hub image: packaging/hub/).
 # `make package-linux` builds the bundle first. See docs/RELEASING.md.
 #
 # Installs to /opt/arcx, with `arcx` on the PATH and an app menu entry.
@@ -11,7 +12,8 @@ set -eu
 VERSION=${1:?usage: build-deb.sh VERSION (for example 0.5.0)}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 BUNDLE="$ROOT/dist/arcx"
-OUT="$ROOT/dist/arcx_${VERSION}_amd64.deb"
+ARCH=$(dpkg --print-architecture)
+OUT="$ROOT/dist/arcx_${VERSION}_${ARCH}.deb"
 
 [ -x "$BUNDLE/arcx" ] || { echo "No bundle in $BUNDLE. Run: make package-linux" >&2; exit 1; }
 
@@ -33,7 +35,7 @@ SIZE=$(du -sk "$STAGE" | cut -f1)
 cat > "$STAGE/DEBIAN/control" <<CONTROL
 Package: arcx
 Version: $VERSION
-Architecture: amd64
+Architecture: $ARCH
 Maintainer: ARCx contributors <https://github.com/snipher-marube/arcx>
 Homepage: https://github.com/snipher-marube/arcx
 Section: education

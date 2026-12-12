@@ -1,0 +1,28 @@
+#!/bin/sh
+# Writes the tutor's settings for this start (PR-30), from arcx.txt on the card's boot
+# partition: anyone can edit it on any computer before the first start. A hub has no
+# keyboard or screen, so the grown-ups PIN can't be chosen on it. If arcx.txt has
+# none, the hub picks one and writes it into arcx.txt: put the card in a computer to
+# read it, then change it there if you like.
+set -eu
+
+BOOT=${ARCX_BOOT_CONFIG:-/boot/firmware/arcx.txt}
+OUT=${ARCX_HUB_ENV:-/run/arcx/hub.env}
+DATA=${ARCX_DATA_MOUNT:-/var/lib/arcx}
+
+# The last valid line wins; Windows line endings are fine.
+setting() { [ -r "$BOOT" ] && tr -d '\r' <"$BOOT" | sed -n "s/^$1=\([0-9]\{4,8\}\)[[:space:]]*$/\1/p" | tail -n 1; }
+
+pin=$(setting ARCX_ADMIN_PIN || true)
+if [ -z "$pin" ]; then
+    pin=$(printf '%06d' "$(( $(od -An -N4 -tu4 /dev/urandom) % 1000000 ))")
+    printf '\nARCX_ADMIN_PIN=%s\n' "$pin" >>"$BOOT" # chosen by the hub; see above
+fi
+teacher=$(setting ARCX_TEACHER_PIN || true)
+
+mkdir -p "$(dirname "$OUT")"
+(umask 077 && {
+    echo "ARCX_ADMIN_PIN=$pin"
+    [ -z "$teacher" ] || echo "ARCX_TEACHER_PIN=$teacher"
+} >"$OUT")
+if id arcx >/dev/null 2>&1; then chown arcx: "$DATA"; fi

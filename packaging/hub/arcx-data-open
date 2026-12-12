@@ -4,26 +4,36 @@
 # a fresh image's empty ext4, or a hub that ran unencrypted until now.
 #
 # Settings (from /etc/default/arcx-data in the unit):
-#   ARCX_DATA_DEVICE  the partition      (default /dev/disk/by-partlabel/arcx-data)
+#   ARCX_DATA_DEVICE  the partition      (default /dev/disk/by-label/arcx-data)
 #   ARCX_DATA_MOUNT   where it's mounted (default /var/lib/arcx)
 #   ARCX_DATA_NAME    the mapper name    (default arcx-data)
 set -eu
 
-DEV=${ARCX_DATA_DEVICE:-/dev/disk/by-partlabel/arcx-data}
+DEV=${ARCX_DATA_DEVICE:-/dev/disk/by-label/arcx-data}
 MNT=${ARCX_DATA_MOUNT:-/var/lib/arcx}
 NAME=${ARCX_DATA_NAME:-arcx-data}
 HERE=$(dirname "$(readlink -f "$0")")
 KEY="$HERE/arcx-data-key"
 HEADER=32M # LUKS2 header room taken from the end of the file system
 
+# The image's data partition is small; on first start it fills the rest of the card.
+grow() {
+    real=$(readlink -f "$DEV")
+    sys=/sys/class/block/${real##*/}
+    [ -r "$sys/partition" ] || return 0 # a whole disk or loop device: nothing to grow
+    growpart "/dev/$(lsblk -no pkname "$real")" "$(cat "$sys/partition")" >&2 || true
+}
+
 if ! cryptsetup isLuks "$DEV"; then
     echo "arcx-data: encrypting $DEV in place (once; can take a few minutes)" >&2
+    grow
     [ -n "$(blkid -o value -s TYPE "$DEV" || true)" ] || mkfs.ext4 -q "$DEV"
     e2fsck -fy "$DEV" >&2 || [ $? -le 1 ]
     bytes=$(blockdev --getsize64 "$DEV")
     resize2fs "$DEV" "$(( (bytes - 32 * 1024 * 1024) / 1024 ))K" >&2
     "$KEY" | cryptsetup reencrypt --encrypt --type luks2 --reduce-device-size "$HEADER" \
         --batch-mode --key-file - "$DEV"
+    cryptsetup config --label arcx-data "$DEV" # so by-label still finds it
 elif cryptsetup luksDump "$DEV" | grep -q 'online-reencrypt'; then
     # Power was lost while encrypting: carry on from where it stopped.
     # shortcut: resume path is not exercised by the test; it follows cryptsetup's docs.
