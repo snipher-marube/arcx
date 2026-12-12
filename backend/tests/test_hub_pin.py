@@ -96,7 +96,7 @@ def test_setting_accepts_a_pin_and_defaults_to_none():
 
 
 def test_with_no_pin_yet_grown_up_screens_stay_locked_until_one_is_chosen():
-    assert client.get("/api/hub").json() == {"pin_required": True, "needs_setup": True}
+    assert client.get("/api/hub").json() == {"needs_setup": True}
     assert client.post("/api/hub/unlock", json={"pin": "1234"}).status_code == 409
     learner = _learner()
     res = client.get("/api/overview")
@@ -104,8 +104,8 @@ def test_with_no_pin_yet_grown_up_screens_stay_locked_until_one_is_chosen():
     assert client.delete(f"/api/learners/{learner}").status_code == 401
 
 
-def test_hub_reports_pin_required(pin):
-    assert client.get("/api/hub").json() == {"pin_required": True, "needs_setup": False}
+def test_hub_reports_no_setup_needed_with_a_pin(pin):
+    assert client.get("/api/hub").json() == {"needs_setup": False}
 
 
 def test_wrong_pin_is_401_then_locked_out(pin):
@@ -253,3 +253,14 @@ def test_a_token_cannot_be_changed_to_another_role():
 def test_teacher_pin_settings_that_are_refused(values, problem):
     with pytest.raises(ValidationError, match=problem):
         Settings(**values)
+
+
+def test_tokens_still_work_after_a_restart(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "DATABASE_PATH", tmp_path / "arcx.db")
+    token = hub_pin.issue_token("teacher")
+    assert (tmp_path / "token.key").stat().st_mode & 0o777 == 0o600
+    hub_pin._load_secret.cache_clear()  # a restart: the key is read again from disk
+    assert hub_pin.token_role(token) == "teacher"
+    (tmp_path / "token.key").unlink()  # a new key signs everyone out
+    hub_pin._load_secret.cache_clear()
+    assert hub_pin.token_role(token) is None

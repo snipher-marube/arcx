@@ -38,7 +38,7 @@ def matches(given: list[str], stored: str) -> bool:
 def issue_token(public_id: str, now: float | None = None) -> str:
     expires = int((time.time() if now is None else now) + hub_pin.TOKEN_SECONDS)
     payload = f"learner.{public_id}.{expires}"
-    return f"{payload}.{hub_pin._sign(payload, hub_pin._SECRET)}"
+    return f"{payload}.{hub_pin._sign(payload, hub_pin._secret())}"
 
 
 def token_learner(token: str, now: float | None = None) -> str | None:
@@ -47,7 +47,7 @@ def token_learner(token: str, now: float | None = None) -> str | None:
     if kind != "learner" or not expires.isdigit():
         return None
     payload = f"learner.{public_id}.{expires}"
-    if not hmac.compare_digest(signature, hub_pin._sign(payload, hub_pin._SECRET)):
+    if not hmac.compare_digest(signature, hub_pin._sign(payload, hub_pin._secret())):
         return None
     return public_id if (time.time() if now is None else now) < int(expires) else None
 

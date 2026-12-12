@@ -35,15 +35,26 @@ describe('LearnerPicker', () => {
     expect(w.emitted('chosen')[0]).toEqual([AMANI])
   })
 
-  it('opens practice taken home, even when the hub is out of reach', async () => {
+  it('opens practice taken home when the hub is out of reach', async () => {
     homePractice.save({ public_id: 'p-1', nickname: 'Amani', avatar: 'zebra' }, { name: 'x', problems: [] })
     try {
-      api.classes.mockRejectedValue(new Error("Can't reach the tutor."))
+      api.classes.mockRejectedValue(Object.assign(new Error("Can't reach the tutor."), { status: 0 }))
       const w = mount(LearnerPicker)
       await flushPromises()
       expect(w.find('[role="alert"]').exists()).toBe(true)
       await w.findAll('button').find((b) => b.text().includes('Practise at home: Amani')).trigger('click')
       expect(w.emitted('home')).toHaveLength(1)
+    } finally {
+      homePractice.clear()
+    }
+  })
+
+  it('hides practice taken home while the hub is in reach (a shared tablet)', async () => {
+    homePractice.save({ public_id: 'p-1', nickname: 'Amani', avatar: 'zebra' }, { name: 'x', problems: [] })
+    try {
+      const w = mount(LearnerPicker)
+      await flushPromises()
+      expect(w.text()).not.toContain('Practise at home')
     } finally {
       homePractice.clear()
     }

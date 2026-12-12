@@ -2,7 +2,7 @@
 
 **Where:** the county service, a separate small program the county runs on its own server: `https://<county server>/`. School hubs never link to it, and it never links back.
 
-**Getting in:** the dashboard password the county's administrator sets (`COUNTY_DASHBOARD_PASSWORD`). Without one, the dashboards stay closed.
+**Getting in:** the dashboard password the county's administrator sets (`COUNTY_DASHBOARD_PASSWORD`, at least 16 characters). Without one, the dashboards stay closed.
 
 **What you see:**
 
