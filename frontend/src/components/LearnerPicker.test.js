@@ -52,6 +52,8 @@ describe('LearnerPicker', () => {
   it('hides practice taken home while the hub is in reach (a shared tablet)', async () => {
     homePractice.save({ public_id: 'p-1', nickname: 'Amani', avatar: 'zebra' }, { name: 'x', problems: [] })
     try {
+      api.classes.mockResolvedValue([])
+      api.listLearners.mockResolvedValue([])
       const w = mount(LearnerPicker)
       await flushPromises()
       expect(w.text()).not.toContain('Practise at home')
