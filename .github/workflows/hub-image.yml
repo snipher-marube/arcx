@@ -43,6 +43,9 @@ jobs:
           img=dist/arcx-hub.img
           sfdisk --dump "$img"
           [ "$(sfdisk --dump "$img" | grep -c 'start=')" = 3 ]
+          # The data partition comes after root, not in the gap before the boot partition.
+          set -- $(sfdisk --dump "$img" | grep 'start=' | sed 's/.*start= *\([0-9]*\), *size= *\([0-9]*\),.*/\1 \2/' | tr '\n' ' ')
+          [ "$5" -ge $(( $3 + $4 )) ]
           boot=$(( $(sfdisk --dump "$img" | grep -m1 'start=' | sed 's/.*start= *\([0-9]*\),.*/\1/') * 512 ))
           mcopy -i "$img@@$boot" ::cmdline.txt - | tee cmdline.txt
           ! grep -q firstboot cmdline.txt

@@ -8,11 +8,14 @@ trap 'rm -rf "$WORK"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 # add-data-partition.sh: a third partition, ext4, labelled arcx-data, after the others.
+# Like a Raspberry Pi OS image: free space before the boot partition.
 truncate -s 64M "$WORK/img"
-printf ',16M,c\n,+,83\n' | sfdisk --quiet "$WORK/img"
+printf '16384,16M,c\n49152,+,83\n' | sfdisk --quiet "$WORK/img"
 "$HERE/add-data-partition.sh" "$WORK/img" 32
 [ "$(sfdisk --dump "$WORK/img" | grep -c 'start=')" = 3 ] || fail "no third partition"
 start=$(sfdisk --dump "$WORK/img" | tail -n 1 | sed -n 's/.*start= *\([0-9]*\),.*/\1/p')
+root_end=$(sfdisk --dump "$WORK/img" | grep 'start=' | sed -n 2p | sed -n 's/.*start= *\([0-9]*\), *size= *\([0-9]*\),.*/\1 \2/p')
+[ "$start" -ge $(( ${root_end% *} + ${root_end#* } )) ] || fail "data partition not after root"
 [ "$(blkid -p -O "$((start * 512))" -o value -s LABEL "$WORK/img")" = arcx-data ] ||
     fail "not labelled arcx-data"
 
