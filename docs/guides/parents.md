@@ -8,6 +8,6 @@
 
 **Practising at home with the school's progress:** at school, on your phone, your child signs in and taps **Take practice home**. That saves 15 problems, with their answers and hints, on the phone. At home, with no internet, open ARC<sub>x</sub> and tap **Practise at home** on the card screen. The answers go to the school hub by themselves the next time the phone is on the school Wi-Fi with ARC<sub>x</sub> open, and count on the day they were given. One batch per phone: taking a new one replaces the old one.
 
-**Keep the ARC<sub>x</sub> tab open** on the phone between school and home. Browsers keep the app on a phone only over a secure (https) address, and a school hub uses a plain one, so a closed tab can't be opened again away from school. Answers already given are kept either way.
+**Opening it at home:** if the school hub uses HTTPS ([Setup](../SETUP.md), the phone trusts the hub once), ARC<sub>x</sub> opens at home even after the tab is closed, and can be added to the home screen. If the hub's address starts with `http://`, **keep the ARC<sub>x</sub> tab open** between school and home: browsers keep the app on a phone only for secure addresses. Answers already given are kept either way.
 
 **Privacy:** progress stays on your computer and is never sent anywhere ([Child safety](../CHILD_SAFETY.md)). Uninstalling keeps it; [Install](../INSTALL.md#where-learner-progress-is-kept) says where it is and how to delete it.

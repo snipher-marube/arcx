@@ -1,0 +1,35 @@
+#!/bin/sh
+# Prints the 32-byte key for the hub's encrypted data partition (PR-27), as raw bytes.
+#
+# The key is HMAC-SHA256 of a hub secret, so the secret itself never sits in LUKS:
+# - Raspberry Pi 5: the board's OTP private key (rpi-otp-private-key), readable only
+#   on that board. A stolen SD card can't be read elsewhere. A stolen hub can: it
+#   unlocks itself at boot, with no keyboard, by design.
+#   With ARCX_DATA_PROVISION_OTP=yes an empty OTP key is written once. That can't
+#   be undone: the board keeps that key for good.
+# - Anything else: a secret in ARCX_DATA_KEY_FILE (made once, mode 600). Weaker:
+#   keep that file off the data partition's disk where you can.
+set -eu
+
+KEY_FILE=${ARCX_DATA_KEY_FILE:-/etc/arcx/data-secret}
+ZEROS=0000000000000000000000000000000000000000000000000000000000000000
+
+secret=""
+if [ -z "${ARCX_DATA_KEY_FILE:-}" ] && command -v rpi-otp-private-key >/dev/null; then
+    secret=$(rpi-otp-private-key | tr -d '[:space:]')
+    if [ "$secret" = "$ZEROS" ] && [ "${ARCX_DATA_PROVISION_OTP:-}" = yes ]; then
+        rpi-otp-private-key -y -w "$(openssl rand -hex 32)" >&2
+        secret=$(rpi-otp-private-key | tr -d '[:space:]')
+    fi
+    [ "$secret" = "$ZEROS" ] && secret=""
+fi
+if [ -z "$secret" ]; then
+    if [ ! -s "$KEY_FILE" ]; then
+        mkdir -p "$(dirname "$KEY_FILE")"
+        (umask 077 && openssl rand -hex 32 >"$KEY_FILE")
+    fi
+    secret=$(tr -d '[:space:]' <"$KEY_FILE")
+fi
+case $secret in *[!0-9a-fA-F]* | "") echo "arcx-data-key: bad secret" >&2; exit 1 ;; esac
+
+printf 'arcx-data-v1' | openssl dgst -sha256 -mac HMAC -macopt "hexkey:$secret" -binary

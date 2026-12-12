@@ -299,8 +299,9 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** dashboard numbers match the hub's aggregates for a fixture.
 - **Decided:** SQLite (one file, same stack as the hub). **Split:** **26a** the service, storage and import (USB files, CLI and `POST /api/imports`; registered hub keys; de-duplicated by file SHA-256 and by (hub, kind, ref)). **26b** dashboards and low-use alerts (password-protected server pages; low use is under `COUNTY_LOW_USE_SHARE` of learners practising in a class's latest week).
 
-### [ ] PR-27 Encryption at rest on hubs (M)
+### [x] PR-27 Encryption at rest on hubs (M)
 
+- **Decided:** disk encryption on the hub image, not SQLCipher: LUKS2 on the data partition, no app change. **Done as:** `packaging/hub/` (`arcx-data-key`, `arcx-data-open`, `arcx-data.service`), installed by the image (PR-30). The key is HMAC-SHA256 of the Pi 5's OTP private key (or a secret file elsewhere); the hub unlocks itself at boot. Plain partitions are encrypted in place on first boot, keeping their data. CI checks it on a loop-file disk and runs Gate 1's load test on it. **Protects** a lost or stolen SD card, not a stolen hub (it unlocks itself, as it must with no keyboard).
 - **Depends on:** PR-03. **Branch:** `feat/pr-27-encryption-at-rest`
 - **Scope:** **HUMAN DECISION:** SQLCipher (native dependency) or file-system encryption on the hub image. Implement the chosen option with key derivation from a hub secret, and a migration path for plain databases.
 - **Acceptance:** the database file is unreadable without the key; performance stays within Gate 1 targets.
@@ -335,7 +336,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 
 ### [x] PR-32 Home practice sync (M)
 
-- **Decided:** the phone downloads a batch at school (problems with answers and hints, checked on the phone), practises offline, and replays the answers on school Wi-Fi. **Split:** **32a** backend: `POST /api/lesson/home-batch`, `answered_at` on answers, home problems counted only once answered ✅ · **32b** frontend: **Take practice home** (lesson), **Practise at home** (card screen, works offline), answers through the outbox ✅. **Limit:** the service worker only runs over https or localhost, so on a plain-http hub the phone's tab must stay open between school and home; hub https is for later.
+- **Decided:** the phone downloads a batch at school (problems with answers and hints, checked on the phone), practises offline, and replays the answers on school Wi-Fi. **Split:** **32a** backend: `POST /api/lesson/home-batch`, `answered_at` on answers, home problems counted only once answered ✅ · **32b** frontend: **Take practice home** (lesson), **Practise at home** (card screen, works offline), answers through the outbox ✅. **Limit:** the service worker only runs over https or localhost, so the phone opens the app offline only from a hub with `ARCX_HTTPS=1`; on a plain-http hub the tab must stay open between school and home.
 - **Depends on:** PR-05, PR-09. **Scope:** a parent's phone installs the PWA from the hub, signs in with `learner_code`, practises offline at home, and replays attempts to the hub when back on school Wi-Fi. Attempts are idempotent by `device_id` + `seq`. **Acceptance:** home attempts appear in class progress without duplicates.
 
 ### [x] PR-33 Knowledge estimate (BKT) for item selection (M)
