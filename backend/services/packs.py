@@ -10,6 +10,8 @@ One pack of each kind is active at a time. Content from the active content pack 
 used in place of the bundled files (see `content_dir`), without restarting: skills,
 misconception wording, and stories and feedback lines (copied into the database by
 their stores, see `tag`). Recordings come from the active audio pack (routers/audio.py).
+An app pack is a newer built web app (frontend/dist), served in place of the bundled one
+(frontend.py) while it is newer than this app (`frontend_dir`): updates with no internet.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ from services.skill_map import SKILLS_DIR, SkillMap, SkillMapError, load_skill_m
 from services.word_problems import STORY_KINDS, check_story
 from version import VERSION
 
-IMPORTABLE = ("content", "audio")  # app packs come with hub updates (PR-29)
+IMPORTABLE = ("content", "audio", "app")
 USB_ROOTS = (Path("/media"), Path("/run/media"), Path("/mnt"))
 
 _lock = threading.Lock()  # one import or rollback at a time
@@ -79,6 +81,15 @@ def content_dir(name: str, kind: str = "content") -> Path | None:
         return None
     folder = packs_dir() / active.id / active.version / name
     return folder if folder.is_dir() else None
+
+
+def frontend_dir() -> Path | None:
+    """The active app pack's web app, or None for the bundled one. A pack no newer than
+    this app (the hub was updated past it) is not used."""
+    active = state()["app"]["active"]
+    if active is None or _version(active.version) <= _version(VERSION):
+        return None
+    return packs_dir() / active.id / active.version
 
 
 def tag(kind: str = "content") -> str | None:
@@ -169,13 +180,17 @@ def _import(pack: Path, keys: list[str] | None) -> tuple[str, Installed]:
         raise PackError(
             f"This pack needs ARCx {manifest.min_app_version} or newer (this is {VERSION})."
         )
+    if manifest.kind == "app" and _version(manifest.version) <= _version(VERSION):
+        raise PackError(f"This hub already has ARCx {VERSION}; the pack is {manifest.version}.")
     target = packs_dir() / manifest.id / manifest.version
     if not target.exists():
         _unpack(pack, manifest, target)
     if manifest.kind == "content":
         check_content(target)
-    else:
+    elif manifest.kind == "audio":
         _check_audio(target)
+    elif not (target / "index.html").is_file():
+        raise PackError("An app pack is a built web app: index.html at the top.")
     installed = Installed(
         manifest.id, manifest.version, list(manifest.languages), datetime.now(UTC).isoformat()
     )

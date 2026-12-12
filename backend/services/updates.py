@@ -8,7 +8,9 @@ internet the check fails quietly and nothing changes. ARCX_UPDATE_CHECK=0
 turns it off (see config.py and docs/CHILD_SAFETY.md).
 
 The result is kept here for the web app to show teachers and parents (see
-routers/updates.py). Only the installed app checks; a checkout never does.
+routers/updates.py). Only the installed app checks; a checkout never does. A hub
+(ARCX_HOST=0.0.0.0) never asks GitHub: it is updated with app packs by USB stick or
+upload (services/packs.py), and its devices ask the hub (GET /api/update).
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
+from config import settings
 from version import VERSION
 
 REPO = "snipher-marube/arcx"
@@ -72,6 +75,9 @@ def latest_version(timeout: float = 10.0) -> str | None:
 def check(current: str = VERSION, find_latest=latest_version) -> Update | None:
     """Look for a newer version and remember it. Never raises."""
     global latest
+    if settings.ARCX_HOST == "0.0.0.0":
+        latest = None
+        return None
     try:
         newest = find_latest()
         if newest is None or parse_version(newest) <= parse_version(current):

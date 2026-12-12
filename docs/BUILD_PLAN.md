@@ -312,11 +312,12 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Acceptance:** retention job deletes only past-year data and logs counts.
 - **Decided:** past year is by class year (existing and new classes get the current year; a teacher keeps a class by moving its year on). With county export on, a class waits until its summaries are exported.
 
-### [ ] PR-29 Updates through the hub (S)
+### [x] PR-29 Updates through the hub (S)
 
 - **Depends on:** PR-22. **Branch:** `feat/pr-29-hub-updates`
 - **Scope:** app-update packs install through the pack manager; `services/updates.py` checks the hub, not GitHub, when in hub mode.
 - **Acceptance:** clients on the hub get a new frontend after an app pack is imported, with no internet.
+- **Done as:** an app pack is a built `frontend/dist`, served in place of the bundled one while it is newer than the hub's app; a hub never asks GitHub. The backend still updates with the hub itself (PR-30).
 
 **Gate 3 check:** pre/post gains measured against baseline.
 

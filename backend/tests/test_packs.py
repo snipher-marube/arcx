@@ -5,9 +5,11 @@ import shutil
 
 import pytest
 import yaml
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from config import settings
+from frontend import serve_frontend
 from main import app
 from services import hub_pin, pack_format, packs
 from services.answer_checker import MISCONCEPTIONS
@@ -16,6 +18,7 @@ from services.misconceptions import MISCONCEPTIONS_DIR
 from services.pack_format import build, new_key, sign
 from services.skill_map import SKILLS_DIR
 from services.story_store import StoryStore
+from version import VERSION
 
 client = TestClient(app)
 PRIVATE, PUBLIC = new_key()
@@ -94,7 +97,8 @@ def test_only_the_active_and_previous_versions_are_kept(tmp_path):
     ("make", "problem"),
     [
         (lambda t: _content_pack(t, "1.0.0", min_app="99.0.0"), "needs ARCx 99.0.0"),
-        (lambda t: _content_pack(t, "1.0.0", kind="app"), "can't be imported"),
+        (lambda t: _content_pack(t, "1.0.0", kind="app"), "index.html at the top"),
+        (lambda t: _app_pack(t, VERSION, "this app"), "already has ARCx"),
         (lambda t: _content_pack(t, "1.0.0", drop="money.yaml"), "leave out"),
         (lambda t: _content_pack(t, "1.0.0", name="[broken"), "skills have problems"),
         (lambda t: _with(t, "stories/a.json", [{**STORY, "operands": [3, 5]}]), "not exactly"),
@@ -244,3 +248,51 @@ def test_recordings_come_from_the_audio_pack_then_the_app(tmp_path, monkeypatch)
 
     client.post("/api/packs/audio/rollback")
     assert client.get("/audio/en/well-done.opus").status_code == 404
+
+
+# --- App packs (PR-29) ------------------------------------------------------------------
+
+NEWER = ".".join([*VERSION.split(".")[:2], str(int(VERSION.split(".")[2]) + 1)])
+
+
+def _app_pack(tmp_path, version, page):
+    """A signed app pack: a built web app whose page says `page`."""
+    source = tmp_path / f"app-{version}"
+    (source / "assets").mkdir(parents=True)
+    (source / "index.html").write_text(page)
+    (source / "assets" / "index-new.js").write_text("console.log('new')")
+    out = tmp_path / f"app-{version}.arcxpack"
+    build(source, out, pack_id="arcx-app", kind="app", version=version,
+          min_app_version=VERSION, languages=["en"])  # fmt: skip
+    sign(out, PRIVATE)
+    return out
+
+
+@pytest.fixture
+def devices(tmp_path):
+    """What tablets on the hub load: the web app, bundled build in `dist`."""
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("bundled app")
+    web = FastAPI()
+    serve_frontend(web, dist)
+    return TestClient(web)
+
+
+def test_an_app_pack_gives_devices_the_new_app_with_no_internet(tmp_path, devices):
+    assert devices.get("/").text == "bundled app"
+    res = _upload(_app_pack(tmp_path, NEWER, "new app"))
+    assert res.status_code == 201 and res.json()["kind"] == "app"
+    assert devices.get("/").text == "new app"  # no restart
+    assert devices.get("/assets/index-new.js").status_code == 200
+    assert devices.get("/assets/%2E%2E/%2E%2E/state.json").status_code == 404
+    assert client.post("/api/packs/app/rollback").status_code == 200
+    assert devices.get("/").text == "bundled app"
+
+
+def test_once_the_hub_is_updated_past_an_app_pack_its_own_app_is_served(
+    tmp_path, devices, monkeypatch
+):
+    _upload(_app_pack(tmp_path, NEWER, "new app"))
+    monkeypatch.setattr(packs, "VERSION", NEWER)  # the hub's own app caught up
+    assert devices.get("/").text == "bundled app"

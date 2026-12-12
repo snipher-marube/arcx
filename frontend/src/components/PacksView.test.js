@@ -47,6 +47,18 @@ describe('PacksView', () => {
     expect(w.find('.lead').text()).toContain('0.20.0')
   })
 
+  it('says devices get an imported app update when they next load ARCx', async () => {
+    api.uploadPack.mockResolvedValue({ kind: 'app', pack: { ...pack('0.21.0'), id: 'arcx-app' } })
+    const w = await mountPacks()
+    const input = w.find('input[type="file"]')
+    Object.defineProperty(input.element, 'files', { value: [new File(['zip'], 'app.arcxpack')] })
+    await input.trigger('change')
+    await flushPromises()
+    expect(w.find('.done').text()).toBe(
+      'Imported arcx-app 0.21.0. Each device gets the new app the next time it opens or reloads ARCx.',
+    )
+  })
+
   it('imports a chosen file and says so', async () => {
     api.uploadPack.mockResolvedValue({ kind: 'content', pack: pack('1.2.0') })
     const w = await mountPacks()

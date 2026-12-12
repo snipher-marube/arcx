@@ -324,7 +324,7 @@ The term report, for printing. Nicknames only.
 🔒 All for grown-ups. See [PACKS.md](PACKS.md).
 
 ### `GET /api/packs`
-`{"app_version": "0.19.1", "kinds": [{"kind": "content", "active": {"id": "kenya-g1", "version": "1.1.0", "languages": ["en"], "imported_at": "..."}, "previous": {...}}, {"kind": "audio", "active": null, "previous": null}]}`. `active: null` means the content that came with the app.
+`{"app_version": "0.19.1", "kinds": [{"kind": "content", "active": {"id": "kenya-g1", "version": "1.1.0", "languages": ["en"], "imported_at": "..."}, "previous": {...}}, {"kind": "audio", "active": null, "previous": null}, {"kind": "app", "active": null, "previous": null}]}`. `active: null` means the content that came with the app.
 
 ### `POST /api/packs`
 Upload a pack (multipart, field `file`, up to 500 MB). Verifies, unpacks and activates it: `201` with `{"kind": "content", "pack": {...}}`. `422` with the reason when it isn't accepted (signature, needs a newer app, or a part that fails its checks: skills, mistake wording, stories, feedback lines, recordings' manifests); nothing changes then. `413` if too big.
@@ -519,7 +519,7 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `ARCX_RETENTION` | `true` | On 1 January, delete the learners (and everything about them) of classes whose school year has ended. See [CHILD_SAFETY.md](CHILD_SAFETY.md#data-and-privacy) |
 | `ARCX_EXPORT` | `false` | Lets grown-ups send weekly class summaries to the county (also needs the county key). Leave off until the DPIA, ODPC registration and county agreement are done |
 | `COUNTY_URL` | none | Where **Upload now** sends exports. None: USB only |
-| `ARCX_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). `0` or `false` turns it off |
+| `ARCX_UPDATE_CHECK` | `true` | The installed app asks GitHub once at start whether a newer version is out (no learner data sent). A hub (`ARCX_HOST=0.0.0.0`) never asks; it is updated with app packs. `0` or `false` turns it off |
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
 | `ARCX_HOST` | `127.0.0.1` | Where the app listens. `0.0.0.0` is hub mode: other devices on the network can connect. Needs `ARCX_ADMIN_PIN`, or the app refuses to start |
 | `ARCX_PORT` | `8765` | The desktop app's port (`make start` uses `8000`). A taken port makes the desktop app pick a free one |

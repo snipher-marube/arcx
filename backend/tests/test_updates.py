@@ -58,6 +58,13 @@ def test_the_same_or_an_older_release_or_no_answer_is_not_an_update(newest):
     assert updates.latest is None
 
 
+def test_a_hub_never_asks_github(monkeypatch):
+    monkeypatch.setattr(updates.settings, "ARCX_HOST", "0.0.0.0")
+    asked = []
+    assert updates.check(current="0.1.1", find_latest=lambda: asked.append(1) or "0.2.0") is None
+    assert asked == [] and updates.latest is None
+
+
 def test_a_failing_check_never_raises():
     def broken():
         raise RuntimeError("boom")
