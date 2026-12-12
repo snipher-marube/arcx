@@ -5,15 +5,15 @@ ARC<sub>x</sub> has six kinds of user. Each one opens a different place, gets in
 | You are | Open | How you get in | Your guide |
 | --- | --- | --- | --- |
 | **A learner** (Grade 1–3 child) | The ARC<sub>x</sub> app: the desktop window, or the hub's address on a tablet | Tap your card. No password | [Learners](guides/learners.md) |
-| **A teacher** | The same app, **For teachers and parents** at the bottom of the card screen | The **teacher PIN** | [Teachers](guides/teachers.md) |
-| **A parent** at home | The app on your own computer | Nothing: no PIN on a home computer | [Parents](guides/parents.md) |
+| **A teacher** | The same app: **For teachers and parents** at the bottom of the card screen opens a sign-in page | The **teacher PIN** | [Teachers](guides/teachers.md) |
+| **A parent** at home | The app on your own computer | The PIN you choose the first time | [Parents](guides/parents.md) |
 | **Whoever runs the hub** (head teacher or ICT lead) | The same app, **For teachers and parents** | The **hub PIN** | [Running a hub](guides/hub-runner.md) |
 | **County staff** | The county service, `https://<county server>/`. The hub never links to it | The county dashboard password | [County staff](guides/county.md) |
 | **A developer** or content author | The code and these docs | GitHub | [Developers](guides/developers.md) |
 
 ## Who sees what
 
-On a classroom hub, each PIN opens only its own part. With only the hub PIN set, it opens both parts, as on a hub before teacher PINs.
+Grown-ups always sign in with a PIN, on their own page; going back to the learners signs them out. Each PIN opens only its own part. With only one PIN (the hub's, or the one chosen at home), it opens both parts.
 
 | | Learner | Teacher PIN | Hub PIN | County |
 | --- | :---: | :---: | :---: | :---: |

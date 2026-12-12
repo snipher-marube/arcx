@@ -28,7 +28,6 @@
     "class": "Class",
     "new": "I'm new here",
     "grownUps": "For teachers and parents",
-    "updateFlag": " · update available",
     "noVoice": "This browser has no English voice on this computer.",
     "noVoiceFix": "Windows: Settings → Time & language → Speech → Add voices (English). Linux: install the voices with",
     "noVoiceThen": ", then open",
@@ -72,7 +71,17 @@
   "pin": {
     "label": "Grown-ups PIN",
     "unlock": "Unlock",
-    "wrong": "That PIN is not right. Try again."
+    "wrong": "That PIN is not right. Try again.",
+    "title": "For teachers and parents",
+    "setupIntro": "Choose a PIN so children can't open these screens. Keep it to yourself: it opens everything for grown-ups on this computer.",
+    "choose": "Choose a PIN (4 to 8 numbers)",
+    "again": "Type it again",
+    "teacher": "Teachers' PIN (optional)",
+    "teacherHint": "A different PIN that opens only the teaching screens. Leave empty if you teach and run this computer yourself.",
+    "save": "Save and continue",
+    "rule": "A PIN is 4 to 8 numbers.",
+    "mismatch": "The two PINs are different. Type them again.",
+    "sameAsTeacher": "The teachers' PIN must be different from yours."
   },
   "pads": {
     "numberPad": "Number pad",
@@ -420,7 +429,8 @@
   },
   "frame": {
     "nav": "Teachers and parents",
-    "exit": "Learners"
+    "exit": "Back to learners",
+    "home": "Grown-ups home"
   },
   "plan": {
     "title": "This week",
@@ -487,9 +497,18 @@
     "title": "Hub health",
     "version": "ARCx version",
     "running": "Running for",
-    "days": { "one": "{count} day, {hours} h", "other": "{count} days, {hours} h" },
-    "hours": { "one": "{count} hour, {minutes} min", "other": "{count} hours, {minutes} min" },
-    "minutes": { "one": "{count} minute", "other": "{count} minutes" },
+    "days": {
+      "one": "{count} day, {hours} h",
+      "other": "{count} days, {hours} h"
+    },
+    "hours": {
+      "one": "{count} hour, {minutes} min",
+      "other": "{count} hours, {minutes} min"
+    },
+    "minutes": {
+      "one": "{count} minute",
+      "other": "{count} minutes"
+    },
     "storage": "Storage",
     "free": "{free} GB free of {total} GB (learner data: {data} MB)",
     "lowSpace": "This hub is nearly full. Delete old files or packs, or use a bigger card, before learners' answers stop being saved.",

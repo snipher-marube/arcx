@@ -161,6 +161,7 @@ def test_only_paths_found_on_usb_can_be_imported(tmp_path, monkeypatch):
     assert client.post("/api/packs/usb", json={"path": str(pack)}).status_code == 404
 
 
+@pytest.mark.real_pins
 def test_packs_are_for_grown_ups(monkeypatch):
     monkeypatch.setattr(settings, "ARCX_ADMIN_PIN", "0123")
     assert client.get("/api/packs").status_code == 401

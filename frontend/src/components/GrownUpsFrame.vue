@@ -1,6 +1,7 @@
 <script setup>
 // The frame around the grown-ups' screens: a sidebar to move between this week's
-// plan, class progress, the term report, school usage, content packs, hub health, teach the class and the station timer, and a way back to the learners.
+// home, then the screens the signed-in PIN opens, and a way back to the learners
+// (which signs out: App.vue).
 // The screen itself goes in the slot.
 import { grownUps } from '../lib/api.js'
 import { t } from '../lib/i18n.js'
@@ -12,6 +13,7 @@ const emit = defineEmits(['go', 'exit'])
 
 // `role`: the PIN that opens the screen (services/hub_pin.py). Others are left out.
 const NAV = [
+  { screen: 'grown-ups', icon: 'map', label: t('frame.home') },
   { screen: 'plan', icon: 'calendar', label: t('plan.title'), role: 'teacher' },
   { screen: 'class', icon: 'users', label: t('classView.title'), role: 'teacher' },
   { screen: 'report', icon: 'clipboard-list', label: t('report.nav'), role: 'teacher' },
@@ -29,7 +31,7 @@ const NAV = [
       <p class="brand"><Logo /></p>
       <nav :aria-label="t('frame.nav')">
         <ul>
-          <li v-for="item in NAV.filter((i) => grownUps.can(i.role))" :key="item.screen">
+          <li v-for="item in NAV.filter((i) => !i.role || grownUps.can(i.role))" :key="item.screen">
             <button
               type="button"
               class="nav-item"

@@ -2,7 +2,7 @@
 
 **Where:** install ARC<sub>x</sub> on your own Windows or Linux computer ([Install](../INSTALL.md)). It opens in its own window and works with no internet.
 
-**Getting in:** a home computer has no PIN. Your child taps their card; you open **For teachers and parents** at the bottom of the card screen.
+**Getting in:** your child taps their card. You tap **For teachers and parents** at the bottom of the card screen; the first time, choose a PIN (4 to 8 numbers) and keep it from your child. Forgotten it? Ask whoever installed ARC<sub>x</sub>, or see [Setup](../SETUP.md#run-the-tutor-as-one-app).
 
 **What you can do:** everything a teacher can (Class progress for your children, re-run a level check, Teach the class), plus looking after the computer (updates, the AI helper and read-aloud voice under **This computer**).
 

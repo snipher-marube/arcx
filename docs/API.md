@@ -423,10 +423,13 @@ Whether a newer version is out, for the "For teachers and parents" section. Only
 
 ## Grown-ups PIN
 
-When `ARCX_ADMIN_PIN` is set, endpoints marked 🔒 return `401` unless the request sends `Authorization: Bearer <token>`. With no PIN set, nothing is locked. With `ARCX_TEACHER_PIN` set too, the token's role matters: the teacher PIN opens the teaching endpoints (overview, classes, plan, report, assessments, placement re-runs, resetting or deleting learners), and the hub PIN opens running the hub (`/api/packs`, `/api/exports`, `/api/usage`, `/api/hub/health`, `/api/update/install`). The wrong role gets `403`. `POST /api/hub/unlock` returns `roles`: what the token opens. See `backend/services/hub_pin.py` and [Who uses what](WHO_USES_WHAT.md).
+Endpoints marked 🔒 always return `401` unless the request sends `Authorization: Bearer <token>`. The PINs come from `ARCX_ADMIN_PIN` and `ARCX_TEACHER_PIN` when set (hubs need them), or else were chosen in the app on first start (`POST /api/hub/setup`, stored hashed; see `backend/services/pins.py`). Until one is chosen, 🔒 endpoints return `401` and `unlock` returns `409`. With a teachers' PIN as well, the token's role matters: the teacher PIN opens the teaching endpoints (overview, classes, plan, report, assessments, placement re-runs, resetting or deleting learners), and the hub PIN opens running the hub (`/api/packs`, `/api/exports`, `/api/usage`, `/api/hub/health`, `/api/update/install`). The wrong role gets `403`. `POST /api/hub/unlock` returns `roles`: what the token opens. See `backend/services/hub_pin.py` and [Who uses what](WHO_USES_WHAT.md).
 
 ### `GET /api/hub`
-`{"pin_required": true}` when this tutor has a grown-ups PIN.
+`{"pin_required": true, "needs_setup": false}`. `pin_required` is always true. `needs_setup` is true until a PIN is chosen: the sign-in page then asks to choose one.
+
+### `POST /api/hub/setup`
+Body `{"pin": "2580", "teacher_pin": "4713"}` (`teacher_pin` optional, and different). Chooses the grown-ups PIN on first start and signs in, returning what `unlock` returns (`201`). Only from the computer ARCx runs on (`403` from any other device), and only while no PIN is set, in settings or in the app (`409`). Forgotten PIN: on that computer, from `backend/`, `uv run python -m services.pins reset`, then choose a new one.
 
 ### `GET /api/hub/ai`
 Whether the AI helper is ready, for the "This computer" part of the teachers' and parents' section: `{"status": "on", "model": "qwen2.5:1.5b"}`. `status` is `on`, `no-model` (Ollama runs but hasn't got `OLLAMA_MODEL`) or `off` (Ollama can't be reached, or didn't answer within 2 seconds). Open to everyone, like `GET /api/hub`: it tells nothing about learners. Lessons never need the AI. See `ai_status` in `backend/services/ollama_client.py`.
@@ -435,7 +438,7 @@ Whether the AI helper is ready, for the "This computer" part of the teachers' an
 🔒 How the hub is doing, for the **Hub health** screen: `{"version": "0.21.0", "started_at": "2027-01-10T08:00:00+00:00", "uptime_seconds": 97260, "packs": [{"kind": "content", "id": "kenya-g1", "version": "1.1.0"}], "storage": {"free_bytes": 12300000000, "total_bytes": 32000000000, "database_bytes": 4200000}, "battery": {"percent": 80, "charging": true}, "last_export": null}`. `packs` lists active packs only. `battery` is `null` when no battery is found (mains power, or not Linux). `last_export` is when summaries last went to the county. The screen warns when under a tenth of the disk is free. See `backend/services/hub_health.py`.
 
 ### `POST /api/hub/unlock`
-Body `{"pin": "2580"}`. Returns `{"token": "...", "expires_in": 28800}`; the token works for 8 hours, or until the tutor restarts. `401` for a wrong PIN, `404` when no PIN is set, and `429` (with `Retry-After`) after 5 wrong PINs in a row from one device.
+Body `{"pin": "2580"}`. Returns `{"token": "...", "expires_in": 28800, "roles": ["teacher", "hub"]}`; the token works for 8 hours, or until the tutor restarts. `401` for a wrong PIN, `409` when no PIN is chosen yet, and `429` (with `Retry-After`) after 5 wrong PINs in a row from one device.
 
 ### `GET /api/hub/ca.crt`
 The hub's CA certificate (`application/x-x509-ca-cert`, saved as `arcx-hub-ca.crt`), for a phone or tablet to install once when the hub serves HTTPS (`ARCX_HTTPS=1`). Open to everyone: it holds no secret. `404` when the hub isn't serving HTTPS. See `backend/services/hub_cert.py`.
@@ -527,5 +530,5 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
 | `ARCX_HOST` | `127.0.0.1` | Where the app listens. `0.0.0.0` is hub mode: other devices on the network can connect. Needs `ARCX_ADMIN_PIN`, or the app refuses to start |
 | `ARCX_PORT` | `8765` | The desktop app's port (`make start` uses `8000`). A taken port makes the desktop app pick a free one |
-| `ARCX_ADMIN_PIN` | unset | The hub's PIN, 4 to 8 digits, for whoever runs the hub. Locks the 🔒 endpoints. Alone, it opens all of them; with `ARCX_TEACHER_PIN`, only running the hub (packs, hub health, usage, county export, updates). Unset = no PIN |
+| `ARCX_ADMIN_PIN` | unset | The hub's PIN, 4 to 8 digits, for whoever runs the hub. When set, it replaces any PIN chosen in the app. Alone, it opens all the 🔒 endpoints; with `ARCX_TEACHER_PIN`, only running the hub (packs, hub health, usage, county export, updates). Unset: the PIN chosen in the app on first start |
 | `ARCX_TEACHER_PIN` | unset | Teachers' PIN, 4 to 8 digits, different from `ARCX_ADMIN_PIN` (which it needs). Opens the teaching endpoints only |

@@ -13,28 +13,37 @@ export class ApiError extends Error {
   }
 }
 
-// The grown-ups token from unlockHub, kept until the browser tab closes, and what it
-// opens: 'teacher' (teaching screens) and/or 'hub' (running the hub). With no PIN on
-// this hub nothing is stored, and both are shown (the server locks nothing either).
+// The grown-ups' sign-in from unlockHub or setupHub, kept until the browser tab closes
+// or they go back to the learners, and what it opens: 'teacher' (teaching screens)
+// and/or 'hub' (running the hub). A PIN is always needed (backend/services/pins.py).
 const TOKEN_KEY = 'arcx-grown-ups-token'
 const ROLES_KEY = 'arcx-grown-ups-roles'
-const ALL_ROLES = ['teacher', 'hub']
-const roles = ref(JSON.parse(sessionStorage.getItem(ROLES_KEY) ?? 'null') ?? ALL_ROLES)
+const token = ref(sessionStorage.getItem(TOKEN_KEY))
+const roles = ref(JSON.parse(sessionStorage.getItem(ROLES_KEY) ?? '[]'))
 export const grownUps = {
+  // Reactive: screens show or hide as soon as a PIN is typed, or on signing out.
   get token() {
-    return sessionStorage.getItem(TOKEN_KEY)
+    return token.value
   },
   set token(value) {
     if (value) sessionStorage.setItem(TOKEN_KEY, value)
     else sessionStorage.removeItem(TOKEN_KEY)
+    token.value = value ?? null
   },
   set roles(value) {
     if (value) sessionStorage.setItem(ROLES_KEY, JSON.stringify(value))
     else sessionStorage.removeItem(ROLES_KEY)
-    roles.value = value ?? ALL_ROLES
+    roles.value = value ?? []
   },
-  // Reactive: screens and tiles show or hide as soon as a PIN is typed.
-  can: (role) => roles.value.includes(role),
+  can: (role) => Boolean(token.value) && roles.value.includes(role),
+  signOut() {
+    grownUps.token = grownUps.roles = null
+  },
+}
+
+function signIn({ token, roles }) {
+  grownUps.token = token
+  grownUps.roles = roles
 }
 
 async function request(method, path, body) {
@@ -52,7 +61,7 @@ async function request(method, path, body) {
     throw new ApiError(0, t('app.cantReach'))
   }
   // The token expired or the hub restarted: ask for the PIN again next time.
-  if (res.status === 401) grownUps.token = grownUps.roles = null
+  if (res.status === 401) grownUps.signOut()
   if (res.status === 204) return null
   const data = await res.json().catch(() => null)
   if (!res.ok) throw new ApiError(res.status, data?.detail)
@@ -80,11 +89,10 @@ export const api = {
   listLearners: () => request('GET', '/learners'),
   hubStatus: () => request('GET', '/hub'),
   aiStatus: () => request('GET', '/hub/ai'),
-  unlockHub: async (pin) => {
-    const unlocked = await request('POST', '/hub/unlock', { pin })
-    grownUps.token = unlocked.token
-    grownUps.roles = unlocked.roles
-  },
+  unlockHub: async (pin) => signIn(await request('POST', '/hub/unlock', { pin })),
+  // The first PIN, chosen on the computer ARCx runs on (and teachers' own, if given).
+  setupHub: async (pin, teacherPin) =>
+    signIn(await request('POST', '/hub/setup', { pin, teacher_pin: teacherPin || null })),
   createLearner: (nickname, avatar, classId = null) =>
     request('POST', '/learners', { nickname, avatar, class_id: classId }),
   classes: () => request('GET', '/classes'),

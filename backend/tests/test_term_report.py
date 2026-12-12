@@ -65,6 +65,7 @@ def test_starting_for_a_class_needs_the_class_and_its_grade(db):
     assert _start_class().status_code == 422
 
 
+@pytest.mark.real_pins
 def test_starting_for_a_class_is_for_grown_ups(db, monkeypatch):
     monkeypatch.setattr(settings, "ARCX_ADMIN_PIN", "0123")
     _class(db)
@@ -196,7 +197,11 @@ def test_the_report_checks_the_term(db, term):
     assert _report(term=term).status_code == 422
 
 
-def test_the_report_is_for_grown_ups_and_known_classes(db, monkeypatch):
+def test_the_report_is_for_known_classes():
     assert client.get("/api/classes/99/report", params={"term": TERM}).status_code == 404
+
+
+@pytest.mark.real_pins
+def test_the_report_is_for_grown_ups(db, monkeypatch):
     monkeypatch.setattr(settings, "ARCX_ADMIN_PIN", "0123")
     assert _report().status_code == 401

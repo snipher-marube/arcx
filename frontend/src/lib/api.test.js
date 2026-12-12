@@ -9,7 +9,7 @@ function respond(status, body) {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  sessionStorage.clear()
+  grownUps.signOut()
 })
 
 describe('grown-ups token', () => {

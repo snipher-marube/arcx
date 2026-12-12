@@ -99,6 +99,7 @@ def test_weeks_are_checked(db, weeks):
     assert client.get("/api/usage", params={"weeks": weeks}).status_code == 422
 
 
+@pytest.mark.real_pins
 def test_usage_is_for_grown_ups(db, monkeypatch):
     monkeypatch.setattr(settings, "ARCX_ADMIN_PIN", "0123")
     assert client.get("/api/usage").status_code == 401

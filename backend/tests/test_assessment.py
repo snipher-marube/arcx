@@ -177,6 +177,7 @@ def test_unknown_assessment_is_404(db):
     )
 
 
+@pytest.mark.real_pins
 def test_starting_and_scores_are_for_grown_ups(db, monkeypatch):
     monkeypatch.setattr(settings, "ARCX_ADMIN_PIN", "0123")
     learner_id = _learner(db)
