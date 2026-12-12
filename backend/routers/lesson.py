@@ -37,6 +37,7 @@ from services.answer_checker import (
     possible_mistakes,
     wrong_answers,
 )
+from services.difficulty import problem_at, target_level
 from services.explanations import can_explain, explanation
 from services.feedback_store import FeedbackStore
 from services.hints import hint_ladder
@@ -297,8 +298,12 @@ def new_problem(
     if learner is not None:
         check_learner(learner.public_id, authorization)
 
+    # Harder as the learner gets them right first time, easy again after a slip.
+    level = 2
+    if learner is not None:
+        level = target_level(learners.first_answers(learner.id).get(body.skill_id, []))
     with speaking(learner.language if learner else "en"):
-        problem = _pick_problem(body.skill_id, skill_map, stories)
+        problem = _pick_problem(body.skill_id, skill_map, stories, level)
     stored = store.add(problem, learner_id=learner.id if learner else None)
     p = stored.problem
     return ProblemOut(
@@ -316,14 +321,15 @@ def new_problem(
 _rng = random.Random()
 
 
-def _pick_problem(skill_id: str, skill_map, stories: StoryStore) -> Problem:
-    """Sometimes a saved word problem (STORY_SHARE of the time), otherwise a new sum.
-    The AI writes its stories in English, so other languages get the sum."""
+def _pick_problem(skill_id: str, skill_map, stories: StoryStore, level: int = 2) -> Problem:
+    """Sometimes a saved word problem (STORY_SHARE of the time), otherwise a new sum, as
+    near `level` as it can (services/difficulty.py). The AI writes its stories in
+    English, so other languages get the sum."""
     if _rng.random() < settings.STORY_SHARE and current_language() == "en":
         story = stories.take(skill_id)
         if story is not None:
             return story.problem
-    return generate_problem(skill_map.get(skill_id))
+    return problem_at(skill_map.get(skill_id), level)
 
 
 @router.post(

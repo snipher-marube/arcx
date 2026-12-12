@@ -52,7 +52,7 @@ A new problem for a skill. Returns `201`.
 curl -X POST http://localhost:8000/api/lesson/problems \
   -H "Content-Type: application/json" -d '{"skill_id": "add-within-100-with-regrouping", "learner_id": 1}'
 ```
-`learner_id` is optional: the learner's `public_id` (or, deprecated, their integer `id`). Without it, the problem is anonymous practice.
+`learner_id` is optional: the learner's `public_id` (or, deprecated, their integer `id`). Without it, the problem is anonymous practice. With it, the problem steps in difficulty within the skill: smaller numbers after a wrong first try, bigger ones after a run of right ones (`backend/services/difficulty.py`).
 ```json
 { "id": "4f70c7f0c8c4fe84", "skill_id": "add-within-100-with-regrouping",
   "kind": "add", "question": "78 + 12 = ?", "operands": [78, 12], "choices": [], "story": false,
