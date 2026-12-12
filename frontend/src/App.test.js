@@ -29,6 +29,7 @@ const stubs = {
   UsageView: { template: '<div class="usage" />' },
   PacksView: { template: '<div class="packs" />' },
   PlacementView: { template: '<div class="placement" />', emits: ['done', 'change-learner'] },
+  WelcomeBack: { template: '<div class="welcome" />', emits: ['done', 'change-learner'] },
   LessonView: { template: '<div class="lesson" />', emits: ['change-learner'] },
   ClassView: { template: '<div class="class" />', props: ['schoolClass'], emits: ['teach'] },
   TeachView: { template: '<div class="teach" />', props: ['start'] },
@@ -36,7 +37,7 @@ const stubs = {
 }
 const app = () => mount(App, { global: { stubs } })
 const screen = (w) =>
-  ['picker', 'sign-in', 'home', 'assessment', 'placement', 'lesson', 'class', 'report', 'usage', 'packs', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
+  ['picker', 'sign-in', 'home', 'assessment', 'placement', 'welcome', 'lesson', 'class', 'report', 'usage', 'packs', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
 
 // From the card screen, through the grown-ups' sign-in, to their home.
 async function signIn(w) {
@@ -65,10 +66,13 @@ describe('App screens', () => {
     expect(screen(w)).toBe('lesson')
   })
 
-  it('sends a returning learner straight to the lesson', async () => {
+  it('welcomes a returning learner back, then starts the lesson', async () => {
     needsPlacement.mockResolvedValue(false)
     const w = app()
     w.findComponent(stubs.LearnerPicker).vm.$emit('chosen', AMANI)
+    await flushPromises()
+    expect(screen(w)).toBe('welcome')
+    w.findComponent(stubs.WelcomeBack).vm.$emit('done')
     await flushPromises()
     expect(screen(w)).toBe('lesson')
     w.findComponent(stubs.LessonView).vm.$emit('change-learner')
@@ -88,7 +92,7 @@ describe('App screens', () => {
     expect(w.findComponent(stubs.AssessmentView).props('assessment')).toEqual(assessment)
     w.findComponent(stubs.AssessmentView).vm.$emit('done')
     await flushPromises()
-    expect(screen(w)).toBe('lesson')
+    expect(screen(w)).toBe('welcome')
   })
 
   it('opens the term report for the class chosen on the grown-ups home', async () => {
@@ -220,7 +224,7 @@ describe('App screens', () => {
     w.findComponent(stubs.LearnerPicker).vm.$emit('chosen', AMANI)
     await flushPromises()
     expect(learnerSignIn.token).toBe('learner.p-1.1.sig')
-    w.findComponent(stubs.LessonView).vm.$emit('change-learner')
+    w.findComponent(stubs.WelcomeBack).vm.$emit('change-learner')
     await flushPromises()
     expect(learnerSignIn.token).toBeNull()
   })

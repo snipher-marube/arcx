@@ -642,5 +642,11 @@
     "switch": "Let tablets and phones connect",
     "restartOn": "Close ARCx and open it again to let them connect.",
     "restartOff": "Close ARCx and open it again: then only this computer can use it."
+  },
+  "welcome": {
+    "hi": "Welcome back, {name}!",
+    "warmUp": "First, a quick warm-up: {skill}.",
+    "today": "Today: {skill}.",
+    "go": "Let's go →"
   }
 }
