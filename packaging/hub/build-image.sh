@@ -13,6 +13,7 @@ WORK=${WORK:-$ROOT/build/pi-gen}
 rm -rf "$WORK"
 git clone --quiet --depth 1 --branch "$PIGEN_TAG" https://github.com/RPi-Distro/pi-gen.git "$WORK"
 cp "$HUB/pi-gen/config" "$WORK/config"
+echo "FIRST_USER_PASS=$(openssl rand -hex 24)" >>"$WORK/config" # thrown away; locked
 cp -r "$HUB/pi-gen/stage-arcx" "$WORK/"
 touch "$WORK/stage2/SKIP_IMAGES" # only the ARCx image, not plain Lite
 F="$WORK/stage-arcx/00-arcx/files"

@@ -2,7 +2,8 @@
 IMG_NAME=arcx-hub
 RELEASE=bookworm
 TARGET_HOSTNAME=arcx
-# No password: the account is locked, and there is no SSH. Nothing to log in to.
+# The account is locked in the chroot (02-run-chroot.sh) and there is no SSH: nothing
+# to log in to. pi-gen still wants a password (build-image.sh adds a random one).
 FIRST_USER_NAME=arcx-admin
 DISABLE_FIRST_BOOT_USER_RENAME=1
 ENABLE_SSH=0
