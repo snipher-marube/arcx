@@ -73,7 +73,7 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 | `routers/placement.py` | HTTP layer for the placement check: start, answer, latest result |
 | `routers/classes.py` | HTTP layer for classes: `/api/classes` (list open; add, rename and delete behind the grown-ups PIN) |
 | `routers/updates.py` | HTTP layer for updates: `/api/update` (is a newer version out) and `/api/update/install` (Windows) |
-| `routers/hub.py` | HTTP layer for the hub: `/api/hub` (is a PIN set), `/api/hub/unlock` (PIN for a token) and `/api/hub/ai` (is the AI helper on). `require_grown_up` in `dependencies.py` guards the teacher and destructive endpoints |
+| `routers/hub.py` | HTTP layer for the hub: `/api/hub` (is a PIN set), `/api/hub/unlock` (PIN for a token), `/api/hub/ai` (is the AI helper on) and `/api/hub/health` (🔒 version, packs, storage, uptime, battery, last export). `require_grown_up` in `dependencies.py` guards the teacher and destructive endpoints |
 | `dependencies.py` | Shared FastAPI dependencies (database, stores). Tests swap in a temporary database |
 | `routers/tutor.py` | HTTP layer for free questions: request validation, response models, and `/api/tutor/*` |
 | `services/ollama_client.py` | Calls the local model through Ollama with the system prompt, with timeout and error handling |
@@ -111,6 +111,7 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 | `services/term_report.py` | The term report's numbers (`/api/classes/{id}/report`): minutes practised from answer times, and the pre/post change per subtask |
 | `services/weekly_plan.py` | This week's plan for a class (`/api/classes/{id}/plan`): up to 3 groups from the class overview, each with its main mistake, a sentence and activities, all from code and the catalogues |
 | `services/classes.py` | Classes in the hub's one school (`schools`, `classes` tables). Learners belong to a class (`learners.class_id`); a class with learners, or the last class, can't be deleted |
+| `services/hub_health.py` | What the Hub health screen shows: storage of the data folder, battery (Linux `/sys/class/power_supply`), app start time, last county export |
 | `services/hub_pin.py` | The grown-ups PIN: signed short-lived tokens (HMAC, standard library) and a per-device lockout after wrong PINs |
 | `services/packs.py` | Packs on the hub (`/api/packs`): import from an upload or USB stick, unpack to a versioned folder, switch atomically, roll back; skills come from the active content pack (`get_skill_map`), and the web app from the active app pack while it is newer (`frontend.py`) |
 | `services/pack_format.py` | The `.arcxpack` format ([PACKS.md](PACKS.md)): build, sign and verify packs (Ed25519 via PyNaCl, SHA-256 per file); `python -m tools.pack` is its command line. `python -m tools.studio` writes a content pack's stories and feedback lines with Ollama |

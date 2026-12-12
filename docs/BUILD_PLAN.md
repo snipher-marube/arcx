@@ -329,7 +329,7 @@ One look for two kinds of user: the children's screens stay big, warm and simple
 - **Scope:** `packaging/hub/` scripts (pi-gen or Debian live-build) producing a flashable image: systemd service, `hostapd` hotspot, captive portal to `http://arcx.local`, watchdog, read-only root with a data partition. Release workflow builds it.
 - **Acceptance:** a fresh Pi 5 flashed with the image serves a lesson to a phone within 3 minutes of power-on, with no keyboard or screen attached.
 
-### [ ] PR-31 Hub health page (S)
+### [x] PR-31 Hub health page (S)
 
 - **Depends on:** PR-22, PR-20. **Scope:** version, active packs, storage, uptime, battery if available, last export. **Acceptance:** visible behind the PIN.
 

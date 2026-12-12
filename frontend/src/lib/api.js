@@ -80,6 +80,7 @@ export const api = {
   startClassAssessment: (classId, kind, term) =>
     request('POST', `/classes/${classId}/assessments`, { kind, term }),
   packs: () => request('GET', '/packs'),
+  hubHealth: () => request('GET', '/hub/health'),
   uploadPack: (file) => {
     const form = new FormData()
     form.append('file', file)
