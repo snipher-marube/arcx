@@ -4,8 +4,6 @@
 
 *ARC<sub>x</sub> (Assisted Reading & Counting), formerly Tally AI and Math Tutor, is maths for Kenyan Lower Primary, Grades 1–3, that works offline.*
 
-ARC<sub>x</sub> is a product of [Blooming World International (BLWI)](https://blwi.org/en/arcx/).
-
 **An open-source, offline maths tutor that helps Kenyan children in Lower Primary (Grades 1–3) *understand* maths, aligned to the Competency Based Education (CBE) curriculum.**
 
 Many Kenyan schools and homes have little or no internet. ARC<sub>x</sub> runs entirely **on the learner's device**, a modest laptop with no data bundle and no cloud account.
