@@ -27,6 +27,28 @@ jobs:
       # A few simulated learners on a test server: every request must work.
       - run: uv run python ../scripts/load_test.py --clients 3 --duration 5 --think 0.2,0.5
 
+  # PR-27: the hub's encrypted data partition, on a loop-file disk, then Gate 1's load
+  # (40 learners, p95 under 300 ms) with the database on it.
+  hub-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: sudo apt-get install -y cryptsetup-bin sqlite3
+      - run: sudo sh packaging/hub/test-data-crypt.sh
+      - name: Load test on the encrypted partition
+        working-directory: backend
+        run: |
+          uv sync --locked
+          truncate -s 300M "$RUNNER_TEMP/disk"
+          dev=$(sudo losetup --find --show "$RUNNER_TEMP/disk")
+          sudo ARCX_DATA_DEVICE="$dev" ARCX_DATA_MOUNT=/mnt/arcx \
+            ARCX_DATA_KEY_FILE="$RUNNER_TEMP/secret" ../packaging/hub/arcx-data-open
+          sudo chown "$USER" /mnt/arcx
+          TMPDIR=/mnt/arcx uv run python ../scripts/load_test.py --clients 40 --duration 30 --max-p95-ms 300
+
   county:
     runs-on: ubuntu-latest
     defaults:
