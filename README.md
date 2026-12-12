@@ -1,4 +1,4 @@
-<img src="docs/assets/logo.svg" alt="" width="220">
+<img src="docs/assets/logo.png" alt="ARCx: Assisted Reading and Counting, a Blooming World International initiative" width="480">
 
 # ARC<sub>x</sub> 🇰🇪
 

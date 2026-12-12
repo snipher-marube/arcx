@@ -8,12 +8,12 @@
 // - Recordings' manifests (/audio/<lang>/manifest.json): network first.
 // - /api and /health: never cached. Answers must reach the hub.
 
-const CACHE = 'arcx-app-v1'
+const CACHE = 'arcx-app-v2' // a new name when icons change: they're cached first
 // FastAPI's CORS middleware sends `Vary: Origin`, and the app's module script and
 // stylesheet are fetched with an Origin header, so matches must ignore Vary. Safe:
 // every cached file is same-origin and the same for everyone.
 const MATCH = { ignoreVary: true }
-const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
+const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
