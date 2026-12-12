@@ -2,6 +2,7 @@
 
 import socket
 import subprocess
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -652,3 +653,13 @@ def test_a_computer_with_no_desktop_opens_no_browser(monkeypatch):
     launcher.open_when_ready(8765)
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
     assert launcher.has_screen()
+
+
+def test_importing_the_launcher_reads_no_settings():
+    """Settings are read when `config` is first imported; main() sets DATABASE_PATH and
+    FRONTEND_DIST first, so importing the launcher must not import config."""
+    code = "import sys, launcher; sys.exit('config' in sys.modules)"
+    assert (
+        subprocess.run([sys.executable, "-c", code], cwd=Path(launcher.__file__).parent).returncode
+        == 0
+    )
