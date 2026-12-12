@@ -616,5 +616,21 @@
       "house": "House",
       "banana": "Banana"
     }
+  },
+  "home": {
+    "title": "Home practice",
+    "take": "Take practice home",
+    "taking": "Saving practice on this phone…",
+    "taken": "{count} problems saved on this phone. Practise at home with no internet; your answers go to school next time you are there.",
+    "open": "Practise at home: {name}",
+    "left": {
+      "one": "{count} problem left",
+      "other": "{count} problems left"
+    },
+    "right": "Well done!",
+    "tryAgain": "Not yet. Try again.",
+    "allDone": "All done! Well done.",
+    "sendLater": "Your answers go to your teacher next time this phone is at school.",
+    "finish": "Finish"
   }
 }

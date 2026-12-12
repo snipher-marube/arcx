@@ -12,6 +12,7 @@ For Grade 1–3 children. A grown-up usually sets things up the first time.
 - **Lessons:** one problem at a time, with **I need a hint**, read aloud, and **Explain it another way**. A wrong answer gets a hint, never a scolding.
 - **My path:** the skills you've learned and the one you're on.
 - **Ask a question** about maths, when the AI helper is on.
+- **Take practice home** on a phone, then **Practise at home** with no internet. Your answers go to your teacher next time the phone is at school.
 
 **What you don't see:** anything for grown-ups. Grown-ups sign in on their own page with a PIN.
 

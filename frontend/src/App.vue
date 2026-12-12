@@ -9,6 +9,7 @@ import ClassView from './components/ClassView.vue'
 import GrownUpsFrame from './components/GrownUpsFrame.vue'
 import GrownUpsHome from './components/GrownUpsHome.vue'
 import GrownUpsSignIn from './components/GrownUpsSignIn.vue'
+import HomePractice from './components/HomePractice.vue'
 import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
 import PlanView from './components/PlanView.vue'
@@ -153,7 +154,13 @@ function changeLearner() {
       @signed-in="screen = 'grown-ups'"
       @exit="screen = 'pick'"
     />
-    <LearnerPicker v-else @chosen="choose" @grown-ups="screen = 'sign-in'" />
+    <HomePractice v-else-if="screen === 'home'" @done="screen = 'pick'" />
+    <LearnerPicker
+      v-else
+      @chosen="choose"
+      @grown-ups="screen = 'sign-in'"
+      @home="screen = 'home'"
+    />
   </main>
 </template>
 

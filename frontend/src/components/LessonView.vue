@@ -3,6 +3,7 @@
 // ask for hints, and move on. The answer is checked by the backend.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
+import { homePractice } from '../lib/homePractice.js'
 import { questionText, spokenQuestion, visualFor } from '../lib/counting.js'
 import { releaseFocusAfterPointer } from '../lib/focus.js'
 import { readAloud, setReadAloud, speak, speechAvailable, stop, toSpeech } from '../lib/speech.js'
@@ -169,6 +170,19 @@ function sayQuestion() {
   speak(spoken.value, { force: true })
 }
 
+// A batch to practise at home with no hub (HomePractice.vue).
+const homeNote = ref('')
+async function takeHome() {
+  homeNote.value = t('home.taking')
+  try {
+    const batch = await api.homeBatch(props.learner.public_id)
+    homePractice.save(props.learner, batch)
+    homeNote.value = t('home.taken', { count: batch.problems.length })
+  } catch (e) {
+    homeNote.value = e.message
+  }
+}
+
 function choose(i) {
   answer.value = String(i)
   check()
@@ -203,9 +217,13 @@ onBeforeUnmount(stop)
         <button type="button" class="quiet" @click="stop(); showAsk = true">
           <Icon name="help" /> {{ t('lesson.ask') }}
         </button>
+        <button type="button" class="quiet" @click="takeHome">
+          <Icon name="download" /> {{ t('home.take') }}
+        </button>
         <button type="button" class="quiet" @click="emit('change-learner')">{{ t('app.changeLearner') }}</button>
       </span>
     </header>
+    <p v-if="homeNote" class="home-note" role="status">{{ homeNote }}</p>
 
     <!-- One polite live region for feedback, so screen readers announce it. -->
     <p class="visually-hidden" aria-live="polite">{{ feedback }}</p>
@@ -544,6 +562,12 @@ onBeforeUnmount(stop)
       transform: scale(1.2) rotate(8deg);
     }
   }
+}
+
+.home-note {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
 }
 
 .error {
