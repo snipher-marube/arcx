@@ -113,7 +113,8 @@ The backend has two modes: the **lesson API** (the teaching engine, no AI) and t
 | `services/weekly_plan.py` | This week's plan for a class (`/api/classes/{id}/plan`): up to 3 groups from the class overview, each with its main mistake, a sentence and activities, all from code and the catalogues |
 | `services/classes.py` | Classes in the hub's one school (`schools`, `classes` tables). Learners belong to a class (`learners.class_id`); a class with learners, or the last class, can't be deleted |
 | `services/hub_health.py` | What the Hub health screen shows: storage of the data folder, battery (Linux `/sys/class/power_supply`), app start time, last county export |
-| `services/hub_pin.py` | The grown-ups PIN: signed short-lived tokens (HMAC, standard library) and a per-device lockout after wrong PINs |
+| `services/hub_pin.py` | The grown-ups PIN roles (teacher, hub): signed short-lived tokens (HMAC, standard library) and a per-device lockout after wrong PINs |
+| `services/pins.py` | Where the PINs come from: settings, or chosen in the app on first start (hashed, PBKDF2) |
 | `services/packs.py` | Packs on the hub (`/api/packs`): import from an upload or USB stick, unpack to a versioned folder, switch atomically, roll back; skills come from the active content pack (`get_skill_map`), and the web app from the active app pack while it is newer (`frontend.py`) |
 | `services/pack_format.py` | The `.arcxpack` format ([PACKS.md](PACKS.md)): build, sign and verify packs (Ed25519 via PyNaCl, SHA-256 per file); `python -m tools.pack` is its command line. `python -m tools.studio` writes a content pack's stories and feedback lines with Ollama |
 | `services/hub_cert.py` | HTTPS on the hub (`ARCX_HTTPS=1`): a CA made once and a hub certificate for its current addresses, both with the `openssl` program |

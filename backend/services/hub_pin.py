@@ -58,9 +58,9 @@ def token_valid(token: str, now: float | None = None, secret: bytes = _SECRET) -
     return token_role(token, now, secret) is not None
 
 
-def opens(role: Role, teacher_pin: str | None) -> list[Role]:
+def opens(role: Role, teacher_pin_set: bool) -> list[Role]:
     """What a role's token opens. Without a teacher PIN, the hub PIN opens everything."""
-    return list(ROLES) if role == "hub" and teacher_pin is None else [role]
+    return list(ROLES) if role == "hub" and not teacher_pin_set else [role]
 
 
 def pin_role(given: str, admin_pin: str, teacher_pin: str | None) -> Role | None:

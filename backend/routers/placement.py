@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from dependencies import (
@@ -25,11 +25,13 @@ from dependencies import (
     PlacementStoreDep,
     ProblemStoreDep,
     SkillMapDep,
-    require_grown_up,
+    check_role,
+    get_db,
 )
 from routers.learners import NextSkillOut, learner_statuses, next_skill_out
 from routers.lesson import ALREADY_SAVED, AttemptIn
 from services.answer_checker import check_answer
+from services.db import Database
 from services.learners import LearnerStore
 from services.messages import msg, speaking
 from services.placement import MAX_PROBLEMS, PlacementAnswer, StopReason, placement_state
@@ -96,6 +98,7 @@ def start_placement(
     placements: PlacementStoreDep,
     problems: ProblemStoreDep,
     skill_map: SkillMapDep,
+    db: Annotated[Database, Depends(get_db)],
     authorization: Annotated[str | None, Header()] = None,
 ) -> PlacementStepOut:
     """Start a new placement check. Any unfinished check for this learner is left behind."""
@@ -104,7 +107,7 @@ def start_placement(
         raise HTTPException(404, "Learner not found")
     # A new learner's first check is open to them; re-running one is for grown-ups.
     if placements.latest_finished(learner_id) is not None:
-        require_grown_up(authorization)
+        check_role("teacher", authorization, db)
     placement = placements.start(learner_id)
     with speaking(learner.language):
         return _next_step(placement, [], placements, problems, learners, skill_map, message="")

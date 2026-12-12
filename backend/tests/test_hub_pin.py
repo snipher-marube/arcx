@@ -15,6 +15,7 @@ from services import hub_pin
 from services.placement_store import PlacementStore
 
 client = TestClient(app)
+pytestmark = pytest.mark.real_pins
 
 
 @pytest.fixture
@@ -86,17 +87,17 @@ def test_setting_accepts_a_pin_and_defaults_to_none():
 # --- API ---------------------------------------------------------------------------
 
 
-def test_no_pin_means_nothing_is_locked():
-    assert client.get("/api/hub").json() == {"pin_required": False}
-    assert client.post("/api/hub/unlock", json={"pin": "1234"}).status_code == 404
+def test_with_no_pin_yet_grown_up_screens_stay_locked_until_one_is_chosen():
+    assert client.get("/api/hub").json() == {"pin_required": True, "needs_setup": True}
+    assert client.post("/api/hub/unlock", json={"pin": "1234"}).status_code == 409
     learner = _learner()
-    assert client.get("/api/overview").status_code == 200
-    assert client.delete(f"/api/learners/{learner}/progress").status_code == 204
-    assert client.delete(f"/api/learners/{learner}").status_code == 204
+    res = client.get("/api/overview")
+    assert res.status_code == 401 and "Choose a grown-ups PIN" in res.json()["detail"]
+    assert client.delete(f"/api/learners/{learner}").status_code == 401
 
 
 def test_hub_reports_pin_required(pin):
-    assert client.get("/api/hub").json() == {"pin_required": True}
+    assert client.get("/api/hub").json() == {"pin_required": True, "needs_setup": False}
 
 
 def test_wrong_pin_is_401_then_locked_out(pin):

@@ -94,6 +94,7 @@ def test_unknown_classes_are_404():
     assert res.status_code == 404
 
 
+@pytest.mark.real_pins
 def test_changing_classes_needs_the_pin_but_listing_them_does_not(monkeypatch):
     monkeypatch.setattr(settings, "ARCX_ADMIN_PIN", "2580")
     assert client.get("/api/classes").status_code == 200

@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
 import GrownUpsFrame from './components/GrownUpsFrame.vue'
-import { api } from './lib/api.js'
+import { api, grownUps } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
 
 vi.mock('./lib/placement.js', () => ({ needsPlacement: vi.fn() }))
@@ -14,9 +14,11 @@ vi.mock('./lib/api.js', async (importOriginal) => ({
 const AMANI = { id: 1, public_id: '4f6c1c2e-0000-4000-8000-000000000001', nickname: 'Amani', avatar: 'zebra' }
 // The screens are tested on their own; here we only check which one shows.
 const stubs = {
-  LearnerPicker: {
-    template: '<div class="picker" />',
-    emits: ['chosen', 'check-level', 'class-progress', 'report', 'usage', 'packs', 'teach', 'timer'],
+  LearnerPicker: { template: '<div class="picker" />', emits: ['chosen', 'grown-ups'] },
+  GrownUpsSignIn: { template: '<div class="sign-in" />', emits: ['signed-in', 'exit'] },
+  GrownUpsHome: {
+    template: '<div class="home" />',
+    emits: ['check-level', 'plan', 'class-progress', 'report', 'usage', 'packs', 'health', 'teach', 'timer'],
   },
   AssessmentView: {
     template: '<div class="assessment" />',
@@ -34,7 +36,16 @@ const stubs = {
 }
 const app = () => mount(App, { global: { stubs } })
 const screen = (w) =>
-  ['picker', 'assessment', 'placement', 'lesson', 'class', 'report', 'usage', 'packs', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
+  ['picker', 'sign-in', 'home', 'assessment', 'placement', 'lesson', 'class', 'report', 'usage', 'packs', 'teach', 'timer'].find((s) => w.find(`.${s}`).exists())
+
+// From the card screen, through the grown-ups' sign-in, to their home.
+async function signIn(w) {
+  w.findComponent(stubs.LearnerPicker).vm.$emit('grown-ups')
+  await flushPromises()
+  w.findComponent(stubs.GrownUpsSignIn).vm.$emit('signed-in')
+  await flushPromises()
+  return w.findComponent(stubs.GrownUpsHome)
+}
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -80,36 +91,40 @@ describe('App screens', () => {
     expect(screen(w)).toBe('lesson')
   })
 
-  it('opens the term report for the class chosen on the learner screen', async () => {
+  it('opens the term report for the class chosen on the grown-ups home', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('report', { id: 2, name: 'Grade 2' })
+    const home = await signIn(w)
+    home.vm.$emit('report', { id: 2, name: 'Grade 2' })
     await flushPromises()
     expect(w.findComponent(stubs.ReportView).props('schoolClass')).toEqual({ id: 2, name: 'Grade 2' })
   })
 
-  it('opens school usage from the learner screen', async () => {
+  it('opens school usage from the grown-ups home', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('usage')
+    const home = await signIn(w)
+    home.vm.$emit('usage')
     await flushPromises()
     expect(screen(w)).toBe('usage')
   })
 
-  it('opens content packs from the learner screen', async () => {
+  it('opens content packs from the grown-ups home', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('packs')
+    const home = await signIn(w)
+    home.vm.$emit('packs')
     await flushPromises()
     expect(screen(w)).toBe('packs')
   })
 
-  it('lets a teacher re-run the check from the learner screen', async () => {
+  it('lets a teacher re-run the check from the grown-ups home', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('check-level', AMANI)
+    const home = await signIn(w)
+    home.vm.$emit('check-level', AMANI)
     await flushPromises()
     expect(screen(w)).toBe('placement')
     expect(needsPlacement).not.toHaveBeenCalled()
   })
 
-  it('stays on the learner screen and shows the error if the backend is unreachable', async () => {
+  it('stays on the grown-ups home and shows the error if the backend is unreachable', async () => {
     needsPlacement.mockRejectedValue(new Error("Can't reach the tutor."))
     const w = app()
     w.findComponent(stubs.LearnerPicker).vm.$emit('chosen', AMANI)
@@ -118,16 +133,18 @@ describe('App screens', () => {
     expect(w.find('[role="alert"]').text()).toBe("Can't reach the tutor.")
   })
 
-  it('opens class progress for the class chosen on the learner screen', async () => {
+  it('opens class progress for the class chosen on the grown-ups home', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('class-progress', { id: 2, name: 'Grade 2' })
+    const home = await signIn(w)
+    home.vm.$emit('class-progress', { id: 2, name: 'Grade 2' })
     await flushPromises()
     expect(w.findComponent(stubs.ClassView).props('schoolClass')).toEqual({ id: 2, name: 'Grade 2' })
   })
 
   it('teaches a class group, then goes back to the class view from the sidebar', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('class-progress')
+    const home = await signIn(w)
+    home.vm.$emit('class-progress')
     await flushPromises()
     w.findComponent(stubs.ClassView).vm.$emit('teach', { skillId: 'add-within-10' })
     await flushPromises()
@@ -140,7 +157,8 @@ describe('App screens', () => {
 
   it('opens Teach the class from the sidebar with no skill chosen', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('class-progress')
+    const home = await signIn(w)
+    home.vm.$emit('class-progress')
     await flushPromises()
     w.findComponent(stubs.ClassView).vm.$emit('teach', { skillId: 'add-within-10' })
     await flushPromises()
@@ -149,13 +167,34 @@ describe('App screens', () => {
     expect(w.findComponent(stubs.TeachView).props('start')).toBeNull()
   })
 
-  it('opens the station timer from the learner screen, and the sidebar goes back to the learners', async () => {
+  it('opens the station timer from the grown-ups home, and the sidebar goes back to the learners', async () => {
     const w = app()
-    w.findComponent(stubs.LearnerPicker).vm.$emit('timer')
+    const home = await signIn(w)
+    home.vm.$emit('timer')
     await flushPromises()
     expect(screen(w)).toBe('timer')
     w.findComponent(GrownUpsFrame).vm.$emit('exit')
     await flushPromises()
     expect(screen(w)).toBe('picker')
+  })
+
+  it('signs grown-ups in on their own page, and out when they go back to the learners', async () => {
+    const w = app()
+    expect(screen(w)).toBe('picker')
+    w.findComponent(stubs.LearnerPicker).vm.$emit('grown-ups')
+    await flushPromises()
+    expect(screen(w)).toBe('sign-in')
+    w.findComponent(stubs.GrownUpsSignIn).vm.$emit('exit')
+    await flushPromises()
+    expect(screen(w)).toBe('picker')
+    await signIn(w)
+    grownUps.token = 'teacher.1.sig'
+    grownUps.roles = ['teacher']
+    expect(screen(w)).toBe('home')
+    w.findComponent(GrownUpsFrame).vm.$emit('exit')
+    await flushPromises()
+    expect(screen(w)).toBe('picker')
+    expect(grownUps.token).toBeNull()
+    expect(grownUps.can('teacher')).toBe(false)
   })
 })

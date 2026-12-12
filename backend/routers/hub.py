@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from config import settings
 from dependencies import get_db, require_hub_runner
-from services import hub_health, hub_pin, packs
+from services import hub_health, hub_pin, packs, pins
 from services.db import Database
 from services.ollama_client import AiStatus, ai_status
 from version import VERSION
@@ -21,7 +21,17 @@ DbDep = Annotated[Database, Depends(get_db)]
 
 
 class HubOut(BaseModel):
-    pin_required: bool
+    pin_required: bool = Field(description="Always true: grown-ups' screens need a PIN")
+    needs_setup: bool = Field(
+        description="No PIN yet: this computer chooses one first (POST /api/hub/setup)"
+    )
+
+
+class SetupIn(BaseModel):
+    pin: str = Field(pattern=r"^\d{4,8}$", description="Whoever runs this computer or hub")
+    teacher_pin: str | None = Field(
+        default=None, pattern=r"^\d{4,8}$", description="Optional: teachers' own PIN"
+    )
 
 
 class AiOut(BaseModel):
@@ -44,8 +54,8 @@ class UnlockOut(BaseModel):
 
 
 @router.get("", response_model=HubOut)
-def hub_status() -> HubOut:
-    return HubOut(pin_required=settings.ARCX_ADMIN_PIN is not None)
+def hub_status(db: DbDep) -> HubOut:
+    return HubOut(pin_required=True, needs_setup=pins.needs_setup(db))
 
 
 @router.get("/ai", response_model=AiOut)
@@ -101,34 +111,62 @@ def health(db: DbDep) -> HealthOut:
     )
 
 
+# Only the computer itself may choose the first PIN: never a tablet on the Wi-Fi.
+LOCAL_CLIENTS = {"127.0.0.1", "::1"}
+
+
+@router.post(
+    "/setup",
+    response_model=UnlockOut,
+    status_code=201,
+    responses={
+        403: {"description": "Not from this computer itself"},
+        409: {"description": "A PIN is set already"},
+    },
+)
+def setup(body: SetupIn, request: Request, db: DbDep) -> UnlockOut:
+    """Choose the grown-ups PIN (and, optionally, teachers' own) on first start, and sign
+    in. Only from this computer, and only while there is none (settings have none)."""
+    if (request.client.host if request.client else "") not in LOCAL_CLIENTS:
+        raise HTTPException(403, "Choose the PIN on the computer ARCx runs on.")
+    try:
+        pins.setup(db, body.pin, body.teacher_pin)
+    except pins.PinError as e:
+        raise HTTPException(409, str(e)) from None
+    return _signed_in("hub", db)
+
+
+def _signed_in(role: hub_pin.Role, db: Database) -> UnlockOut:
+    return UnlockOut(
+        token=hub_pin.issue_token(role),
+        expires_in=hub_pin.TOKEN_SECONDS,
+        roles=hub_pin.opens(role, pins.teacher_pin_set(db)),
+    )
+
+
 @router.post(
     "/unlock",
     response_model=UnlockOut,
     responses={
         401: {"description": "Wrong PIN"},
-        404: {"description": "This hub has no PIN"},
+        409: {"description": "No PIN chosen yet: POST /api/hub/setup"},
         429: {"description": "Too many wrong PINs; wait Retry-After seconds"},
     },
 )
-def unlock(body: UnlockIn, request: Request) -> UnlockOut:
-    pin = settings.ARCX_ADMIN_PIN
-    if pin is None:
-        raise HTTPException(404, "This hub has no grown-ups PIN.")
+def unlock(body: UnlockIn, request: Request, db: DbDep) -> UnlockOut:
+    if pins.needs_setup(db):
+        raise HTTPException(409, "Choose a grown-ups PIN first.")
     client = request.client.host if request.client else "unknown"
     wait = hub_pin.limiter.wait_seconds(client)
     if wait:
         raise HTTPException(
             429, f"Too many wrong PINs. Try again in {wait} seconds.", {"Retry-After": str(wait)}
         )
-    role = hub_pin.pin_role(body.pin, pin, settings.ARCX_TEACHER_PIN)
+    role = pins.role_for(db, body.pin)
     hub_pin.limiter.record(client, role is not None)
     if role is None:
         raise HTTPException(401, "That PIN is not right.")
-    return UnlockOut(
-        token=hub_pin.issue_token(role),
-        expires_in=hub_pin.TOKEN_SECONDS,
-        roles=hub_pin.opens(role, settings.ARCX_TEACHER_PIN),
-    )
+    return _signed_in(role, db)
 
 
 @router.get(

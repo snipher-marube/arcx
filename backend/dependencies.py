@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import Depends, Header, HTTPException, Path
 
 from config import settings
-from services import hub_pin, packs
+from services import hub_pin, packs, pins
 from services.assessment_store import AssessmentStore
 from services.classes import ClassStore
 from services.db import Database
@@ -70,19 +70,31 @@ def get_story_store(db: Annotated[Database, Depends(get_db)]) -> StoryStore:
     return StoryStore(db)
 
 
-def _require(role: hub_pin.Role):
-    """When a PIN is set, require a token from POST /api/hub/unlock that opens `role`."""
+def grown_up_role(authorization: str | None) -> hub_pin.Role | None:
+    """The role of the request's token from POST /api/hub/unlock; None without a valid one."""
+    scheme, _, token = (authorization or "").partition(" ")
+    return hub_pin.token_role(token) if scheme.lower() == "bearer" else None
 
-    def check(authorization: Annotated[str | None, Header()] = None) -> None:
-        if settings.ARCX_ADMIN_PIN is None:
-            return
-        scheme, _, token = (authorization or "").partition(" ")
-        got = hub_pin.token_role(token) if scheme.lower() == "bearer" else None
-        if got is None:
-            raise HTTPException(401, "Ask a teacher or parent to type the grown-ups PIN.")
-        if role not in hub_pin.opens(got, settings.ARCX_TEACHER_PIN):
-            who = "a teacher's" if role == "teacher" else "the hub's"
-            raise HTTPException(403, f"This needs {who} PIN.")
+
+def check_role(role: hub_pin.Role, authorization: str | None, db: Database) -> None:
+    """A PIN is always needed (services/pins.py): refuse a request whose token doesn't
+    open `role`."""
+    got = grown_up_role(authorization)
+    if got is None:
+        if pins.needs_setup(db):
+            raise HTTPException(401, "Choose a grown-ups PIN first, under Grown-ups.")
+        raise HTTPException(401, "Ask a teacher or parent to type the grown-ups PIN.")
+    if role not in hub_pin.opens(got, pins.teacher_pin_set(db)):
+        who = "a teacher's" if role == "teacher" else "the hub's"
+        raise HTTPException(403, f"This needs {who} PIN.")
+
+
+def _require(role: hub_pin.Role):
+    def check(
+        db: Annotated[Database, Depends(get_db)],
+        authorization: Annotated[str | None, Header()] = None,
+    ) -> None:
+        check_role(role, authorization, db)
 
     return check
 

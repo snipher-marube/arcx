@@ -129,6 +129,7 @@ def test_the_county_tool_makes_a_key_and_reads_a_file(switched_on, stick, tmp_pa
     assert lines[0]["hub"] and "2026-03-02" in {r["ref"].split("/")[1] for r in lines}
 
 
+@pytest.mark.real_pins
 def test_exports_are_for_grown_ups(monkeypatch):
     monkeypatch.setattr(settings, "ARCX_ADMIN_PIN", "0123")
     assert client.get("/api/exports").status_code == 401

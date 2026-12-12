@@ -95,6 +95,10 @@ def test_dashboards_are_for_county_staff_only(store, monkeypatch):
     assert client.get("/schools/99", auth=("anyone", PASSWORD)).status_code == 404
 
 
+def test_every_page_says_it_is_for_county_staff(client, store):
+    assert '<p class="role-tag">County staff</p>' in client.get("/").text
+
+
 def test_names_are_escaped(client, store):
     store.add_hub("other-key", "<script>alert(1)</script>")
     assert "<script>alert" not in client.get("/").text

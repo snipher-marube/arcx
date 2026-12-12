@@ -13,6 +13,6 @@ For Grade 1–3 children. A grown-up usually sets things up the first time.
 - **My path:** the skills you've learned and the one you're on.
 - **Ask a question** about maths, when the AI helper is on.
 
-**What you don't see:** anything for grown-ups. It sits closed at the bottom of the card screen, behind a PIN on a classroom hub.
+**What you don't see:** anything for grown-ups. Grown-ups sign in on their own page with a PIN.
 
 More on how ARC<sub>x</sub> teaches: [Pedagogy](../PEDAGOGY.md).

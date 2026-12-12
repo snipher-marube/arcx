@@ -3,10 +3,12 @@
 // check, then the lesson. From the learner screen, teachers and parents can re-run
 // the check, see this week's plan, see the whole class's progress, teach the class on one screen, or time
 // group turns with the station timer.
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import AssessmentView from './components/AssessmentView.vue'
 import ClassView from './components/ClassView.vue'
 import GrownUpsFrame from './components/GrownUpsFrame.vue'
+import GrownUpsHome from './components/GrownUpsHome.vue'
+import GrownUpsSignIn from './components/GrownUpsSignIn.vue'
 import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
 import PlanView from './components/PlanView.vue'
@@ -17,17 +19,27 @@ import ReportView from './components/ReportView.vue'
 import UsageView from './components/UsageView.vue'
 import StationTimer from './components/StationTimer.vue'
 import TeachView from './components/TeachView.vue'
-import { api } from './lib/api.js'
+import { api, grownUps } from './lib/api.js'
 import { needsPlacement } from './lib/placement.js'
 import { setLanguage } from './lib/i18n.js'
 
 const learner = ref(null)
-const screen = ref('pick') // 'pick' | 'assessment' | 'placement' | 'lesson' | 'plan' | 'class' | 'report' | 'usage' | 'packs' | 'health' | 'teach' | 'timer'
+const screen = ref('pick') // 'pick' | 'sign-in' | 'grown-ups' | 'assessment' | 'placement' | 'lesson' | 'plan' | 'class' | 'report' | 'usage' | 'packs' | 'health' | 'teach' | 'timer'
 const error = ref('')
 const teachStart = ref(null) // { skillId, worksheet } when opened from a group
 const progressClass = ref(null) // the class shown in the plan and class progress, when there are several
 const assessment = ref(null) // the learner's open term assessment, when a teacher started one
-const GROWN_UPS = ['plan', 'class', 'report', 'usage', 'packs', 'health', 'teach', 'timer']
+const GROWN_UPS = ['grown-ups', 'plan', 'class', 'report', 'usage', 'packs', 'health', 'teach', 'timer']
+
+// Back with the learners (or a reload), grown-ups are signed out, so a child never
+// finds their screens open. Re-running a placement check keeps it until it starts.
+watch(
+  screen,
+  (now) => {
+    if (['pick', 'lesson', 'assessment'].includes(now)) grownUps.signOut()
+  },
+  { immediate: true },
+)
 
 // From the grown-ups' sidebar. Teach the class opened there starts with no skill.
 function go(next) {
@@ -73,8 +85,20 @@ function changeLearner() {
     @go="go"
     @exit="screen = 'pick'"
   >
+    <GrownUpsHome
+      v-if="screen === 'grown-ups'"
+      @check-level="checkLevel"
+      @plan="((progressClass = $event ?? null), (screen = 'plan'))"
+      @class-progress="((progressClass = $event ?? null), (screen = 'class'))"
+      @report="((progressClass = $event ?? null), (screen = 'report'))"
+      @usage="screen = 'usage'"
+      @packs="screen = 'packs'"
+      @health="screen = 'health'"
+      @teach="go('teach')"
+      @timer="screen = 'timer'"
+    />
     <PlanView
-      v-if="screen === 'plan'"
+      v-else-if="screen === 'plan'"
       :school-class="progressClass"
       @teach="((teachStart = $event), (screen = 'teach'))"
     />
@@ -113,19 +137,12 @@ function changeLearner() {
       :learner="learner"
       @change-learner="changeLearner"
     />
-    <LearnerPicker
-      v-else
-      @chosen="choose"
-      @check-level="checkLevel"
-      @plan="((progressClass = $event ?? null), (screen = 'plan'))"
-      @class-progress="((progressClass = $event ?? null), (screen = 'class'))"
-      @report="((progressClass = $event ?? null), (screen = 'report'))"
-      @usage="screen = 'usage'"
-      @packs="screen = 'packs'"
-      @health="screen = 'health'"
-      @teach="screen = 'teach'"
-      @timer="screen = 'timer'"
+    <GrownUpsSignIn
+      v-else-if="screen === 'sign-in'"
+      @signed-in="screen = 'grown-ups'"
+      @exit="screen = 'pick'"
     />
+    <LearnerPicker v-else @chosen="choose" @grown-ups="screen = 'sign-in'" />
   </main>
 </template>
 
