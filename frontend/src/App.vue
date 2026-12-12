@@ -11,6 +11,7 @@ import LearnerPicker from './components/LearnerPicker.vue'
 import LessonView from './components/LessonView.vue'
 import PlanView from './components/PlanView.vue'
 import PlacementView from './components/PlacementView.vue'
+import HubHealthView from './components/HubHealthView.vue'
 import PacksView from './components/PacksView.vue'
 import ReportView from './components/ReportView.vue'
 import UsageView from './components/UsageView.vue'
@@ -21,12 +22,12 @@ import { needsPlacement } from './lib/placement.js'
 import { setLanguage } from './lib/i18n.js'
 
 const learner = ref(null)
-const screen = ref('pick') // 'pick' | 'assessment' | 'placement' | 'lesson' | 'plan' | 'class' | 'report' | 'usage' | 'packs' | 'teach' | 'timer'
+const screen = ref('pick') // 'pick' | 'assessment' | 'placement' | 'lesson' | 'plan' | 'class' | 'report' | 'usage' | 'packs' | 'health' | 'teach' | 'timer'
 const error = ref('')
 const teachStart = ref(null) // { skillId, worksheet } when opened from a group
 const progressClass = ref(null) // the class shown in the plan and class progress, when there are several
 const assessment = ref(null) // the learner's open term assessment, when a teacher started one
-const GROWN_UPS = ['plan', 'class', 'report', 'usage', 'packs', 'teach', 'timer']
+const GROWN_UPS = ['plan', 'class', 'report', 'usage', 'packs', 'health', 'teach', 'timer']
 
 // From the grown-ups' sidebar. Teach the class opened there starts with no skill.
 function go(next) {
@@ -85,6 +86,7 @@ function changeLearner() {
     <ReportView v-else-if="screen === 'report'" :school-class="progressClass" />
     <UsageView v-else-if="screen === 'usage'" />
     <PacksView v-else-if="screen === 'packs'" />
+    <HubHealthView v-else-if="screen === 'health'" />
     <TeachView v-else-if="screen === 'teach'" :key="teachStart?.skillId ?? 'teach'" :start="teachStart" />
     <StationTimer v-else />
   </GrownUpsFrame>

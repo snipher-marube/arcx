@@ -114,6 +114,7 @@ def test_wrong_pin_is_401_then_locked_out(pin):
         ("delete", "/api/learners/{id}"),
         ("delete", "/api/learners/{id}/progress"),
         ("post", "/api/update/install"),
+        ("get", "/api/hub/health"),
     ],
 )
 def test_grown_up_endpoints_need_a_valid_token(pin, method, path):

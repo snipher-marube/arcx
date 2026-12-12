@@ -1,15 +1,23 @@
 """The hub: does it need a grown-ups PIN (and swap the PIN for a token), is the AI
-helper ready, and the certificate phones trust when the hub serves HTTPS."""
+helper ready, how the hub is doing, and the certificate phones trust when the hub
+serves HTTPS."""
 
-from fastapi import APIRouter, HTTPException, Request
+from datetime import UTC, datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from config import settings
-from services import hub_pin
+from dependencies import get_db, require_grown_up
+from services import hub_health, hub_pin, packs
+from services.db import Database
 from services.ollama_client import AiStatus, ai_status
+from version import VERSION
 
 router = APIRouter(prefix="/api/hub", tags=["hub"])
+DbDep = Annotated[Database, Depends(get_db)]
 
 
 class HubOut(BaseModel):
@@ -42,6 +50,52 @@ async def ai() -> AiOut:
     """Whether "Ask a question" and the other AI extras can work, for the grown-ups'
     section. Lessons never need the AI."""
     return AiOut(status=await ai_status(), model=settings.OLLAMA_MODEL)
+
+
+class PackOut(BaseModel):
+    kind: str
+    id: str
+    version: str
+
+
+class StorageOut(BaseModel):
+    free_bytes: int
+    total_bytes: int
+    database_bytes: int = Field(description="The learner database, with its write-ahead log")
+
+
+class BatteryOut(BaseModel):
+    percent: int
+    charging: bool
+
+
+class HealthOut(BaseModel):
+    version: str
+    started_at: str = Field(description="When this app started (UTC)")
+    uptime_seconds: int
+    packs: list[PackOut] = Field(description="Active packs; a kind not listed uses the app's")
+    storage: StorageOut
+    battery: BatteryOut | None = Field(description="None: no battery found (mains power)")
+    last_export: str | None = Field(description="When summaries last went to the county")
+
+
+@router.get("/health", response_model=HealthOut, dependencies=[Depends(require_grown_up)])
+def health(db: DbDep) -> HealthOut:
+    """How the hub is doing, for the Hub health screen."""
+    found = hub_health.battery()
+    return HealthOut(
+        version=VERSION,
+        started_at=hub_health.STARTED_AT.isoformat(timespec="seconds"),
+        uptime_seconds=int((datetime.now(UTC) - hub_health.STARTED_AT).total_seconds()),
+        packs=[
+            PackOut(kind=kind, id=slots["active"].id, version=slots["active"].version)
+            for kind, slots in packs.state().items()
+            if slots["active"]
+        ],
+        storage=StorageOut(**vars(hub_health.storage(db.path))),
+        battery=BatteryOut(**vars(found)) if found else None,
+        last_export=hub_health.last_export(db),
+    )
 
 
 @router.post(

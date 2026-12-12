@@ -482,6 +482,23 @@
       "subtraction": "Subtraction"
     }
   },
+  "health": {
+    "title": "Hub health",
+    "version": "ARCx version",
+    "running": "Running for",
+    "days": { "one": "{count} day, {hours} h", "other": "{count} days, {hours} h" },
+    "hours": { "one": "{count} hour, {minutes} min", "other": "{count} hours, {minutes} min" },
+    "minutes": { "one": "{count} minute", "other": "{count} minutes" },
+    "storage": "Storage",
+    "free": "{free} GB free of {total} GB (learner data: {data} MB)",
+    "lowSpace": "This hub is nearly full. Delete old files or packs, or use a bigger card, before learners' answers stop being saved.",
+    "battery": "Battery",
+    "charging": "{percent}%, charging",
+    "onBattery": "{percent}%, on battery",
+    "mains": "No battery: on mains power",
+    "lastExport": "Last sent to the county",
+    "never": "Never"
+  },
   "usage": {
     "title": "School usage",
     "lead": "Practice per class per week, worked out on this hub. A session is a learner's answers with no break over {minutes} minutes.",
