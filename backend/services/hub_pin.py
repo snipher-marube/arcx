@@ -23,8 +23,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from config import settings
-
 Role = Literal["teacher", "hub"]
 ROLES: tuple[Role, ...] = ("teacher", "hub")
 
@@ -38,6 +36,10 @@ LOCK_SECONDS = 60
 def _secret() -> bytes:
     """The key tokens are signed with, kept next to the database (owner-only), so a
     restart (power cut, update, watchdog) doesn't sign every child out mid-lesson."""
+    # Imported here: launcher.py imports this module before it sets DATABASE_PATH, and
+    # settings are read when `config` is first imported.
+    from config import settings
+
     return _load_secret(settings.DATABASE_PATH.parent / "token.key")
 
 
