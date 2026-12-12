@@ -61,6 +61,10 @@ class Settings(BaseSettings):
     # re-running placement and installing updates ask for it first. Unset = no PIN.
     # Needed before other devices may connect (hub mode). See services/hub_pin.py.
     ARCX_ADMIN_PIN: str | None = Field(default=None, pattern=r"^\d{4,8}$")
+    # Teachers' PIN (4-8 digits, needs ARCX_ADMIN_PIN). When set, it opens the teaching
+    # screens only, and ARCX_ADMIN_PIN opens only running the hub (packs, hub health,
+    # county export, school usage, updates). Unset = ARCX_ADMIN_PIN opens everything.
+    ARCX_TEACHER_PIN: str | None = Field(default=None, pattern=r"^\d{4,8}$")
     # Where the app listens. 127.0.0.1 = this computer only. 0.0.0.0 = hub mode:
     # tablets and phones on the same network can connect (needs ARCX_ADMIN_PIN).
     # shortcut: no single-interface addresses yet; add one if a hub needs it.
@@ -81,6 +85,14 @@ class Settings(BaseSettings):
             for name in ("STORY_TARGET_PER_SKILL", "FEEDBACK_TARGET_PER_SITUATION"):
                 if name not in self.model_fields_set:
                     setattr(self, name, 0)
+        return self
+
+    @model_validator(mode="after")
+    def _teacher_pin_needs_a_hub_pin(self) -> "Settings":
+        if self.ARCX_TEACHER_PIN is not None and self.ARCX_ADMIN_PIN is None:
+            raise ValueError("ARCX_TEACHER_PIN needs ARCX_ADMIN_PIN (the hub's PIN) set too")
+        if self.ARCX_TEACHER_PIN is not None and self.ARCX_TEACHER_PIN == self.ARCX_ADMIN_PIN:
+            raise ValueError("ARCX_TEACHER_PIN must differ from ARCX_ADMIN_PIN")
         return self
 
     @field_validator("TIMEZONE")

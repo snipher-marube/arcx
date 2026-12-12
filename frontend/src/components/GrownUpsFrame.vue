@@ -2,6 +2,7 @@
 // The frame around the grown-ups' screens: a sidebar to move between this week's
 // plan, class progress, the term report, school usage, content packs, hub health, teach the class and the station timer, and a way back to the learners.
 // The screen itself goes in the slot.
+import { grownUps } from '../lib/api.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.vue'
 import Logo from './Logo.vue'
@@ -9,15 +10,16 @@ import Logo from './Logo.vue'
 defineProps({ screen: { type: String, required: true } })
 const emit = defineEmits(['go', 'exit'])
 
+// `role`: the PIN that opens the screen (services/hub_pin.py). Others are left out.
 const NAV = [
-  { screen: 'plan', icon: 'calendar', label: t('plan.title') },
-  { screen: 'class', icon: 'users', label: t('classView.title') },
-  { screen: 'report', icon: 'clipboard-list', label: t('report.nav') },
-  { screen: 'usage', icon: 'bar-chart', label: t('usage.title') },
-  { screen: 'packs', icon: 'package', label: t('packs.title') },
-  { screen: 'health', icon: 'activity', label: t('health.title') },
-  { screen: 'teach', icon: 'presentation', label: t('picker.teach') },
-  { screen: 'timer', icon: 'timer', label: t('picker.timer') },
+  { screen: 'plan', icon: 'calendar', label: t('plan.title'), role: 'teacher' },
+  { screen: 'class', icon: 'users', label: t('classView.title'), role: 'teacher' },
+  { screen: 'report', icon: 'clipboard-list', label: t('report.nav'), role: 'teacher' },
+  { screen: 'teach', icon: 'presentation', label: t('picker.teach'), role: 'teacher' },
+  { screen: 'timer', icon: 'timer', label: t('picker.timer'), role: 'teacher' },
+  { screen: 'usage', icon: 'bar-chart', label: t('usage.title'), role: 'hub' },
+  { screen: 'packs', icon: 'package', label: t('packs.title'), role: 'hub' },
+  { screen: 'health', icon: 'activity', label: t('health.title'), role: 'hub' },
 ]
 </script>
 
@@ -27,7 +29,7 @@ const NAV = [
       <p class="brand"><Logo /></p>
       <nav :aria-label="t('frame.nav')">
         <ul>
-          <li v-for="item in NAV" :key="item.screen">
+          <li v-for="item in NAV.filter((i) => grownUps.can(i.role))" :key="item.screen">
             <button
               type="button"
               class="nav-item"

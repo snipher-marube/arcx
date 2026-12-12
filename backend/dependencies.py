@@ -70,13 +70,27 @@ def get_story_store(db: Annotated[Database, Depends(get_db)]) -> StoryStore:
     return StoryStore(db)
 
 
-def require_grown_up(authorization: Annotated[str | None, Header()] = None) -> None:
-    """When a grown-ups PIN is set, require the token from POST /api/hub/unlock."""
-    if settings.ARCX_ADMIN_PIN is None:
-        return
-    scheme, _, token = (authorization or "").partition(" ")
-    if scheme.lower() != "bearer" or not hub_pin.token_valid(token):
-        raise HTTPException(401, "Ask a teacher or parent to type the grown-ups PIN.")
+def _require(role: hub_pin.Role):
+    """When a PIN is set, require a token from POST /api/hub/unlock that opens `role`."""
+
+    def check(authorization: Annotated[str | None, Header()] = None) -> None:
+        if settings.ARCX_ADMIN_PIN is None:
+            return
+        scheme, _, token = (authorization or "").partition(" ")
+        got = hub_pin.token_role(token) if scheme.lower() == "bearer" else None
+        if got is None:
+            raise HTTPException(401, "Ask a teacher or parent to type the grown-ups PIN.")
+        if role not in hub_pin.opens(got, settings.ARCX_TEACHER_PIN):
+            who = "a teacher's" if role == "teacher" else "the hub's"
+            raise HTTPException(403, f"This needs {who} PIN.")
+
+    return check
+
+
+# The teaching screens: class progress, plan, report, assessments, placement, learners.
+require_grown_up = _require("teacher")
+# Running the hub: packs, hub health, county export, school usage, updates.
+require_hub_runner = _require("hub")
 
 
 SkillMapDep = Annotated[SkillMap, Depends(get_skill_map)]

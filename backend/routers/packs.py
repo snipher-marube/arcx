@@ -10,12 +10,12 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from dependencies import require_grown_up
+from dependencies import require_hub_runner
 from services import packs
 from services.pack_format import PackError
 from version import VERSION
 
-router = APIRouter(prefix="/api/packs", tags=["packs"], dependencies=[Depends(require_grown_up)])
+router = APIRouter(prefix="/api/packs", tags=["packs"], dependencies=[Depends(require_hub_runner)])
 MAX_UPLOAD = 500 * 1024 * 1024
 Kind = Literal["content", "audio", "app"]
 
