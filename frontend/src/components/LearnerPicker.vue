@@ -3,12 +3,16 @@
 // the cards (NewLearner.vue). Nicknames only, never real names. See docs/CHILD_SAFETY.md.
 import { computed, onMounted, ref } from 'vue'
 import { AVATARS, api } from '../lib/api.js'
+import { homePractice } from '../lib/homePractice.js'
 import Logo from './Logo.vue'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.vue'
 import LearnerPictures from './LearnerPictures.vue'
 
-const emit = defineEmits(['chosen', 'grown-ups'])
+const emit = defineEmits(['chosen', 'grown-ups', 'home'])
+
+// Practice taken home on this phone: open even with no hub in reach.
+const home = homePractice.get()
 
 // Only this device's class, which a teacher sets on their home page (GrownUpsHome.vue):
 // children can't switch to another class's cards.
@@ -85,6 +89,10 @@ onMounted(load)
     <h1>{{ t('picker.who') }}</h1>
 
     <p v-if="className" class="class-name">{{ className }}</p>
+
+    <button v-if="home" type="button" class="primary" @click="emit('home')">
+      🏠 {{ t('home.open', { name: home.learner.nickname }) }}
+    </button>
 
     <p v-if="loadError" role="alert" class="error">
       {{ loadError }}

@@ -158,6 +158,8 @@ export const api = {
     request('POST', '/lesson/problems', { skill_id: skillId, learner_id: learnerId }),
   answer: (problemId, answer) =>
     answerOrQueue(`/lesson/problems/${problemId}/answer`, { answer, ...attemptSource() }),
+  homeBatch: (learnerId, count = 15) =>
+    request('POST', '/lesson/home-batch', { learner_id: learnerId, count }),
   progress: (learnerId) => request('GET', `/learners/${learnerId}/progress`),
   path: (learnerId) => request('GET', `/learners/${learnerId}/path`),
   startPlacement: (learnerId) => request('POST', `/learners/${learnerId}/placement`),

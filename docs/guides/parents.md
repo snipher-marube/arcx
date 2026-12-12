@@ -6,6 +6,8 @@
 
 **What you can do:** everything a teacher can (Class progress for your children, re-run a level check, Teach the class), plus looking after the computer (updates, the AI helper and read-aloud voice under **This computer**).
 
-**Practising at home with the school's progress** (signing in with a learner code and syncing back to the school hub) isn't built yet: it is PR-32 in the [Build plan](../BUILD_PLAN.md). For now, home progress stays on the home computer.
+**Practising at home with the school's progress:** at school, on your phone, your child signs in and taps **Take practice home**. That saves 15 problems, with their answers and hints, on the phone. At home, with no internet, open ARC<sub>x</sub> and tap **Practise at home** on the card screen. The answers go to the school hub by themselves the next time the phone is on the school Wi-Fi with ARC<sub>x</sub> open, and count on the day they were given. One batch per phone: taking a new one replaces the old one.
+
+**Keep the ARC<sub>x</sub> tab open** on the phone between school and home. Browsers keep the app on a phone only over a secure (https) address, and a school hub uses a plain one, so a closed tab can't be opened again away from school. Answers already given are kept either way.
 
 **Privacy:** progress stays on your computer and is never sent anywhere ([Child safety](../CHILD_SAFETY.md)). Uninstalling keeps it; [Install](../INSTALL.md#where-learner-progress-is-kept) says where it is and how to delete it.

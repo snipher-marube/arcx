@@ -12,6 +12,8 @@ import Icon from './Icon.vue'
 const props = defineProps({
   problemId: { type: String, required: true },
   start: { type: String, default: 'nudge' },
+  // The whole ladder, already here (home practice, offline): no need to ask the hub.
+  given: { type: Array, default: null },
 })
 
 const hints = ref([])
@@ -21,7 +23,9 @@ const error = ref('')
 async function load() {
   error.value = ''
   try {
-    hints.value = await api.hints(props.problemId, props.start)
+    hints.value = props.given
+      ? props.given.slice(Math.max(0, props.given.findIndex((h) => h.step === props.start)))
+      : await api.hints(props.problemId, props.start)
     shown.value = 1
   } catch (e) {
     error.value = e.message

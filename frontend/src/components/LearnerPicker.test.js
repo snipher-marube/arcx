@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../lib/api.js'
+import { homePractice } from '../lib/homePractice.js'
 import LearnerPicker from './LearnerPicker.vue'
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
@@ -32,6 +33,20 @@ describe('LearnerPicker', () => {
     await w.find('button.learner').trigger('click')
     await w.findComponent({ name: 'LearnerPictures' }).vm.$emit('signed-in')
     expect(w.emitted('chosen')[0]).toEqual([AMANI])
+  })
+
+  it('opens practice taken home, even when the hub is out of reach', async () => {
+    homePractice.save({ public_id: 'p-1', nickname: 'Amani', avatar: 'zebra' }, { name: 'x', problems: [] })
+    try {
+      api.classes.mockRejectedValue(new Error("Can't reach the tutor."))
+      const w = mount(LearnerPicker)
+      await flushPromises()
+      expect(w.find('[role="alert"]').exists()).toBe(true)
+      await w.findAll('button').find((b) => b.text().includes('Practise at home: Amani')).trigger('click')
+      expect(w.emitted('home')).toHaveLength(1)
+    } finally {
+      homePractice.clear()
+    }
   })
 
   it('asks children to see their teacher when there are no cards yet', async () => {
