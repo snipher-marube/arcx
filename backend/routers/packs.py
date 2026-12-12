@@ -17,7 +17,7 @@ from version import VERSION
 
 router = APIRouter(prefix="/api/packs", tags=["packs"], dependencies=[Depends(require_grown_up)])
 MAX_UPLOAD = 500 * 1024 * 1024
-Kind = Literal["content", "audio"]
+Kind = Literal["content", "audio", "app"]
 
 
 class PackOut(BaseModel):

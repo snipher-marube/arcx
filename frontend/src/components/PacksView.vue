@@ -31,7 +31,8 @@ async function run(action, done) {
   }
 }
 
-const imported = (res) => t('packs.imported', { id: res.pack.id, version: res.pack.version })
+const imported = (res) =>
+  t(res.kind === 'app' ? 'packs.importedApp' : 'packs.imported', { id: res.pack.id, version: res.pack.version })
 
 function upload(event) {
   const file = event.target.files[0]

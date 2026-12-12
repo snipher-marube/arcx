@@ -24,7 +24,7 @@ Our users are Lower Primary learners (Grades 1–3), about **6–9 years old**. 
 ## Data and privacy
 
 - **Everything stays on the device.** No telemetry, analytics, crash reporting, or remote logging.
-- **The update check sends nothing about learners.** When the installed app starts, it asks GitHub once whether a newer version is out (a request for the "latest release" page, naming only the app and its version), and tells teachers and parents in "For teachers and parents". Without internet nothing happens. Set `ARCX_UPDATE_CHECK=0` to turn it off. See `backend/services/updates.py`.
+- **The update check sends nothing about learners.** When the installed app starts, it asks GitHub once whether a newer version is out (a request for the "latest release" page, naming only the app and its version), and tells teachers and parents in "For teachers and parents". Without internet nothing happens. Set `ARCX_UPDATE_CHECK=0` to turn it off. A hub (`ARCX_HOST=0.0.0.0`) never asks: it is updated with signed app packs by USB stick or upload ([PACKS.md](PACKS.md)). See `backend/services/updates.py`.
 - **Read-aloud uses on-device voices only.** Online voices (such as Chrome's "Google" voices) send the text to a server, so they are never used.
 - Don't store learner questions unless a feature clearly needs it. If it does, store them locally, make deletion easy, and document it.
 - Each learner gets a random id (`public_id`, a UUID) and a 6-character `learner_code`. Both are random and say nothing about the child.
