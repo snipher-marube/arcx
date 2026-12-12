@@ -76,6 +76,10 @@ class Settings(BaseSettings):
     # can install the app from the hub. Phones trust the hub once: see docs/SETUP.md.
     # Only the desktop app and hub (launcher.py); `make start` stays on HTTP.
     ARCX_HTTPS: bool = False
+    # The hub image's own Wi-Fi (PR-30b): every name resolves to the hub there, so a
+    # request for any other site (a phone checking for internet) is sent here instead,
+    # and the phone shows ARCx as the network's sign-in page. Empty: off.
+    ARCX_CAPTIVE_URL: str = ""
 
     @model_validator(mode="after")
     def _hubs_write_nothing(self) -> "Settings":

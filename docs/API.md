@@ -543,5 +543,6 @@ Set these as environment variables or in `backend/.env` (see `backend/.env.examp
 | `TIMEZONE` | `Africa/Nairobi` | Time zone for counting "different days" in the mastery rule. Must be a valid zone name |
 | `ARCX_HOST` | `127.0.0.1` | Where the app listens. `0.0.0.0` is hub mode: other devices on the network can connect. Needs `ARCX_ADMIN_PIN`, or the app refuses to start |
 | `ARCX_PORT` | `8765` | The desktop app's port (`make start` uses `8000`). A taken port makes the desktop app pick a free one |
+| `ARCX_CAPTIVE_URL` | empty | The hub image sets `http://10.42.0.1/`: a request for any other site (a phone checking for internet on the hub's Wi-Fi) is redirected there, so the phone shows ARCx as the sign-in page. Hosts that are the hub (`arcx`, `arcx.local`, `localhost`, any address in numbers) are served as usual. Empty: off |
 | `ARCX_ADMIN_PIN` | unset | The hub's PIN, 4 to 8 digits, for whoever runs the hub. When set, it replaces any PIN chosen in the app. Alone, it opens all the 🔒 endpoints; with `ARCX_TEACHER_PIN`, only running the hub (packs, hub health, usage, county export, updates). Unset: the PIN chosen in the app on first start |
 | `ARCX_TEACHER_PIN` | unset | Teachers' PIN, 4 to 8 digits, different from `ARCX_ADMIN_PIN` (which it needs). Opens the teaching endpoints only |

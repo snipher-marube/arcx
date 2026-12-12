@@ -18,8 +18,9 @@ cp -r "$HUB/pi-gen/stage-arcx" "$WORK/"
 touch "$WORK/stage2/SKIP_IMAGES" # only the ARCx image, not plain Lite
 F="$WORK/stage-arcx/00-arcx/files"
 mkdir -p "$F"
-cp "$HUB/arcx-data-key" "$HUB/arcx-data-open" "$HUB/arcx-hub-env" \
-    "$HUB/arcx-data.service" "$HUB/arcx.service" "$HUB/arcx.txt" "$F/"
+cp "$HUB/arcx-data-key" "$HUB/arcx-data-open" "$HUB/arcx-hub-env" "$HUB/arcx-hotspot" \
+    "$HUB/arcx-data.service" "$HUB/arcx.service" "$HUB/arcx-hotspot.service" \
+    "$HUB/arcx-captive.conf" "$HUB/arcx.txt" "$F/"
 cp "$DEB" "$F/arcx.deb"
 
 (cd "$WORK" && ./build-docker.sh)

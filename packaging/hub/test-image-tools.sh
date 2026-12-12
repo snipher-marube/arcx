@@ -32,4 +32,18 @@ picked=$(sed -n 's/^ARCX_ADMIN_PIN=\([0-9]\{6\}\)$/\1/p' "$ARCX_BOOT_CONFIG")
 grep -qx "ARCX_ADMIN_PIN=$picked" "$ARCX_HUB_ENV" || fail "picked PIN not used"
 "$HERE/arcx-hub-env"
 grep -qx "ARCX_ADMIN_PIN=$picked" "$ARCX_HUB_ENV" || fail "PIN changed on the next start"
-echo "ok: data partition added, PIN read or picked once"
+
+# arcx-hotspot: the Wi-Fi name and password from arcx.txt, given to NetworkManager.
+mkdir "$WORK/bin"
+printf '#!/bin/sh\necho "$*" >>"%s"\n' "$WORK/nmcli.log" >"$WORK/bin/nmcli" && chmod +x "$WORK/bin/nmcli"
+printf 'ARCX_WIFI_NAME=Shule ya Amani \r\nARCX_WIFI_PASSWORD=hisabati123\r\n' >"$ARCX_BOOT_CONFIG"
+PATH="$WORK/bin:$PATH" "$HERE/arcx-hotspot" 2>/dev/null
+grep -q "ssid Shule ya Amani 802-11-wireless.mode ap" "$WORK/nmcli.log" || fail "Wi-Fi name not used"
+grep -q "ipv4.method shared ipv4.addresses 10.42.0.1/24" "$WORK/nmcli.log" || fail "no hub address"
+grep -q "wifi-sec.psk hisabati123" "$WORK/nmcli.log" || fail "password not set"
+: >"$WORK/nmcli.log"
+cp "$HERE/arcx.txt" "$ARCX_BOOT_CONFIG" && echo "ARCX_WIFI_PASSWORD=short" >>"$ARCX_BOOT_CONFIG"
+PATH="$WORK/bin:$PATH" "$HERE/arcx-hotspot" 2>/dev/null
+grep -q "ssid ARCx " "$WORK/nmcli.log" || fail "default name not used"
+grep -q "psk" "$WORK/nmcli.log" && fail "a too-short password was used"
+echo "ok: data partition added, PIN read or picked once, Wi-Fi set up from arcx.txt"

@@ -1,0 +1,13 @@
+# The hub's own Wi-Fi (PR-30b), from arcx.txt on the boot partition.
+[Unit]
+Description=ARCx Wi-Fi hotspot
+Wants=NetworkManager.service
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/arcx/arcx-hotspot
+
+[Install]
+WantedBy=multi-user.target
