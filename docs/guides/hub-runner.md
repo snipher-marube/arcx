@@ -4,7 +4,7 @@ For the **hub admin**: the head teacher or ICT lead who looks after the computer
 
 ## A laptop or desktop as the hub
 
-No Raspberry Pi or server is needed: the computer ARC<sub>x</sub> is installed on can serve the class.
+No Raspberry Pi or server is needed: the computer ARC<sub>x</sub> is installed on can serve the class. On Linux, the [Linux hub manual](../manuals/linux-hub.md) goes through it step by step, with the hotspot, sleep, backups and problems.
 
 1. Install ARC<sub>x</sub> ([Install](../INSTALL.md)) and open it.
 2. Tap **For teachers and parents** and choose the grown-ups PIN.
@@ -18,6 +18,7 @@ No Raspberry Pi or server is needed: the computer ARC<sub>x</sub> is installed o
 - **Firewall:** if Windows asks whether ARC<sub>x</sub> may use the network, choose **Private networks** and **Allow**.
 - **Privacy:** the children's progress is on this computer. Give it its own password, and turn on disk encryption (BitLocker on Windows, encryption when installing Ubuntu) so a lost laptop can't be read.
 - **The address can change** with another Wi-Fi: check **This computer** each time.
+- **Forgotten PIN:** close ARC<sub>x</sub>, run `arcx --reset-pins`, choose new PINs, then tick **Let tablets and phones connect** again (the reset turns it off). Learners are kept.
 - **Phones keeping the app:** they need the hub's HTTPS, which is set up by hand ([Setup](../SETUP.md#run-the-tutor-as-one-app)).
 
 ## Settings by hand

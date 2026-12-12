@@ -27,6 +27,9 @@ after `npm run build` in `frontend/`.
 - `--install-ai` installs Ollama later, for when the installer couldn't (no internet,
   or it was closed part way). The download picks up where it stopped. On Windows the
   Start Menu has an "Install the AI helper" shortcut for this. See `install_ai()`.
+- `--reset-pins` forgets the grown-ups PINs chosen in the app, so new ones can be
+  chosen (a forgotten PIN), and turns "Let tablets and phones connect" off until
+  then. Learners are kept. See `_reset_pins_command()`.
 - `--benchmark` measures this computer and the AI's speed, and prints a report to send
   back (Windows: "Measure this computer" in the Start Menu). See eval/benchmark.py.
 """
@@ -391,6 +394,20 @@ def _benchmark_command() -> None:
         input("Press Enter to close this window.")
 
 
+def _reset_pins_command(path: Path) -> None:
+    """Forget the grown-ups PINs chosen in the app, for when nobody remembers them. Tablets
+    are switched off too: without a PIN, hub mode would refuse to start."""
+    from services import pins  # imports config: only after DATABASE_PATH is set
+    from services.db import Database
+
+    db = Database(path)
+    db.init()
+    forgot = pins.reset(db)
+    hub_network.save(path, False)
+    print(f"Forgot {forgot} PINs. Open ARCx and choose new ones under For teachers and parents.")
+    print("Tablets and phones can't connect until then: tick the box under This computer again.")
+
+
 def main() -> None:
     if "--install-ai" in sys.argv[1:]:
         _install_ai_command()
@@ -405,6 +422,9 @@ def main() -> None:
     os.environ.setdefault("DATABASE_PATH", str(data_dir() / "arcx.db"))
     os.environ.setdefault("FRONTEND_DIST", str(frontend_dist()))
     hub_network.load(Path(os.environ["DATABASE_PATH"]))  # "Let tablets and phones connect"
+    if "--reset-pins" in sys.argv[1:]:
+        _reset_pins_command(Path(os.environ["DATABASE_PATH"]))
+        return
     from config import Settings
 
     settings = Settings()  # read now, so ARCX_* set after import still count

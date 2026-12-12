@@ -663,3 +663,21 @@ def test_importing_the_launcher_reads_no_settings():
         subprocess.run([sys.executable, "-c", code], cwd=Path(launcher.__file__).parent).returncode
         == 0
     )
+
+
+@pytest.mark.real_pins
+def test_reset_pins_forgets_the_chosen_pins_and_keeps_learners(monkeypatch, tmp_path, capsys):
+    from services import pins
+    from services.db import Database
+
+    path = tmp_path / "arcx.db"
+    db = Database(path)
+    db.init()
+    pins.setup(db, "2580", "4713")
+    launcher.hub_network.save(path, True)
+    monkeypatch.setenv("DATABASE_PATH", str(path))
+    monkeypatch.setenv("ARCX_HOST", "127.0.0.1")  # loading the switch mustn't leak
+    monkeypatch.setattr(sys, "argv", ["arcx", "--reset-pins"])
+    launcher.main()
+    assert pins.needs_setup(db) and "Forgot 2 PINs" in capsys.readouterr().out
+    assert not launcher.hub_network.saved(path)  # or hub mode would refuse to start

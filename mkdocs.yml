@@ -47,6 +47,11 @@ nav:
       - Choosing a setup: CHOOSING_A_SETUP.md
       - Install: INSTALL.md
       - Hub image (Raspberry Pi 5): HUB_IMAGE.md
+  - Manuals:
+      - A Linux computer as the hub: manuals/linux-hub.md
+      - Teachers: manuals/teachers.md
+      - Helping children use it: manuals/learners.md
+      - Parents: manuals/parents.md
   - How it teaches:
       - Pedagogy: PEDAGOGY.md
       - Curriculum: CURRICULUM.md

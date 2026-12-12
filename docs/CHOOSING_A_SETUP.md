@@ -20,7 +20,7 @@ The laptop runs ARC<sub>x</sub>; the children use it from their own tablets or p
 2. Under **For teachers and parents → This computer**, tick **Let tablets and phones connect**, and reopen ARC<sub>x</sub>.
 3. Children open the address **This computer** shows, such as `http://192.168.1.20:8765/`.
 
-Step by step, with the hotspot, sleep and privacy settings: [A laptop or desktop as the hub](guides/hub-runner.md#a-laptop-or-desktop-as-the-hub).
+Step by step, with the hotspot, sleep and privacy settings: [A Linux computer as the hub](manuals/linux-hub.md), or on Windows [A laptop or desktop as the hub](guides/hub-runner.md#a-laptop-or-desktop-as-the-hub).
 
 ## A Raspberry Pi 5 serves the class
 
