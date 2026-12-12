@@ -11,11 +11,11 @@ This manual turns an Ubuntu, Debian or Linux Mint computer into a school's ARC<s
 
 ## 1. Install ARC<sub>x</sub> (once)
 
-1. Download **`arcx_<version>_amd64.deb`** from the [latest release](https://github.com/snipher-marube/arcx/releases/latest) (under **Assets**) or the [ARC<sub>x</sub> download page](https://blwi.org/en/tally-ai/download/).
+1. Download **`arcx_amd64.deb`**: **[Download for Linux](https://github.com/snipher-marube/arcx/releases/latest/download/arcx_amd64.deb)** (or the [Download](../DOWNLOAD.md) page).
 2. Open a terminal in your **Downloads** folder (in the Files app, right-click the folder → **Open in Terminal**) and run, with the real file name:
 
    ```bash
-   sudo apt install ./arcx_0.20.0_amd64.deb
+   sudo apt install ./arcx_amd64.deb
    ```
 
    Type your computer password when asked. This also installs the voices for **Read aloud**, and **Ollama**, the AI helper (needs the internet; several minutes). If Ollama fails, ARC<sub>x</sub> still installs: lessons don't need it.
@@ -106,7 +106,7 @@ To stop that: `rm ~/.config/autostart/arcx.desktop`.
 
 **Back up once a week.** Close ARC<sub>x</sub>, then copy the folder **`~/.local/share/arcx`** (in Files: **Home**, press **Ctrl+H** to show hidden folders, then `.local/share/arcx`) to a USB stick. It holds the learners and the hub's keys. To restore, put the folder back with ARC<sub>x</sub> closed.
 
-**Updates.** With the internet, the black window and **For teachers and parents** say when a new version is out. Download the new `.deb` and install it like in step 1 (`sudo apt install ./arcx_<new version>_amd64.deb`), with ARC<sub>x</sub> closed. Learners, PINs and the switch are kept. With no internet, a new version can come on a USB stick as an app pack ([Running a hub](../guides/hub-runner.md)).
+**Updates.** With the internet, the black window and **For teachers and parents** say when a new version is out. Download the new `.deb` and install it like in step 1, with ARC<sub>x</sub> closed. Learners, PINs and the switch are kept. With no internet, a new version can come on a USB stick as an app pack ([Running a hub](../guides/hub-runner.md)).
 
 **Privacy.** The children's progress is on this computer. Use a computer account with a password, lock the screen when you step away (**Super+L**), and if you're installing Ubuntu fresh, choose **Encrypt the new Ubuntu installation** so a lost laptop can't be read. Every child uses their pictures and every grown-up their PIN, so nobody sees another's screens. At the end of the school year, ARC<sub>x</sub> deletes the class's learners unless a teacher keeps the class ([Child safety](../CHILD_SAFETY.md)).
 

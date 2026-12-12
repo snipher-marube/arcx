@@ -10,11 +10,11 @@ ARC<sub>x</sub> runs on your own computer. Learner data stays on it and is never
 - **4 GB of RAM** at least (8 GB is better) and about **3 GB of free disk space**. See [Older computers](#older-computers) for what this is based on.
 - **The internet, once**, to download the installer, the AI helper (Ollama) and the AI model (about 1 GB). After that, it works offline.
 
-Download the installer from the **[ARC<sub>x</sub> download page](https://blwi.org/en/tally-ai/download/)**, or from the **[latest release](https://github.com/snipher-marube/arcx/releases/latest)** on GitHub (under **Assets**).
+Download the installer from the **[Download](DOWNLOAD.md)** page: one click for Windows or Linux.
 
 ## Windows
 
-1. Download **`ARCxSetup-<version>.exe`**.
+1. Download **`ARCxSetup.exe`** ([Download](DOWNLOAD.md)). From the releases page it is called `ARCxSetup-<version>.exe`: the same file.
 2. Open it. Windows may say *"Windows protected your PC"*, because the installer isn't signed yet. Click **More info**, then **Run anyway**.
 3. Follow the steps. You don't need an administrator password: the tutor is installed for your Windows user only.
 4. When you click **Install**, the installer downloads **Ollama**, the free AI helper, if it isn't on the computer yet. This can take a few minutes. If it fails (no internet, or the window was closed), ARC<sub>x</sub> still installs, and you can add the AI later (see [Without the AI](#without-the-ai)).
@@ -24,11 +24,11 @@ Next time, open **ARC<sub>x</sub>** from the Start menu (or the desktop icon, if
 
 ## Ubuntu, Debian and Linux Mint
 
-1. Download **`arcx_<version>_amd64.deb`**.
-2. Open a terminal in your Downloads folder and run (put in the real file name):
+1. Download **`arcx_amd64.deb`** ([Download](DOWNLOAD.md)). From the releases page it is called `arcx_<version>_amd64.deb`: the same file.
+2. Open a terminal in your Downloads folder and run (use the file's real name):
 
    ```bash
-   sudo apt install ./arcx_<version>_amd64.deb
+   sudo apt install ./arcx_amd64.deb
    ```
 
    This also installs **Ollama**, the AI helper, if it's missing, and the voices for **Read aloud**. It can take several minutes.
@@ -134,7 +134,7 @@ The check sends nothing about learners: it only asks GitHub for the latest versi
 ## Uninstalling
 
 - **Windows:** Settings → Apps → **ARC<sub>x</sub>** → Uninstall. Ollama is a separate app: uninstall it the same way if you don't need it.
-- **Linux:** `sudo apt remove arcx`. To remove Ollama too, follow [Ollama's Linux guide](https://github.com/ollama/ollama/blob/main/docs/linux.md#uninstall).
+- **Linux:** `sudo apt remove arcx`. To remove Ollama too, follow [Ollama's Linux guide](https://docs.ollama.com/linux#uninstall).
 
 ## Problems
 

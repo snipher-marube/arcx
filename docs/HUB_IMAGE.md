@@ -6,7 +6,7 @@ A card image that turns a Raspberry Pi 5 into a school hub with no keyboard or s
 
 ## Getting an image
 
-- **From a release:** `arcx-hub-<version>.img.xz` on the [releases page](https://github.com/snipher-marube/arcx/releases).
+- **From a release:** [download the newest image](https://github.com/snipher-marube/arcx/releases/latest/download/arcx-hub.img.xz) (`arcx-hub.img.xz`), or `arcx-hub-<version>.img.xz` for a given version on the [releases page](https://github.com/snipher-marube/arcx/releases).
 - **From GitHub Actions:** Actions → **Hub image** → the latest run → artifact `arcx-hub-image` (kept 7 days), or **Run workflow** for a new one.
 - **Build it yourself** on an arm64 Linux machine with Docker: build the web app and the bundle as for the Linux package ([Releasing](RELEASING.md)), then:
 

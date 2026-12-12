@@ -31,9 +31,11 @@ markdown_extensions:
   - toc: { permalink: true }
   - admonition
   - pymdownx.superfences
+  - attr_list
 
 nav:
   - Home: index.md
+  - Download: DOWNLOAD.md
   - What's new: CHANGELOG.md
   - Who uses what:
       - Start here: WHO_USES_WHAT.md

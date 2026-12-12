@@ -7,7 +7,7 @@ There are two ways your child can use ARC<sub>x</sub> at home:
 
 ## On your own computer
 
-1. **Install it:** download the installer and follow [Install](../INSTALL.md). Windows uses the `.exe` file; Ubuntu, Debian or Linux Mint use the `.deb`.
+1. **Install it:** get it from the [Download](../DOWNLOAD.md) page (Windows or Linux), then follow [Install](../INSTALL.md).
 2. **Open ARC<sub>x</sub>.** A black window opens, then the tutor. Keep the black window open while your child practises.
 3. **Choose your PIN:** tap **For teachers and parents** at the bottom. The first time, choose a PIN (4 to 8 numbers). You don't need a teachers' PIN. Keep the PIN from your child.
 4. **Make your child's card:** in **Learners and their pictures**, type a nickname and choose an animal, then press **Make the card**. Show your child their **3 secret pictures**.

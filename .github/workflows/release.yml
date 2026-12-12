@@ -229,6 +229,10 @@ jobs:
           cp "dist/ARCxSetup-$V.exe" "dist/MathTutorSetup-$V.exe"
           cp "dist/arcx_${V}_amd64.deb" "dist/math-tutor_${V}_amd64.deb"
           mv dist/arcx-hub.img.xz "dist/arcx-hub-$V.img.xz"
+          # The docs' Download buttons link releases/latest/download/<name>: names without a version.
+          cp "dist/ARCxSetup-$V.exe" dist/ARCxSetup.exe
+          cp "dist/arcx_${V}_amd64.deb" dist/arcx_amd64.deb
+          cp "dist/arcx-hub-$V.img.xz" dist/arcx-hub.img.xz
           # "Update now" in the app only runs an installer that matches this file.
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* \
