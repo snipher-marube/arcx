@@ -1,7 +1,7 @@
 # ARCx county service
 
 A small, separate service the county runs: it receives class summaries exported by
-school hubs and (from PR-26b) shows them on dashboards. Storage is one SQLite file.
+school hubs and shows them on dashboards. Storage is one SQLite file.
 It holds no names, nicknames or learner ids: hubs never export them (see
 [CHILD_SAFETY.md](../docs/CHILD_SAFETY.md#data-and-privacy)).
 
@@ -44,9 +44,25 @@ A file is imported only if a registered hub signed it and it was made for this
 county's key. The same file imported twice changes nothing (files are recorded by
 their SHA-256), and an older file never replaces a newer summary.
 
+## Dashboards
+
+Set a password, then run the service and open `https://<this server>/` (any user name):
+
+```bash
+COUNTY_DASHBOARD_PASSWORD='<a long password>' uv run fastapi run county/app.py
+```
+
+The first page lists the **low-use** classes (in their latest week, fewer than half
+their learners practised) and every school with its last import. Each school's page
+shows its classes week by week, as the hub summarised them. "under 5" is a number the
+hub left out to protect children's privacy. Without a password the dashboards stay
+closed. Put the service behind HTTPS: the password travels with every request.
+
 ## Settings
 
 | Variable | Default | |
 | --- | --- | --- |
 | `COUNTY_DATABASE` | `county/data/county.db` | The SQLite file |
 | `COUNTY_KEY_FILE` | `county/data/county.key` | The county's private key |
+| `COUNTY_DASHBOARD_PASSWORD` | empty (dashboards closed) | The dashboards' password |
+| `COUNTY_LOW_USE_SHARE` | `0.5` | Below this share of learners practising, a week is low use |

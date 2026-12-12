@@ -11,9 +11,7 @@ from nacl.signing import SigningKey
 
 from county import app as web
 from county.__main__ import main
-from county.config import settings
 from county.imports import BadExport, import_export
-from county.store import Store
 
 COUNTY = PrivateKey.generate()
 COUNTY_KEY = base64.b64encode(bytes(COUNTY)).decode()
@@ -38,17 +36,6 @@ def export(items, created_at, hub=HUB, county=COUNTY):
             "data": base64.b64encode(sealed).decode(),
         }
     ).encode()
-
-
-@pytest.fixture
-def store(tmp_path, monkeypatch):
-    monkeypatch.setattr(settings, "DATABASE", tmp_path / "county.db")
-    monkeypatch.setattr(settings, "KEY_FILE", tmp_path / "county.key")
-    settings.KEY_FILE.write_text(COUNTY_KEY)
-    web.store.cache_clear()
-    s = Store(settings.DATABASE)
-    s.add_hub(HUB_KEY, "Kilimani Primary")
-    return s
 
 
 def stored(store):

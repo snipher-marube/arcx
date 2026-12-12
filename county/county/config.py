@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     # The county's private key (from `python -m tools.export keygen` in backend/). Only
     # this machine can open hub exports. Never commit or copy it elsewhere.
     KEY_FILE: Path = Path(__file__).resolve().parent.parent / "data" / "county.key"
+    # The dashboards' password (any user name). Empty: the dashboards stay closed.
+    DASHBOARD_PASSWORD: str = ""
+    # A class is "low use" in a week when fewer than this share of its learners practised.
+    LOW_USE_SHARE: float = 0.5
 
 
 settings = Settings()

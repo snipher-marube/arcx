@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Schools{% endblock %}
+{% block body %}
+<h1>ARCx in the county</h1>
+
+<h2>Low use</h2>
+{% if alerts %}
+<p class="note">Classes where fewer than {{ (share * 100) | round | int }}% of learners practised in their latest week.</p>
+<table>
+  <thead><tr><th>School</th><th>Class</th><th>Week of</th><th class="num">Practised</th><th class="num">Learners</th></tr></thead>
+  <tbody>
+  {% for a in alerts %}
+    <tr class="low">
+      <td><a href="/schools/{{ a.school.id }}">{{ a.school.name }}</a></td>
+      <td>Grade {{ a.week.grade }}, class {{ a.week.class_id }}</td>
+      <td>{{ a.week.week }}</td>
+      <td class="num">{{ a.week.active_learners | or_under_5 }}</td>
+      <td class="num">{{ a.week.learners }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No class is low on use.</p>
+{% endif %}
+
+<h2>Schools</h2>
+<table>
+  <thead><tr><th>School</th><th class="num">Classes</th><th>Last import</th></tr></thead>
+  <tbody>
+  {% for s in schools %}
+    <tr>
+      <td><a href="/schools/{{ s.id }}">{{ s.name }}</a></td>
+      <td class="num">{{ s.classes | length }}</td>
+      <td>{{ s.last_import or "never" }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3">No hubs registered yet. See the county README.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
