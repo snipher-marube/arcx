@@ -179,6 +179,7 @@ class LearnerStore:
                           MAX(COALESCE(a.created_at, p.created_at)) AS last_practised
                    FROM problems p LEFT JOIN attempts a ON a.problem_id = p.id
                    WHERE p.learner_id = ? AND {NOT_PLACEMENT}
+                     AND (p.home = 0 OR a.id IS NOT NULL)  -- a home batch: once answered
                    GROUP BY p.skill_id
                    ORDER BY last_practised DESC""",
                 (learner_id,),

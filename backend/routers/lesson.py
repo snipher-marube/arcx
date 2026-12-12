@@ -15,21 +15,24 @@ See docs/PEDAGOGY.md and docs/API.md.
 from __future__ import annotations
 
 import random
+from datetime import UTC
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Query
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from config import settings
 from dependencies import (
     FeedbackStoreDep,
     LearnerStoreDep,
+    PlacementStoreDep,
     ProblemStoreDep,
     SkillMapDep,
     StoryStoreDep,
     check_learner,
 )
+from routers.learners import _learning, _next_skill
 from services.answer_checker import (
     HintStep,
     Misconception,
@@ -50,6 +53,7 @@ from services.problem_store import (
     StoredProblem,
 )
 from services.problems import Problem, generate_problem, has_generator, is_story
+from services.skill_map import SkillMap
 from services.story_store import StoryStore
 
 router = APIRouter(prefix="/api/lesson", tags=["lesson"])
@@ -137,6 +141,11 @@ class AttemptIn(BaseModel):
     session_id: UUID | None = Field(default=None, description="Random id per app start")
     seq: int | None = Field(
         default=None, ge=0, description="This device's answer counter: one answer, one number"
+    )
+    answered_at: AwareDatetime | None = Field(
+        default=None,
+        description="When an answer sent later was really given (home practice). Kept only "
+        "between the problem being made and now.",
     )
 
     @model_validator(mode="after")
@@ -304,7 +313,10 @@ def new_problem(
         level = target_level(learners.first_answers(learner.id).get(body.skill_id, []))
     with speaking(learner.language if learner else "en"):
         problem = _pick_problem(body.skill_id, skill_map, stories, level)
-    stored = store.add(problem, learner_id=learner.id if learner else None)
+    return _problem_out(store.add(problem, learner_id=learner.id if learner else None))
+
+
+def _problem_out(stored: StoredProblem) -> ProblemOut:
     p = stored.problem
     return ProblemOut(
         id=stored.id,
@@ -316,6 +328,68 @@ def new_problem(
         story=is_story(p),
         can_explain=can_explain(p),
     )
+
+
+class HomeBatchIn(BaseModel):
+    learner_id: int | UUID = Field(description="The learner's public_id")
+    count: int = Field(default=15, ge=1, le=30, description="How many problems to take home")
+
+
+class HomeProblemOut(ProblemOut):
+    answer: int = Field(description="Checked on the phone at home, offline")
+    hints: list[HintOut] = Field(description="The whole hint ladder, from the nudge")
+
+
+class HomeBatchOut(BaseModel):
+    skill_id: str | None = Field(description="None when there is nothing left to practise")
+    name: str | None
+    problems: list[HomeProblemOut]
+
+
+@router.post(
+    "/home-batch",
+    response_model=HomeBatchOut,
+    status_code=201,
+    responses={404: {"description": "Unknown learner"}},
+)
+def home_batch(
+    body: HomeBatchIn,
+    learners: LearnerStoreDep,
+    placements: PlacementStoreDep,
+    store: ProblemStoreDep,
+    skill_map: SkillMapDep,
+    authorization: Annotated[str | None, Header()] = None,
+) -> HomeBatchOut:
+    """Problems to practise at home with no hub (PR-32): the learner's next skill, from
+    easy to hard, each with its answer and hints so the phone checks them offline.
+    Answers come back later to POST /problems/{id}/answer with `device_id`, `seq` and
+    `answered_at`, so a replay is never saved twice and counts on the day it was given.
+
+    The answers sit on the phone, so a determined child could find them: home practice
+    is practice, and a term assessment still decides how a child is doing.
+    """
+    learner = learners.get(body.learner_id)
+    if learner is None:
+        raise HTTPException(404, f"Unknown learner: {body.learner_id}")
+    check_learner(learner.public_id, authorization)
+    with speaking(learner.language):
+        nxt = _next_skill(_learning(learners, placements, skill_map, learner.id), skill_map)
+        if nxt.skill_id is None or not has_generator(nxt.skill_id):
+            return HomeBatchOut(skill_id=None, name=None, problems=[])
+        skill = skill_map.get(nxt.skill_id)
+        problems = []
+        for i in range(body.count):
+            level = 1 + 3 * i // body.count  # a third each: small, medium, large
+            stored = store.add(problem_at(skill, level), learner_id=learner.id, home=True)
+            out = _problem_out(stored)
+            problems.append(
+                HomeProblemOut(
+                    **out.model_dump(),
+                    answer=stored.problem.answer,
+                    hints=_hints_out(stored, skill_map, "nudge"),
+                )
+            )
+    return HomeBatchOut(skill_id=nxt.skill_id, name=nxt.name, problems=problems)
 
 
 _rng = random.Random()
@@ -365,8 +439,14 @@ def _answer(
     result = check_answer(stored.problem, body.answer)
     m = result.misconception
     try:
+        at = body.answered_at
         attempts = store.record_attempt(
-            problem_id, body.answer, result.correct, m.id if m else None, body.source()
+            problem_id,
+            body.answer,
+            result.correct,
+            m.id if m else None,
+            body.source(),
+            at.astimezone(UTC).isoformat(timespec="seconds") if at else None,
         )
     except DuplicateAttemptError:
         raise HTTPException(409, ALREADY_SAVED) from None
@@ -402,9 +482,13 @@ def get_hints(
 ) -> list[HintOut]:
     """The hint ladder for a problem, from `start` onwards. Same hints every time."""
     stored = _get_or_404(store, problem_id)
-    skill = skill_map.get(stored.problem.skill_id)
     with speaking(_language(stored, learners)):
-        ladder = hint_ladder(stored.problem, skill, random.Random(stored.seed), start=start)
+        return _hints_out(stored, skill_map, start)
+
+
+def _hints_out(stored: StoredProblem, skill_map: SkillMap, start: HintStep) -> list[HintOut]:
+    skill = skill_map.get(stored.problem.skill_id)
+    ladder = hint_ladder(stored.problem, skill, random.Random(stored.seed), start=start)
     return [
         HintOut(
             step=h.step,

@@ -46,17 +46,22 @@ class ProblemStore:
         self._db = db
 
     def add(
-        self, problem: Problem, learner_id: int | None = None, placement_id: int | None = None
+        self,
+        problem: Problem,
+        learner_id: int | None = None,
+        placement_id: int | None = None,
+        home: bool = False,
     ) -> StoredProblem:
-        """Save a new problem. With `placement_id`, it is part of that placement check."""
+        """Save a new problem. With `placement_id`, it is part of that placement check;
+        `home`, taken home in a batch (counted in progress only once answered)."""
         problem_id = secrets.token_hex(8)
         seed = random.randrange(2**32)
         with self._db.connect() as conn:
             conn.execute(
                 """INSERT INTO problems
                    (id, learner_id, skill_id, kind, question, operands, answer, seed,
-                    created_at, choices)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    created_at, choices, home)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     problem_id,
                     learner_id,
@@ -68,6 +73,7 @@ class ProblemStore:
                     seed,
                     now(),
                     json.dumps(list(problem.choices)) if problem.choices else None,
+                    int(home),
                 ),
             )
             if placement_id is not None:
@@ -115,18 +121,29 @@ class ProblemStore:
         correct: bool,
         misconception: str | None,
         source: AttemptSource | None = None,
+        answered_at: str | None = None,
     ) -> int:
         """Save one answer. Returns how many answers this problem has had so far.
+
+        `answered_at` (ISO, UTC) is when an answer sent later was really given, such as
+        home practice replayed at school. It is kept only between the problem being made
+        and now, so a device's clock can't move answers anywhere else.
 
         Raises DuplicateAttemptError when this device already sent this seq.
         """
         s = source or AttemptSource()
+        at = now()
         try:
             with self._db.connect() as conn:
+                if answered_at is not None:
+                    (made,) = conn.execute(
+                        "SELECT created_at FROM problems WHERE id = ?", (problem_id,)
+                    ).fetchone()
+                    at = max(made, min(answered_at, at))
                 conn.execute(
                     """INSERT INTO attempts (problem_id, given, correct, misconception,
                        created_at, device_id, session_id, seq) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (problem_id, given, int(correct), misconception, now(),
+                    (problem_id, given, int(correct), misconception, at,
                      s.device_id, s.session_id, s.seq),
                 )  # fmt: skip
                 if correct:
