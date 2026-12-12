@@ -60,6 +60,25 @@ async function loadUpdate() {
 
 const print = () => window.print()
 
+// "Let tablets and phones connect": hub mode from the next start (services/hub_network.py).
+const network = ref(null) // { on, saved, addresses }
+const networkError = ref('')
+async function loadNetwork() {
+  try {
+    network.value = await api.network()
+  } catch {
+    network.value = null // an older hub: no switch
+  }
+}
+async function setNetwork(on) {
+  networkError.value = ''
+  try {
+    network.value = await api.setNetwork(on)
+  } catch (e) {
+    networkError.value = e.message
+  }
+}
+
 const START_AI_COMMAND = 'sudo systemctl start ollama'
 const VOICE_COMMAND = 'sudo apt install speech-dispatcher-espeak-ng'
 
@@ -90,6 +109,7 @@ onMounted(async () => {
   if (grownUps.can('hub')) {
     loadAi()
     loadUpdate()
+    loadNetwork()
   }
   try {
     const [list, found] = await Promise.all([api.listLearners(), api.classes()])
@@ -195,6 +215,29 @@ onMounted(async () => {
               <code>{{ VOICE_COMMAND }}</code>{{ t('picker.noVoiceThen') }} ARC<sub>x</sub>
               {{ t('picker.noVoiceMenu') }}
             </dd>
+          </div>
+          <div v-if="network" class="row">
+            <dt>{{ t('network.label') }}</dt>
+            <dd :class="['state', { on: network.on }]">
+              <span class="dot" aria-hidden="true"></span>{{ t(network.on ? 'network.on' : 'network.off') }}
+            </dd>
+            <dd class="note">
+              <template v-if="network.on">
+                {{ t('network.open') }}
+                <code v-for="a in network.addresses" :key="a" class="address">{{ a }}</code>
+              </template>
+              <template v-else>{{ t('network.what') }}</template>
+              <strong v-if="network.saved !== network.on" class="restart">
+                {{ t(network.saved ? 'network.restartOn' : 'network.restartOff') }}
+              </strong>
+            </dd>
+            <dd>
+              <label class="switch">
+                <input type="checkbox" :checked="network.saved" @change="setNetwork($event.target.checked)" />
+                {{ t('network.switch') }}
+              </label>
+            </dd>
+            <dd v-if="networkError" role="alert" class="note">{{ networkError }}</dd>
           </div>
         </dl>
       </section>
@@ -330,6 +373,26 @@ onMounted(async () => {
 
 .row dd button {
   min-block-size: 32px;
+}
+
+/* "This computer only" isn't a problem: a calm dot, not the amber of "off". */
+.address,
+.restart {
+  display: block;
+  margin-block-start: 4px;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.switch input {
+  inline-size: 20px;
+  block-size: 20px;
 }
 
 .state {

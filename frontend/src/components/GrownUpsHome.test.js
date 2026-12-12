@@ -12,7 +12,7 @@ vi.mock('../lib/speech.js', async (importOriginal) => {
 
 vi.mock('../lib/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  api: { listLearners: vi.fn(), updateStatus: vi.fn(), classes: vi.fn(), aiStatus: vi.fn(), newPictures: vi.fn() },
+  api: { listLearners: vi.fn(), updateStatus: vi.fn(), classes: vi.fn(), aiStatus: vi.fn(), newPictures: vi.fn(), network: vi.fn(), setNetwork: vi.fn() },
 }))
 
 const AMANI = { id: 1, public_id: 'p-1', nickname: 'Amani', avatar: 'zebra', created_at: '', pictures: ['sun', 'fish', 'car'] }
@@ -206,5 +206,45 @@ describe('GrownUpsHome learner cards', () => {
     await select.setValue('2')
     await flushPromises()
     expect(localStorage.getItem('arcx-class')).toBe('2')
+  })
+})
+
+describe('GrownUpsHome tablets and phones switch', () => {
+  const row = (w) => w.findAll('.status .row').find((r) => r.text().includes('Tablets and phones'))
+  const OFF = { on: false, saved: false, addresses: [] }
+
+  it('lets the hub admin switch it on, from the next start', async () => {
+    api.network.mockResolvedValue(OFF)
+    api.setNetwork.mockResolvedValue({ on: false, saved: true, addresses: [] })
+    const w = await home({ roles: ['hub'] })
+    expect(row(w).find('.state').text()).toBe('This computer only')
+    await row(w).find('input[type="checkbox"]').setValue(true)
+    await flushPromises()
+    expect(api.setNetwork).toHaveBeenCalledWith(true)
+    expect(row(w).text()).toContain('Close ARCx and open it again to let them connect.')
+  })
+
+  it('shows the addresses to open while tablets can connect', async () => {
+    api.network.mockResolvedValue({ on: true, saved: true, addresses: ['http://192.168.1.20:8765/'] })
+    const w = await home({ roles: ['hub'] })
+    expect(row(w).find('.state').text()).toBe('Can connect')
+    expect(row(w).find('.address').text()).toBe('http://192.168.1.20:8765/')
+    expect(row(w).find('.restart').exists()).toBe(false)
+  })
+
+  it('says why when it can only be changed on the computer itself', async () => {
+    api.network.mockResolvedValue(OFF)
+    api.setNetwork.mockRejectedValue(new ApiError(403, 'Change this on the computer ARCx runs on.'))
+    const w = await home({ roles: ['hub'] })
+    await row(w).find('input[type="checkbox"]').setValue(true)
+    await flushPromises()
+    expect(row(w).find('[role="alert"]').text()).toContain('on the computer ARCx runs on')
+  })
+
+  it('is not shown to teachers', async () => {
+    api.network.mockResolvedValue(OFF)
+    const w = await home({ roles: ['teacher'] })
+    expect(api.network).not.toHaveBeenCalled()
+    expect(w.text()).not.toContain('Tablets and phones')
   })
 })

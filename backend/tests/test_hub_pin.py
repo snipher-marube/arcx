@@ -162,9 +162,9 @@ def test_first_placement_is_open_but_rerun_needs_the_pin(pin, db):
 
 
 def test_lan_refusal_only_without_a_pin_on_the_network():
-    assert hub_pin.lan_refusal("127.0.0.1", None) is None
-    assert hub_pin.lan_refusal("0.0.0.0", "2580") is None
-    assert "ARCX_ADMIN_PIN" in hub_pin.lan_refusal("0.0.0.0", None)
+    assert hub_pin.lan_refusal("127.0.0.1", False) is None
+    assert hub_pin.lan_refusal("0.0.0.0", True) is None
+    assert "ARCX_ADMIN_PIN" in hub_pin.lan_refusal("0.0.0.0", False)
 
 
 def test_host_and_port_settings(monkeypatch):
