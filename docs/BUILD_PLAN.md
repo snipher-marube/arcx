@@ -88,7 +88,7 @@ Stop and ask, without guessing, when:
 | M3 County pilot | Term 2 2027 | Packs and reports move between schools and a county | Pre/post gains measured against a baseline |
 | M4 Scale and beyond | Term 3 2027 onward | Many schools set up without developers | County agrees to expand |
 
-Dates are proposals; BLWI confirms them against team size.
+Dates are proposals, to be confirmed against team size.
 
 # 5. The PR backlog
 

@@ -89,7 +89,7 @@ What wasn't measured: this laptop's cores are fast even when fewer are used, so 
 - **Windows:** open **ARC<sub>x</sub> - Measure this computer** from the Start menu.
 - **Linux:** run `arcx --benchmark` in a terminal.
 
-A black window shows the report between two dashed lines. Please send it to the ARC<sub>x</sub> team (on [GitHub](https://github.com/snipher-marube/arcx/issues) or through BLWI), especially from older laptops: it helps us say which computers work. Without the AI it still reports the processor and memory.
+A black window shows the report between two dashed lines. Please send it to the ARC<sub>x</sub> team (on [GitHub](https://github.com/snipher-marube/arcx/issues)), especially from older laptops: it helps us say which computers work. Without the AI it still reports the processor and memory.
 
 **If a computer is too slow or short of memory:** close other programs first. Everything except the AI extras works [without the AI](#without-the-ai), so on a very old computer, leave Ollama out (or uninstall it). Lessons, Teach the class, worksheets and the station timer all still work.
 
