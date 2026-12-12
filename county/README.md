@@ -64,5 +64,5 @@ closed. Put the service behind HTTPS: the password travels with every request.
 | --- | --- | --- |
 | `COUNTY_DATABASE` | `county/data/county.db` | The SQLite file |
 | `COUNTY_KEY_FILE` | `county/data/county.key` | The county's private key |
-| `COUNTY_DASHBOARD_PASSWORD` | empty (dashboards closed) | The dashboards' password |
+| `COUNTY_DASHBOARD_PASSWORD` | empty (dashboards closed) | The dashboards' password, at least 16 characters (the service won't start with a shorter one): it is on the internet |
 | `COUNTY_LOW_USE_SHARE` | `0.5` | Below this share of learners practising, a week is low use |

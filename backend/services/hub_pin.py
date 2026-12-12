@@ -13,12 +13,17 @@ hub's Wi-Fi can't open either. Standard library only: the token is
 "<role>.<expiry>.<HMAC-SHA256 of role and expiry>".
 """
 
+import functools
 import hashlib
 import hmac
+import os
 import secrets
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Literal
+
+from config import settings
 
 Role = Literal["teacher", "hub"]
 ROLES: tuple[Role, ...] = ("teacher", "hub")
@@ -29,32 +34,48 @@ TOKEN_SECONDS = 8 * 60 * 60
 MAX_WRONG = 5
 LOCK_SECONDS = 60
 
-# New on every start, so restarting the hub signs everyone out.
-_SECRET = secrets.token_bytes(32)
+
+def _secret() -> bytes:
+    """The key tokens are signed with, kept next to the database (owner-only), so a
+    restart (power cut, update, watchdog) doesn't sign every child out mid-lesson."""
+    return _load_secret(settings.DATABASE_PATH.parent / "token.key")
+
+
+@functools.cache
+def _load_secret(path: Path) -> bytes:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return bytes.fromhex(path.read_text().strip())
+    key = secrets.token_bytes(32)
+    with os.fdopen(fd, "w") as f:
+        f.write(key.hex() + "\n")
+    return key
 
 
 def _sign(payload: str, secret: bytes) -> str:
     return hmac.new(secret, payload.encode(), hashlib.sha256).hexdigest()
 
 
-def issue_token(role: Role = "hub", now: float | None = None, secret: bytes = _SECRET) -> str:
+def issue_token(role: Role = "hub", now: float | None = None, secret: bytes | None = None) -> str:
     expires = int((time.time() if now is None else now) + TOKEN_SECONDS)
     payload = f"{role}.{expires}"
-    return f"{payload}.{_sign(payload, secret)}"
+    return f"{payload}.{_sign(payload, secret or _secret())}"
 
 
-def token_role(token: str, now: float | None = None, secret: bytes = _SECRET) -> Role | None:
+def token_role(token: str, now: float | None = None, secret: bytes | None = None) -> Role | None:
     """The role a valid, unexpired token was issued for; None for any other token."""
     role, _, rest = token.partition(".")
     expires, _, signature = rest.partition(".")
     if role not in ROLES or not expires.isdigit():
         return None
-    if not hmac.compare_digest(signature, _sign(f"{role}.{expires}", secret)):
+    if not hmac.compare_digest(signature, _sign(f"{role}.{expires}", secret or _secret())):
         return None
     return role if (time.time() if now is None else now) < int(expires) else None  # type: ignore[return-value]
 
 
-def token_valid(token: str, now: float | None = None, secret: bytes = _SECRET) -> bool:
+def token_valid(token: str, now: float | None = None, secret: bytes | None = None) -> bool:
     return token_role(token, now, secret) is not None
 
 

@@ -8,9 +8,11 @@ import pytest
 from fastapi.testclient import TestClient
 from nacl.public import PrivateKey, SealedBox
 from nacl.signing import SigningKey
+from pydantic import ValidationError
 
 from county import app as web
 from county.__main__ import main
+from county.config import Settings
 from county.imports import BadExport, import_export
 
 COUNTY = PrivateKey.generate()
@@ -120,3 +122,21 @@ def test_the_command_line_registers_hubs_and_imports_files(store, tmp_path, caps
     assert "b.arcxexport: not imported" in out.err
     assert main(["import", str(good)]) == 0
     assert "already imported" in capsys.readouterr().out
+
+
+def test_a_file_too_big_is_refused_without_reading_it_all(monkeypatch):
+    monkeypatch.setattr(web, "MAX_FILE", 100)
+    client = TestClient(web.app)
+    assert client.post("/api/imports", content=b"x" * 101).status_code == 413
+
+    def chunks():  # no Content-Length: the size is only known while reading
+        for _ in range(5):
+            yield b"x" * 40
+
+    assert client.post("/api/imports", content=chunks()).status_code == 413
+
+
+def test_a_short_dashboard_password_is_refused():
+    with pytest.raises(ValidationError, match="16 characters"):
+        Settings(DASHBOARD_PASSWORD="county-staff")
+    assert Settings(DASHBOARD_PASSWORD="").DASHBOARD_PASSWORD == ""

@@ -21,7 +21,6 @@ DbDep = Annotated[Database, Depends(get_db)]
 
 
 class HubOut(BaseModel):
-    pin_required: bool = Field(description="Always true: grown-ups' screens need a PIN")
     needs_setup: bool = Field(
         description="No PIN yet: this computer chooses one first (POST /api/hub/setup)"
     )
@@ -55,7 +54,7 @@ class UnlockOut(BaseModel):
 
 @router.get("", response_model=HubOut)
 def hub_status(db: DbDep) -> HubOut:
-    return HubOut(pin_required=True, needs_setup=pins.needs_setup(db))
+    return HubOut(needs_setup=pins.needs_setup(db))
 
 
 @router.get("/ai", response_model=AiOut)

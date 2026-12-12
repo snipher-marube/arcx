@@ -11,8 +11,10 @@ import LearnerPictures from './LearnerPictures.vue'
 
 const emit = defineEmits(['chosen', 'grown-ups', 'home'])
 
-// Practice taken home on this phone: open even with no hub in reach.
+// Practice taken home on this phone, offered only away from the hub: on a shared school
+// tablet, other children would otherwise open it with no sign-in.
 const home = homePractice.get()
+const offline = ref(false)
 
 // Only this device's class, which a teacher sets on their home page (GrownUpsHome.vue):
 // children can't switch to another class's cards.
@@ -59,6 +61,7 @@ const loaded = ref(false)
 const signingIn = ref(null)
 async function load() {
   loadError.value = ''
+  offline.value = false
   try {
     const classes = (await api.classes()) ?? []
     const saved = Number(localStorage.getItem(CLASS_KEY))
@@ -68,6 +71,7 @@ async function load() {
     loaded.value = true
   } catch (e) {
     loadError.value = e.message
+    offline.value = e.status === 0
   }
 }
 
@@ -90,7 +94,7 @@ onMounted(load)
 
     <p v-if="className" class="class-name">{{ className }}</p>
 
-    <button v-if="home" type="button" class="primary" @click="emit('home')">
+    <button v-if="home && offline" type="button" class="primary" @click="emit('home')">
       🏠 {{ t('home.open', { name: home.learner.nickname }) }}
     </button>
 

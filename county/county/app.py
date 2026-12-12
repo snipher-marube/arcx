@@ -48,9 +48,15 @@ def health() -> dict:
 async def receive(request: Request) -> ImportedOut:
     """A hub's export, as the request body. The hub's signature is its credential: only
     files from registered hubs, for this county's key, are kept."""
-    data = await request.body()
-    if len(data) > MAX_FILE:
+    # Anyone can post here, so stop reading past MAX_FILE instead of holding it all.
+    if int(request.headers.get("content-length") or 0) > MAX_FILE:
         raise HTTPException(413, "Too big for an ARCx export.")
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_FILE:
+            raise HTTPException(413, "Too big for an ARCx export.")
+    data = bytes(data)
     try:
         done = import_export(store(), data, settings.KEY_FILE.read_text().strip())
     except BadExport as e:

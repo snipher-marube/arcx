@@ -9,7 +9,7 @@ vi.mock('../lib/api.js', async (importOriginal) => ({
 }))
 
 async function signIn(needsSetup) {
-  api.hubStatus.mockResolvedValue({ pin_required: true, needs_setup: needsSetup })
+  api.hubStatus.mockResolvedValue({ needs_setup: needsSetup })
   const w = mount(GrownUpsSignIn)
   await flushPromises()
   return w

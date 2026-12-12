@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,9 +15,17 @@ class Settings(BaseSettings):
     # this machine can open hub exports. Never commit or copy it elsewhere.
     KEY_FILE: Path = Path(__file__).resolve().parent.parent / "data" / "county.key"
     # The dashboards' password (any user name). Empty: the dashboards stay closed.
+    # At least 16 characters: the service is on the internet and doesn't slow guessing.
     DASHBOARD_PASSWORD: str = ""
     # A class is "low use" in a week when fewer than this share of its learners practised.
     LOW_USE_SHARE: float = 0.5
+
+    @field_validator("DASHBOARD_PASSWORD")
+    @classmethod
+    def _long_enough(cls, value: str) -> str:
+        if value and len(value) < 16:
+            raise ValueError("needs at least 16 characters (anyone on the internet can guess)")
+        return value
 
 
 settings = Settings()

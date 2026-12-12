@@ -10,7 +10,7 @@ from county.dashboard import low_use
 from county.imports import import_export
 from tests.test_imports import COUNTY_KEY, export
 
-PASSWORD = "county-staff"
+PASSWORD = "county-staff-2027-ok"
 
 
 def week(class_id, week_of, learners, active, **more):

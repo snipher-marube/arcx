@@ -439,7 +439,7 @@ Whether a newer version is out, for the "For teachers and parents" section. Only
 Endpoints marked 🔒 always return `401` unless the request sends `Authorization: Bearer <token>`. The PINs come from `ARCX_ADMIN_PIN` and `ARCX_TEACHER_PIN` when set (hubs need them), or else were chosen in the app on first start (`POST /api/hub/setup`, stored hashed; see `backend/services/pins.py`). Until one is chosen, 🔒 endpoints return `401` and `unlock` returns `409`. With a teachers' PIN as well, the token's role matters: the teacher PIN opens the teaching endpoints (overview, classes, plan, report, assessments, placement re-runs, resetting or deleting learners), and the hub PIN opens running the hub (`/api/packs`, `/api/exports`, `/api/usage`, `/api/hub/health`, `/api/update/install`). The wrong role gets `403`. `POST /api/hub/unlock` returns `roles`: what the token opens. See `backend/services/hub_pin.py` and [Who uses what](WHO_USES_WHAT.md).
 
 ### `GET /api/hub`
-`{"pin_required": true, "needs_setup": false}`. `pin_required` is always true. `needs_setup` is true until a PIN is chosen: the sign-in page then asks to choose one.
+`{"needs_setup": false}`. A PIN is always needed for grown-ups' screens. `needs_setup` is true until a PIN is chosen: the sign-in page then asks to choose one.
 
 ### `POST /api/hub/setup`
 Body `{"pin": "2580", "teacher_pin": "4713"}` (`teacher_pin` optional, and different). Chooses the grown-ups PIN on first start and signs in, returning what `unlock` returns (`201`). Only from the computer ARCx runs on (`403` from any other device), and only while no PIN is set, in settings or in the app (`409`). Forgotten PIN: on that computer, from `backend/`, `uv run python -m services.pins reset`, then choose a new one.
