@@ -114,7 +114,8 @@ export const sendOutbox = () => flush(sendQueued)
 export const startSendingOutbox = () => startOutbox(sendQueued)
 
 export const api = {
-  listLearners: () => request('GET', '/learners'),
+  // The cards to tap: only this device's class, when given.
+  listLearners: (classId = null) => request('GET', classId ? `/learners?class_id=${classId}` : '/learners'),
   hubStatus: () => request('GET', '/hub'),
   aiStatus: () => request('GET', '/hub/ai'),
   unlockHub: async (pin) => signIn(await request('POST', '/hub/unlock', { pin })),

@@ -64,19 +64,28 @@ describe('LearnerPicker', () => {
     }
     const names = (w) => w.findAll('.learners .learner').map((b) => b.text().trim())
 
-    it('shows one class at a time, and remembers the choice on this device', async () => {
-      const w = await twoClasses()
-      expect(names(w)).toEqual(['🦓 Amani'])
-      await w.findAll('.classes button')[1].trigger('click')
+    it("shows only this device's class, asking the hub for no other, with no way to switch", async () => {
+      localStorage.setItem('arcx-class', '2')
+      api.classes.mockResolvedValue(CLASSES)
+      api.listLearners.mockResolvedValue([BARAKA])
+      const w = mount(LearnerPicker)
+      await flushPromises()
+      expect(api.listLearners).toHaveBeenCalledWith(2)
+      expect(w.find('.class-name').text()).toBe('Grade 2')
       expect(names(w)).toEqual(['🦁 Baraka'])
-      expect(localStorage.getItem('arcx-class')).toBe('2')
-      expect(names(await twoClasses())).toEqual(['🦁 Baraka'])
+      expect(w.find('.classes').exists()).toBe(false)
     })
 
-    it('shows no class choice with one class', async () => {
+    it('shows the first class until a teacher sets one', async () => {
+      await twoClasses()
+      expect(api.listLearners).toHaveBeenCalledWith(1)
+    })
+
+    it('names no class, and asks for all cards, with one class', async () => {
       api.classes.mockResolvedValue(CLASSES.slice(0, 1))
       const w = await picker([{ ...AMANI, class_id: 1 }])
-      expect(w.find('.classes').exists()).toBe(false)
+      expect(w.find('.class-name').exists()).toBe(false)
+      expect(api.listLearners).toHaveBeenCalledWith(undefined)
       expect(names(w)).toEqual(['🦓 Amani'])
     })
   })

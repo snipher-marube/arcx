@@ -54,3 +54,10 @@ def token_learner(token: str, now: float | None = None) -> str | None:
 
 # shortcut: in memory, like the grown-ups' lockout: a restart clears it.
 limiter = hub_pin.WrongPinLimiter()
+
+
+def forget_tries(public_id: str) -> None:
+    """New pictures: the card's wrong tries and wait no longer count, on any device."""
+    for counts in (limiter.wrong, limiter.locked_until):
+        for key in [k for k in counts if k.endswith(f":{public_id}")]:
+            del counts[key]

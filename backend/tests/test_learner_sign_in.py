@@ -63,6 +63,9 @@ def test_wrong_pictures_lock_that_card_on_that_device_for_a_while(grown_up):
     locked = _sign_in(amani, amani["pictures"])
     assert locked.status_code == 429 and int(locked.headers["Retry-After"]) > 0
     assert _sign_in(baraka, baraka["pictures"]).status_code == 200  # other cards still work
+    # New pictures from the teacher end the wait.
+    new = client.post(f"/api/learners/{amani['public_id']}/pictures", headers=grown_up).json()
+    assert _sign_in(amani, new["pictures"]).status_code == 200
 
 
 def test_a_teacher_gives_new_pictures(grown_up):

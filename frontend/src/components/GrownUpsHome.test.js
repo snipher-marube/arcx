@@ -194,4 +194,17 @@ describe('GrownUpsHome learner cards', () => {
     const w = await home({ roles: ['hub'] })
     expect(w.find('.cards').exists()).toBe(false)
   })
+
+  it("lets the teacher set the class this device's card screen shows", async () => {
+    api.classes.mockResolvedValue([
+      { id: 1, name: 'Grade 1' },
+      { id: 2, name: 'Grade 2' },
+    ])
+    const w = await home({ roles: ['teacher'] })
+    const select = w.find('.device-class select')
+    expect(select.element.value).toBe('1')
+    await select.setValue('2')
+    await flushPromises()
+    expect(localStorage.getItem('arcx-class')).toBe('2')
+  })
 })

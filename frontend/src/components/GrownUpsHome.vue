@@ -2,7 +2,7 @@
 // The grown-ups' home, once signed in (GrownUpsSignIn.vue): each PIN sees only its own
 // part (backend/services/hub_pin.py). Teachers teach; whoever runs the hub looks
 // after it. With one PIN, both show.
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { AVATARS, PICTURES, api, grownUps } from '../lib/api.js'
 import { speechAvailable } from '../lib/speech.js'
 import { t } from '../lib/i18n.js'
@@ -15,10 +15,12 @@ const emit = defineEmits(['check-level', 'plan', 'class-progress', 'report', 'us
 // The class this device was last used for, as on the card screen (LearnerPicker.vue).
 const allLearners = ref([])
 const classes = ref([])
-const classId = Number(localStorage.getItem('arcx-class')) || null
+// The class this device shows on the card screen, set here by the teacher.
+const classId = ref(Number(localStorage.getItem('arcx-class')) || null)
 const chosenClass = computed(() =>
-  classes.value.length > 1 ? (classes.value.find((c) => c.id === classId) ?? classes.value[0]) : null,
+  classes.value.length > 1 ? (classes.value.find((c) => c.id === classId.value) ?? classes.value[0]) : null,
 )
+watch(classId, (id) => localStorage.setItem('arcx-class', String(id)))
 const learners = computed(() =>
   chosenClass.value
     ? allLearners.value.filter((l) => l.class_id === chosenClass.value.id)
@@ -199,6 +201,12 @@ onMounted(async () => {
 
       <section v-if="grownUps.can('teacher')" class="cards">
         <h2>{{ t('learners.title') }}</h2>
+        <label v-if="classes.length > 1" class="device-class">
+          {{ t('learners.deviceClass') }}
+          <select :value="chosenClass?.id" @change="classId = Number($event.target.value)">
+            <option v-for="c in classes" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
+        </label>
         <p class="note">{{ t('learners.note') }} {{ t('picker.checkLevelHint') }}</p>
         <p v-if="made" class="made" role="status">
           {{ t('learners.made', { name: made.nickname }) }}
@@ -368,6 +376,13 @@ onMounted(async () => {
 
 .levels button {
   min-block-size: 32px;
+}
+
+.device-class {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .secret {

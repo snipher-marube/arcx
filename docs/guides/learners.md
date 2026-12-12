@@ -4,7 +4,7 @@ For Grade 1–3 children. A grown-up usually sets things up the first time.
 
 **Where:** the ARC<sub>x</sub> window on the computer, or on a classroom tablet the address the teacher gives you (such as `http://192.168.1.20:8765`).
 
-**Getting in:** tap your card (your nickname and animal), then tap your **3 secret pictures** in order. Your teacher gives you your card and shows you your pictures; keep them to yourself. Tapped the wrong card? Tap **Not me**. Forgot your pictures? Ask your teacher for new ones. **Change learner** signs you out, so the next child can't open your lessons.
+**Getting in:** tap your card (your nickname and animal), then tap your **3 secret pictures** in order. Your teacher gives you your card and shows you your pictures; keep them to yourself. Tapped the wrong card? Tap **Not me**. Tap them in order, left to right as your teacher showed you. Forgot your pictures, or the screen says to wait? Ask your teacher for new ones: new pictures work straight away. **Change learner** signs you out, so the next child can't open your lessons.
 
 **What you can do:**
 

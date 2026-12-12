@@ -354,7 +354,9 @@ def sign_in(learner_id: str, body: SignInIn, request: Request, store: LearnerSto
 def new_pictures(learner_id: LearnerId, store: LearnerStoreDep) -> LearnerOut:
     """Give the learner new secret pictures, for when they forget or someone saw them."""
     store.new_pictures(learner_id)
-    return _out(_get_or_404(store, learner_id), True)
+    learner = _get_or_404(store, learner_id)
+    learner_sign_in.forget_tries(learner.public_id)
+    return _out(learner, True)
 
 
 @router.get("/{learner_id}", response_model=LearnerOut)
