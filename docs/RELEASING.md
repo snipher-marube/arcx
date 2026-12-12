@@ -22,9 +22,10 @@ The release also has a **`SHA256SUMS`** file with both installers' checksums. "U
 ## Making a release
 
 1. **Check `main` is green** and has everything you want in the release.
-2. **Pick the version.** We use [semantic versioning](https://semver.org): `0.x.y` while the project is young. Bump the minor number (`0.2.0`) for new features and the patch number (`0.1.1`) for fixes only.
-3. **Bump it** in `backend/pyproject.toml` (`version = "..."`) and `backend/version.py` (a test checks they match), and run `cd backend && uv lock` so `uv.lock` matches. Open a small PR (`chore: release 0.2.0`) and merge it. This PR also runs the Release workflow's build-and-install checks, without publishing.
-4. **Tag the merge commit** and push the tag:
+2. **Update [What's new](CHANGELOG.md):** rename "Next release" to the version, and check "Before you update" lists everything someone updating must do (new PINs, settings, anything deleted or changed).
+3. **Pick the version.** We use [semantic versioning](https://semver.org): `0.x.y` while the project is young. Bump the minor number (`0.2.0`) for new features and the patch number (`0.1.1`) for fixes only.
+4. **Bump it** in `backend/pyproject.toml` (`version = "..."`) and `backend/version.py` (a test checks they match), and run `cd backend && uv lock` so `uv.lock` matches. Open a small PR (`chore: release 0.2.0`) and merge it. This PR also runs the Release workflow's build-and-install checks, without publishing.
+5. **Tag the merge commit** and push the tag:
 
    ```bash
    git checkout main && git pull
@@ -33,14 +34,14 @@ The release also has a **`SHA256SUMS`** file with both installers' checksums. "U
    ```
 
    The workflow refuses a tag that doesn't match `pyproject.toml`, so a typo fails early instead of publishing a wrong version.
-5. **Watch the run:** `gh run watch` or the Actions tab. It builds both installers, installs each one on a clean runner and checks that the tutor starts, then publishes the release. This usually takes 5 to 15 minutes.
-6. **Edit the release notes.** `--generate-notes` lists the merged PRs only. Add the install steps for users at the top (copy them from the [v0.1.0 notes](https://github.com/snipher-marube/arcx/releases/tag/v0.1.0) and change the file names), plus a short "What's new" in plain words:
+6. **Watch the run:** `gh run watch` or the Actions tab. It builds both installers, installs each one on a clean runner and checks that the tutor starts, builds the Raspberry Pi 5 hub image, then publishes the release. This usually takes 15 to 25 minutes (the image takes longest).
+7. **Edit the release notes.** `--generate-notes` lists the merged PRs only. Add the install steps for users at the top (copy them from the [v0.1.0 notes](https://github.com/snipher-marube/arcx/releases/tag/v0.1.0) and change the file names), plus the "What's new" section for this version from [CHANGELOG.md](CHANGELOG.md), "Before you update" first:
 
    ```bash
    gh release edit v0.2.0 --notes-file notes.md
    ```
 
-7. **Try it** on a real Windows computer and a real Linux one if you can: download from the release page, install, do a lesson. CI checks the tutor starts, not that a person can use it.
+8. **Try it** on a real Windows computer and a real Linux one if you can: download from the release page, install, do a lesson. CI checks the tutor starts, not that a person can use it.
 
 ## If something goes wrong
 

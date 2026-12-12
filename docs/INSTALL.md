@@ -95,7 +95,7 @@ A black window shows the report between two dashed lines. Please send it to the 
 
 ## How many learners one computer can serve
 
-In hub mode (tablets and phones on the same Wi-Fi, see [SETUP.md](SETUP.md#run-the-tutor-as-one-app)), one computer serves a whole class. `make loadtest` simulates 40 learners for a minute: each joins, asks for problems, sometimes asks for a hint, thinks for 2 to 6 seconds and answers (a third of them wrong). It counts how long the hub takes to reply. The target (Gate 1 in [BUILD_PLAN.md](BUILD_PLAN.md)) is 95% of replies within 300 ms, with no errors. The AI model is not used.
+In hub mode (tablets and phones on the same Wi-Fi, see [Choosing a setup](CHOOSING_A_SETUP.md)), one computer serves a whole class. `make loadtest` simulates 40 learners for a minute: each joins, asks for problems, sometimes asks for a hint, thinks for 2 to 6 seconds and answers (a third of them wrong). It counts how long the hub takes to reply. The target (Gate 1 in [BUILD_PLAN.md](BUILD_PLAN.md)) is 95% of replies within 300 ms, with no errors. The AI model is not used.
 
 | Computer | Learners | Thinking time | Replies | p50 | p95 | Errors |
 | --- | --- | --- | --- | --- | --- | --- |
